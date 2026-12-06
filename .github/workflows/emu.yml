@@ -1,0 +1,49 @@
+name: emu
+on:
+  workflow_dispatch:
+    inputs:
+      scenarios:
+        description: 'daftar layar dipisah spasi'
+        default: 'home'
+      wait:
+        description: 'detik tunggu per layar'
+        default: '6'
+permissions:
+  contents: write
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build APK
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SCENARIOS: ${{ github.event.inputs.scenarios }}
+          WAIT: ${{ github.event.inputs.wait }}
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash ci/emu.sh
+      - name: Publish shots
+        if: always()
+        run: |
+          mkdir -p shots && cd shots && git init -q && git checkout -q -b shots
+          git add -A . 2>/dev/null || true
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "shots ${GITHUB_SHA}" --allow-empty
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" shots

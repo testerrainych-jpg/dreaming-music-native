@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             Box(Modifier.fillMaxSize().background(Color(0xFF0F141C)), contentAlignment = Alignment.Center) {
-                Text("Dreaming Music native", color = Color.White)
+                Text("Dreaming Music native\nnav=" + (intent.getStringExtra("nav") ?: "-"), color = Color.White)
             }
         }
     }
