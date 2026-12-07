@@ -256,7 +256,7 @@ fun T(
 }
 
 // ---------- tombol ----------
-enum class BtnK { Big, Sheet, Login }
+enum class BtnK { Big, Sheet, Login, Dvc, Ah }
 
 @Composable
 fun Btn(
@@ -273,6 +273,8 @@ fun Btn(
         BtnK.Big -> listOf(60f, 28f, 21f, 30f)
         BtnK.Sheet -> listOf(44f, 20f, 15f, 22f)
         BtnK.Login -> listOf(48f, 20f, 16f, 24f)
+        BtnK.Dvc -> listOf(52f, 20f, 18f, 26f)
+        BtnK.Ah -> listOf(52f, 22f, 19f, 26f)
     }
     val bg = if (ghost) pal.ch else pal.p
     val fg = if (danger) Color(0xFFDD3333) else if (ghost) pal.pd else Color.White
@@ -287,7 +289,7 @@ fun Btn(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) Ic(icon, fs, fg)
-        T(text, fs, color = fg, weight = 600, maxLines = 1)
+        if (text.isNotEmpty()) T(text, fs, color = fg, weight = 600, maxLines = 1)
     }
 }
 

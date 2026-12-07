@@ -74,6 +74,7 @@ object Player {
     private var artFor = -1L
     private var defArt: ByteArray? = null
     var from = ""
+    var fromNext = ""
 
     val e: ExoPlayer
         get() {
@@ -229,6 +230,7 @@ object Player {
 
     fun play(id: Long, ids: List<Long>? = null) {
         val t = Lib.tr(id) ?: return
+        if (fromNext.isNotEmpty()) { from = fromNext; fromNext = "" }
         if (ids != null) q = ArrayList(ids) else if (!q.contains(id)) q = ArrayList(Lib.all())
         if (t.on) { Online.play(t); return }
         startLocal(t)
@@ -242,7 +244,6 @@ object Player {
         val same = cur == t.id && p.mediaItemCount > 0
         tok++
         busy = -1L
-        from = ""
         cur = t.id
         if (!same) {
             p.setMediaItem(itemFor(t, u, null))

@@ -214,14 +214,6 @@ fun logout() {
 }
 
 @Composable
-fun PlaylistPage() {
-    PageCol {
-        H2("Playlist")
-        FlCard { T("Playlist akan hadir di tahap berikutnya.", 21f) }
-    }
-}
-
-@Composable
 fun LeaderboardPanel() {
     val pal = LocalPal.current
     Pane(Modifier.at(527, 750).sz(183, 172).pop(7).tap(scale = .98f) { openSearch("") }, 32f, pal.cw, 2f, pal.bd) {

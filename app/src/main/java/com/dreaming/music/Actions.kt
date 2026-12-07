@@ -52,10 +52,12 @@ fun onSessionStart() {
     Player.reset()
     Lib.load(Dm.sess)
     Covers.scan()
+    Lib.devPerm = Dev.has()
     Thread { try { Lib.ensureBuiltinFiles() } catch (e: Throwable) { } }.start()
     Dev.auto()
 }
 
+fun openNowPlaying() { }
 fun openAiChat() { Ov.toast("Chat AI segera hadir") }
 fun openSearch(q: String) { Ov.toast("Pencarian segera hadir") }
 
