@@ -449,7 +449,7 @@ fun BottomBar(nowMs: Long, tw: Float) {
             if (q.isEmpty()) T("find your favorite", 12f, alpha = .45f, softWrap = false)
             BasicTextField(
                 q, { q = it }, Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = pal.tx, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = 12.sp, fontWeight = FontWeight.Medium),
                 cursorBrush = SolidColor(pal.p), singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { val v = q.trim(); q = ""; openSearch(v) })
@@ -550,7 +550,7 @@ fun HeroText(nowMs: Long) {
         val txt = lines.joinToString("\n")
         val fs = remember(txt, maxW, dens.density) {
             var f = 45
-            fun style(v: Int) = TextStyle(fontSize = v.sp, fontWeight = FontWeight.Bold, lineHeight = (v * 49f / 45f).sp)
+            fun style(v: Int) = TextStyle(fontFamily = DmFont, fontSize = v.sp, fontWeight = FontWeight.Bold, lineHeight = (v * 49f / 45f).sp)
             fun bad(v: Int): Boolean {
                 val r = measurer.measure(txt, style(v), constraints = androidx.compose.ui.unit.Constraints(maxWidth = with(dens) { maxW.dp.roundToPx() }))
                 if (r.size.height > with(dens) { 149.dp.toPx() }) return true
@@ -583,7 +583,7 @@ fun HeroText(nowMs: Long) {
             var f = 33
             var g = 0
             while (f > 13 && g++ < 30) {
-                val w = measurer.measure(pill, TextStyle(fontSize = f.sp, fontWeight = FontWeight.SemiBold), softWrap = false, maxLines = 1).size.width
+                val w = measurer.measure(pill, TextStyle(fontFamily = DmFont, fontSize = f.sp, fontWeight = FontWeight.SemiBold), softWrap = false, maxLines = 1).size.width
                 if (w <= with(dens) { (maxP - 44f).dp.toPx() } + 1f) break
                 f--
             }

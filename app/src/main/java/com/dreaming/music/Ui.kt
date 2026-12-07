@@ -215,6 +215,12 @@ fun FlCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() ->
 }
 
 // ---------- teks ----------
+val DmFont = androidx.compose.ui.text.font.FontFamily(
+    androidx.compose.ui.text.font.Font(R.font.quicksand_medium, FontWeight.W500),
+    androidx.compose.ui.text.font.Font(R.font.quicksand_semibold, FontWeight.W600),
+    androidx.compose.ui.text.font.Font(R.font.quicksand_bold, FontWeight.W700)
+)
+
 private val LHS = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 @Composable
@@ -240,6 +246,7 @@ fun T(
         modifier,
         style = TextStyle(
             color = c,
+            fontFamily = DmFont,
             fontSize = size.sp,
             fontWeight = FontWeight(weight),
             lineHeight = if (lh != null) lh.sp else TextUnit.Unspecified,
@@ -329,7 +336,7 @@ fun Field(
         value = value,
         onValueChange = onValue,
         modifier = modifier.fillMaxWidth(),
-        textStyle = TextStyle(color = pal.tx, fontSize = fs.sp, fontWeight = FontWeight.Medium),
+        textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = fs.sp, fontWeight = FontWeight.Medium),
         cursorBrush = SolidColor(pal.p),
         singleLine = !multiline,
         minLines = if (multiline) minLines else 1,
