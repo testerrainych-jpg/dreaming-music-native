@@ -1,0 +1,467 @@
+package com.dreaming.music
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+
+/** Posisi absolut (px desain) seperti left/top di CSS. */
+fun Modifier.at(x: Number, y: Number): Modifier = this.offset(x.toFloat().dp, y.toFloat().dp)
+fun Modifier.sz(w: Number, h: Number): Modifier = this.size(w.toFloat().dp, h.toFloat().dp)
+
+/** Efek ditekan seperti button:active{transform:scale(.86)} + klik tanpa ripple. */
+fun Modifier.tap(enabled: Boolean = true, scale: Float = .86f, onClick: () -> Unit): Modifier = composed {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val sc by animateFloatAsState(if (pressed) scale else 1f, tween(120), label = "tap")
+    this
+        .graphicsLayer { scaleX = sc; scaleY = sc }
+        .clickable(interactionSource = src, indication = null, enabled = enabled, onClick = onClick)
+}
+
+/** Klik tanpa efek apa pun. */
+fun Modifier.plainClick(onClick: () -> Unit): Modifier = composed {
+    this.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+}
+
+/** Animasi masuk .pop (opacity + naik 34px + scale .92, delay i*60ms). */
+@Composable
+fun Modifier.pop(i: Int, key: Any = Unit): Modifier {
+    val a = remember(key) { Animatable(0f) }
+    LaunchedEffect(key) {
+        delay(i * 60L)
+        a.animateTo(1f, tween(650, easing = CubicBezierEasing(.2f, 1.3f, .4f, 1f)))
+    }
+    return this.graphicsLayer {
+        val v = a.value
+        alpha = v.coerceIn(0f, 1f)
+        val s = .92f + .08f * v
+        scaleX = s
+        scaleY = s
+        translationY = (1f - v) * 34f * density
+    }
+}
+
+/** Bayangan lembut berwarna (box-shadow 0 dy blur color) tanpa tembus ke dalam panel. */
+fun Modifier.softShadow(radius: Dp, color: Color, blur: Dp, dy: Dp): Modifier = this.drawBehind {
+    if (color.alpha <= 0.001f) return@drawBehind
+    val r = radius.toPx()
+    val b = blur.toPx()
+    val off = dy.toPx()
+    val clipP = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
+    val n = 7
+    clipPath(clipP, ClipOp.Difference) {
+        for (i in 0 until n) {
+            val e = b * 0.55f * (i + 1) / n
+            val c = color.copy(alpha = color.alpha / n * 1.05f)
+            drawRoundRect(
+                c,
+                topLeft = Offset(-e, off - e),
+                size = Size(size.width + 2 * e, size.height + 2 * e),
+                cornerRadius = CornerRadius(r + e, r + e)
+            )
+        }
+    }
+}
+
+/** Latar panel: bayangan, kaca blur (opsional), warna, border. Dipakai Pane dan FlCard. */
+@Composable
+fun Modifier.panel(
+    radius: Float,
+    bg: Color,
+    borderW: Float = 0f,
+    borderColor: Color = Color.Transparent,
+    glassable: Boolean = true,
+    glassBorder: Boolean = true,
+    shadow: Color? = null
+): Modifier {
+    val pal = LocalPal.current
+    val gl = glassable && Dm.glass
+    val shape = RoundedCornerShape(radius.dp)
+    val fill = if (gl) pal.glBg(Dm.glassAlphaF()) else bg
+    val bdc = if (gl && glassBorder && borderW > 0f) pal.glBd else borderColor
+    val sh = if (gl) (if (pal.dk) Color(0f, 0f, 0f, .34f) else Color(36 / 255f, 48 / 255f, 96 / 255f, .16f)) else (shadow ?: pal.shadow)
+    var pos by remember { mutableStateOf(Offset.Zero) }
+    val blur = Dm.bgBlur
+    return this
+        .softShadow(radius.dp, sh, if (gl) 30.dp else 28.dp, if (gl) 10.dp else 8.dp)
+        .clip(shape)
+        .onGloballyPositioned { pos = it.positionInRoot() }
+        .then(
+            if (gl && blur != null) Modifier.drawBehind {
+                val rw = Dm.rootW
+                val rh = Dm.rootH
+                if (rw > 0f && rh > 0f) drawCover(blur, -pos.x, -pos.y, rw, rh)
+            } else Modifier
+        )
+        .background(fill)
+        .then(if (borderW > 0f) Modifier.border(BorderStroke(borderW.dp, bdc), shape) else Modifier)
+}
+
+/** Panel posisi tetap (.cd/#nv/#bar): isi diposisikan relatif terhadap sisi dalam border. */
+@Composable
+fun Pane(
+    modifier: Modifier,
+    radius: Float,
+    bg: Color,
+    borderW: Float = 0f,
+    borderColor: Color = Color.Transparent,
+    glassable: Boolean = true,
+    glassBorder: Boolean = true,
+    shadow: Color? = null,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(modifier.panel(radius, bg, borderW, borderColor, glassable, glassBorder, shadow)) {
+        Box(Modifier.fillMaxSize().padding(borderW.dp), content = content)
+    }
+}
+
+/** Kartu mengalir (.cd.fl): padding 26, margin bawah 22. */
+@Composable
+fun FlCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val pal = LocalPal.current
+    Column(
+        modifier.fillMaxWidth().padding(bottom = 22.dp).panel(32f, pal.cw, 2f, pal.bd).padding(26.dp),
+        content = content
+    )
+}
+
+// ---------- teks ----------
+private val LHS = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+
+@Composable
+fun T(
+    text: String,
+    size: Float,
+    modifier: Modifier = Modifier,
+    color: Color = LocalPal.current.tx,
+    weight: Int = 500,
+    lh: Float? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
+    align: TextAlign = TextAlign.Start,
+    ls: Float? = null,
+    alpha: Float = 1f,
+    softWrap: Boolean = true,
+    deco: TextDecoration? = null,
+    shadow: androidx.compose.ui.graphics.Shadow? = null
+) {
+    val c = if (alpha < 1f) color.copy(alpha = color.alpha * alpha) else color
+    BasicText(
+        text,
+        modifier,
+        style = TextStyle(
+            color = c,
+            fontSize = size.sp,
+            fontWeight = FontWeight(weight),
+            lineHeight = if (lh != null) lh.sp else TextUnit.Unspecified,
+            lineHeightStyle = if (lh != null) LHS else null,
+            letterSpacing = if (ls != null) ls.sp else TextUnit.Unspecified,
+            textAlign = align,
+            textDecoration = deco,
+            shadow = shadow
+        ),
+        maxLines = maxLines,
+        overflow = overflow,
+        softWrap = softWrap
+    )
+}
+
+// ---------- tombol ----------
+enum class BtnK { Big, Sheet, Login }
+
+@Composable
+fun Btn(
+    text: String,
+    modifier: Modifier = Modifier,
+    ghost: Boolean = false,
+    k: BtnK = BtnK.Big,
+    icon: String? = null,
+    danger: Boolean = false,
+    onClick: () -> Unit
+) {
+    val pal = LocalPal.current
+    val (h, px, fs, rd) = when (k) {
+        BtnK.Big -> listOf(60f, 28f, 21f, 30f)
+        BtnK.Sheet -> listOf(44f, 20f, 15f, 22f)
+        BtnK.Login -> listOf(48f, 20f, 16f, 24f)
+    }
+    val bg = if (ghost) pal.ch else pal.p
+    val fg = if (danger) Color(0xFFDD3333) else if (ghost) pal.pd else Color.White
+    Row(
+        modifier
+            .height(h.dp)
+            .tap(onClick = onClick)
+            .clip(RoundedCornerShape(rd.dp))
+            .background(bg)
+            .padding(horizontal = px.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) Ic(icon, fs, fg)
+        T(text, fs, color = fg, weight = 600, maxLines = 1)
+    }
+}
+
+/** Tombol bulat/ikon kecil dengan latar (mis. .bt). */
+@Composable
+fun RoundBtn(modifier: Modifier, icon: String, iconSize: Float, bg: Color, fg: Color, onClick: () -> Unit) {
+    Box(
+        modifier.tap(onClick = onClick).clip(RoundedCornerShape(50)).background(bg),
+        contentAlignment = Alignment.Center
+    ) { Ic(icon, iconSize, fg) }
+}
+
+// ---------- input ----------
+@Composable
+fun Field(
+    value: String,
+    onValue: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    h: Float = 46f,
+    fs: Float = 16f,
+    rd: Float = 16f,
+    padX: Float = 14f,
+    password: Boolean = false,
+    multiline: Boolean = false,
+    minLines: Int = 1,
+    maxLines: Int = 1,
+    readOnlyClick: (() -> Unit)? = null,
+    keyboard: KeyboardOptions = KeyboardOptions.Default,
+    fill: Color? = null
+) {
+    val pal = LocalPal.current
+    val src = remember { MutableInteractionSource() }
+    val foc by src.collectIsFocusedAsState()
+    val shape = RoundedCornerShape(rd.dp)
+    BasicTextField(
+        value = value,
+        onValueChange = onValue,
+        modifier = modifier.fillMaxWidth(),
+        textStyle = TextStyle(color = pal.tx, fontSize = fs.sp, fontWeight = FontWeight.Medium),
+        cursorBrush = SolidColor(pal.p),
+        singleLine = !multiline,
+        minLines = if (multiline) minLines else 1,
+        maxLines = if (multiline) maxLines else 1,
+        interactionSource = src,
+        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = keyboard,
+        readOnly = readOnlyClick != null,
+        decorationBox = { inner ->
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .then(if (multiline) Modifier.heightIn(min = h.dp) else Modifier.height(h.dp))
+                    .clip(shape)
+                    .background(fill ?: pal.inBg)
+                    .border(BorderStroke(2.dp, if (foc) pal.p else pal.bd), shape)
+                    .then(if (readOnlyClick != null) Modifier.plainClick(readOnlyClick) else Modifier)
+                    .padding(horizontal = padX.dp, vertical = if (multiline) 12.dp else 0.dp),
+                contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart
+            ) {
+                if (value.isEmpty() && placeholder.isNotEmpty()) {
+                    T(placeholder, fs, color = pal.tx, alpha = .45f, maxLines = 1)
+                }
+                inner()
+            }
+        }
+    )
+}
+
+
+/** background-size:cover dengan fokus (fx,fy) 0..1 (object-position). */
+fun DrawScope.drawCover(img: ImageBitmap, ox: Float, oy: Float, dw: Float, dh: Float, fx: Float = .5f, fy: Float = .5f, alpha: Float = 1f) {
+    val sw = img.width.toFloat()
+    val sh = img.height.toFloat()
+    val ra = dw / dh
+    val ia = sw / sh
+    val cw: Float
+    val chh: Float
+    if (ia > ra) { chh = sh; cw = sh * ra } else { cw = sw; chh = sw / ra }
+    val sx = ((sw - cw) * fx).toInt()
+    val sy = ((sh - chh) * fy).toInt()
+    drawImage(
+        img,
+        srcOffset = IntOffset(sx, sy),
+        srcSize = IntSize(maxOf(1, cw.toInt()), maxOf(1, chh.toInt())),
+        dstOffset = IntOffset(ox.toInt(), oy.toInt()),
+        dstSize = IntSize(maxOf(1, dw.toInt()), maxOf(1, dh.toInt())),
+        alpha = alpha,
+        filterQuality = FilterQuality.Medium
+    )
+}
+
+/** object-fit:contain dengan posisi (fx,fy). */
+fun DrawScope.drawContain(img: ImageBitmap, ox: Float, oy: Float, dw: Float, dh: Float, fx: Float = .5f, fy: Float = .5f) {
+    val k = minOf(dw / img.width, dh / img.height)
+    val w = img.width * k
+    val h = img.height * k
+    drawImage(
+        img,
+        srcOffset = IntOffset.Zero,
+        srcSize = IntSize(img.width, img.height),
+        dstOffset = IntOffset((ox + (dw - w) * fx).toInt(), (oy + (dh - h) * fy).toInt()),
+        dstSize = IntSize(maxOf(1, w.toInt()), maxOf(1, h.toInt())),
+        filterQuality = FilterQuality.Medium
+    )
+}
+
+/** Slider seperti input[type=range] pada web: trek 10 tinggi, thumb bulat 30 dengan border. */
+@Composable
+fun DmSlider(
+    value: Float,
+    min: Float,
+    max: Float,
+    onChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    fill: Boolean = false,
+    thumb: Float = 30f,
+    onDone: (() -> Unit)? = null
+) {
+    val pal = LocalPal.current
+    var wPx by remember { mutableStateOf(1f) }
+    val tp = androidx.compose.ui.platform.LocalDensity.current.run { thumb.dp.toPx() }
+    fun setFrom(x: Float) {
+        val f = ((x - tp / 2f) / (wPx - tp).coerceAtLeast(1f)).coerceIn(0f, 1f)
+        onChange(min + (max - min) * f)
+    }
+    val frac = ((value - min) / (max - min)).coerceIn(0f, 1f)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(thumb.dp)
+            .androidx_onSize { wPx = it.width.toFloat() }
+            .pointerInput(Unit) {
+                androidx.compose.foundation.gestures.detectTapGestures(onTap = { setFrom(it.x); onDone?.invoke() })
+            }
+            .pointerInput(Unit) {
+                androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                    onDragStart = { setFrom(it.x) },
+                    onDragEnd = { onDone?.invoke() },
+                    onHorizontalDrag = { ch, _ -> ch.consume(); setFrom(ch.position.x) }
+                )
+            },
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(pal.ch)) {
+            if (fill) Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(pal.p))
+        }
+        Box(
+            Modifier.offset { androidx.compose.ui.unit.IntOffset(((wPx - tp) * frac).toInt(), 0) }
+                .size(thumb.dp).clip(CircleShape).background(pal.p)
+                .border(4.dp, pal.wh, CircleShape)
+        )
+    }
+}
+
+fun Modifier.androidx_onSize(f: (androidx.compose.ui.unit.IntSize) -> Unit): Modifier = this.onSizeChanged(f)
+
+/** Kotak centang untuk dialog (input checkbox). */
+@Composable
+fun CheckRow(checked: Boolean, label: String, onToggle: () -> Unit) {
+    val pal = LocalPal.current
+    Row(
+        Modifier.fillMaxWidth().plainClick(onToggle).padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            Modifier.padding(top = 1.dp).size(18.dp).clip(RoundedCornerShape(4.dp))
+                .background(if (checked) pal.p else Color.Transparent)
+                .border(BorderStroke(1.5.dp, if (checked) pal.p else pal.tx.copy(alpha = .6f)), RoundedCornerShape(4.dp)),
+            contentAlignment = Alignment.Center
+        ) { if (checked) Ic("check", 13f, Color.White) }
+        T(label, 13f, alpha = .9f, modifier = Modifier.weight(1f))
+    }
+}
+
+/** Tombol dua pilihan (.lt) seperti Terang/Gelap. */
+@Composable
+fun Segmented(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, h: Float = 38f) {
+    val pal = LocalPal.current
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(pal.ch).padding(4.dp)) {
+        for ((i, lab) in labels.withIndex()) {
+            val on = i == selected
+            Box(
+                Modifier.weight(1f).height(h.dp)
+                    .tap { onSelect(i) }
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (on) pal.wh else Color.Transparent),
+                contentAlignment = Alignment.Center
+            ) { T(lab, 14f, color = pal.pd) }
+        }
+    }
+}

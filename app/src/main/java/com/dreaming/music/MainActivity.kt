@@ -1,23 +1,51 @@
 package com.dreaming.music
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.activity.result.contract.ActivityResultContracts
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            Box(Modifier.fillMaxSize().background(Color(0xFF0F141C)), contentAlignment = Alignment.Center) {
-                Text("Dreaming Music native\nnav=" + (intent.getStringExtra("nav") ?: "-"), color = Color.White)
-            }
+        Dm.init(application)
+        Pick.multi = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { l: List<Uri> ->
+            if (l.isNotEmpty()) Pick.cb?.invoke(l)
+        }
+        Pick.single = registerForActivityResult(ActivityResultContracts.GetContent()) { u: Uri? ->
+            if (u != null) Pick.cb?.invoke(listOf(u))
+        }
+        if (Dm.sess.isNotEmpty()) onSessionStart()
+        handleNav(intent)
+        setContent { App() }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNav(intent)
+    }
+
+    /** Pintasan untuk pengujian otomatis: --es nav "home" / "profile" / "settings" ... (opsional "_s800" = gulir). */
+    private fun handleNav(i: Intent?) {
+        val raw = i?.getStringExtra("nav") ?: return
+        val parts = raw.split("_s")
+        val nav = parts[0]
+        if (nav == "login") { logout(); Dm.splash = false; return }
+        if (Dm.sess.isEmpty()) { Dm.setSession("tester"); onSessionStart() }
+        Dm.splash = false
+        Ov.close(); Ov.lb = -1
+        Dm.testScroll = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        when (nav) {
+            "home", "profile", "gallery", "playlist", "more" -> Dm.page = nav
+            "settings" -> { Dm.page = "home"; openSettings() }
+            "imgs" -> { Dm.page = "home"; openImageManager() }
+            "lightbox" -> { Dm.page = "home"; Ov.lb = 0 }
+            "light" -> { Dm.dark = false; Dm.page = "home" }
+            "nogl" -> { Dm.glass = false; Dm.page = "home" }
+            else -> Dm.page = "home"
         }
     }
 }

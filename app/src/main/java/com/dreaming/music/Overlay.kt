@@ -1,0 +1,199 @@
+package com.dreaming.music
+
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import androidx.activity.compose.BackHandler
+import androidx.activity.result.ActivityResultLauncher
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+
+/** Sheet bawah, toast, dan lightbox (md(), toast(), lb() pada web). */
+object Ov {
+    var sheet by mutableStateOf<(@Composable ColumnScope.() -> Unit)?>(null)
+    var toastText by mutableStateOf("")
+    var toastOn by mutableStateOf(false)
+    var lb by mutableIntStateOf(-1)
+    private var seq = 0
+    private val h = Handler(Looper.getMainLooper())
+
+    fun toast(m: String) {
+        toastText = m
+        toastOn = true
+        val s = ++seq
+        h.postDelayed({ if (s == seq) toastOn = false }, 2300)
+    }
+
+    fun show(c: @Composable ColumnScope.() -> Unit) { sheet = c }
+    fun close() { sheet = null }
+
+    fun ask(msg: String, yes: () -> Unit) {
+        show {
+            SheetTitle(msg)
+            SheetRow {
+                Btn("Batal", ghost = true, k = BtnK.Sheet) { close() }
+                Btn("Ya", k = BtnK.Sheet) { close(); yes() }
+            }
+        }
+    }
+
+    fun info(title: String, body: String) {
+        show {
+            SheetTitle(title)
+            T(body, 14f, alpha = .9f)
+            SheetRow { Btn("OK", k = BtnK.Sheet) { close() } }
+        }
+    }
+}
+
+/** Pemilih gambar / file dari Activity. */
+object Pick {
+    var multi: ActivityResultLauncher<String>? = null
+    var single: ActivityResultLauncher<String>? = null
+    var cb: ((List<Uri>) -> Unit)? = null
+
+    fun image(multiple: Boolean = false, onPicked: (List<Uri>) -> Unit) {
+        cb = onPicked
+        try {
+            if (multiple) multi?.launch("image/*") else single?.launch("image/*")
+        } catch (e: Throwable) {
+            Ov.toast("Tidak bisa membuka pemilih gambar")
+        }
+    }
+}
+
+// ---------- komponen sheet (ukuran dp normal, seperti .sh) ----------
+@Composable
+fun SheetTitle(t: String) {
+    T(t, 19f, color = LocalPal.current.pd, weight = 700, modifier = Modifier.padding(bottom = 12.dp))
+}
+
+@Composable
+fun SheetLabel(t: String) {
+    T(t, 13f, alpha = .7f, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+}
+
+@Composable
+fun SheetRow(content: @Composable () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically
+    ) { content() }
+}
+
+@Composable
+fun SheetHost() {
+    val sh = Ov.sheet ?: return
+    val pal = LocalPal.current
+    BackHandler { Ov.close() }
+    val st = remember { MutableTransitionState(false).apply { targetState = true } }
+    val maxH = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
+    Box(
+        Modifier.fillMaxSize().background(Color(0x44000000)).plainClick { Ov.close() },
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        AnimatedVisibility(
+            visibleState = st,
+            enter = slideInVertically(tween(350, easing = CubicBezierEasing(.2f, .9f, .3f, 1f))) { it }
+        ) {
+            Column(
+                Modifier
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth()
+                    .heightIn(max = maxH)
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(pal.wh)
+                    .plainClick { }
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 24.dp)
+            ) { sh() }
+        }
+    }
+}
+
+@Composable
+fun ToastHost() {
+    val pal = LocalPal.current
+    val a by animateFloatAsState(if (Ov.toastOn) 1f else 0f, tween(350), label = "toast")
+    if (a > 0.01f) {
+        Box(Modifier.fillMaxSize().padding(bottom = 26.dp), contentAlignment = Alignment.BottomCenter) {
+            Box(
+                Modifier
+                    .graphicsLayer { alpha = a; translationY = (1f - a) * 30f * density }
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(pal.toastBg)
+                    .padding(horizontal = 20.dp, vertical = 11.dp)
+            ) { T(Ov.toastText, 14f, color = pal.toastTx, align = TextAlign.Center) }
+        }
+    }
+}
+
+@Composable
+fun LightboxHost() {
+    val i = Ov.lb
+    if (i < 0) return
+    val media = Dm.media
+    BackHandler { Ov.lb = -1 }
+    Box(Modifier.fillMaxSize().background(Color(0xDD000000)).plainClick { Ov.lb = -1 }, contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val img = media[i.coerceIn(0, media.size - 1)]
+            val cfg = LocalConfiguration.current
+            val maxW = cfg.screenWidthDp * 0.92f
+            val maxHh = cfg.screenHeightDp * 0.76f
+            val k = minOf(maxW / img.width, maxHh / img.height)
+            Canvas(Modifier.size((img.width * k).dp, (img.height * k).dp).clip(RoundedCornerShape(20.dp)).plainClick { }) {
+                drawContain(img, 0f, 0f, size.width, size.height)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                LbBtn("‹") { Ov.lb = (i - 1 + media.size) % media.size }
+                T("${i + 1} / ${media.size}", 14f, color = Color.White)
+                LbBtn("›") { Ov.lb = (i + 1) % media.size }
+                LbBtn("✕") { Ov.lb = -1 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LbBtn(s: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(46.dp).tap(onClick = onClick).clip(RoundedCornerShape(50)).background(Color(0x33FFFFFF)),
+        contentAlignment = Alignment.Center
+    ) { T(s, 22f, color = Color.White) }
+}
