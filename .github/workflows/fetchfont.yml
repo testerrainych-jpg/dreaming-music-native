@@ -1,0 +1,26 @@
+name: fetchfont
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unduh Quicksand
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p app/src/main/res/font
+          gh api repos/google/fonts/contents/ofl/quicksand --jq '.[] | "\(.name) \(.type)"' || true
+          gh api repos/google/fonts/contents/ofl/quicksand/static --jq '.[] | .name' || true
+          for w in Medium SemiBold Bold; do
+            l=$(echo $w | tr 'A-Z' 'a-z')
+            curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/quicksand/static/Quicksand-$w.ttf" -o "app/src/main/res/font/quicksand_$l.ttf" && echo "ok $w" || echo "gagal $w"
+          done
+          ls -la app/src/main/res/font
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add app/src/main/res/font
+          git commit -m "tambah font Quicksand" || echo "tidak ada perubahan"
+          git push || true
