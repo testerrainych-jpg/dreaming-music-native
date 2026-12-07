@@ -378,7 +378,7 @@ fun MiniPlayerCard(t: Track?, idx: Int) {
         Canvas(Modifier.at(28, 26).sz(93, 93).clip(RoundedCornerShape(18.dp))) { drawCover(img, 0f, 0f, size.width, size.height) }
         T(t?.t ?: "\u2014", 14f, weight = 600, softWrap = false, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.at(28, 128).width(92.dp))
-        Box(Modifier.at(122, 127).sz(14, 14).tap { if (t != null) t.f = !t.f }) { Ic("heart", 14f, pal.p, fill = t?.f == true) }
+        Box(Modifier.at(122, 127).sz(14, 14).tap { if (t != null) { t.f = !t.f; Lib.save() } }) { Ic("heart", 14f, pal.p, fill = t?.f == true) }
         T("by " + (t?.a ?: "\u2014"), 12f, alpha = .8f, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.at(28, 148).width(100.dp))
         Box(Modifier.at(26, 178).sz(24, 24).tap { Player.prev() }, contentAlignment = Alignment.Center) { Ic("prev", 15f, pal.tx) }

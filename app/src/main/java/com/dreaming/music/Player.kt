@@ -383,7 +383,7 @@ object Player {
         return listOf(c, nx)
     }
 
-    fun setVol(v: Float) {
+    fun changeVol(v: Float) {
         vol = v.coerceIn(0f, 1f)
         try { eng?.volume = vol } catch (e: Throwable) { }
     }
