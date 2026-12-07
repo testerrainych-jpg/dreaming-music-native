@@ -8,16 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unduh Quicksand
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Unduh Quicksand dan buat instance statis
         run: |
-          mkdir -p app/src/main/res/font
-          gh api repos/google/fonts/contents/ofl/quicksand --jq '.[] | "\(.name) \(.type)"' || true
-          gh api repos/google/fonts/contents/ofl/quicksand/static --jq '.[] | .name' || true
-          for w in Medium SemiBold Bold; do
-            l=$(echo $w | tr 'A-Z' 'a-z')
-            curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/quicksand/static/Quicksand-$w.ttf" -o "app/src/main/res/font/quicksand_$l.ttf" && echo "ok $w" || echo "gagal $w"
+          mkdir -p app/src/main/res/font /tmp/vf
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/quicksand/Quicksand%5Bwght%5D.ttf" -o /tmp/vf/q.ttf
+          ls -la /tmp/vf
+          pip install fonttools
+          for p in "500 medium" "600 semibold" "700 bold"; do
+            set -- $p
+            fonttools varLib.instancer /tmp/vf/q.ttf wght=$1 -o app/src/main/res/font/quicksand_$2.ttf
           done
           ls -la app/src/main/res/font
           git config user.name ci; git config user.email ci@users.noreply.github.com
