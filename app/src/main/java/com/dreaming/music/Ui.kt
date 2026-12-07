@@ -8,6 +8,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -405,10 +408,10 @@ fun DmSlider(
             .height(thumb.dp)
             .androidx_onSize { wPx = it.width.toFloat() }
             .pointerInput(Unit) {
-                androidx.compose.foundation.gestures.detectTapGestures(onTap = { setFrom(it.x); onDone?.invoke() })
+                detectTapGestures(onTap = { setFrom(it.x); onDone?.invoke() })
             }
             .pointerInput(Unit) {
-                androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                detectHorizontalDragGestures(
                     onDragStart = { setFrom(it.x) },
                     onDragEnd = { onDone?.invoke() },
                     onHorizontalDrag = { ch, _ -> ch.consume(); setFrom(ch.position.x) }
