@@ -8,13 +8,37 @@ adb shell wm density 320
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
+if [ -z "$NOGRANT" ]; then
+  adb shell pm grant com.dreaming.music android.permission.READ_MEDIA_AUDIO
+  adb shell pm grant com.dreaming.music android.permission.POST_NOTIFICATIONS
+fi
+# contoh file audio untuk uji pemindai perangkat
+python3 - <<'PY'
+import wave, struct, math, os
+os.makedirs('/tmp/aud', exist_ok=True)
+for name, f in [('Lagu Uji Satu', 330), ('Lagu Uji Dua', 440), ('Lagu Uji Tiga', 550)]:
+    w = wave.open('/tmp/aud/%s.wav' % name, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+    n = 16000 * 40
+    w.writeframes(b''.join(struct.pack('<h', int(6000 * math.sin(2 * math.pi * f * i / 16000))) for i in range(n)))
+    w.close()
+PY
+adb shell mkdir -p /sdcard/Music
+for f in /tmp/aud/*.wav; do adb push "$f" /sdcard/Music/ > /dev/null; done
+adb shell content call --uri content://media/external/file --method scan_volume --arg external_primary > /dev/null 2>&1
+for f in /sdcard/Music/*.wav; do adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$f" > /dev/null 2>&1; done
+sleep 3
 adb logcat -c
 SCEN="${SCENARIOS:-home}"
 for s in $SCEN; do
   adb shell am force-stop com.dreaming.music
-  adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$s" > /dev/null
+  nav="$s"; [ "$s" = "notif" ] && nav="play"
+  adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$nav" > /dev/null
   sleep "${WAIT:-6}"
+  if [ "$s" = "notif" ]; then
+    adb shell cmd statusbar expand-notifications; sleep 3
+  fi
   adb exec-out screencap -p > "shots/$s.png"
+  [ "$s" = "notif" ] && adb shell cmd statusbar collapse
 done
 adb logcat -d > shots/logcat_full.txt
 grep -E 'AndroidRuntime|FATAL|ANR in|Process: com.dreaming.music' shots/logcat_full.txt > shots/crash.txt || true
