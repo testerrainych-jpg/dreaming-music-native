@@ -50,6 +50,12 @@ class MainActivity : ComponentActivity() {
             "settings" -> { Dm.page = "home"; openSettings() }
             "imgs" -> { Dm.page = "home"; openImageManager() }
             "lightbox" -> { Dm.page = "home"; Ov.lb = 0 }
+            "play" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()) }
+            "albums" -> { Dm.page = "playlist"; Lib.view = "alb" }
+            "albumd" -> { Dm.page = "playlist"; Lib.view = "a:dreaming music" }
+            "newpl" -> { Dm.page = "playlist"; newPlaylistSheet() }
+            "edittrack" -> { Dm.page = "playlist"; Lib.tr(1L)?.let { editTrackSheet(it) } }
+            "devset" -> { Dm.page = "playlist"; devSetSheet() }
             "light" -> { Dm.dark = false; Dm.page = "home" }
             "nogl" -> { Dm.glass = false; Dm.page = "home" }
             else -> Dm.page = "home"
