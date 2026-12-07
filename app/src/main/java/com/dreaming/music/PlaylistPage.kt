@@ -158,7 +158,7 @@ private fun NowCard(c: Track?, pl: Boolean) {
 
 // ---------- musik perangkat (.dvc) ----------
 @Composable
-private fun DvRow(content: @Composable () -> Unit) {
+private fun DvRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     val pal = LocalPal.current
     Row(
         Modifier.fillMaxWidth().padding(bottom = 22.dp).panel(32f, pal.cw, 2f, pal.bd).padding(horizontal = 24.dp, vertical = 20.dp),
