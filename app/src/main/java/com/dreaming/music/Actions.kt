@@ -49,7 +49,11 @@ fun <T : Any> bgWork(work: () -> T?, done: (T?) -> Unit) {
 }
 
 fun onSessionStart() {
-    Lib.init()
+    Player.reset()
+    Lib.load(Dm.sess)
+    Covers.scan()
+    Thread { try { Lib.ensureBuiltinFiles() } catch (e: Throwable) { } }.start()
+    Dev.auto()
 }
 
 fun openAiChat() { Ov.toast("Chat AI segera hadir") }
@@ -111,8 +115,8 @@ fun ColumnScope.SettingsSheet() {
         for (h in HUES) {
             val on = Dm.hue == h
             Box(
-                Modifier.size(40.dp).tap { Dm.hue = h; Dm.saveSettings() }.drawBehind {
-                    if (on) drawCircle(pal.tx, radius = 20.dp.toPx() - 1.dp.toPx(), style = Stroke(2.dp.toPx()))
+                Modifier.size(36.dp).tap { Dm.hue = h; Dm.saveSettings() }.drawBehind {
+                    if (on) drawCircle(pal.tx, radius = 19.dp.toPx(), style = Stroke(2.dp.toPx()))
                 },
                 contentAlignment = Alignment.Center
             ) {

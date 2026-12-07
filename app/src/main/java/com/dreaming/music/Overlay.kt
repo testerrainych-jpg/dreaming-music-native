@@ -86,6 +86,11 @@ object Pick {
     var single: ActivityResultLauncher<String>? = null
     var cb: ((List<Uri>) -> Unit)? = null
 
+    fun audio(onPicked: (List<Uri>) -> Unit) {
+        cb = onPicked
+        try { multi?.launch("audio/*") } catch (e: Throwable) { Ov.toast("Tidak bisa membuka pemilih file") }
+    }
+
     fun image(multiple: Boolean = false, onPicked: (List<Uri>) -> Unit) {
         cb = onPicked
         try {

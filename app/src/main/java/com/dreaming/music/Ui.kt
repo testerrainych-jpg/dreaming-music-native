@@ -124,11 +124,12 @@ fun Modifier.softShadow(radius: Dp, color: Color, blur: Dp, dy: Dp): Modifier = 
     val b = blur.toPx()
     val off = dy.toPx()
     val clipP = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
-    val n = 7
+    val n = 16
     clipPath(clipP, ClipOp.Difference) {
         for (i in 0 until n) {
-            val e = b * 0.55f * (i + 1) / n
-            val c = color.copy(alpha = color.alpha / n * 1.05f)
+            val t = (i + 1).toFloat() / n
+            val e = b * 0.6f * t
+            val c = color.copy(alpha = color.alpha / n * 1.15f)
             drawRoundRect(
                 c,
                 topLeft = Offset(-e, off - e),
@@ -139,7 +140,7 @@ fun Modifier.softShadow(radius: Dp, color: Color, blur: Dp, dy: Dp): Modifier = 
     }
 }
 
-/** Latar panel: bayangan, kaca blur (opsional), warna, border. Dipakai Pane dan FlCard. */
+/** Latar panel: bayangan, kaca blur (opsional), warna, border. Isi tidak terpotong kecuali [clip]. */
 @Composable
 fun Modifier.panel(
     radius: Float,
@@ -148,7 +149,8 @@ fun Modifier.panel(
     borderColor: Color = Color.Transparent,
     glassable: Boolean = true,
     glassBorder: Boolean = true,
-    shadow: Color? = null
+    shadow: Color? = null,
+    clip: Boolean = false
 ): Modifier {
     val pal = LocalPal.current
     val gl = glassable && Dm.glass
@@ -160,17 +162,27 @@ fun Modifier.panel(
     val blur = Dm.bgBlur
     return this
         .softShadow(radius.dp, sh, if (gl) 30.dp else 28.dp, if (gl) 10.dp else 8.dp)
-        .clip(shape)
         .onGloballyPositioned { pos = it.positionInRoot() }
-        .then(
-            if (gl && blur != null) Modifier.drawBehind {
-                val rw = Dm.rootW
-                val rh = Dm.rootH
-                if (rw > 0f && rh > 0f) drawCover(blur, -pos.x, -pos.y, rw, rh)
-            } else Modifier
-        )
-        .background(fill)
-        .then(if (borderW > 0f) Modifier.border(BorderStroke(borderW.dp, bdc), shape) else Modifier)
+        .drawBehind {
+            val r = radius.dp.toPx()
+            val path = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
+            clipPath(path) {
+                if (gl && blur != null) {
+                    val rw = Dm.rootW
+                    val rh = Dm.rootH
+                    if (rw > 0f && rh > 0f) drawCover(blur, -pos.x, -pos.y, rw, rh)
+                }
+                drawRect(fill)
+            }
+            if (borderW > 0f) {
+                val bw = borderW.dp.toPx()
+                drawRoundRect(
+                    bdc, topLeft = Offset(bw / 2, bw / 2), size = Size(size.width - bw, size.height - bw),
+                    cornerRadius = CornerRadius(maxOf(0f, r - bw / 2), maxOf(0f, r - bw / 2)), style = androidx.compose.ui.graphics.drawscope.Stroke(bw)
+                )
+            }
+        }
+        .then(if (clip) Modifier.clip(shape) else Modifier)
 }
 
 /** Panel posisi tetap (.cd/#nv/#bar): isi diposisikan relatif terhadap sisi dalam border. */
@@ -184,9 +196,10 @@ fun Pane(
     glassable: Boolean = true,
     glassBorder: Boolean = true,
     shadow: Color? = null,
+    clip: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
-    Box(modifier.panel(radius, bg, borderW, borderColor, glassable, glassBorder, shadow)) {
+    Box(modifier.panel(radius, bg, borderW, borderColor, glassable, glassBorder, shadow, clip)) {
         Box(Modifier.fillMaxSize().padding(borderW.dp), content = content)
     }
 }

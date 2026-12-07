@@ -475,7 +475,7 @@ fun Carousel() {
         }
     }
     val cur = st.currentPage % n
-    Pane(Modifier.at(46, 1049).sz(644, 281).pop(10), 40f, pal.wh, 6f, pal.p, glassable = false, shadow = hsl(pal.h, 80f, 70f, .2f)) {
+    Pane(Modifier.at(46, 1049).sz(644, 281).pop(10), 40f, pal.wh, 6f, pal.p, glassable = false, shadow = hsl(pal.h, 80f, 70f, .2f), clip = true) {
         androidx.compose.foundation.pager.HorizontalPager(st, Modifier.fillMaxSize().clip(RoundedCornerShape(34.dp))) { pg ->
             val img = L[pg % n]
             Canvas(Modifier.fillMaxSize()) { drawCover(img, 0f, 0f, size.width, size.height) }
@@ -513,7 +513,7 @@ fun DateCard(nowMs: Long, tw: Float) {
     val cal = remember(nowMs / 60000) { Calendar.getInstance().also { it.timeInMillis = nowMs } }
     val title = (Dm.ttl.ifEmpty { Dm.name.trim().split(Regex("\\s+")).firstOrNull() ?: "" }).uppercase()
     val dd = cal.get(Calendar.DAY_OF_MONTH).toString() + " " + MONTHS[cal.get(Calendar.MONTH)].uppercase()
-    Pane(Modifier.at(46, 1376).sz(644, 172).pop(12), 42f, pal.wh, 5f, pal.p, glassBorder = false, shadow = hsl(pal.h, 80f, 70f, .15f)) {
+    Pane(Modifier.at(46, 1376).sz(644, 172).pop(12), 42f, pal.wh, 5f, pal.p, glassBorder = false, shadow = hsl(pal.h, 80f, 70f, .15f), clip = true) {
         Box(Modifier.at(134, 97).sz(137, 137).border(4.dp, pal.p, CircleShape))
         T(title, 52f, color = pal.p, weight = 700, lh = 60f, ls = -1f, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
             modifier = Modifier.at(36, 14).widthIn(max = 370.dp))

@@ -206,6 +206,8 @@ fun MorePage() {
 }
 
 fun logout() {
+    Player.reset()
+    Lib.resetState()
     Dm.sess = ""
     Dm.putStr("sess", "")
     Dm.loadUserImgs()

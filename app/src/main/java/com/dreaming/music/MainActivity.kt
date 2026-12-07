@@ -17,9 +17,16 @@ class MainActivity : ComponentActivity() {
         Pick.single = registerForActivityResult(ActivityResultContracts.GetContent()) { u: Uri? ->
             if (u != null) Pick.cb?.invoke(listOf(u))
         }
+        Dev.launcher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r: Map<String, Boolean> -> Dev.onPerm(r) }
+        Player.init(application)
         if (Dm.sess.isNotEmpty()) onSessionStart()
         handleNav(intent)
         setContent { App() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Dev.onResume()
     }
 
     override fun onNewIntent(intent: Intent) {
