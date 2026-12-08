@@ -48,7 +48,7 @@ object Online {
     fun copy(text: String) {
         try {
             val cm = Dm.app.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-            cm.setPrimaryClip(android.content.ClipData.newText("link", text))
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("link", text))
             Ov.toast("Link disalin \u2713")
         } catch (e: Throwable) { Ov.toast("Gagal menyalin link") }
     }
