@@ -214,3 +214,15 @@ fun AlbumCover(a: AlbumView?, px: Int, modifier: Modifier = Modifier) {
         Canvas(Modifier.fillMaxSize()) { if (bmp != null) drawCover(bmp, 0f, 0f, size.width, size.height) }
     }
 }
+
+private var defImg: ImageBitmap? = null
+
+/** Cover bawaan sebagai bitmap (untuk notifikasi dan perhitungan warna). */
+fun defaultCoverImage(px: Int = 512): ImageBitmap {
+    defImg?.let { if (it.width == px) return it }
+    val ib = ImageBitmap(px, px)
+    val cd = androidx.compose.ui.graphics.drawscope.CanvasDrawScope()
+    cd.draw(androidx.compose.ui.unit.Density(1f), androidx.compose.ui.unit.LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(ib), GSize(px.toFloat(), px.toFloat())) { drawDefaultCover() }
+    if (px == 512) defImg = ib
+    return ib
+}

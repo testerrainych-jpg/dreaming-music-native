@@ -1,0 +1,47 @@
+package com.dreaming.music
+
+/** Set ikon lapisan Now Playing / pencarian (kic pada web). Semua digambar stroke 2 (kecuali isian). */
+object KnPaths {
+    val map: Map<String, String> = mapOf(
+        "back" to "M19 12H5M12 19l-7-7 7-7",
+        "down" to "M6 9l6 6 6-6",
+        "up" to "M18 15l-6-6-6 6",
+        "more" to "M12 5v.01M12 12v.01M12 19v.01",
+        "play" to "M7 4l13 8-13 8z",
+        "pause" to "M7 4h3.5v16H7zM13.5 4H17v16h-3.5z",
+        "prev" to "M19 20L9 12l10-8zM5 19V5",
+        "next" to "M5 4l10 8-10 8zM19 5v14",
+        "shuffle" to "M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5",
+        "repeat" to "M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3",
+        "heart" to "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.7-7.7 1.1-1.1a5.5 5.5 0 0 0 0-7.8z",
+        "lyr" to "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 8h8M8 12h5",
+        "queue" to "M3 6h13M3 12h13M3 18h8M16 14v7l6-3.5z",
+        "share" to "M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13",
+        "moon" to "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+        "vol" to "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
+        "vol0" to "M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6",
+        "vol1" to "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7",
+        "mic" to "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3",
+        "search" to "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
+        "x" to "M18 6L6 18M6 6l12 12",
+        "home" to "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+        "music" to "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+        "user" to "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+        "sliders" to "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+        "link" to "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+        "plus" to "M12 5v14M5 12h14",
+        "check" to "M20 6L9 17l-5-5",
+        "trash" to "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6",
+        "clock" to "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+        "refresh" to "M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15",
+        "edit" to "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+        "disc" to "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+        "next1" to "M4 5l9 7-9 7zM16 5v14M20 9v6",
+        "list" to "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+        "wa" to "M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z",
+        "tg" to "M22 2L11 13M22 2l-7 20-4-9-9-4z",
+        "ext" to "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3",
+        "pl" to "M3 6h12M3 12h12M3 18h8M18 15v6M15 18h6",
+        "star" to "M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"
+    )
+}

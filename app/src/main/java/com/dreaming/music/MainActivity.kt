@@ -51,6 +51,14 @@ class MainActivity : ComponentActivity() {
             "imgs" -> { Dm.page = "home"; openImageManager() }
             "lightbox" -> { Dm.page = "home"; Ov.lb = 0 }
             "play" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()) }
+            "np", "npq", "npsleep", "npmenu", "nply" -> {
+                Dm.page = "playlist"; Lib.view = "all"
+                val sec = Lib.all().getOrNull(1)?.id ?: 1L
+                Player.play(sec, Lib.all()); Player.pause()
+                Np.ly = nav == "nply"
+                openNowPlaying()
+                when (nav) { "npq" -> queueSheet(); "npsleep" -> sleepSheet(); "npmenu" -> Lib.tr(Player.cur)?.let { trackMenuSheet(it) } }
+            }
             "albums" -> { Dm.page = "playlist"; Lib.view = "alb" }
             "albumd" -> { Dm.page = "playlist"; Lib.view = "a:dreaming music" }
             "newpl" -> { Dm.page = "playlist"; newPlaylistSheet() }

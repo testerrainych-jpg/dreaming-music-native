@@ -59,11 +59,12 @@ fun App() {
         SideEffect {
             val w = (view.context as? Activity)?.window
             if (w != null) {
-                w.statusBarColor = pal.bg.toArgb()
-                w.navigationBarColor = pal.bg.toArgb()
+                val bc = (Np.barColor ?: pal.bg).toArgb()
+                w.statusBarColor = bc
+                w.navigationBarColor = bc
                 val c = WindowCompat.getInsetsController(w, view)
-                c.isAppearanceLightStatusBars = !pal.dk
-                c.isAppearanceLightNavigationBars = !pal.dk
+                c.isAppearanceLightStatusBars = !pal.dk && !Np.open
+                c.isAppearanceLightNavigationBars = !pal.dk && !Np.open
             }
         }
         LaunchedEffect(Unit) { delay(1300); Dm.splash = false }
@@ -76,6 +77,8 @@ fun App() {
             AppBackdrop()
             MainContent()
             LightboxHost()
+            NowPlayingHost()
+            KnSheetHost()
             SheetHost()
             if (Dm.sess.isEmpty()) LoginScreen()
             ToastHost()

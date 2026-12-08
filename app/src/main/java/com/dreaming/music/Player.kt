@@ -65,6 +65,8 @@ object Player {
     var sleepTick by mutableIntStateOf(0)
     var ver by mutableIntStateOf(0)
     var q: MutableList<Long> = ArrayList()
+        set(v) { field = v; qver++ }
+    var qver by mutableIntStateOf(0)
     private val hist = ArrayList<Long>()
     private val h = Handler(Looper.getMainLooper())
     private var eng: ExoPlayer? = null
@@ -314,6 +316,35 @@ object Player {
         val p = eng ?: return
         val d = p.duration
         if (d != C.TIME_UNSET && d > 0) seekMs(minOf(d - 100, p.currentPosition + 10000))
+    }
+
+    fun toggleShuffle() {
+        mode = if (mode == 1) 0 else 1
+        Ov.toast(if (mode == 1) "Acak: hidup" else "Acak: mati")
+    }
+
+    fun cycleRepeat() {
+        if (mode == 2) { mode = 0; ra = false; Ov.toast("Ulang: mati") }
+        else if (ra) { ra = false; mode = 2; Ov.toast("Ulangi satu lagu") }
+        else { ra = true; Ov.toast("Ulangi semua") }
+    }
+
+    fun queueNext(t: Track) {
+        if (Lib.tr(cur) == null) { play(t.id, listOf(t.id)); return }
+        val nq = ArrayList(q); nq.remove(t.id)
+        var i = nq.indexOf(cur)
+        if (i < 0) { nq.add(0, cur); i = 0 }
+        nq.add(i + 1, t.id); q = nq
+        Ov.toast("Diputar berikutnya \u2713")
+    }
+
+    fun queueAdd(t: Track) {
+        if (Lib.tr(cur) == null) { play(t.id, listOf(t.id)); return }
+        val nq = ArrayList(q)
+        if (!nq.contains(cur)) nq.add(0, cur)
+        if (nq.contains(t.id)) { Ov.toast("Sudah ada di antrean"); return }
+        nq.add(t.id); q = nq
+        Ov.toast("Ditambahkan ke antrean \u2713")
     }
 
     fun cycleMode() {

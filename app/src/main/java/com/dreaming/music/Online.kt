@@ -43,6 +43,16 @@ object Online {
         Lib.save()
     }
 
+    fun split(t: Track): Pair<String, String> = Pair(t.t, t.a)
+    fun anyLink(t: Track): String = ""
+    fun copy(text: String) {
+        try {
+            val cm = Dm.app.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newText("link", text))
+            Ov.toast("Link disalin \u2713")
+        } catch (e: Throwable) { Ov.toast("Gagal menyalin link") }
+    }
+
     fun play(t: Track) { Ov.toast("Lagu online segera hadir") }
     fun radio(): Boolean = false
 }

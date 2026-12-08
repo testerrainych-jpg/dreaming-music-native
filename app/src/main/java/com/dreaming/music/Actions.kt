@@ -57,7 +57,6 @@ fun onSessionStart() {
     Dev.auto()
 }
 
-fun openNowPlaying() { }
 fun openAiChat() { Ov.toast("Chat AI segera hadir") }
 fun openSearch(q: String) { Ov.toast("Pencarian segera hadir") }
 
