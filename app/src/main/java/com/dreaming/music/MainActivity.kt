@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
             "play" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()) }
             "np", "npq", "npsleep", "npmenu", "nply" -> {
                 Dm.page = "playlist"; Lib.view = "all"
-                val sec = Lib.all().getOrNull(1)?.id ?: 1L
+                val sec = Lib.all().getOrNull(1) ?: 1L
                 Player.play(sec, Lib.all()); Player.pause()
                 Np.ly = nav == "nply"
                 openNowPlaying()
