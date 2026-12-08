@@ -50,6 +50,10 @@ class Track(val id: Long) {
     var ut = 0L
     var err by mutableStateOf(false)
     var qi by mutableStateOf("")
+    var rs: Res? = null
+    var ci = 0
+    var fails = 0
+    var subs: List<Sub> = emptyList()
     val on: Boolean get() = kind == K_ONLINE
     val dev: Boolean get() = kind == K_DEV
 }
@@ -232,7 +236,7 @@ object Lib {
     }
 
     fun resetState() {
-        tracks.clear(); online.clear(); playlists.clear(); albumDefs.clear(); acv.clear()
+        tracks.clear(); online.clear(); Online.reset(); playlists.clear(); albumDefs.clear(); acv.clear()
         devHidden.clear(); devOv.clear(); devMin = false
         view = "all"; fq = ""; rl = 150; idSeq = 4L
         reindex()

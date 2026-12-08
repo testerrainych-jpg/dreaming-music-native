@@ -27,7 +27,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player as MPlayer
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import java.io.ByteArrayOutputStream
@@ -82,7 +85,9 @@ object Player {
         get() {
             eng?.let { return it }
             val ctx = Dm.app
+            val http = DefaultHttpDataSource.Factory().setUserAgent(Net.UA).setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(15000)
             val p = ExoPlayer.Builder(ctx)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(ctx, http)))
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
                 .setHandleAudioBecomingNoisy(true)
                 .setWakeMode(C.WAKE_MODE_LOCAL)
@@ -93,11 +98,19 @@ object Player {
                     if (state == MPlayer.STATE_ENDED) onEnded()
                 }
                 override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { sync() }
-                override fun onIsPlayingChanged(isPlaying: Boolean) { sync() }
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    sync()
+                    if (isPlaying) Lib.tr(cur)?.let {
+                        if (it.on) { it.fails = 0; it.err = false }
+                        val id = it.id
+                        h.postDelayed({ if (cur == id) Lyr.track(Lib.tr(id)) }, 600)
+                    }
+                }
                 override fun onPlayerError(error: PlaybackException) {
                     playing = false
-                    Ov.toast("File ini tidak bisa diputar")
-                    sync()
+                    val t = Lib.tr(cur)
+                    if (t != null && t.on) { sync(); Online.onError(t) }
+                    else { Ov.toast("File ini tidak bisa diputar"); sync() }
                 }
             })
             eng = p
@@ -264,14 +277,34 @@ object Player {
     }
 
     /** Pemutaran lagu online: stream sudah diambil, tinggal diputar. */
-    fun startUrl(t: Track, url: String) {
+    /** Mulai memuat lagu online: pindah ke lagu ini, jeda yang lama, tampilkan status memuat. */
+    fun beginOnline(t: Track) {
+        bindService()
+        val p = e
+        tok++
+        cur = t.id
+        busy = t.id
+        p.pause()
+        pos = 0; dur = (t.durS * 1000).toLong(); progress = 0f
+        ver++
+        if (!Dev.hasNotif() && Dm.str("kw_pn", "") != "1") {
+            Dm.putStr("kw_pn", "1")
+            Dev.askNotif()
+        }
+        sync()
+    }
+
+    fun setBusy(id: Long) { busy = id }
+    fun endBusy() { busy = -1L }
+
+    fun startUrl(t: Track, url: String, startMs: Long = 0) {
         bindService()
         val p = e
         tok++
         busy = -1L
         cur = t.id
         t.u = url
-        p.setMediaItem(itemFor(t, Uri.parse(url), null))
+        p.setMediaItem(itemFor(t, Uri.parse(url), null), startMs.coerceAtLeast(0))
         p.prepare()
         refreshMeta()
         p.play()

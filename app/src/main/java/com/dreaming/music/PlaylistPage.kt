@@ -121,6 +121,7 @@ private fun NowCard(c: Track?, pl: Boolean) {
                         Ic("disc", 17f, pal.pd)
                         T(Lib.aname(c), 17f, color = pal.pd, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
                     }
+                    LyChip(c)
                 }
             }
         }
@@ -355,7 +356,7 @@ private fun TrackRow(t: Track, inP: Playlist?, cur: Long, playing: Boolean) {
         }
         Column(Modifier.weight(1f)) {
             T(t.t, 23f, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
-            T(t.a + (if (t.al.isNotEmpty()) " · " + t.al else ""), 17f)
+            T(t.a + (if (t.al.isNotEmpty()) " · " + t.al else "") + Lyr.tag(t), 17f)
         }
         RowBtn("heart", bs, pal.p, fill = t.f) { toggleFav(t) }
         RowBtn("edit", bs, pal.pd) { editTrackSheet(t) }

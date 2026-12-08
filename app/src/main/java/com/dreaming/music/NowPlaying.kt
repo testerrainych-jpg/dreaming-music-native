@@ -459,7 +459,7 @@ fun trackMenuSheet(t: Track) {
         KnItem("edit", "Edit info lagu") { KnSh.close(); editTrackSheet(t) }
         KnItem("lyr", "Sumber lirik") { lyricsSourceSheet() }
         val lk = if (t.on) Online.anyLink(t) else ""
-        if (lk.isNotEmpty()) KnItem("link", "Salin link") { Online.copy(lk) }
+        if (lk.isNotEmpty()) KnItem("link", "Salin link") { Ov.toast(if (Online.copy(lk)) "Link disalin \u2713" else "Gagal menyalin link") }
     }
 }
 
@@ -483,11 +483,5 @@ fun playlistSheet(t: Track) {
     }
 }
 
-// ---------- komponen yang disambungkan di tahap lirik/online ----------
-@Composable
-fun LyricsPane(t: Track) {
-    T("Lirik belum tersedia", 15f, color = Color.White, alpha = .9f, align = TextAlign.Center, modifier = Modifier.fillMaxSize().padding(30.dp))
-}
-
-fun lyricsSourceSheet() { Ov.toast("Sumber lirik segera hadir") }
+// ---------- bagi link (disambung di tahap online) ----------
 fun shareSheet(t: Track) { Ov.toast("Bagi link segera hadir") }

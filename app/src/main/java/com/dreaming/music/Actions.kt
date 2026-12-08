@@ -50,7 +50,7 @@ fun <T : Any> bgWork(work: () -> T?, done: (T?) -> Unit) {
 
 fun onSessionStart() {
     Player.reset()
-    Lib.load(Dm.sess)
+    Lib.load(Dm.sess); Lyr.load(Dm.sess)
     Covers.scan()
     Lib.devPerm = Dev.has()
     Thread { try { Lib.ensureBuiltinFiles() } catch (e: Throwable) { } }.start()

@@ -344,7 +344,3 @@ fun pickTracksSheet(a: AlbumView) {
         }
     }
 }
-
-/** Tombol "Lirik & timing" pada dialog edit lagu (diisi saat modul lirik dipasang). */
-@Composable
-fun lyricsButton(t: Track, changed: () -> Boolean, saveFirst: () -> Unit) { }
