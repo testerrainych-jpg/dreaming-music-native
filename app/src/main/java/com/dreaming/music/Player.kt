@@ -294,8 +294,8 @@ object Player {
         sync()
     }
 
-    fun setBusy(id: Long) { busy = id }
-    fun endBusy() { busy = -1L }
+    fun markBusy(id: Long) { busy = id }
+    fun clearBusy() { busy = -1L }
 
     fun startUrl(t: Track, url: String, startMs: Long = 0) {
         bindService()

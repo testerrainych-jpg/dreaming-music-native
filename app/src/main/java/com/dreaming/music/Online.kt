@@ -137,7 +137,7 @@ object Online {
             } catch (e: CancellationException) { throw e }
             catch (e: Throwable) {
                 if (my != tok) return@launch
-                Player.endBusy(); t.err = true
+                Player.clearBusy(); t.err = true
                 val m = e.message ?: "Gagal"
                 Ov.toast(if (m.length > 110) "Tidak bisa memutar lagu ini. Ketuk \u25b6 untuk coba lagi" else m)
             }
@@ -156,7 +156,7 @@ object Online {
         }
         t.fails++
         if (t.fails <= 2) {
-            Player.setBusy(t.id)
+            Player.markBusy(t.id)
             AppScope.launch {
                 try {
                     val r = OnlineApi.resolve(t, rs?.inst)
@@ -166,7 +166,7 @@ object Online {
                 } catch (e: CancellationException) { throw e }
                 catch (e: Throwable) {
                     if (my != tok) return@launch
-                    Player.endBusy(); t.err = true; t.u = ""
+                    Player.clearBusy(); t.err = true; t.u = ""
                     Ov.toast("Gagal memuat audio. Coba lagi nanti atau ganti instance di Pengaturan online")
                 }
             }
