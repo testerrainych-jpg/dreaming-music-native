@@ -6,6 +6,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import android.util.Log
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,6 +70,30 @@ class MainActivity : ComponentActivity() {
             "lbsheet" -> { Dm.page = "home"; openLeaderboard(true); countrySheet() }
             "onset" -> { Dm.page = "home"; openSearch(""); onlineSettingsSheet() }
             "share" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()); Player.pause(); Lib.tr(1L)?.let { shareSheet(it) } }
+            "searchplay", "lbplay" -> {
+                Dm.page = "home"
+                if (nav == "lbplay") openLeaderboard(true) else { Sq.kind = "song"; openSearch("tulus") }
+                AppScope.launch {
+                    delay(6000)
+                    val l = if (nav == "lbplay") Lb.r(Lb.cc).items else (Sq.res["song"]?.items ?: emptyList())
+                    Log.i("DMTEST", "hasil=${l.size} via=${Sq.res["song"]?.via} err=${Sq.res["song"]?.err}")
+                    if (l.isNotEmpty()) playItems(l, 0, "Uji")
+                    for (k in 1..8) {
+                        delay(4000)
+                        val t = Lib.tr(Player.cur)
+                        Log.i("DMTEST", "t=${k * 4}s lagu=${t?.t} playing=${Player.playing} pos=${Player.pos} dur=${Player.dur} busy=${Player.busy} err=${t?.err} qi=${t?.qi} via=${t?.rs?.via} preview=${t?.rs?.preview} ly=${Lyr.tag(t ?: return@launch)}")
+                    }
+                    Np.ly = true; openNowPlaying()
+                }
+            }
+            "searchdet" -> {
+                Dm.page = "home"; Sq.kind = "album"; openSearch("tulus")
+                AppScope.launch { delay(6000); Sq.res["album"]?.items?.firstOrNull()?.let { Sq.openDetail(it) } }
+            }
+            "searchmenu" -> {
+                Dm.page = "home"; Sq.kind = "song"; openSearch("tulus")
+                AppScope.launch { delay(6000); Sq.res["song"]?.items?.firstOrNull()?.let { itemMenu(it) } }
+            }
             "albums" -> { Dm.page = "playlist"; Lib.view = "alb" }
             "albumd" -> { Dm.page = "playlist"; Lib.view = "a:dreaming music" }
             "newpl" -> { Dm.page = "playlist"; newPlaylistSheet() }

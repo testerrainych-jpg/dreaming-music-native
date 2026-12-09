@@ -3,6 +3,8 @@ package com.dreaming.music
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +48,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
@@ -713,18 +716,20 @@ fun SearchHost() {
     val fman = LocalFocusManager.current
     BackHandler { kb?.hide(); fman.clearFocus(); Sq.back() }
     val lbm = Sq.mode == "lbm"
+    val sheetOn = KnSh.content != null || Ov.sheet != null
+    LaunchedEffect(sheetOn) { if (sheetOn) { fman.clearFocus(); kb?.hide() } }
     Box(Modifier.fillMaxSize().background(pal.bg).plainClick { }) {
         Column(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
             if (!lbm) {
                 SearchTop(kb) { fman.clearFocus() }
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
                     for ((id, lab) in SQ_KINDS) {
                         val on = Sq.kind == id
                         Box(
-                            Modifier.height(36.dp).tap { Sq.pickKind(id) }.clip(RoundedCornerShape(18.dp)).background(if (on) pal.p else pal.ch).padding(horizontal = 14.dp),
+                            Modifier.height(36.dp).tap { Sq.pickKind(id) }.clip(RoundedCornerShape(18.dp)).background(if (on) pal.p else pal.ch).padding(horizontal = 12.dp),
                             contentAlignment = Alignment.Center
                         ) { T(lab, 13.5f, color = if (on) Color.White else pal.tx, weight = 600, softWrap = false) }
                     }
@@ -795,7 +800,7 @@ private fun SearchMini(modifier: Modifier) {
     val pal = LocalPal.current
     val busy = Player.busy == t.id
     val shape = RoundedCornerShape(29.dp)
-    Box(modifier.fillMaxWidth().height(58.dp).shadow(6.dp, shape, clip = false).clip(shape).background(pal.nb).plainClick { openNowPlaying() }) {
+    Box(modifier.fillMaxWidth().height(58.dp).shadow(6.dp, shape, clip = false).clip(shape).background(pal.nb.compositeOver(pal.bg)).plainClick { openNowPlaying() }) {
         Row(Modifier.fillMaxSize().padding(start = 6.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(CircleShape).background(pal.ch), contentAlignment = Alignment.Center) {
                 KIc("music", 20f, pal.pd)
@@ -821,7 +826,7 @@ private fun SearchMini(modifier: Modifier) {
 private fun SearchNav(modifier: Modifier) {
     val pal = LocalPal.current
     val shape = RoundedCornerShape(32.dp)
-    Row(modifier.fillMaxWidth().height(64.dp).shadow(6.dp, shape, clip = false).clip(shape).background(pal.nb).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier.fillMaxWidth().height(64.dp).shadow(6.dp, shape, clip = false).clip(shape).background(pal.nb.compositeOver(pal.bg)).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         fun on(id: String) = when (id) { "lb" -> Sq.mode == "lbm"; "s" -> Sq.mode != "lbm"; else -> false }
         for ((id, ic, lab) in listOf(Triple("home", "home", "Beranda"), Triple("s", "search", "Cari"), Triple("lib", "music", "Pustaka"), Triple("lb", "trophy", "Leaderboard"))) {
             val sel = on(id)
