@@ -94,6 +94,41 @@ class MainActivity : ComponentActivity() {
                 Dm.page = "home"; Sq.kind = "song"; openSearch("tulus")
                 AppScope.launch { delay(6000); Sq.res["song"]?.items?.firstOrNull()?.let { itemMenu(it) } }
             }
+            "netdiag" -> {
+                Dm.page = "home"
+                AppScope.launch {
+                    val vid = "dQw4w9WgXcQ"
+                    try { Inst.discover() } catch (e: Throwable) { Log.i("DMTEST", "discover gagal ${e.message}") }
+                    val pips = Inst.bases("pip").take(12); val invs = Inst.bases("inv").take(8)
+                    Log.i("DMTEST", "pip=${pips.size} inv=${invs.size}")
+                    kotlinx.coroutines.coroutineScope {
+                        val jobs = pips.map { b -> kotlinx.coroutines.async {
+                            try {
+                                val j = Net.obj("$b/streams/$vid", 14000)
+                                val n = j.a("audioStreams")?.length() ?: 0
+                                var pb = ""
+                                if (n > 0) {
+                                    val u = j.a("audioStreams")!!.optJSONObject(0)?.s("url") ?: ""
+                                    pb = try {
+                                        val c = java.net.URL(u).openConnection() as java.net.HttpURLConnection
+                                        c.connectTimeout = 8000; c.readTimeout = 8000; c.setRequestProperty("Range", "bytes=0-1023"); c.setRequestProperty("User-Agent", Net.UA)
+                                        val code = c.responseCode; c.disconnect(); "fetch=$code"
+                                    } catch (e: Throwable) { "fetchERR=" + e.message?.take(50) }
+                                }
+                                Log.i("DMTEST", "PIP $b audio=$n err=${j.s("error")} ${j.s("message").take(70)} $pb")
+                            } catch (e: Throwable) { Log.i("DMTEST", "PIP $b ERR ${e.message?.take(100)}") }
+                        } }
+                        val jobs2 = invs.map { b -> kotlinx.coroutines.async {
+                            try {
+                                val j = Net.obj("$b/api/v1/videos/$vid?local=true", 14000)
+                                Log.i("DMTEST", "INV $b fmts=${j.a("adaptiveFormats")?.length()} err=${j.s("error").take(80)}")
+                            } catch (e: Throwable) { Log.i("DMTEST", "INV $b ERR ${e.message?.take(100)}") }
+                        } }
+                        (jobs + jobs2).forEach { it.await() }
+                    }
+                    Log.i("DMTEST", "diag selesai")
+                }
+            }
             "albums" -> { Dm.page = "playlist"; Lib.view = "alb" }
             "albumd" -> { Dm.page = "playlist"; Lib.view = "a:dreaming music" }
             "newpl" -> { Dm.page = "playlist"; newPlaylistSheet() }
