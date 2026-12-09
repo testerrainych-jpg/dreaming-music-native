@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import android.util.Log
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -102,7 +103,7 @@ class MainActivity : ComponentActivity() {
                     val pips = Inst.bases("pip").take(12); val invs = Inst.bases("inv").take(8)
                     Log.i("DMTEST", "pip=${pips.size} inv=${invs.size}")
                     kotlinx.coroutines.coroutineScope {
-                        val jobs = pips.map { b -> kotlinx.coroutines.async {
+                        val jobs = pips.map { b -> async {
                             try {
                                 val j = Net.obj("$b/streams/$vid", 14000)
                                 val n = j.a("audioStreams")?.length() ?: 0
@@ -118,7 +119,7 @@ class MainActivity : ComponentActivity() {
                                 Log.i("DMTEST", "PIP $b audio=$n err=${j.s("error")} ${j.s("message").take(70)} $pb")
                             } catch (e: Throwable) { Log.i("DMTEST", "PIP $b ERR ${e.message?.take(100)}") }
                         } }
-                        val jobs2 = invs.map { b -> kotlinx.coroutines.async {
+                        val jobs2 = invs.map { b -> async {
                             try {
                                 val j = Net.obj("$b/api/v1/videos/$vid?local=true", 14000)
                                 Log.i("DMTEST", "INV $b fmts=${j.a("adaptiveFormats")?.length()} err=${j.s("error").take(80)}")
