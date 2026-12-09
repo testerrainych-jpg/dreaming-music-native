@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -216,15 +217,33 @@ fun logout() {
 @Composable
 fun LeaderboardPanel() {
     val pal = LocalPal.current
-    Pane(Modifier.at(527, 750).sz(183, 172).pop(7).tap(scale = .98f) { openSearch("") }, 32f, pal.cw, 2f, pal.bd) {
+    val c = Lb.cc
+    val r = Lb.r(c)
+    LaunchedEffect(c) { Lb.load(c) }
+    Pane(Modifier.at(527, 750).sz(183, 172).pop(7).tap(scale = .98f) { if (r.items.isEmpty() && !r.busy) Lb.load(c, true); openLeaderboard(true) }, 32f, pal.cw, 2f, pal.bd) {
         Row(Modifier.at(14, 10), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             Ic("trophy", 14f, pal.pd)
             T("Lagu Populer", 12.5f, color = pal.pd, softWrap = false)
         }
-        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Ic("trophy", 20f, pal.p)
-            T("Belum bisa dimuat", 11.5f, weight = 600)
-            T("Ketuk untuk membuka", 9.5f, alpha = .7f)
+        if (r.items.isEmpty()) {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Ic("trophy", 20f, pal.p)
+                T(if (r.busy) "Memuat\u2026" else "Belum bisa dimuat", 11.5f, weight = 600)
+                T(if (r.busy) "Mohon tunggu" else "Ketuk untuk membuka", 9.5f, alpha = .7f)
+            }
+        } else {
+            T(Lb.home(c), 9.5f, alpha = .7f, softWrap = false, modifier = Modifier.at(14, 30))
+            for (i in 0 until 3) {
+                val x = r.items.getOrNull(i) ?: continue
+                val rc = when (i) { 0 -> Color(0xFFF0B020); 1 -> Color(0xFFA9B4C4); else -> Color(0xFFCF8A4A) }
+                Row(Modifier.at(14, 50 + i * 40).width(155.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    T((i + 1).toString(), 15f, color = rc, weight = 700, modifier = Modifier.width(12.dp))
+                    Column {
+                        T(x.t, 11f, weight = 600, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(132.dp))
+                        T(x.a, 9.5f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(132.dp))
+                    }
+                }
+            }
         }
     }
 }

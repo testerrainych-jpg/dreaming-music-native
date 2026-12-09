@@ -58,7 +58,6 @@ fun onSessionStart() {
 }
 
 fun openAiChat() { Ov.toast("Chat AI segera hadir") }
-fun openSearch(q: String) { Ov.toast("Pencarian segera hadir") }
 
 fun openMessage() {
     Ov.show {

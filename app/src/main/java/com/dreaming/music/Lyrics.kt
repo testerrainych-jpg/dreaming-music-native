@@ -529,7 +529,7 @@ private fun LyricsList(t: Track, L: List<LyLine>) {
 
 // ================= sheet "Sumber lirik" =================
 @Composable
-private fun KnItemCk(label: String, sub: String, checked: Boolean, icon: String? = null, onClick: () -> Unit) {
+fun KnItemCk(label: String, sub: String, checked: Boolean, icon: String? = null, onClick: () -> Unit) {
     val pal = LocalPal.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).plainClick(onClick).padding(horizontal = 10.dp, vertical = 8.dp),

@@ -392,7 +392,7 @@ object Sp {
 
 // ---------------- Deezer ----------------
 object Dz {
-    private suspend fun get(p: String, ms: Int = 8000): JSONObject {
+    suspend fun get(p: String, ms: Int = 8000): JSONObject {
         val j = try { Net.obj("https://api.deezer.com$p", ms) } catch (e: NetErr) { throw NetErr("Deezer tidak bisa dihubungi (${e.message})") }
         val er = j.o("error")
         if (er != null) throw NetErr(if (Regex("quota", RegexOption.IGNORE_CASE).containsMatchIn(er.s("message")) || er.n("code") == 4.0) "Deezer membatasi permintaan, coba lagi sebentar lagi" else "Deezer: " + er.s("message").ifEmpty { "galat" })
@@ -400,7 +400,7 @@ object Dz {
     }
     private fun img(x: JSONObject?): String = x?.let { it.str2("cover_medium", "cover_big", "cover", "picture_medium", "picture_big", "picture") } ?: ""
     fun song(x: JSONObject): OItem = OItem("song", key = "dz:" + x.s("id"), src = "dz", xid = x.s("id"), pv = x.s("preview"), t = x.s("title").trim().ifEmpty { "Tanpa judul" }, a = x.o("artist")?.s("name")?.ifEmpty { "Unknown" } ?: "Unknown", al = x.o("album")?.s("title") ?: "", dur = knDur(x.n("duration")), img = img(x.o("album")))
-    private fun ok(x: JSONObject) = x.s("id").isNotEmpty() && x.opt("readable") != false
+    fun ok(x: JSONObject) = x.s("id").isNotEmpty() && x.opt("readable") != false
 
     suspend fun search(qs: String, kind: String, idx: Int = 0): SearchRes {
         if (kind == "video") return SearchRes(emptyList(), null, "Deezer")

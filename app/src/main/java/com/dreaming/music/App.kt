@@ -77,6 +77,7 @@ fun App() {
             AppBackdrop()
             MainContent()
             LightboxHost()
+            SearchHost()
             NowPlayingHost()
             KnSheetHost()
             SheetHost()
@@ -173,7 +174,7 @@ fun NavBar() {
         Box(Modifier.at(567, 22).sz(24, 24).tap {
             Ov.toast("🔔 ${Lib.tracks.size} lagu · ${Dm.todos.count { !it.d }} tugas belum selesai")
         }) { Ic("bell", 24f, pal.tx) }
-        RoundBtn(Modifier.at(608, 18).sz(32, 32), "plus", 18f, pal.p, Color.White) { Ov.toast("Tambah musik segera hadir") }
+        RoundBtn(Modifier.at(608, 18).sz(32, 32), "plus", 18f, pal.p, Color.White) { Pick.audio { Lib.addAudio(it) } }
         Box(Modifier.at(664, 22).sz(24, 24).tap { openSettings() }) { Ic("menu", 24f, pal.tx) }
     }
 }

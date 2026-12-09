@@ -11,6 +11,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Dm.init(application)
+        OnSet.load(); Lb.init()
         Pick.multi = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { l: List<Uri> ->
             if (l.isNotEmpty()) Pick.cb?.invoke(l)
         }
@@ -59,6 +60,13 @@ class MainActivity : ComponentActivity() {
                 openNowPlaying()
                 when (nav) { "npq" -> queueSheet(); "npsleep" -> sleepSheet(); "npmenu" -> Lib.tr(Player.cur)?.let { trackMenuSheet(it) } }
             }
+            "search" -> { Dm.page = "home"; openSearch("") }
+            "searchq" -> { Dm.page = "home"; Sq.kind = "all"; openSearch("tulus") }
+            "searchs" -> { Dm.page = "home"; Sq.kind = "song"; openSearch("tulus") }
+            "lb" -> { Dm.page = "home"; openLeaderboard(true) }
+            "lbsheet" -> { Dm.page = "home"; openLeaderboard(true); countrySheet() }
+            "onset" -> { Dm.page = "home"; openSearch(""); onlineSettingsSheet() }
+            "share" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()); Player.pause(); Lib.tr(1L)?.let { shareSheet(it) } }
             "albums" -> { Dm.page = "playlist"; Lib.view = "alb" }
             "albumd" -> { Dm.page = "playlist"; Lib.view = "a:dreaming music" }
             "newpl" -> { Dm.page = "playlist"; newPlaylistSheet() }
