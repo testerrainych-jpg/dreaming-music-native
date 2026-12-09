@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Dm.init(application)
-        OnSet.load(); Lb.init()
+        OnSet.load(); Lb.init(); Inst.kick()
         Pick.multi = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { l: List<Uri> ->
             if (l.isNotEmpty()) Pick.cb?.invoke(l)
         }

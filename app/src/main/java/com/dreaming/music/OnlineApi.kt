@@ -7,6 +7,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
@@ -132,6 +133,18 @@ object Inst {
         return (bases("pip") + bases("inv")).any { health[it] == null || now - health[it]!! >= 25000 }
     }
 
+    private var discJob: kotlinx.coroutines.Job? = null
+    /** Mulai penemuan instance di latar (sekali per proses / bila sudah basi). */
+    fun kick() {
+        if (discJob?.isActive == true) return
+        discJob = AppScope.launch { try { discover() } catch (e: CancellationException) { throw e } catch (e: Throwable) { } }
+    }
+    /** Tunggu penemuan instance sebentar (hanya lambat saat pertama kali per hari). */
+    suspend fun ready(ms: Long = 3000) {
+        kick()
+        try { withTimeout(ms) { discJob?.join() } } catch (e: CancellationException) { throw e } catch (e: Throwable) { }
+    }
+
     suspend fun discover() {
         ensure()
         if (System.currentTimeMillis() - discTs < 86_400_000) return
@@ -157,7 +170,7 @@ object Inst {
             if (pip.isNotEmpty()) discPip = pip
             if (inv.isNotEmpty()) discInv = inv
             Dm.putStr("kn_disc", JSONObject().put("ts", discTs).put("pip", JSONArray(discPip)).put("inv", JSONArray(discInv)).toString())
-        } else discTs = System.currentTimeMillis() - 72_00_000
+        } else discTs = System.currentTimeMillis() - 86_400_000 + 600_000
     }
 
     /** Coba beberapa instance sekaligus (per tahap); pemenang pertama dipakai. */
@@ -214,6 +227,7 @@ object Yt {
     }
 
     suspend fun search(qs: String, kind: String): SearchRes = supervisorScope {
+        Inst.ready()
         val dl = System.currentTimeMillis() + 12000
         suspend fun piped(): SearchRes {
             val x = Inst.race("pip", null, 3, dl) { b ->
@@ -676,6 +690,7 @@ object OnlineApi {
     }
 
     private suspend fun resolveYt(t: Track, ex: String?): Res {
+        Inst.ready()
         val vid = match(t)
         var r: Res? = null
         var e1: Throwable? = null
