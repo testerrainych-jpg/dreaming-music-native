@@ -137,7 +137,7 @@ object Sq {
         for (k in kindsFor(kind)) fetchKind(k)
     }
 
-    fun setKind(k: String) {
+    fun pickKind(k: String) {
         kind = k
         if (mode == "res" || det.isNotEmpty()) { det.clear(); mode = "res"; for (x in kindsFor(k)) fetchKind(x) }
     }
@@ -459,7 +459,7 @@ private fun LazyListScope.resBody() {
                 }
             }
             items(songs.take(6), key = { "a" + it.key }) { x -> SongRow(x, { playItems(songs, songs.indexOf(x), from) }, showB) }
-            if (songs.size > 6 || s?.next != null) item("sa") { MoreBtn("Lihat semua lagu", false) { Sq.setKind("song") } }
+            if (songs.size > 6 || s?.next != null) item("sa") { MoreBtn("Lihat semua lagu", false) { Sq.pickKind("song") } }
         } else if (s != null && s.busy) item("sl") { Loading() }
         val albums = a?.items ?: emptyList()
         if (albums.isNotEmpty()) item("alb") {
@@ -589,7 +589,7 @@ fun countrySheet() {
         val q = f.trim().lowercase()
         val l = Lb.LBC.filter { q.isEmpty() || it.second.lowercase().contains(q) || it.first == q }
         if (l.isEmpty()) KnNote("Negara tidak ditemukan.")
-        for ((code, nm) in l) KnItemCk(Lb.flag(code) + "  " + nm, "", Lb.cc == code) { Lb.setCc(code); KnSh.close() }
+        for ((code, nm) in l) KnItemCk(Lb.flag(code) + "  " + nm, "", Lb.cc == code) { Lb.pickCc(code); KnSh.close() }
     }
 }
 
@@ -724,7 +724,7 @@ fun SearchHost() {
                     for ((id, lab) in SQ_KINDS) {
                         val on = Sq.kind == id
                         Box(
-                            Modifier.height(36.dp).tap { Sq.setKind(id) }.clip(RoundedCornerShape(18.dp)).background(if (on) pal.p else pal.ch).padding(horizontal = 14.dp),
+                            Modifier.height(36.dp).tap { Sq.pickKind(id) }.clip(RoundedCornerShape(18.dp)).background(if (on) pal.p else pal.ch).padding(horizontal = 14.dp),
                             contentAlignment = Alignment.Center
                         ) { T(lab, 13.5f, color = if (on) Color.White else pal.tx, weight = 600, softWrap = false) }
                     }

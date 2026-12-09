@@ -139,7 +139,7 @@ object Lb {
         }
     }
 
-    fun setCc(c: String) {
+    fun pickCc(c: String) {
         if (LBC.none { it.first == c }) return
         cc = c; save(); show = 50; load(c)
     }
