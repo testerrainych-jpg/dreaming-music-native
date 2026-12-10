@@ -107,6 +107,7 @@ object Covers {
                 d.startsWith("u:") -> Imgs.decodeFile(file(d.substring(2)), b)
                 d.startsWith("d:") -> devArt(d.substring(2).toLong(), b)
                 d.startsWith("n:") -> netImg(d.substring(2), b)
+                d.startsWith("f:") -> Imgs.decodeFile(File(d.substring(2)), b)
                 else -> null
             }
         } catch (e: Throwable) { null }

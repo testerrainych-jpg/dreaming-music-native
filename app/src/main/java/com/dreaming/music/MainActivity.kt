@@ -130,6 +130,30 @@ class MainActivity : ComponentActivity() {
                     Log.i("DMTEST", "diag selesai")
                 }
             }
+            "ai", "aimsg", "aiset", "aichars", "aihist", "aisearch", "aiedit", "aikey" -> {
+                Dm.page = "home"
+                Ai.openChat()
+                if (nav != "ai") {
+                    Ai.key = if (nav == "aikey") "" else "AIzaTESTKEY123456"
+                    val gm = AiMsg("m", Ai.gr()).also { it.g = true }
+                    val ms = arrayListOf(
+                        gm,
+                        AiMsg("u", "Halo Mochi, apa kabar hari ini?"),
+                        AiMsg("m", "Halo juga! Aku **baik-baik** saja, *terima kasih* sudah bertanya \u2661\nKamu sendiri gimana? Cerita dong, aku siap mendengarkan.").also { it.vs = mutableListOf("Hai! Kabarku baik.", "Halo juga! Aku **baik-baik** saja, *terima kasih* sudah bertanya \u2661\nKamu sendiri gimana? Cerita dong, aku siap mendengarkan."); it.vi = 1 }
+                    )
+                    Ai.msgs = ms
+                    Ai.arch = arrayListOf(AiArch(System.currentTimeMillis() - 86_400_000L, "Mochi", arrayListOf(gm, AiMsg("u", "Chat lama kemarin"), AiMsg("m", "Iya, aku ingat kok!"))))
+                    Ai.chars = arrayListOf(AiChar("zz1", "Sakura", AIP[2].p, AIP[2].g, "", false, ArrayList(), arrayListOf(AiMsg("m", "Hmph, baka! Jangan salah paham ya."))))
+                    Ai.bump(); Ai.toBottom()
+                }
+                when (nav) {
+                    "aiset" -> aiSetSheet(false)
+                    "aichars" -> aiCharsSheet()
+                    "aihist" -> aiHistSheet()
+                    "aisearch" -> { Ai.tab = "search"; Ai.q = "baik" }
+                    "aiedit" -> aiEditSheet(1)
+                }
+            }
             "albums" -> { Dm.page = "playlist"; Lib.view = "alb" }
             "albumd" -> { Dm.page = "playlist"; Lib.view = "a:dreaming music" }
             "newpl" -> { Dm.page = "playlist"; newPlaylistSheet() }

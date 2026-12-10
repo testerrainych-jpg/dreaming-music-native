@@ -50,14 +50,13 @@ fun <T : Any> bgWork(work: () -> T?, done: (T?) -> Unit) {
 
 fun onSessionStart() {
     Player.reset()
+    Ai.reset()
     Lib.load(Dm.sess); Lyr.load(Dm.sess)
     Covers.scan()
     Lib.devPerm = Dev.has()
     Thread { try { Lib.ensureBuiltinFiles() } catch (e: Throwable) { } }.start()
     Dev.auto()
 }
-
-fun openAiChat() { Ov.toast("Chat AI segera hadir") }
 
 fun openMessage() {
     Ov.show {
