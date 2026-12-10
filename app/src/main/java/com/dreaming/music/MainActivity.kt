@@ -53,9 +53,10 @@ class MainActivity : ComponentActivity() {
         Dm.splash = false
         Ov.close(); Ov.lb = -1
         Dm.testScroll = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        Dm.testSheetScroll = if (nav.endsWith("end")) 100000 else 0
         when (nav) {
             "home", "profile", "gallery", "playlist", "more" -> Dm.page = nav
-            "settings" -> { Dm.page = "home"; openSettings() }
+            "settings", "settingsend" -> { Dm.page = "home"; openSettings() }
             "imgs" -> { Dm.page = "home"; openImageManager() }
             "lightbox" -> { Dm.page = "home"; Ov.lb = 0 }
             "play" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()) }

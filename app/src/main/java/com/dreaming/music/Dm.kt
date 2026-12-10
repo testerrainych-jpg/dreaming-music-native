@@ -29,6 +29,7 @@ object Dm {
     var page by mutableStateOf("home")
     var splash by mutableStateOf(true)
     var testScroll by mutableIntStateOf(0)
+    var testSheetScroll = 0
     var rootW = 0f
     var rootH = 0f
 

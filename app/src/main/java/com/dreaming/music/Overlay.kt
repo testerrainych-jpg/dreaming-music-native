@@ -28,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -133,6 +134,8 @@ fun SheetHost() {
     BackHandler { Ov.close() }
     val st = remember { MutableTransitionState(false).apply { targetState = true } }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
+    val sstate = rememberScrollState()
+    LaunchedEffect(sh) { if (Dm.testSheetScroll > 0) { kotlinx.coroutines.delay(700); sstate.scrollTo(Dm.testSheetScroll) } }
     Box(
         Modifier.fillMaxSize().background(Color(0x44000000)).plainClick { Ov.close() },
         contentAlignment = Alignment.BottomCenter
@@ -149,7 +152,7 @@ fun SheetHost() {
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(pal.wh)
                     .plainClick { }
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(sstate)
                     .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 24.dp)
             ) { sh() }
         }
