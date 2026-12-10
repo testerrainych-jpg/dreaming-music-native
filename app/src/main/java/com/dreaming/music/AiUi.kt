@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -166,7 +167,7 @@ fun AiHost() {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(34.dp, Alignment.CenterHorizontally)) {
                 for ((id, lab) in listOf("home" to "Home", "search" to "Search", "msg" to "Message")) {
                     val on = (id == "search" && search) || (id == "msg" && !search)
-                    Column(Modifier.tap(scale = .92f) {
+                    Column(Modifier.width(IntrinsicSize.Max).tap(scale = .92f) {
                         when (id) {
                             "home" -> { kb?.hide(); Ai.close(); Dm.page = "home" }
                             "search" -> { Ai.tab = "search"; Ai.toBottom() }
@@ -230,12 +231,12 @@ private fun AiInput() {
         Modifier.fillMaxWidth().drawBehind { drawLine(pal.bd, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }.padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom
     ) {
-        Box(Modifier.size(44.dp).tap { Ai.attach() }.clip(CircleShape).background(pal.ch), contentAlignment = Alignment.Center) { KIc("image", 21f, pal.pd) }
-        Field(txt, { if (it.length <= 2000) txt = it }, Modifier.weight(1f), placeholder = "Type a message…", h = 44f, fs = 16f, rd = 22f, padX = 16f, multiline = true, minLines = 1, maxLines = 5)
+        Box(Modifier.size(40.dp).tap { Ai.attach() }.clip(CircleShape).background(pal.ch), contentAlignment = Alignment.Center) { KIc("image", 21f, pal.pd) }
+        Field(txt, { if (it.length <= 2000) txt = it }, Modifier.weight(1f), placeholder = "Type a message…", h = 44f, fs = 15f, rd = 22f, padX = 14f, multiline = true, minLines = 1, maxLines = 5)
         Box(
             Modifier.height(44.dp).alpha(if (Ai.busy) .55f else 1f).tap { if (Ai.send(txt)) { txt = "" } }
                 .shadow(8.dp, RoundedCornerShape(22.dp), clip = false, ambientColor = hsl(pal.h, 70f, 60f, .35f), spotColor = hsl(pal.h, 70f, 60f, .35f))
-                .clip(RoundedCornerShape(22.dp)).background(pal.au).padding(horizontal = 24.dp),
+                .clip(RoundedCornerShape(22.dp)).background(pal.au).padding(horizontal = 18.dp),
             contentAlignment = Alignment.Center
         ) { T("Send", 15f, color = Color.White, weight = 700) }
     }
@@ -443,7 +444,7 @@ fun aiCharsSheet() {
         T("Ketuk karakter untuk pindah chat. Karakter sebelumnya dan chatnya tetap tersimpan.", 12f, alpha = .65f, modifier = Modifier.padding(bottom = 6.dp))
         for ((c, isCur) in l) {
             val last = c.msgs.lastOrNull { it.r != "s" }
-            val sn = if (last == null) "Belum ada chat" else last.t.ifEmpty { "📷 Foto" }
+            val sn = if (last == null) "Belum ada chat" else last.t.replace("*", "").ifEmpty { "📷 Foto" }
             Row(
                 Modifier.fillMaxWidth().drawBehind { drawLine(pal.bd, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }.padding(vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
@@ -493,7 +494,7 @@ fun aiHistSheet() {
                     }
                 }) {
                     T(c.n + " · " + Ai.fd(c.t), 14f, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    T("${c.msgs.count { it.r == "u" }} pesanmu · ${last?.t ?: ""}", 12f, alpha = .65f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    T("${c.msgs.count { it.r == "u" }} pesanmu · ${(last?.t ?: "").replace("*", "")}", 12f, alpha = .65f, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Box(Modifier.height(34.dp).tap(scale = .94f) {
                     Ov.ask("Hapus chat tersimpan ini?") {
