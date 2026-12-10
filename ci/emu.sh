@@ -38,9 +38,10 @@ for s in $SCEN; do
   case "$s" in
     islopen) nav="isl" ;;
     islnotchopen|islax|islaxopen) nav="islnotch" ;;
+    isllyropen|isllyrfull) nav="isllyr" ;;
   esac
   case "$s" in
-    islax|islaxopen)
+    islax|islaxopen|isllyr|isllyropen|isllyrfull)
       adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y
       adb shell settings put secure accessibility_enabled 1 ;;
   esac
@@ -50,7 +51,9 @@ for s in $SCEN; do
     adb shell cmd statusbar expand-notifications; sleep 3
   fi
   case "$s" in
-    islopen|islnotchopen|islaxopen) adb shell input tap 360 50; sleep 3 ;;
+    islopen) adb shell input tap 360 140; sleep 3 ;;
+    islnotchopen|islaxopen|isllyropen) adb shell input tap 360 50; sleep 3 ;;
+    isllyrfull) adb shell input tap 360 50; sleep 2; adb shell input tap 626 375; sleep 3 ;;
   esac
   adb exec-out screencap -p > "shots/$s.png"
   [ "$s" = "notif" ] && adb shell cmd statusbar collapse

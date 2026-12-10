@@ -144,7 +144,7 @@ fun IslandRoot() {
     val dark = IslCfg.style == 1 || black || (IslCfg.style == 0 && Dm.dark)
     val c = remember(h, dark, black) { IC(h, dark, black) }
     val pal = remember(h, dark) { Pal(h, dark) }
-    CompositionLocalProvider(LocalPal provides pal) { IslandBody(c) }
+    CompositionLocalProvider(LocalPal provides pal) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { IslandBody(c) } }
 }
 
 private suspend fun runAppear(ap: Animatable<Float, *>, rv: Animatable<Float, *>, notch: Boolean) {
@@ -238,6 +238,15 @@ private fun IslandBody(c: IC) {
 
     val padX = if (notch) 9f else 14f
     val padB = if (notch) 10f else 18f
+
+    // ukuran jendela overlay mengikuti ukuran tujuan (membesar segera, mengecil setelah animasi selesai)
+    val needW = if (hid) 96f else tw + (if (notch) 36f else 28f)
+    val needH = if (hid) 22f else th + padB
+    LaunchedEffect(needW, needH) {
+        val cw = Island.winW; val chh = Island.winH
+        Island.setWin(max(cw, needW), max(chh, needH))
+        if (needW < cw || needH < chh) { delay(700); Island.setWin(needW, needH) }
+    }
 
     if (hid) {
         // garis pegangan: ketuk untuk memunculkan lagi

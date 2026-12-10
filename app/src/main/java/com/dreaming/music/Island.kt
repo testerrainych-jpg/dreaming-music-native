@@ -200,9 +200,31 @@ object Island {
         else if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
 
+    private fun statusBarPx(): Int {
+        val r = Dm.app.resources
+        val id = r.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) r.getDimensionPixelSize(id) else (24 * r.displayMetrics.density).toInt()
+    }
+
+    /** Mode izin biasa: jendela berada DI BAWAH bar status (bar status menangkap sentuhan), jadi island digeser turun. */
     private fun topPx(): Int {
         val d = Dm.app.resources.displayMetrics.density
-        return if (IslCfg.shape == 1) 0 else ((6 + IslCfg.y) * d).toInt()
+        if (IslCfg.shape == 1) return 0
+        return ((6 + IslCfg.y) * d).toInt() + (if (curMode() == 1) statusBarPx() else 0)
+    }
+
+    /** Ukuran jendela (dp). Ditentukan UI: jendela dibuat sepas mungkin supaya area transparan tidak menahan sentuhan. */
+    var winW = 0f
+    var winH = 0f
+    fun setWin(w: Float, h: Float) {
+        winW = w; winH = h
+        val v = view ?: return
+        try {
+            val d = Dm.app.resources.displayMetrics.density
+            val lp = v.layoutParams as WindowManager.LayoutParams
+            lp.width = (w * d).toInt(); lp.height = (h * d).toInt()
+            wm?.updateViewLayout(v, lp)
+        } catch (e: Throwable) { }
     }
 
     private fun ensureWindow() {
@@ -218,8 +240,10 @@ object Island {
         v.setViewTreeSavedStateRegistryOwner(o)
         v.setViewTreeViewModelStoreOwner(o)
         v.setContent { IslandRoot() }
+        winW = 0f; winH = 0f
+        val dn = ctx.resources.displayMetrics.density
         val lp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, typeFor(mode),
+            (240 * dn).toInt(), (90 * dn).toInt(), typeFor(mode),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
@@ -242,7 +266,7 @@ object Island {
         val v = view
         if (v != null) try { wm?.removeViewImmediate(v) } catch (e: Throwable) { }
         owner?.destroy()
-        view = null; owner = null; attachedMode = 0
+        view = null; owner = null; attachedMode = 0; winW = 0f; winH = 0f
     }
 
     private fun remount() {

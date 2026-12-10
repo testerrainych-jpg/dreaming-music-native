@@ -133,12 +133,13 @@ class MainActivity : ComponentActivity() {
                     Log.i("DMTEST", "diag selesai")
                 }
             }
-            "isl", "islnotch", "islgreet" -> {
+            "isl", "islnotch", "islgreet", "isllyr" -> {
                 Dm.page = "home"
-                IslCfg.on = true; IslCfg.shape = if (nav == "islnotch") 1 else 0; IslCfg.style = if (nav == "islnotch") 3 else 0
+                IslCfg.on = true; IslCfg.shape = if (nav == "islnotch" || nav == "isllyr") 1 else 0; IslCfg.style = if (nav == "islnotch" || nav == "isllyr") 3 else 0
                 IslCfg.sb = true; IslCfg.hid = false; IslCfg.gr = nav == "islgreet"; IslCfg.y = 0
                 Island.refreshPerm()
                 Player.play(1L, Lib.all())
+                if (nav == "isllyr") Lib.tr(1L)?.let { t -> Lyr.set(t, Lyr.parse("[00:01.00]Baris pertama lagu uji\n[00:08.00]Baris kedua yang agak panjang untuk menguji gulir karaoke\n[00:15.00]Baris ketiga\n[00:22.00]Baris keempat\n[00:29.00]Baris kelima\n[00:36.00]Baris keenam")) }
                 if (nav == "islgreet") Island.greeting = true
                 else lifecycleScope.launch { delay(1800); moveTaskToBack(true) }
             }
