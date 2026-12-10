@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import android.util.Log
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -15,6 +16,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Dm.init(application)
+        Island.init(application)
         OnSet.load(); Lb.init(); Inst.kick()
         Pick.multi = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { l: List<Uri> ->
             if (l.isNotEmpty()) Pick.cb?.invoke(l)
@@ -32,6 +34,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Dev.onResume()
+        Island.onAppResume()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -129,6 +132,15 @@ class MainActivity : ComponentActivity() {
                     }
                     Log.i("DMTEST", "diag selesai")
                 }
+            }
+            "isl", "islnotch", "islgreet" -> {
+                Dm.page = "home"
+                IslCfg.on = true; IslCfg.shape = if (nav == "islnotch") 1 else 0; IslCfg.style = if (nav == "islnotch") 3 else 0
+                IslCfg.sb = true; IslCfg.hid = false; IslCfg.gr = nav == "islgreet"; IslCfg.y = 0
+                Island.refreshPerm()
+                Player.play(1L, Lib.all())
+                if (nav == "islgreet") Island.greeting = true
+                else lifecycleScope.launch { delay(1800); moveTaskToBack(true) }
             }
             "ai", "aimsg", "aiset", "aichars", "aihist", "aisearch", "aiedit", "aikey" -> {
                 Dm.page = "home"

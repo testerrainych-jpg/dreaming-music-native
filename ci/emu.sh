@@ -32,11 +32,26 @@ SCEN="${SCENARIOS:-home}"
 for s in $SCEN; do
   adb shell am force-stop com.dreaming.music
   nav="$s"; [ "$s" = "notif" ] && nav="play"
+  case "$s" in
+    isl*) adb shell appops set com.dreaming.music SYSTEM_ALERT_WINDOW allow ;;
+  esac
+  case "$s" in
+    islopen) nav="isl" ;;
+    islnotchopen|islax|islaxopen) nav="islnotch" ;;
+  esac
+  case "$s" in
+    islax|islaxopen)
+      adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y
+      adb shell settings put secure accessibility_enabled 1 ;;
+  esac
   adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$nav" > /dev/null
   sleep "${WAIT:-6}"
   if [ "$s" = "notif" ]; then
     adb shell cmd statusbar expand-notifications; sleep 3
   fi
+  case "$s" in
+    islopen|islnotchopen|islaxopen) adb shell input tap 360 50; sleep 3 ;;
+  esac
   adb exec-out screencap -p > "shots/$s.png"
   [ "$s" = "notif" ] && adb shell cmd statusbar collapse
 done

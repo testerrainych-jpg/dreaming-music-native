@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -194,7 +195,65 @@ fun ColumnScope.SettingsSheet() {
     }
     SheetLabel("Gambar panel, kartu tanggal & media")
     Btn("Kelola gambar", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { openImageManager() }
+    IslandSection()
     SheetRow { Btn("Selesai", k = BtnK.Sheet) { Ov.close() } }
+}
+
+// ---------- Dynamic Island / Notch ----------
+@Composable
+private fun IslandHint(t: String) {
+    T(t, 12f, alpha = .65f, lh = 17f, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+}
+
+@Composable
+private fun ColumnScope.IslandSection() {
+    val pal = LocalPal.current
+    Island.permVer
+    val canDraw = Island.canDraw
+    val ax = Island.a11y
+    SectionHead("Dynamic Island / Notch (saat di luar app)")
+    CheckRow(IslCfg.on, "Tampilkan di atas layar ketika aplikasi lain dibuka") {
+        IslCfg.on = !IslCfg.on; IslCfg.save()
+        if (IslCfg.on && Island.curMode() == 0) { Ov.toast("Beri izin dulu ya \u2661"); Island.requestPermission() }
+    }
+    if (!canDraw) {
+        IslandHint("Perlu izin Tampil di atas aplikasi lain, atau cukup nyalakan layanan Aksesibilitas di bawah.")
+        Btn("Beri izin", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { Island.requestPermission() }
+    }
+    SheetLabel("Di atas bar status")
+    if (ax) {
+        IslandHint("\u2713 Aktif: notch/island tampil di atas jam, sinyal & baterai (layanan Aksesibilitas \u201cDreaming Music Notch\u201d). Layanan ini tidak membaca layar.")
+        Btn("Kelola layanan", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { Island.openA11y() }
+    } else {
+        IslandHint("Di banyak HP, bar status (jam, sinyal, baterai) tergambar di atas notch. Nyalakan layanan Aksesibilitas \u201cDreaming Music Notch\u201d supaya notch menutupinya. Layanan ini hanya untuk menampilkan notch, tidak membaca layar.")
+        Btn("Nyalakan di Aksesibilitas", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { Island.openA11y() }
+        IslandHint("Layanan abu-abu atau \u201csetelan dibatasi\u201d? Buka Info aplikasi \u203a \u22ee \u203a Izinkan setelan terbatas, lalu coba lagi.")
+        Btn("Buka Info aplikasi", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { Island.openAppInfo() }
+    }
+    SheetLabel("Mode")
+    Segmented(listOf("Dynamic Island", "Notch"), IslCfg.shape, {
+        IslCfg.shape = it
+        // notch meniru gambar referensi (hitam): bila gaya masih "Ikuti app", otomatis pilih "Hitam"
+        if (it == 1 && IslCfg.style == 0) IslCfg.style = 3
+        IslCfg.save()
+    })
+    SheetLabel("Gaya warna")
+    Segmented(listOf("Ikuti app", "Gelap", "Terang", "Hitam"), IslCfg.style, { IslCfg.style = it; IslCfg.save() })
+    Spacer(Modifier.height(4.dp))
+    CheckRow(IslCfg.sb, "Selalu standby di atas: tetap tampil walau lagu dijeda atau belum ada lagu (ada notifikasi kecil saat aktif)") { IslCfg.sb = !IslCfg.sb; IslCfg.save() }
+    CheckRow(IslCfg.hid, "Sembunyikan sementara") { IslCfg.hid = !IslCfg.hid; IslCfg.save() }
+    Box(Modifier.graphicsLayer { alpha = if (IslCfg.hid) 1f else .6f }) {
+        CheckRow(IslCfg.hh, "Sisakan garis kecil di atas untuk memunculkannya lagi") { IslCfg.hh = !IslCfg.hh; IslCfg.save() }
+    }
+    CheckRow(IslCfg.gr, "Sapaan saat app dibuka: notch/island menampilkan \"Selamat pagi / siang / sore / malam!\"") {
+        IslCfg.gr = !IslCfg.gr; IslCfg.save()
+        if (IslCfg.gr && Island.curMode() == 0) { Ov.toast("Beri izin dulu ya \u2661"); Island.requestPermission() }
+    }
+    Btn("Coba sapaan", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Island.greetTest() }
+    if (IslCfg.shape == 0) {
+        SheetLabel("Posisi dari atas: ${IslCfg.y} dp")
+        SliderRow(IslCfg.y.toFloat(), -20f, 160f, " dp", { IslCfg.y = it.toInt() }, { IslCfg.save() })
+    }
 }
 
 // ---------- Kelola gambar ----------

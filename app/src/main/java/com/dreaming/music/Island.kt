@@ -1,0 +1,363 @@
+package com.dreaming.music
+
+import android.accessibilityservice.AccessibilityService
+import android.app.Application
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.PixelFormat
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.SystemClock
+import android.provider.Settings
+import android.util.Log
+import android.view.Gravity
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.ComposeView
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+
+/** Pengaturan Dynamic Island / Notch (disimpan di SharedPreferences "isl_cfg"). */
+object IslCfg {
+    var on by mutableStateOf(false)
+    var style by mutableIntStateOf(0)       // 0 ikuti app, 1 gelap, 2 terang, 3 hitam
+    var shape by mutableIntStateOf(0)       // 0 island, 1 notch
+    var sb by mutableStateOf(true)          // standby walau tidak ada lagu / dijeda
+    var hid by mutableStateOf(false)        // disembunyikan sementara
+    var hh by mutableStateOf(true)          // sisakan garis pegangan
+    var gr by mutableStateOf(true)          // sapaan saat app dibuka
+    var y by mutableIntStateOf(0)           // posisi dari atas (dp), hanya mode island
+
+    private fun sp() = Dm.app.getSharedPreferences("isl_cfg", Context.MODE_PRIVATE)
+
+    fun load() {
+        val s = sp()
+        on = s.getBoolean("on", false)
+        style = s.getInt("style", 0).coerceIn(0, 3)
+        shape = s.getInt("shape", 0).coerceIn(0, 1)
+        sb = s.getBoolean("sb", true)
+        hid = s.getBoolean("hid", false)
+        hh = s.getBoolean("hh", true)
+        gr = s.getBoolean("gr", true)
+        y = s.getInt("y", 0).coerceIn(-20, 160)
+    }
+
+    fun save() {
+        sp().edit().putBoolean("on", on).putInt("style", style).putInt("shape", shape).putBoolean("sb", sb)
+            .putBoolean("hid", hid).putBoolean("hh", hh).putBoolean("gr", gr).putInt("y", y).apply()
+    }
+}
+
+private class IslOwner : LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
+    private val lr = LifecycleRegistry(this)
+    private val ssc = SavedStateRegistryController.create(this)
+    private val vms = ViewModelStore()
+
+    init {
+        ssc.performAttach()
+        ssc.performRestore(null as Bundle?)
+        lr.currentState = Lifecycle.State.RESUMED
+    }
+
+    override val lifecycle: Lifecycle get() = lr
+    override val savedStateRegistry: SavedStateRegistry get() = ssc.savedStateRegistry
+    override val viewModelStore: ViewModelStore get() = vms
+    fun destroy() { try { lr.currentState = Lifecycle.State.DESTROYED } catch (e: Throwable) { }; vms.clear() }
+}
+
+object Island {
+    var appVisible by mutableStateOf(false)
+    var canDraw by mutableStateOf(false)
+    var a11y by mutableStateOf(false)
+    var greeting by mutableStateOf(false)
+    var pendingLyrics = false
+    var wantPerm = false
+    var wantAx = false
+    /** naik setiap ada perubahan izin (agar sheet pengaturan ikut menyegarkan tampilan) */
+    var permVer by mutableIntStateOf(0)
+
+    private var started = 0
+    private var lastHidden = 0L
+    private var inited = false
+    private var view: ComposeView? = null
+    private var owner: IslOwner? = null
+    private var wm: WindowManager? = null
+    private var attachedMode = 0
+    private val h = Handler(Looper.getMainLooper())
+    private var removeR: Runnable? = null
+
+    fun curMode(): Int = if (a11y) 2 else if (canDraw) 1 else 0
+
+    /** Apakah island harus terlihat sekarang. Dibaca juga oleh UI (state snapshot). */
+    fun want(): Boolean {
+        if (!IslCfg.on) return false
+        if (curMode() == 0) return false
+        if (greeting) return true
+        if (appVisible) return false
+        if (IslCfg.hid && !IslCfg.hh) return false
+        return if (IslCfg.sb) true else (Player.cur >= 0 && Player.playing)
+    }
+
+    private fun keepWanted(): Boolean = IslCfg.on && IslCfg.sb && canDraw && !a11y
+
+    fun init(app: Application) {
+        if (inited) return
+        inited = true
+        Dm.init(app)
+        IslCfg.load()
+        refreshPerm()
+        app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: android.app.Activity) { started++; if (started == 1) onFg() }
+            override fun onActivityStopped(activity: android.app.Activity) {
+                started--
+                if (started <= 0) { started = 0; onBg() }
+            }
+            override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: Bundle?) {}
+            override fun onActivityResumed(activity: android.app.Activity) {}
+            override fun onActivityPaused(activity: android.app.Activity) {}
+            override fun onActivitySaveInstanceState(activity: android.app.Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: android.app.Activity) {}
+        })
+        AppScope.launch { snapshotFlow { want() }.distinctUntilChanged().collect { apply(it) } }
+        AppScope.launch { snapshotFlow { keepWanted() }.distinctUntilChanged().collect { syncService(it) } }
+        AppScope.launch { snapshotFlow { curMode() }.distinctUntilChanged().collect { remount() } }
+        AppScope.launch { snapshotFlow { Triple(IslCfg.y, IslCfg.shape, 0) }.distinctUntilChanged().collect { relayout() } }
+    }
+
+    private fun onFg() {
+        val away = SystemClock.elapsedRealtime() - lastHidden
+        if (IslCfg.on && IslCfg.gr && !IslCfg.hid && curMode() != 0 && (lastHidden == 0L || away > 30_000L)) greeting = true
+        appVisible = true
+    }
+
+    private fun onBg() {
+        lastHidden = SystemClock.elapsedRealtime()
+        // jeda singkat: perubahan konfigurasi (rotasi) menghentikan & memulai activity lagi
+        h.postDelayed({ if (started == 0) appVisible = false }, 350)
+    }
+
+    fun refreshPerm() {
+        canDraw = try { Settings.canDrawOverlays(Dm.app) } catch (e: Throwable) { false }
+        a11y = IslandA11y.inst != null
+        permVer++
+    }
+
+    /** Dipanggil MainActivity.onResume: segarkan izin, tampilkan toast bila baru saja diberi izin, jalankan aksi tertunda. */
+    fun onAppResume() {
+        val c0 = canDraw; val a0 = a11y
+        refreshPerm()
+        if (wantAx && a11y && !a0) { wantAx = false; wantPerm = false; Ov.toast("Notch kini tampil di atas bar status ✓ Buka aplikasi lain untuk melihatnya") }
+        else if (wantPerm && canDraw && !c0) { wantPerm = false; Ov.toast("Dynamic Island siap ✓ Buka aplikasi lain untuk melihatnya") }
+        if (pendingLyrics) {
+            pendingLyrics = false
+            val t = Lib.tr(Player.cur)
+            if (t != null) { openNowPlaying(); lyricsEditor(t, if (Lyr.kind(t) == "plain") "time" else "txt") }
+        }
+    }
+
+    // ---------- jendela overlay ----------
+    private fun apply(w: Boolean) {
+        removeR?.let { h.removeCallbacks(it) }
+        removeR = null
+        if (w) ensureWindow()
+        else if (view != null) {
+            val r = Runnable { detach() }
+            removeR = r
+            h.postDelayed(r, 1100)
+        }
+    }
+
+    private fun typeFor(mode: Int): Int =
+        if (mode == 2) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+        else if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+
+    private fun topPx(): Int {
+        val d = Dm.app.resources.displayMetrics.density
+        return if (IslCfg.shape == 1) 0 else ((6 + IslCfg.y) * d).toInt()
+    }
+
+    private fun ensureWindow() {
+        val mode = curMode()
+        if (mode == 0) return
+        if (view != null && attachedMode == mode) return
+        detach()
+        val ctx: Context = if (mode == 2) (IslandA11y.inst ?: return) else Dm.app
+        val man = ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val o = IslOwner()
+        val v = ComposeView(ctx)
+        v.setViewTreeLifecycleOwner(o)
+        v.setViewTreeSavedStateRegistryOwner(o)
+        v.setViewTreeViewModelStoreOwner(o)
+        v.setContent { IslandRoot() }
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, typeFor(mode),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            PixelFormat.TRANSLUCENT
+        )
+        lp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        lp.y = topPx()
+        lp.title = "DreamingIsland"
+        if (Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        try {
+            man.addView(v, lp)
+            view = v; owner = o; wm = man; attachedMode = mode
+        } catch (e: Throwable) {
+            Log.w("DMISL", "addView gagal: " + e)
+            o.destroy()
+        }
+    }
+
+    private fun detach() {
+        val v = view
+        if (v != null) try { wm?.removeViewImmediate(v) } catch (e: Throwable) { }
+        owner?.destroy()
+        view = null; owner = null; attachedMode = 0
+    }
+
+    private fun remount() {
+        if (view != null && attachedMode != curMode()) {
+            detach()
+            if (want()) ensureWindow()
+        }
+    }
+
+    private fun relayout() {
+        val v = view ?: return
+        try {
+            val lp = v.layoutParams as WindowManager.LayoutParams
+            lp.y = topPx()
+            wm?.updateViewLayout(v, lp)
+        } catch (e: Throwable) { }
+    }
+
+    private fun syncService(on: Boolean) {
+        val ctx = Dm.app
+        try {
+            val i = Intent(ctx, IslandKeepService::class.java)
+            if (on) ContextCompat.startForegroundService(ctx, i) else ctx.stopService(i)
+        } catch (e: Throwable) { Log.w("DMISL", "service: " + e) }
+    }
+
+    // ---------- aksi dari island ----------
+    fun openApp() {
+        val ctx = Dm.app
+        try {
+            ctx.startActivity(
+                Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        } catch (e: Throwable) { Log.w("DMISL", "openApp: " + e) }
+    }
+
+    fun openLyrics() { pendingLyrics = true; openApp() }
+
+    fun endGreet() { greeting = false }
+
+    fun hide(v: Boolean) { IslCfg.hid = v; IslCfg.save() }
+
+    fun requestPermission() {
+        wantPerm = true
+        val ctx = Dm.app
+        try {
+            ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Throwable) {
+            try { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Throwable) { }
+        }
+    }
+
+    fun openA11y() {
+        wantAx = true
+        try { Dm.app.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Throwable) { }
+    }
+
+    fun openAppInfo() {
+        wantAx = true
+        val ctx = Dm.app
+        try { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Throwable) { }
+    }
+
+    /** Tombol "Coba sapaan". */
+    fun greetTest() {
+        if (curMode() == 0) { Ov.toast("Beri izin dulu ya ♡"); requestPermission(); return }
+        if (!IslCfg.on) { Ov.toast("Nyalakan Dynamic Island dulu ya"); return }
+        if (IslCfg.hid) { Ov.toast("Matikan \"Sembunyikan sementara\" dulu ya"); return }
+        greeting = true
+    }
+}
+
+/** Layanan Aksesibilitas: hanya dipakai untuk menggambar notch/island DI ATAS bar status. Tidak membaca layar. */
+class IslandA11y : AccessibilityService() {
+    companion object { @Volatile var inst: IslandA11y? = null }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        inst = this
+        try { Island.init(application) } catch (e: Throwable) { Log.w("DMISL", "init: " + e) }
+        Island.refreshPerm()
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    override fun onInterrupt() {}
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        inst = null
+        try { Island.refreshPerm() } catch (e: Throwable) { }
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        inst = null
+        super.onDestroy()
+    }
+}
+
+/** Menjaga proses tetap hidup agar island standby tetap tampil (mode izin "tampil di atas aplikasi lain"). */
+class IslandKeepService : Service() {
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("island", "Dynamic Island", NotificationManager.IMPORTANCE_MIN))
+        val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n: Notification = NotificationCompat.Builder(this, "island")
+            .setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle("Dynamic Island aktif")
+            .setContentText("Ketuk untuk membuka Dreaming Music")
+            .setOngoing(true).setSilent(true).setPriority(NotificationCompat.PRIORITY_MIN)
+            .setContentIntent(pi).build()
+        try {
+            if (Build.VERSION.SDK_INT >= 34) startForeground(7001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(7001, n)
+        } catch (e: Throwable) { stopSelf() }
+        return START_STICKY
+    }
+}

@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">Dreaming Music</string>
     <string name="play_channel">Pemutar musik</string>
+    <string name="island_a11y_desc">Hanya untuk menampilkan notch / Dynamic Island Dreaming Music di atas bar status. Layanan ini tidak membaca isi layar dan tidak mengumpulkan data.</string>
 </resources>
