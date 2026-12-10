@@ -389,7 +389,7 @@ object Ai {
     // ---------- foto ----------
     fun attach() {
         Pick.image(false) { uris ->
-            val u = uris.firstOrNull() ?: return@Pick
+            val u = uris.firstOrNull() ?: return@image
             AppScope.launch {
                 try {
                     val r = withContext(Dispatchers.IO) {

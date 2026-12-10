@@ -6,6 +6,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -134,15 +135,15 @@ fun PathCover(desc: String, px: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AiAv(av: String, name: String, size: Int, modifier: Modifier = Modifier, bg: Color? = null) {
+fun AiAv(av: String, name: String, d: Int, modifier: Modifier = Modifier, bg: Color? = null) {
     val pal = LocalPal.current
     val bmp = rememberCover(if (av.isNotEmpty()) Ai.imgPath(av) else "", 128)
     Box(
-        modifier.size(size.dp).clip(CircleShape).background(bg ?: Color(0x33FFFFFF)).border(BorderStroke(2.dp, Color(0x88FFFFFF)), CircleShape),
+        modifier.size(d.dp).clip(CircleShape).background(bg ?: Color(0x33FFFFFF)).border(BorderStroke(2.dp, Color(0x88FFFFFF)), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         if (bmp != null) Canvas(Modifier.fillMaxSize()) { drawCover(bmp, 0f, 0f, size.width, size.height) }
-        else T((name.trim().firstOrNull()?.toString() ?: "✦").uppercase(), size * .43f, color = Color.White, weight = 700)
+        else T((name.trim().firstOrNull()?.toString() ?: "✦").uppercase(), d * .43f, color = Color.White, weight = 700)
     }
 }
 
