@@ -105,7 +105,7 @@ private class IC(h: Float, val dark: Boolean, val black: Boolean) {
 }
 
 private fun lerpF(a: Float, b: Float, t: Float) = a + (b - a) * t
-private fun fm(ms: Long): String { val s = max(0L, ms / 1000); return "${s / 60}:${(s % 60).toString().padStart(2, '0')}" }
+private fun ifm(ms: Long): String { val s = max(0L, ms / 1000); return "${s / 60}:${(s % 60).toString().padStart(2, '0')}" }
 
 /** Siluet notch: badan + bahu cekung kiri/kanan atas (sama dengan fungsi nshape pada versi web). Semua ukuran dalam px. */
 private fun notchPath(w: Float, h: Float, d: Float): Path {
@@ -470,8 +470,8 @@ private fun ProgBar(c: IC, p: Long, dur: Long, touch: () -> Unit) {
             }
         }
         Row(Modifier.align(Alignment.BottomStart).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            T(fm(ms), 10.5f, color = c.mut, weight = 600)
-            T(if (dur > 0) "-" + fm(max(0L, dur - ms)) else "-:--", 10.5f, color = c.mut, weight = 600)
+            T(ifm(ms), 10.5f, color = c.mut, weight = 600)
+            T(if (dur > 0) "-" + ifm(max(0L, dur - ms)) else "-:--", 10.5f, color = c.mut, weight = 600)
         }
     }
 }
