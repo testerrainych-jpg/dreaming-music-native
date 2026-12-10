@@ -51,7 +51,7 @@ for s in $SCEN; do
     adb shell cmd statusbar expand-notifications; sleep 3
   fi
   case "$s" in
-    islopen) adb shell input tap 360 140; sleep 3 ;;
+    islopen) adb shell input tap 360 195; sleep 3 ;;
     islnotchopen|islaxopen|isllyropen) adb shell input tap 360 50; sleep 3 ;;
     isllyrfull) adb shell input tap 360 50; sleep 2; adb shell input tap 626 375; sleep 3 ;;
   esac
