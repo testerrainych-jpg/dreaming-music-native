@@ -215,11 +215,26 @@ fun FlCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() ->
 }
 
 // ---------- teks ----------
+/** Font utama web: body{font:500 14px Poppins,...}. Poppins 400/500/600/700 (file resmi Google Fonts). */
 val DmFont = androidx.compose.ui.text.font.FontFamily(
+    androidx.compose.ui.text.font.Font(R.font.poppins_regular, FontWeight.W400),
+    androidx.compose.ui.text.font.Font(R.font.poppins_medium, FontWeight.W500),
+    androidx.compose.ui.text.font.Font(R.font.poppins_semibold, FontWeight.W600),
+    androidx.compose.ui.text.font.Font(R.font.poppins_bold, FontWeight.W700)
+)
+
+/** Quicksand dipakai web hanya di layar Chat AI (#ai, .cb ...). */
+val QsFont = androidx.compose.ui.text.font.FontFamily(
     androidx.compose.ui.text.font.Font(R.font.quicksand_medium, FontWeight.W500),
     androidx.compose.ui.text.font.Font(R.font.quicksand_semibold, FontWeight.W600),
     androidx.compose.ui.text.font.Font(R.font.quicksand_bold, FontWeight.W700)
 )
+
+/** Font + tinggi baris "normal" ala browser (Poppins: ascent 1.05 + descent .35 + lineGap .1 = 1.5em; 0 = bawaan font). */
+class Fnt(val fam: androidx.compose.ui.text.font.FontFamily, val normalLh: Float)
+val PopFnt = Fnt(DmFont, 1.5f)
+val QsFnt = Fnt(QsFont, 0f)
+val LocalFnt = androidx.compose.runtime.staticCompositionLocalOf { PopFnt }
 
 private val LHS = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
@@ -241,16 +256,18 @@ fun T(
     shadow: androidx.compose.ui.graphics.Shadow? = null
 ) {
     val c = if (alpha < 1f) color.copy(alpha = color.alpha * alpha) else color
+    val fnt = LocalFnt.current
+    val lineH = lh ?: (if (fnt.normalLh > 0f) size * fnt.normalLh else null)
     BasicText(
         text,
         modifier,
         style = TextStyle(
             color = c,
-            fontFamily = DmFont,
+            fontFamily = fnt.fam,
             fontSize = size.sp,
             fontWeight = FontWeight(weight),
-            lineHeight = if (lh != null) lh.sp else TextUnit.Unspecified,
-            lineHeightStyle = if (lh != null) LHS else null,
+            lineHeight = if (lineH != null) lineH.sp else TextUnit.Unspecified,
+            lineHeightStyle = if (lineH != null) LHS else null,
             letterSpacing = if (ls != null) ls.sp else TextUnit.Unspecified,
             textAlign = align,
             textDecoration = deco,
@@ -336,7 +353,7 @@ fun Field(
         value = value,
         onValueChange = onValue,
         modifier = modifier.fillMaxWidth(),
-        textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = fs.sp, fontWeight = FontWeight.Medium),
+        textStyle = TextStyle(color = pal.tx, fontFamily = LocalFnt.current.fam, fontSize = fs.sp, fontWeight = FontWeight.Medium),
         cursorBrush = SolidColor(pal.p),
         singleLine = !multiline,
         minLines = if (multiline) minLines else 1,

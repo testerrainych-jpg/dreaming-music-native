@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -153,6 +154,11 @@ private class AiRow(val kind: Int, val i: Int)   // 0 pesan, 1 coba ulang, 2 tit
 @Composable
 fun AiHost() {
     if (!Ai.open) return
+    CompositionLocalProvider(LocalFnt provides QsFnt) { AiHostInner() }
+}
+
+@Composable
+private fun AiHostInner() {
     val pal = LocalPal.current
     val v = Ai.ver
     val kb = LocalSoftwareKeyboardController.current
@@ -385,7 +391,7 @@ private fun AiBubble(i: Int, q: String, maxB: androidx.compose.ui.unit.Dp, v: In
             }
             if (m.t.isNotEmpty()) {
                 val txt = aiFmt(m.t, q, if (user) Color.White else hsl(pal.h, 90f, 82f), if (user) pal.au else pal.tx)
-                BasicText(txt, Modifier.padding(top = if (hasIm) 6.dp else 0.dp), style = TextStyle(color = fg, fontFamily = DmFont, fontSize = 14.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
+                BasicText(txt, Modifier.padding(top = if (hasIm) 6.dp else 0.dp), style = TextStyle(color = fg, fontFamily = QsFont, fontSize = 14.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
             }
             if (m.ed) T("diedit", 10.5f, color = fg, alpha = .6f, align = TextAlign.End, modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
         }
@@ -657,6 +663,12 @@ object AiCrop {
 
 @Composable
 fun AiCropHost() {
+    if (AiCrop.bmp == null) return
+    CompositionLocalProvider(LocalFnt provides QsFnt) { AiCropInner() }
+}
+
+@Composable
+private fun AiCropInner() {
     val b = AiCrop.bmp ?: return
     val pal = LocalPal.current
     BackHandler { AiCrop.bmp = null }

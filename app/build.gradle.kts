@@ -14,6 +14,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "4.0"
+        // pintasan uji otomatis (intent extra "nav") hanya aktif bila dibangun dengan -PdebugNav=true (workflow emulator)
+        buildConfigField("boolean", "DEBUG_NAV", (project.findProperty("debugNav") == "true").toString())
     }
 
     signingConfigs {
@@ -40,7 +42,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 

@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
 
     /** Pintasan untuk pengujian otomatis: --es nav "home" / "profile" / "settings" ... (opsional "_s800" = gulir). */
     private fun handleNav(i: Intent?) {
+        if (!BuildConfig.DEBUG_NAV) return
         val raw = i?.getStringExtra("nav") ?: return
         val parts = raw.split("_s")
         val nav = parts[0]

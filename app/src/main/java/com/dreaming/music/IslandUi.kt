@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -144,7 +145,9 @@ fun IslandRoot() {
     val dark = IslCfg.style == 1 || black || (IslCfg.style == 0 && Dm.dark)
     val c = remember(h, dark, black) { IC(h, dark, black) }
     val pal = remember(h, dark) { Pal(h, dark) }
-    CompositionLocalProvider(LocalPal provides pal) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { IslandBody(c) } }
+    val dens0 = LocalDensity.current
+    val dens = remember(dens0.density) { Density(dens0.density, 1f) }
+    CompositionLocalProvider(LocalPal provides pal, LocalDensity provides dens) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { IslandBody(c) } }
 }
 
 private suspend fun runAppear(ap: Animatable<Float, *>, rv: Animatable<Float, *>, notch: Boolean) {

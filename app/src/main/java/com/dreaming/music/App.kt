@@ -54,7 +54,9 @@ import kotlinx.coroutines.delay
 @Composable
 fun App() {
     val pal = remember(Dm.hue, Dm.dark) { Pal(Dm.hue.toFloat(), Dm.dark) }
-    CompositionLocalProvider(LocalPal provides pal) {
+    val dens0 = LocalDensity.current
+    val dens = remember(dens0.density) { Density(dens0.density, 1f) }   // web memakai px: ukuran teks tidak ikut skala font sistem
+    CompositionLocalProvider(LocalPal provides pal, LocalDensity provides dens) {
         val view = LocalView.current
         SideEffect {
             val w = (view.context as? Activity)?.window
