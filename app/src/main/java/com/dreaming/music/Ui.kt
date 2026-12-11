@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -108,7 +109,7 @@ fun Modifier.tap(enabled: Boolean = true, scale: Float = .86f, onClick: () -> Un
         .graphicsLayer { scaleX = sc.value; scaleY = sc.value }
         .pointerInput(enabled, scale) {
             if (!enabled) return@pointerInput
-            androidx.compose.foundation.gestures.awaitEachGesture {
+            awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)
                 held[0] = true
                 job[0]?.cancel()
