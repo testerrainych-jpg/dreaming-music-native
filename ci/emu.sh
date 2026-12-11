@@ -30,6 +30,31 @@ sleep 3
 adb logcat -c
 SCEN="${SCENARIOS:-home}"
 for s in $SCEN; do
+  case "$s" in
+    rec_*)
+      # rekam video dengan animasi sistem menyala (Compose mengikuti skala animator)
+      adb shell settings put global animator_duration_scale 1
+      adb shell am force-stop com.dreaming.music
+      nav="${s#rec_}"
+      case "$nav" in
+        isl*) adb shell appops set com.dreaming.music SYSTEM_ALERT_WINDOW allow ;;
+      esac
+      case "$nav" in
+        islnotchrec|islaxrec|islaxnotch) adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y; adb shell settings put secure accessibility_enabled 1 ;;
+      esac
+      adb shell rm -f /sdcard/rec.mp4
+      (adb shell screenrecord --time-limit "${RECSEC:-14}" --bit-rate 6000000 /sdcard/rec.mp4 &) 
+      sleep 1
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "${nav%rec}" > /dev/null
+      case "$nav" in
+        islrec) sleep 5; adb shell input tap 360 195; sleep 3; adb shell input tap 360 120; sleep 2 ;;
+        islnotchrec|islaxrec) sleep 5; adb shell input tap 360 50; sleep 3; adb shell input tap 360 40; sleep 2 ;;
+      esac
+      sleep "${RECSEC:-14}"; sleep 3
+      adb pull /sdcard/rec.mp4 "shots/$s.mp4" > /dev/null 2>&1
+      adb shell settings put global animator_duration_scale 0
+      continue ;;
+  esac
   adb shell am force-stop com.dreaming.music
   nav="$s"; [ "$s" = "notif" ] && nav="play"
   case "$s" in

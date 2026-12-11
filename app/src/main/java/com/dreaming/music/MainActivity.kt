@@ -135,6 +135,16 @@ class MainActivity : ComponentActivity() {
                     Log.i("DMTEST", "diag selesai")
                 }
             }
+            "pgrec" -> {
+                // uji animasi: ganti halaman berurutan (direkam video oleh ci/emu.sh)
+                Dm.splash = true; Dm.page = "home"
+                val hd = android.os.Handler(android.os.Looper.getMainLooper())
+                hd.postDelayed({ Dm.splash = false; Dm.pageKick++ }, 1300)
+                hd.postDelayed({ Dm.page = "profile" }, 3500)
+                hd.postDelayed({ Dm.page = "playlist" }, 6000)
+                hd.postDelayed({ Dm.page = "more" }, 8500)
+                hd.postDelayed({ Dm.page = "gallery" }, 11000)
+            }
             "isl", "islnotch", "islgreet", "isllyr" -> {
                 Dm.page = "home"
                 IslCfg.on = true; IslCfg.shape = if (nav == "islnotch" || nav == "isllyr") 1 else 0; IslCfg.style = if (nav == "islnotch" || nav == "isllyr") 3 else 0
