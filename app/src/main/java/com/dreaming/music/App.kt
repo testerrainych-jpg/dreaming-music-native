@@ -2,6 +2,7 @@ package com.dreaming.music
 
 import android.app.Activity
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.RepeatMode
@@ -69,7 +70,7 @@ fun App() {
                 c.isAppearanceLightNavigationBars = !pal.dk && !Np.open
             }
         }
-        LaunchedEffect(Unit) { delay(1300); Dm.splash = false }
+        LaunchedEffect(Unit) { delay(1300); Dm.splash = false; if (Dm.sess.isNotEmpty()) Dm.pageKick++ }
         BackHandler(enabled = Dm.page != "home") { Dm.page = "home" }
         Box(
             Modifier.fillMaxSize()
@@ -121,7 +122,10 @@ private fun DrawScope.blob(cx: Float, cy: Float, rx: Float, ry: Float, color: Co
 fun MainContent() {
     val pal = LocalPal.current
     val scroll = rememberScrollState()
-    LaunchedEffect(Dm.page) { scroll.animateScrollTo(0) }
+    LaunchedEffect(Dm.pageKick) { scroll.animateScrollTo(0) }
+    // .pg{animation:pg .45s} : halaman memudar masuk setiap go(page)
+    val pgA = remember { Animatable(0f) }
+    LaunchedEffect(Dm.pageKick) { pgA.snapTo(0f); pgA.animateTo(1f, tween(450, easing = CssEase)) }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val w = if (maxWidth > 1000.dp) 480.dp else maxWidth
         val base = LocalDensity.current
@@ -141,12 +145,14 @@ fun MainContent() {
                         }
                     }
                 ) {
-                    when (Dm.page) {
-                        "profile" -> ProfilePage()
-                        "gallery" -> GalleryPage()
-                        "playlist" -> PlaylistPage()
-                        "more" -> MorePage()
-                        else -> HomePage()
+                    Box(Modifier.graphicsLayer { alpha = pgA.value }) {
+                        when (Dm.page) {
+                            "profile" -> ProfilePage()
+                            "gallery" -> GalleryPage()
+                            "playlist" -> PlaylistPage()
+                            "more" -> MorePage()
+                            else -> HomePage()
+                        }
                     }
                     NavBar()
                 }

@@ -26,7 +26,12 @@ object Dm {
     var ready by mutableStateOf(false)
 
     // ---------- halaman ----------
-    var page by mutableStateOf("home")
+    private var pageV by mutableStateOf("home")
+    /** Naik setiap go(page) dipanggil (juga saat ketuk tab yang sama) -> animasi masuk halaman diulang seperti di web. */
+    var pageKick by mutableIntStateOf(0)
+    var page: String
+        get() = pageV
+        set(v) { pageV = v; pageKick++ }
     var splash by mutableStateOf(true)
     var testScroll by mutableIntStateOf(0)
     var testSheetScroll = 0

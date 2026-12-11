@@ -162,7 +162,7 @@ fun SheetHost() {
 @Composable
 fun ToastHost() {
     val pal = LocalPal.current
-    val a by animateFloatAsState(if (Ov.toastOn) 1f else 0f, tween(350), label = "toast")
+    val a by animateFloatAsState(if (Ov.toastOn) 1f else 0f, tween(350, easing = CssEase), label = "toast")
     if (a > 0.01f) {
         Box(Modifier.fillMaxSize().padding(bottom = 26.dp), contentAlignment = Alignment.BottomCenter) {
             Box(
@@ -190,7 +190,7 @@ fun LightboxHost() {
             val maxW = cfg.screenWidthDp * 0.92f
             val maxHh = cfg.screenHeightDp * 0.76f
             val k = minOf(maxW / img.width, maxHh / img.height)
-            Canvas(Modifier.size((img.width * k).dp, (img.height * k).dp).clip(RoundedCornerShape(20.dp)).plainClick { }) {
+            Canvas(Modifier.size((img.width * k).dp, (img.height * k).dp).pop(0, Unit, 400, CssEase).clip(RoundedCornerShape(20.dp)).plainClick { }) {
                 drawContain(img, 0f, 0f, size.width, size.height)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {

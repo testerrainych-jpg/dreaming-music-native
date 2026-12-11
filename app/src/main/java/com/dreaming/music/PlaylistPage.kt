@@ -71,14 +71,15 @@ fun PlaylistPage() {
     val pl = c != null && Player.playing
     val view = Lib.view
     PageCol {
-        H2("Playlist")
+        val ab = if (Lib.isAlb) 1 else 0
+        H2("Playlist", 0)
         NowCard(c, pl)
         DevCard()
         ActionButtons()
         Tabs()
         if (Lib.isAlb) AlbHead()
-        BigField(Lib.fq, { Lib.fq = it }, if (view == "alb") "cari album..." else "cari lagu...")
-        if (view == "alb") AlbGrid() else TrackList()
+        BigField(Lib.fq, { Lib.fq = it }, if (view == "alb") "cari album..." else "cari lagu...", modifier = Modifier.popIf(5 + ab))
+        Column(Modifier.fillMaxWidth().popIf(6 + ab)) { if (view == "alb") AlbGrid() else TrackList() }
     }
 }
 
@@ -110,7 +111,7 @@ private fun CtBtn(modifier: Modifier = Modifier, size: Float = 64f, bg: Color? =
 @Composable
 private fun NowCard(c: Track?, pl: Boolean) {
     val pal = LocalPal.current
-    FlCard {
+    FlCard(pop = 1) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
             SpinCover(c, pl)
             Column(Modifier.weight(1f)) {
@@ -162,7 +163,7 @@ private fun NowCard(c: Track?, pl: Boolean) {
 private fun DvRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     val pal = LocalPal.current
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 22.dp).panel(32f, pal.cw, 2f, pal.bd).padding(horizontal = 24.dp, vertical = 20.dp),
+        Modifier.fillMaxWidth().padding(bottom = 22.dp).popIf(2).panel(32f, pal.cw, 2f, pal.bd).padding(horizontal = 24.dp, vertical = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically
     ) { content() }
 }
@@ -197,7 +198,7 @@ private fun DevCard() {
 @Composable
 private fun ActionButtons() {
     val cu = Lib.curPlaylist
-    FlowRow(Modifier.fillMaxWidth().padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    FlowRow(Modifier.fillMaxWidth().padding(bottom = 18.dp).popIf(3), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Btn("Tambah musik", icon = "upload") { Pick.audio { Lib.addAudio(it) } }
         Btn("Playlist baru", ghost = true, icon = "plus") { newPlaylistSheet() }
         Btn("Album baru", ghost = true, icon = "disc") { newAlbumSheet() }
@@ -222,7 +223,7 @@ private fun Chip2(text: String, on: Boolean, onClick: () -> Unit) {
 private fun Tabs() {
     val v = Lib.view
     val ia = Lib.isAlb
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).popIf(4).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         fun go(x: String) { Lib.view = x; Lib.rl = 150 }
         Chip2("Semua (${Lib.tracks.size})", v == "all") { go("all") }
         Chip2("♥ Favorit", v == "fav") { go("fav") }
@@ -250,7 +251,7 @@ private fun AlbHead() {
     val a = Lib.albByKey(Lib.view.substring(2)) ?: return
     val ar = a.ar.filter { it.isNotEmpty() }
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 22.dp).panel(32f, pal.cw, 2f, pal.bd).padding(26.dp),
+        Modifier.fillMaxWidth().padding(bottom = 22.dp).popIf(5).panel(32f, pal.cw, 2f, pal.bd).padding(26.dp),
         horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(170.dp).tap { albumEditSheet(a) }) {

@@ -197,7 +197,7 @@ fun HomePage() {
 
         // ----- tab vertikal "My Profile" -----
         Column(
-            Modifier.at(675, 130).sz(45, 120).pop(2)
+            Modifier.at(675, 130).sz(45, 120).pop(1)
                 .clip(RoundedCornerShape(24.dp))
                 .background(if (Dm.glass) pal.glBg(Dm.glassAlphaF()) else if (pal.dk) pal.nb else Color(1f, 1f, 1f, .85f))
                 .padding(top = 12.dp),
@@ -231,8 +231,8 @@ fun HomePage() {
         }
 
         // ----- tombol kanan -----
-        RightBtn(467f, "userplus", 4) { Ov.toast("Permintaan pertemanan terkirim ♡") }
-        Box(Modifier.at(657, 530).sz(43, 45).pop(4)) {
+        RightBtn(467f, "userplus", 6) { Ov.toast("Permintaan pertemanan terkirim ♡") }
+        Box(Modifier.at(657, 530).sz(43, 45).pop(7)) {
             Box(
                 Modifier.fillMaxSize().tap { openAiChat() }.clip(RoundedCornerShape(16.dp)).background(pal.rb),
                 contentAlignment = Alignment.Center
@@ -249,7 +249,7 @@ fun HomePage() {
         SideBar()
 
         // ----- About me -----
-        Pane(Modifier.at(79, 750).sz(176, 172).pop(7), 32f, pal.cw, 2f, pal.bd) {
+        Pane(Modifier.at(79, 750).sz(176, 172).pop(9), 32f, pal.cw, 2f, pal.bd) {
             T("About Me", 15f, weight = 700, modifier = Modifier.at(20, 16))
             T(Dm.pfAb, 12f, lh = 12f * 1.4f, alpha = .8f, modifier = Modifier.at(20, 46).width(140.dp))
             val hs = Dm.pfHb.split(",").map { it.trim() }.filter { it.isNotEmpty() }.take(6)
@@ -263,7 +263,7 @@ fun HomePage() {
         }
 
         // ----- Media -----
-        Pane(Modifier.at(266, 750).sz(251, 172).pop(8), 32f, pal.cw, 2f, pal.bd) {
+        Pane(Modifier.at(266, 750).sz(251, 172).pop(10), 32f, pal.cw, 2f, pal.bd) {
             T("Media", 15f, weight = 700, modifier = Modifier.at(18, 16))
             Row(
                 Modifier.at(178, 16).tap { Dm.page = "gallery" },
@@ -352,7 +352,7 @@ fun BirthdayCard() {
     val m = (parts.getOrNull(1)?.toIntOrNull() ?: 6).coerceIn(1, 12)
     val d = (parts.getOrNull(2)?.toIntOrNull() ?: 29).coerceIn(1, 31)
     val pct = remember(Dm.pfBd) { bdPercent(m, d) }
-    Pane(Modifier.at(30, 120).sz(220, 175).pop(3), 32f, pal.cw, 2f, pal.bd) {
+    Pane(Modifier.at(30, 120).sz(220, 175).pop(0), 32f, pal.cw, 2f, pal.bd) {
         T("Birthday", 12f, alpha = .8f, modifier = Modifier.at(29, 26))
         T(d.toString(), 40f, color = pal.p, weight = 700, lh = 40f, modifier = Modifier.at(28, 44))
         T(MONTHS[m - 1], 12f, alpha = .8f, modifier = Modifier.at(29, 94))
@@ -373,7 +373,7 @@ fun MiniPlayerCard(t: Track?, idx: Int) {
     val pal = LocalPal.current
     val on = t != null && Player.cur == t.id
     val playing = on && Player.playing
-    Pane(Modifier.at(30, 311).sz(148, 254).pop(4), 32f, pal.cw, 2f, pal.bd) {
+    Pane(Modifier.at(30, 311).sz(148, 254).pop(2), 32f, pal.cw, 2f, pal.bd) {
         val img = Dm.media[0]
         Canvas(Modifier.at(28, 26).sz(93, 93).clip(RoundedCornerShape(18.dp))) { drawCover(img, 0f, 0f, size.width, size.height) }
         T(t?.t ?: "\u2014", 14f, weight = 600, softWrap = false, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -403,7 +403,7 @@ fun RightBtn(y: Float, icon: String, pop: Int, onClick: () -> Unit) {
 @Composable
 fun SideBar() {
     val pal = LocalPal.current
-    Box(Modifier.at(26, 750).sz(42, 172).pop(6).clip(RoundedCornerShape(24.dp)).background(pal.rb)) {
+    Box(Modifier.at(26, 750).sz(42, 172).pop(8).clip(RoundedCornerShape(24.dp)).background(pal.rb)) {
         val items = listOf(
             Triple("home", 0, Dm.page == "home"),
             Triple("heart", 43, Dm.page == "playlist" && Lib.view == "fav"),
@@ -432,7 +432,7 @@ fun BottomBar(nowMs: Long, tw: Float) {
     val cal = remember(nowMs) { Calendar.getInstance().also { it.timeInMillis = nowMs } }
     fun p2(x: Int) = if (x < 10) "0$x" else "$x"
     var q by remember { mutableStateOf("") }
-    Pane(Modifier.at(26, 938).sz(684, 84).pop(9), 26f, pal.nb, 0f, shadow = pal.shadow) {
+    Pane(Modifier.at(26, 938).sz(684, 84).pop(12), 26f, pal.nb, 0f, shadow = pal.shadow) {
         Box(
             Modifier.at(28, 22).sz(40, 40).softShadow(20.dp, pal.pd.copy(alpha = .2f), 10.dp, 2.dp)
                 .clip(CircleShape).background(if (pal.dk) pal.ch else Color.White)
@@ -475,7 +475,7 @@ fun Carousel() {
         }
     }
     val cur = st.currentPage % n
-    Pane(Modifier.at(46, 1049).sz(644, 281).pop(10), 40f, pal.wh, 6f, pal.p, glassable = false, shadow = hsl(pal.h, 80f, 70f, .2f), clip = true) {
+    Pane(Modifier.at(46, 1049).sz(644, 281).pop(13), 40f, pal.wh, 6f, pal.p, glassable = false, shadow = hsl(pal.h, 80f, 70f, .2f), clip = true) {
         androidx.compose.foundation.pager.HorizontalPager(st, Modifier.fillMaxSize().clip(RoundedCornerShape(34.dp))) { pg ->
             val img = L[pg % n]
             Canvas(Modifier.fillMaxSize()) { drawCover(img, 0f, 0f, size.width, size.height) }
@@ -490,7 +490,7 @@ fun Carousel() {
     }
     if (n > 1) {
         val scope = androidx.compose.runtime.rememberCoroutineScope()
-        Row(Modifier.at(0, 1342).width(735.dp).pop(11), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
+        Row(Modifier.at(0, 1342).width(735.dp).pop(14), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
             for (i in 0 until n) {
                 val on = i == cur
                 Box(
@@ -513,7 +513,7 @@ fun DateCard(nowMs: Long, tw: Float) {
     val cal = remember(nowMs / 60000) { Calendar.getInstance().also { it.timeInMillis = nowMs } }
     val title = (Dm.ttl.ifEmpty { Dm.name.trim().split(Regex("\\s+")).firstOrNull() ?: "" }).uppercase()
     val dd = cal.get(Calendar.DAY_OF_MONTH).toString() + " " + MONTHS[cal.get(Calendar.MONTH)].uppercase()
-    Pane(Modifier.at(46, 1376).sz(644, 172).pop(12), 42f, pal.wh, 5f, pal.p, glassBorder = false, shadow = hsl(pal.h, 80f, 70f, .15f), clip = true) {
+    Pane(Modifier.at(46, 1376).sz(644, 172).pop(15), 42f, pal.wh, 5f, pal.p, glassBorder = false, shadow = hsl(pal.h, 80f, 70f, .15f), clip = true) {
         Box(Modifier.at(134, 97).sz(137, 137).border(4.dp, pal.p, CircleShape))
         T(title, 52f, color = pal.p, weight = 700, lh = 60f, ls = -1f, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
             modifier = Modifier.at(36, 14).widthIn(max = 370.dp))
@@ -590,7 +590,7 @@ fun HeroText(nowMs: Long) {
             f
         }
         Box(
-            Modifier.at(203, 463).height(46.dp).widthIn(min = 184.dp, max = maxP.dp).pop(3)
+            Modifier.at(203, 463).height(46.dp).widthIn(min = 184.dp, max = maxP.dp).pop(4)
                 .tap { Ov.toast((Dm.heroPill.trim().ifEmpty { "onii-chan" }) + "~ \u2661") }
                 .clip(RoundedCornerShape(23.dp)).background(pal.p).padding(horizontal = 22.dp),
             contentAlignment = Alignment.Center

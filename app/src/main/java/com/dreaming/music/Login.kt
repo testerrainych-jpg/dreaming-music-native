@@ -69,7 +69,7 @@ fun LoginScreen() {
             Modifier
                 .widthIn(max = 380.dp)
                 .fillMaxWidth()
-                .pop(0)
+                .pop(0, Unit, 700, CssEase)
                 .softShadow(30.dp, pal.shadowStrong, 40.dp, 14.dp)
                 .clip(RoundedCornerShape(30.dp))
                 .background(pal.wh)

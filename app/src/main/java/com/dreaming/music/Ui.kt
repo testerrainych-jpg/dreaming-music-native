@@ -1,6 +1,10 @@
 package com.dreaming.music
 
 import androidx.compose.animation.core.Animatable
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -84,14 +88,48 @@ import kotlinx.coroutines.delay
 fun Modifier.at(x: Number, y: Number): Modifier = this.offset(x.toFloat().dp, y.toFloat().dp)
 fun Modifier.sz(w: Number, h: Number): Modifier = this.size(w.toFloat().dp, h.toFloat().dp)
 
-/** Efek ditekan seperti button:active{transform:scale(.86)} + klik tanpa ripple. */
+/** Kurva `ease` bawaan CSS (transition/animation tanpa timing-function). */
+val CssEase = CubicBezierEasing(.25f, .1f, .25f, 1f)
+val CssEaseInOut = CubicBezierEasing(.42f, 0f, .58f, 1f)
+
+/**
+ * Efek tekan tombol seperti web:
+ *  - button:active{transform:scale(.86)} (transisi .2s)
+ *  - pointerdown pada button memicu `.tap{animation:tap .45s}` -> 1 -> .84 (40%) -> 1.1 (70%) -> 1 (memantul)
+ * Untuk scale selain bawaan (.86) dipakai efek tekan biasa (tanpa pantulan) dengan transisi .2s.
+ */
 fun Modifier.tap(enabled: Boolean = true, scale: Float = .86f, onClick: () -> Unit): Modifier = composed {
-    val src = remember { MutableInteractionSource() }
-    val pressed by src.collectIsPressedAsState()
-    val sc by animateFloatAsState(if (pressed) scale else 1f, tween(120), label = "tap")
+    val sc = remember { Animatable(1f) }
+    val held = remember { booleanArrayOf(false) }
+    val scope = rememberCoroutineScope()
+    val job = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
+    val bounce = scale == .86f
     this
-        .graphicsLayer { scaleX = sc; scaleY = sc }
-        .clickable(interactionSource = src, indication = null, enabled = enabled, onClick = onClick)
+        .graphicsLayer { scaleX = sc.value; scaleY = sc.value }
+        .pointerInput(enabled, scale) {
+            if (!enabled) return@pointerInput
+            androidx.compose.foundation.gestures.awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                held[0] = true
+                job[0]?.cancel()
+                job[0] = scope.launch {
+                    if (bounce) {
+                        sc.snapTo(1f)
+                        sc.animateTo(.84f, tween(180, easing = CssEase))
+                        sc.animateTo(1.1f, tween(135, easing = CssEase))
+                        sc.animateTo(1f, tween(135, easing = CssEase))
+                        if (held[0]) sc.snapTo(scale)
+                    } else {
+                        sc.animateTo(scale, tween(200, easing = CssEase))
+                    }
+                }
+                waitForUpOrCancellation()
+                held[0] = false
+                if (!bounce) { job[0]?.cancel(); job[0] = scope.launch { sc.animateTo(1f, tween(200, easing = CssEase)) } }
+                else if (job[0]?.isActive != true) { job[0] = scope.launch { sc.animateTo(1f, tween(200, easing = CssEase)) } }
+            }
+        }
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, enabled = enabled, onClick = onClick)
 }
 
 /** Klik tanpa efek apa pun. */
@@ -99,13 +137,18 @@ fun Modifier.plainClick(onClick: () -> Unit): Modifier = composed {
     this.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
 }
 
-/** Animasi masuk .pop (opacity + naik 34px + scale .92, delay i*60ms). */
+/**
+ * Animasi masuk `.pop` (opacity 0 + turun 34px + scale .92 -> normal), delay i*60ms, fill both.
+ * Diulang setiap [key] berubah (default: tiap go(page) di web me-restart animasi ini).
+ * [dur]/[ease] dipakai untuk varian lain (#lf = .7s ease, lightbox = .4s ease).
+ */
 @Composable
-fun Modifier.pop(i: Int, key: Any = Unit): Modifier {
+fun Modifier.pop(i: Int, key: Any = Dm.pageKick, dur: Int = 650, ease: androidx.compose.animation.core.Easing = POP_EASE, step: Int = 60): Modifier {
     val a = remember(key) { Animatable(0f) }
     LaunchedEffect(key) {
-        delay(i * 60L)
-        a.animateTo(1f, tween(650, easing = CubicBezierEasing(.2f, 1.3f, .4f, 1f)))
+        a.snapTo(0f)
+        delay(i * step.toLong())
+        a.animateTo(1f, tween(dur, easing = ease))
     }
     return this.graphicsLayer {
         val v = a.value
@@ -116,6 +159,12 @@ fun Modifier.pop(i: Int, key: Any = Unit): Modifier {
         translationY = (1f - v) * 34f * density
     }
 }
+
+val POP_EASE = CubicBezierEasing(.2f, 1.3f, .4f, 1f)
+
+/** Seperti [pop] tetapi i < 0 = tanpa animasi. */
+@Composable
+fun Modifier.popIf(i: Int): Modifier = if (i >= 0) pop(i) else this
 
 /** Bayangan lembut berwarna (box-shadow 0 dy blur color) tanpa tembus ke dalam panel. */
 fun Modifier.softShadow(radius: Dp, color: Color, blur: Dp, dy: Dp): Modifier = this.drawBehind {
@@ -206,10 +255,10 @@ fun Pane(
 
 /** Kartu mengalir (.cd.fl): padding 26, margin bawah 22. */
 @Composable
-fun FlCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun FlCard(modifier: Modifier = Modifier, pop: Int = -1, content: @Composable ColumnScope.() -> Unit) {
     val pal = LocalPal.current
     Column(
-        modifier.fillMaxWidth().padding(bottom = 22.dp).panel(32f, pal.cw, 2f, pal.bd).padding(26.dp),
+        modifier.fillMaxWidth().padding(bottom = 22.dp).popIf(pop).panel(32f, pal.cw, 2f, pal.bd).padding(26.dp),
         content = content
     )
 }

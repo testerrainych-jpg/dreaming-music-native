@@ -44,9 +44,9 @@ fun PageCol(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun H2(t: String) {
+fun H2(t: String, pop: Int = -1) {
     val pal = LocalPal.current
-    T(t, 44f, color = pal.pd, weight = 700, modifier = Modifier.padding(bottom = 22.dp),
+    T(t, 44f, color = pal.pd, weight = 700, modifier = Modifier.padding(bottom = 22.dp).popIf(pop),
         shadow = if (Dm.hasBg) Shadow(Color(0x61000000), Offset(0f, 1f), 12f) else null)
 }
 
@@ -82,8 +82,8 @@ fun ProfilePage() {
     var f5 by remember { mutableStateOf(Dm.pfAb) }
     var f6 by remember { mutableStateOf(Dm.pfHb) }
     PageCol {
-        H2("My Profile")
-        FlCard {
+        H2("My Profile", 0)
+        FlCard(pop = 1) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 CharAvatar(Modifier.size(150.dp).border(6.dp, Color.White, CircleShape))
                 Spacer(Modifier.height(14.dp))
@@ -91,7 +91,7 @@ fun ProfilePage() {
                 T("@" + Dm.sess, 20f, alpha = .8f, align = TextAlign.Center)
             }
         }
-        FlCard {
+        FlCard(pop = 2) {
             PgLabel("Nama tampilan"); BigField(f0, { f0 = it })
             PgLabel("Role"); BigField(f1, { f1 = it })
             PgLabel("Kepribadian"); BigField(f2, { f2 = it })
@@ -128,8 +128,8 @@ fun GalleryPage() {
     val pal = LocalPal.current
     val md = Dm.media
     PageCol {
-        H2("Gallery")
-        Box(Modifier.padding(bottom = 18.dp)) { Btn("Ganti gambar", ghost = true, icon = "upload") { openImageManager() } }
+        H2("Gallery", 0)
+        Box(Modifier.padding(bottom = 18.dp).popIf(1)) { Btn("Ganti gambar", ghost = true, icon = "upload") { openImageManager() } }
         val cw = (675f - 22f) / 2f
         @Composable
         fun Tile(i: Int, m: Modifier) {
@@ -139,11 +139,13 @@ fun GalleryPage() {
                     .tap(scale = .97f) { Ov.lb = i }.clip(RoundedCornerShape(30.dp))
             ) { Canvas(Modifier.fillMaxSize()) { drawCover(img, 0f, 0f, size.width, size.height) } }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-            Tile(0, Modifier.weight(1f)); Tile(1, Modifier.weight(1f))
+        Column(Modifier.fillMaxWidth().popIf(2)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                Tile(0, Modifier.weight(1f)); Tile(1, Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(22.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { Tile(2, Modifier.width(cw.dp)) }
         }
-        Spacer(Modifier.height(22.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { Tile(2, Modifier.width(cw.dp)) }
     }
 }
 
@@ -154,8 +156,8 @@ fun MorePage() {
     val todos = Dm.todos
     val n = todos.count { !it.d }
     PageCol {
-        H2("More")
-        FlCard {
+        H2("More", 0)
+        FlCard(pop = 1) {
             H3("To-Do & Catatan", "$n belum selesai")
             Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Field(ti, { ti = it }, Modifier.weight(1f), "tulis sesuatu...", h = 62f, fs = 22f, rd = 22f, padX = 22f)
@@ -193,7 +195,7 @@ fun MorePage() {
                 }
             }
         }
-        FlCard {
+        FlCard(pop = 2) {
             H3("Akun")
             T("Masuk sebagai @" + Dm.sess, 21f, modifier = Modifier.padding(bottom = 16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -220,7 +222,7 @@ fun LeaderboardPanel() {
     val c = Lb.cc
     val r = Lb.r(c)
     LaunchedEffect(c) { Lb.load(c) }
-    Pane(Modifier.at(527, 750).sz(183, 172).pop(7).tap(scale = .98f) { if (r.items.isEmpty() && !r.busy) Lb.load(c, true); openLeaderboard(true) }, 32f, pal.cw, 2f, pal.bd) {
+    Pane(Modifier.at(527, 750).sz(183, 172).pop(11).tap(scale = .98f) { if (r.items.isEmpty() && !r.busy) Lb.load(c, true); openLeaderboard(true) }, 32f, pal.cw, 2f, pal.bd) {
         Row(Modifier.at(14, 10), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             Ic("trophy", 14f, pal.pd)
             T("Lagu Populer", 12.5f, color = pal.pd, softWrap = false)
