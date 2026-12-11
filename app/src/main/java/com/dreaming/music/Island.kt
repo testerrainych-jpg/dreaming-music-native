@@ -285,11 +285,17 @@ object Island {
         } catch (e: Throwable) { }
     }
 
+    /** Layanan foreground: tidak boleh di-stop sebelum sempat memanggil startForeground() (kalau tidak, aplikasi crash). */
+    @Volatile var keepFlag = false
+    @Volatile var svcUp = false
+
     private fun syncService(on: Boolean) {
         val ctx = Dm.app
+        keepFlag = on
         try {
             val i = Intent(ctx, IslandKeepService::class.java)
-            if (on) ContextCompat.startForegroundService(ctx, i) else ctx.stopService(i)
+            if (on) ContextCompat.startForegroundService(ctx, i)
+            else if (svcUp) ctx.stopService(i)   // belum jalan: layanan akan berhenti sendiri setelah startForeground()
         } catch (e: Throwable) { Log.w("DMISL", "service: " + e) }
     }
 
@@ -381,7 +387,16 @@ class IslandKeepService : Service() {
             .setContentIntent(pi).build()
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(7001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(7001, n)
-        } catch (e: Throwable) { stopSelf() }
+            Island.svcUp = true
+        } catch (e: Throwable) { stopSelf(); return START_NOT_STICKY }
+        if (!Island.keepFlag) {   // sudah tidak diperlukan saat layanan baru sempat mulai
+            Island.svcUp = false
+            try { stopForeground(true) } catch (e: Throwable) { }
+            stopSelf()
+            return START_NOT_STICKY
+        }
         return START_STICKY
     }
+
+    override fun onDestroy() { Island.svcUp = false; super.onDestroy() }
 }
