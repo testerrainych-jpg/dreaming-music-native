@@ -175,7 +175,7 @@ internal class IslCtl(private val scope: CoroutineScope) {
         idleJ = later(if (view == "line") 8000L else 16000L) { closeCard() }
     }
 
-    fun setIdle(b: Boolean) { idle = b; if (b && st == "card") closeCard() }
+    fun applyIdle(b: Boolean) { idle = b; if (b && st == "card") closeCard() }
 
     // ---- muncul / pergi ----
     fun appearEnd() {

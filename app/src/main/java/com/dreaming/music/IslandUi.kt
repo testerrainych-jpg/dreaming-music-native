@@ -94,7 +94,7 @@ private fun IslandBody(c: IslC) {
     LaunchedEffect(Unit) { ctl.winRest() }
     LaunchedEffect(notchCfg) { ctl.reshape(notchCfg) }
     LaunchedEffect(hidCfg) { ctl.setHidden(hidCfg) }
-    LaunchedEffect(idle) { ctl.setIdle(idle) }
+    LaunchedEffect(idle) { ctl.applyIdle(idle) }
     LaunchedEffect(greetReq) { if (greetReq) ctl.startGreet() else if (ctl.greet) ctl.stopGreet() }
     LaunchedEffect(shown, greetReq) {
         if (greetReq) return@LaunchedEffect
