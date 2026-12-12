@@ -35,7 +35,8 @@ for s in $SCEN; do
       # rekam video dengan animasi sistem menyala (Compose mengikuti skala animator)
       adb shell settings put global animator_duration_scale 1
       adb shell am force-stop com.dreaming.music
-      nav="${s#rec_}"
+      nav="${s#rec_}"; navk="$nav"
+      case "$nav" in isl*rec) navk="${nav%rec}" ;; esac
       case "$nav" in
         isl*) adb shell appops set com.dreaming.music SYSTEM_ALERT_WINDOW allow ;;
       esac
@@ -45,7 +46,7 @@ for s in $SCEN; do
       adb shell rm -f /sdcard/rec.mp4
       (adb shell screenrecord --time-limit "${RECSEC:-14}" --bit-rate 6000000 /sdcard/rec.mp4 &) 
       sleep 1
-      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "${nav%rec}" > /dev/null
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$navk" > /dev/null
       case "$nav" in
         islrec) sleep 5; adb shell input tap 360 195; sleep 3; adb shell input tap 360 120; sleep 2 ;;
         islnotchrec|islaxrec) sleep 5; adb shell input tap 360 50; sleep 3; adb shell input tap 360 40; sleep 2 ;;
