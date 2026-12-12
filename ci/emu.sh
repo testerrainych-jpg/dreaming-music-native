@@ -81,10 +81,18 @@ for s in $SCEN; do
     islnotchopen|islaxopen|isllyropen) adb shell input tap 360 50; sleep 3 ;;
     isllyrfull) adb shell input tap 360 50; sleep 2; adb shell input tap 626 375; sleep 3 ;;
   esac
-  adb exec-out screencap -p > "shots/$s.png"
+  timeout 40 adb exec-out screencap -p > "shots/$s.png"
+  if [ ! -s "shots/$s.png" ]; then
+    echo "layar $s: screencap kosong (macet?)" >> shots/hang.txt
+    timeout 30 adb shell "kill -3 \$(pidof com.dreaming.music)" >> shots/hang.txt 2>&1
+    sleep 3
+    timeout 40 adb logcat -d -t 600 > "shots/hang_$s.txt" 2>&1
+    timeout 20 adb shell top -n 1 -b >> shots/hang.txt 2>&1
+    timeout 20 adb shell dumpsys activity processes | grep -i -E "anr|not responding" >> shots/hang.txt 2>&1
+  fi
   [ "$s" = "notif" ] && adb shell cmd statusbar collapse
 done
-adb logcat -d > shots/logcat_full.txt
+timeout 60 adb logcat -d > shots/logcat_full.txt
 grep -E 'AndroidRuntime|FATAL|ANR in|Process: com.dreaming.music' shots/logcat_full.txt > shots/crash.txt || true
 adb shell dumpsys meminfo com.dreaming.music | head -40 > shots/meminfo.txt || true
 exit 0
