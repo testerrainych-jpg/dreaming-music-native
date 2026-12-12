@@ -195,7 +195,7 @@ private fun IslandBody(c: IslC) {
                     }
                     val aBg = if (ctl.greet) c.p else c.ph
                     Box(
-                        Modifier.offset(aL.dp, aT.dp).requiredSize(aS.dp)
+                        Modifier.offset(aL.dp, aT.dp).fixed(aS.dp, aS.dp)
                             .graphicsLayer {
                                 val s = ctl.artS.v * ctl.bumpS.v
                                 scaleX = s; scaleY = s; rotationZ = ctl.bumpR.v; alpha = ctl.artO.v
@@ -219,7 +219,7 @@ private fun IslandBody(c: IslC) {
                     val eqR = lerpF(14f, 20f, openP)
                     val eqT = lerpF(inH / 2f - 8f, 24f + nt, openP)
                     Box(
-                        Modifier.offset((inW - eqR - 26f).dp, eqT.dp).requiredSize(26.dp, 16.dp)
+                        Modifier.offset((inW - eqR - 26f).dp, eqT.dp).fixed(26.dp, 16.dp)
                             .graphicsLayer { val s = ctl.eqS.v; scaleX = s; scaleY = s; alpha = ctl.eqO.v; compositingStrategy = CompositingStrategy.ModulateAlpha }
                     ) { EqBars(c.p, (playing && !idle) || ctl.greet) }
                     // ===== teks di pill: sapaan / judul / lirik (notch) =====
@@ -232,7 +232,7 @@ private fun IslandBody(c: IslC) {
                         val ly = kind == "sync" && playing && idx >= 0 && timed[idx].s.isNotEmpty()
                         val txt = if (idle) "Dreaming Music" else if (ly) timed[idx].s else tr?.t?.ifEmpty { "—" } ?: "—"
                         Box(
-                            Modifier.offset(left.dp, 0.dp).requiredSize(max(1f, inW - left - right).dp, th.dp).clipToBounds()
+                            Modifier.offset(left.dp, 0.dp).fixed(max(1f, inW - left - right).dp, th.dp).clipToBounds()
                                 .graphicsLayer { alpha = ctl.nttO.v; translationY = ctl.nttY.v * density; scaleX = ctl.nttS.v; scaleY = ctl.nttS.v },
                             contentAlignment = if (gl) Alignment.Center else Alignment.CenterStart
                         ) {
@@ -248,7 +248,7 @@ private fun IslandBody(c: IslC) {
                     }
                     // ===== kartu terbuka =====
                     if (ctl.cardO.v > 0.001f || ctl.openC) {
-                        Box(Modifier.offset(0.dp, nt.dp).requiredSize(inW.dp, chh.dp).graphicsLayer { alpha = ctl.cardO.v }) {
+                        Box(Modifier.offset(0.dp, nt.dp).fixed(inW.dp, chh.dp).graphicsLayer { alpha = ctl.cardO.v }) {
                             IslCard(c, ctl, tr, kind, lines, timed, idx, p, dur, inW, chh)
                         }
                     }

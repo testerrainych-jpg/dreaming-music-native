@@ -37,6 +37,9 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.min
@@ -214,4 +217,14 @@ internal fun IIc(name: String, sz: Float, tint: Color, modifier: Modifier = Modi
             else drawPath(path, tint, style = Stroke(width = 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
+}
+
+
+/**
+ * Seperti `requiredSize`, tetapi isi tidak digeser ke tengah bila induk lebih kecil (CSS: kotak absolut menempel di kiri-atas dan
+ * terpotong oleh induk). Ukuran yang dilaporkan ke induk dibatasi oleh constraint, isi tetap diukur penuh.
+ */
+internal fun Modifier.fixed(w: Dp, h: Dp): Modifier = layout { m, cons ->
+    val pl = m.measure(Constraints.fixed(max(0, w.roundToPx()), max(0, h.roundToPx())))
+    layout(pl.width.coerceIn(cons.minWidth, cons.maxWidth), pl.height.coerceIn(cons.minHeight, cons.maxHeight)) { pl.place(0, 0) }
 }

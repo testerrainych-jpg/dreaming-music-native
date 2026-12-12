@@ -112,7 +112,7 @@ internal fun IslCard(
     Box(Modifier.fillMaxSize()) {
         // ---- judul + artis (.hd) ----
         Box(
-            Modifier.offset(86.dp, 18.dp).requiredSize(max(1f, inW - 148f).dp, 54.dp)
+            Modifier.offset(86.dp, 18.dp).fixed(max(1f, inW - 148f).dp, 54.dp)
                 .graphicsLayer { alpha = sw; translationY = (1f - sw) * 7f * density },
             contentAlignment = Alignment.CenterStart
         ) {
@@ -122,15 +122,15 @@ internal fun IslCard(
             }
         }
         // ---- tengah (.mid) ----
-        Box(Modifier.offset(16.dp, 86.dp).requiredSize((inW - 32f).dp, midH.dp).clipToBounds()) {
+        Box(Modifier.offset(16.dp, 86.dp).fixed((inW - 32f).dp, midH.dp).clipToBounds()) {
             if (ctl.klO.v > 0.001f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = ctl.klO.v }) { KaraokeLine(c, kind, timed, idx, p) }
             if (ctl.lyO.v > 0.001f && kind != "none") Box(Modifier.fillMaxSize().graphicsLayer { alpha = ctl.lyO.v }) { LyricsFull(c, ctl, kind, lines, timed, idx) }
             if (ctl.infoO.v > 0.001f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = ctl.infoO.v }) { InfoPanel(c, ctl, kind) }
         }
         // ---- progress (.pr) ----
-        Box(Modifier.offset(16.dp, (chh - 62f - 30f).dp).requiredSize((inW - 32f).dp, 30.dp)) { ProgBar(c, ctl, p, dur) }
+        Box(Modifier.offset(16.dp, (chh - 62f - 30f).dp).fixed((inW - 32f).dp, 30.dp)) { ProgBar(c, ctl, p, dur) }
         // ---- kontrol (.ct) ----
-        Box(Modifier.offset(12.dp, (chh - 10f - 50f).dp).requiredSize((inW - 24f).dp, 50.dp)) {
+        Box(Modifier.offset(12.dp, (chh - 10f - 50f).dp).fixed((inW - 24f).dp, 50.dp)) {
             Box(Modifier.offset(0.dp, 5.dp).size(40.dp).islTap { ctl.tick(); Island.openApp() }.clip(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { IIc("ext", 20f, c.pd) }
             Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(46.dp).islTap { ctl.tick(); Player.pv(); ctl.resetIdle() }, contentAlignment = Alignment.Center) { IIc("prev", 22f, c.tx) }
