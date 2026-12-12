@@ -28,6 +28,7 @@ adb shell content call --uri content://media/external/file --method scan_volume 
 for f in /sdcard/Music/*.wav; do adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$f" > /dev/null 2>&1; done
 sleep 3
 adb logcat -c
+(adb logcat -v threadtime > shots/logcat_live.txt 2>&1 &)
 SCEN="${SCENARIOS:-home}"
 for s in $SCEN; do
   case "$s" in
@@ -83,7 +84,8 @@ for s in $SCEN; do
   esac
   timeout 40 adb exec-out screencap -p > "shots/$s.png"
   if [ ! -s "shots/$s.png" ]; then
-    echo "layar $s: screencap kosong (macet?)" >> shots/hang.txt
+    echo "layar $s: screencap kosong (macet?) state=$(adb get-state 2>&1)" >> shots/hang.txt
+    ls -la /tmp/android-runner/ >> shots/hang.txt 2>&1
     timeout 30 adb shell "kill -3 \$(pidof com.dreaming.music)" >> shots/hang.txt 2>&1
     sleep 3
     timeout 40 adb logcat -d -t 600 > "shots/hang_$s.txt" 2>&1
