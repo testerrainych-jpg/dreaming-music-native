@@ -358,7 +358,7 @@ private fun GreetText(txt: String, color: Color, t0: Long, appearing: Boolean) {
             val a = if (u < 0f) 0f else e.coerceIn(0f, 1f)
             val mod = Modifier.graphicsLayer { alpha = a; translationY = (1f - e) * 7f * density; val s = .7f + .3f * e; scaleX = s; scaleY = s }
             if (ch == ' ') Spacer(Modifier.width(spW.dp))
-            else Box(mod) { T(ch.toString(), 13f, color = color, weight = 700, ls = .065f, softWrap = false) }
+            else Box(mod) { T(ch.toString(), 13f, color = color, weight = 700, softWrap = false) }
         }
     }
 }
