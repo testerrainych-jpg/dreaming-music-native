@@ -8,6 +8,9 @@ on:
       wait:
         description: 'detik tunggu per layar'
         default: '6'
+      tag:
+        description: 'akhiran nama cabang shots (untuk menjalankan beberapa uji paralel)'
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -43,7 +46,8 @@ jobs:
       - name: Publish shots
         if: always()
         run: |
-          mkdir -p shots && cd shots && git init -q && git checkout -q -b shots
+          BR=shots; [ -n "${{ github.event.inputs.tag }}" ] && BR="shots-${{ github.event.inputs.tag }}"
+          mkdir -p shots && cd shots && git init -q && git checkout -q -b "$BR"
           git add -A . 2>/dev/null || true
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "shots ${GITHUB_SHA}" --allow-empty
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" shots
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$BR"

@@ -69,9 +69,13 @@ for s in $SCEN; do
     islopen) nav="isl" ;;
     islnotchopen|islax|islaxopen) nav="islnotch" ;;
     isllyropen|isllyrfull) nav="isllyr" ;;
+    isl0line|isl0full) nav="islc0" ;;
+    isl0info) nav="islc0n" ;;
+    isl1line|isl1full) nav="islc1" ;;
+    isl1info) nav="islc1n" ;;
   esac
   case "$s" in
-    islax|islaxopen|isllyr|isllyropen|isllyrfull)
+    islax|islaxopen|isllyr|isllyropen|isllyrfull|isl1line|isl1full|isl1info)
       adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y
       adb shell settings put secure accessibility_enabled 1 ;;
   esac
@@ -86,6 +90,10 @@ for s in $SCEN; do
     islopen) adb shell input tap 360 195; sleep 3 ;;
     islnotchopen|islaxopen|isllyropen) adb shell input tap 360 50; sleep 3 ;;
     isllyrfull) adb shell input tap 360 50; sleep 2; adb shell input tap 626 375; sleep 3 ;;
+    isl0line) adb shell input tap 360 195; sleep 3 ;;
+    isl0full|isl0info) adb shell input tap 360 195; sleep 3; adb shell input tap 628 512; sleep 3 ;;
+    isl1line) adb shell input tap 360 50; sleep 3 ;;
+    isl1full|isl1info) adb shell input tap 360 50; sleep 3; adb shell input tap 626 375; sleep 3 ;;
   esac
   timeout 40 adb exec-out screencap -p > "shots/$s.png"
   if [ ! -s "shots/$s.png" ]; then

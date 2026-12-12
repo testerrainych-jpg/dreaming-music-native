@@ -201,7 +201,7 @@ private fun ProgBar(c: IslC, ctl: IslCtl, p: Long, dur: Long) {
                 }
             }
         }
-        Row(Modifier.offset(0.dp, 16.25.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.offset(0.dp, 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Tn(ifm(ms), c.mut)
             Tn(if (dur > 0) "-" + ifm(max(0L, dur - ms)) else "-:--", c.mut)
         }

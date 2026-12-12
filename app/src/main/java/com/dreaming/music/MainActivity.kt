@@ -156,6 +156,19 @@ class MainActivity : ComponentActivity() {
                 if (nav == "islgreet") Island.greeting = true
                 else lifecycleScope.launch { delay(1800); moveTaskToBack(true) }
             }
+            "islc0", "islc1", "islc0n", "islc1n" -> {
+                // pembanding web: mode gelap, dengan/tanpa lirik (suffix n = tanpa lirik)
+                Dm.page = "home"
+                IslCfg.on = true; IslCfg.shape = if (nav.startsWith("islc1")) 1 else 0; IslCfg.style = 1
+                IslCfg.sb = true; IslCfg.hid = false; IslCfg.gr = false; IslCfg.y = 0
+                Island.refreshPerm()
+                Player.play(1L, Lib.all())
+                Lib.tr(1L)?.let { t ->
+                    if (nav.endsWith("n")) Lyr.set(t, emptyList())
+                    else Lyr.set(t, Lyr.parse("[00:01.00]Baris pertama lagu uji\n[00:08.00]Baris kedua yang agak panjang untuk menguji gulir karaoke\n[00:15.00]Baris ketiga\n[00:22.00]Baris keempat\n[00:29.00]Baris kelima\n[00:36.00]Baris keenam"))
+                }
+                lifecycleScope.launch { delay(1800); moveTaskToBack(true) }
+            }
             "ai", "aimsg", "aiset", "aichars", "aihist", "aisearch", "aiedit", "aikey" -> {
                 Dm.page = "home"
                 Ai.openChat()
