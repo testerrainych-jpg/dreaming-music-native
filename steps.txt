@@ -1,0 +1,15 @@
+12:01:30.535469216 mulai isl0line state=device
+12:01:30.539850701 force-stop
+12:01:30.566693015 after force-stop state=device
+12:01:31.827885904 after start state=device
+12:01:37.847515439 after wait state=device
+12:01:42.207395687 mulai isl0full state=device
+12:01:42.220727527 force-stop
+12:01:42.334889449 after force-stop state=device
+12:01:43.730790669 after start state=device
+12:01:49.741675852 after wait state=device
+12:03:04.681909358 mulai isl0info state=error: device 'emulator-5554' not found
+12:03:04.686039152 force-stop
+12:03:04.689606262 after force-stop state=error: device 'emulator-5554' not found
+12:03:04.696298770 after start state=error: device 'emulator-5554' not found
+12:03:10.703329264 after wait state=error: device 'emulator-5554' not found

@@ -1,0 +1,20 @@
+layar isl0full: screencap kosong (macet?) state=error: device offline
+total 16
+drwxr--r--  4 runner runner 4096 Dec 12 12:00 .
+drwxrwxrwt 16 root   root   4096 Dec 12 12:02 ..
+drwx------  6 runner runner 4096 Dec 12 12:00 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner 4096 Dec 12 12:02 netsimd
+/tmp/adb.1001.log
+/tmp/kotlin-daemon.2026-12-12.11-59-16-777.00.log
+adb: device offline
+adb: device 'emulator-5554' not found
+layar isl0info: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 16
+drwxr--r--  4 runner runner 4096 Dec 12 12:00 .
+drwxrwxrwt 15 root   root   4096 Dec 12 12:02 ..
+drwx------  6 runner runner 4096 Dec 12 12:00 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner 4096 Dec 12 12:02 netsimd
+/tmp/adb.1001.log
+/tmp/kotlin-daemon.2026-12-12.11-59-16-777.00.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
