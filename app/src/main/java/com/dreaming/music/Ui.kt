@@ -326,11 +326,15 @@ fun T(
         if (lh == null) lineH = a + d + g
         base = a + Math.floor(((lineH ?: (a + d)) - a - d) / 2.0).toFloat()
     }
+    // Tinggi kotak = jumlah baris x tinggi baris CSS (Compose menambah tinggi bila lineHeight < tinggi font) + baseline persis Chrome
+    val nLines = remember { intArrayOf(1) }
+    val lh0 = lineH ?: 0f
     val shift = if (base < 0f) Modifier else Modifier.layout { m, cons ->
         val pl = m.measure(cons)
         val bl = pl[androidx.compose.ui.layout.FirstBaseline]
-        val dy = if (bl == androidx.compose.ui.layout.AlignmentLine.Unspecified) 0 else (base * density - bl).let { Math.round(it) }
-        layout(pl.width, pl.height) { pl.place(0, dy) }
+        val dy = if (bl == androidx.compose.ui.layout.AlignmentLine.Unspecified) 0 else Math.round(base * density - bl)
+        val h = Math.round(nLines[0] * lh0 * density)
+        layout(pl.width, h) { pl.place(0, dy) }
     }
     BasicText(
         text,
@@ -350,7 +354,8 @@ fun T(
         ),
         maxLines = maxLines,
         overflow = overflow,
-        softWrap = softWrap
+        softWrap = softWrap,
+        onTextLayout = if (base < 0f) null else { r -> nLines[0] = r.lineCount }
     )
 }
 
