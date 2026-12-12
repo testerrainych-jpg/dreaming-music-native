@@ -316,10 +316,13 @@ fun T(
     var lineH = lh ?: (if (fnt.normalLh > 0f) size * fnt.normalLh else null)
     var base = -1f
     if (fnt.exact) {
-        // Chrome: ascent/descent/lineGap dibulatkan ke px; half-leading dilantai
-        val a = Math.floor((fnt.asc * size + .5f).toDouble()).toFloat()
-        val d = Math.floor((fnt.desc * size + .5f).toDouble()).toFloat()
-        val g = Math.floor((fnt.gap * size + .5f).toDouble()).toFloat()
+        // Chrome (DPR >= 2, posisi subpiksel aktif): ascent/descent/lineGap dibulatkan; jika descent terbulat ke bawah,
+        // 1 satuan dipinjam dari ascent. Half-leading dilantai.
+        fun rd(x: Float) = Math.floor((x + .5f).toDouble()).toFloat()
+        var a = rd(fnt.asc * size)
+        var d = rd(fnt.desc * size)
+        if (d < fnt.desc * size && a >= 1f) { d += 1f; a -= 1f }
+        val g = rd(fnt.gap * size)
         if (lh == null) lineH = a + d + g
         base = a + Math.floor(((lineH ?: (a + d)) - a - d) / 2.0).toFloat()
     }

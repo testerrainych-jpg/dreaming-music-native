@@ -89,6 +89,7 @@ fun App() {
             if (Dm.sess.isEmpty()) LoginScreen()
             ToastHost()
             SplashHost()
+            if (Dm.cal) CalScreen()
         }
     }
 }
