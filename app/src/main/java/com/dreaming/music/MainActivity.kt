@@ -136,6 +136,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             "txtcal" -> { Dm.splash = false; Dm.cal = true }
+            "txtcal2" -> { Dm.splash = false; Dm.calMode = 1; Dm.cal = true }
             "pgrec" -> {
                 // uji animasi: ganti halaman berurutan (direkam video oleh ci/emu.sh)
                 Dm.splash = true; Dm.page = "home"

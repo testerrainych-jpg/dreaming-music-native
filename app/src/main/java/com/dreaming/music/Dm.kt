@@ -35,6 +35,7 @@ object Dm {
     var splash by mutableStateOf(true)
     var testScroll by mutableIntStateOf(0)
     var cal by mutableStateOf(false)
+    var calMode by mutableStateOf(0)
     var testSheetScroll = 0
     var rootW = 0f
     var rootH = 0f
