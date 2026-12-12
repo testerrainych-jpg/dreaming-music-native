@@ -69,7 +69,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-private fun fm(ms: Long): String { val s = max(0L, ms / 1000); return "${s / 60}:${(s % 60).toString().padStart(2, '0')}" }
+private fun ifm(ms: Long): String { val s = max(0L, ms / 1000); return "${s / 60}:${(s % 60).toString().padStart(2, '0')}" }
 
 /** animasi `swap` (opacity 0 + translateY 7px -> normal). key berubah = putar ulang; komposisi pertama tidak memutar. */
 @Composable
@@ -204,8 +204,8 @@ private fun ProgBar(c: IslC, ctl: IslCtl, p: Long, dur: Long) {
             }
         }
         Row(Modifier.offset(0.dp, 16.25.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Tn(fm(ms), c.mut)
-            Tn(if (dur > 0) "-" + fm(max(0L, dur - ms)) else "-:--", c.mut)
+            Tn(ifm(ms), c.mut)
+            Tn(if (dur > 0) "-" + ifm(max(0L, dur - ms)) else "-:--", c.mut)
         }
     }
 }
