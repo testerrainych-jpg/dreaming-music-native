@@ -154,9 +154,7 @@ internal fun IslCard(
 }
 
 @Composable
-private fun Tn(text: String, color: Color) {
-    BasicText(text, style = TextStyle(color = color, fontFamily = DmFont, fontSize = 10.5.sp, fontWeight = FontWeight(600), lineHeight = 15.75.sp, fontFeatureSettings = "tnum"))
-}
+private fun Tn(text: String, color: Color) { T(text, 10.5f, color = color, weight = 600, feat = "tnum") }
 
 @Composable
 private fun ProgBar(c: IslC, ctl: IslCtl, p: Long, dur: Long) {

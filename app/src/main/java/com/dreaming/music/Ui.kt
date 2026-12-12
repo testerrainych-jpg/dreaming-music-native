@@ -281,8 +281,13 @@ val QsFont = androidx.compose.ui.text.font.FontFamily(
 )
 
 /** Font + tinggi baris "normal" ala browser (Poppins: ascent 1.05 + descent .35 + lineGap .1 = 1.5em; 0 = bawaan font). */
-class Fnt(val fam: androidx.compose.ui.text.font.FontFamily, val normalLh: Float)
+class Fnt(
+    val fam: androidx.compose.ui.text.font.FontFamily, val normalLh: Float,
+    /** true = tinggi & posisi baseline dihitung seperti Chrome (ascent/descent dibulatkan per ukuran). Dipakai island (1 dp = 1 px CSS). */
+    val exact: Boolean = false, val asc: Float = 1.05f, val desc: Float = .35f, val gap: Float = .1f
+)
 val PopFnt = Fnt(DmFont, 1.5f)
+val IslFnt = Fnt(DmFont, 1.5f, exact = true)
 val QsFnt = Fnt(QsFont, 0f)
 val LocalFnt = androidx.compose.runtime.staticCompositionLocalOf { PopFnt }
 
@@ -303,14 +308,30 @@ fun T(
     alpha: Float = 1f,
     softWrap: Boolean = true,
     deco: TextDecoration? = null,
-    shadow: androidx.compose.ui.graphics.Shadow? = null
+    shadow: androidx.compose.ui.graphics.Shadow? = null,
+    feat: String? = null
 ) {
     val c = if (alpha < 1f) color.copy(alpha = color.alpha * alpha) else color
     val fnt = LocalFnt.current
-    val lineH = lh ?: (if (fnt.normalLh > 0f) size * fnt.normalLh else null)
+    var lineH = lh ?: (if (fnt.normalLh > 0f) size * fnt.normalLh else null)
+    var base = -1f
+    if (fnt.exact) {
+        // Chrome: ascent/descent/lineGap dibulatkan ke px; half-leading dilantai
+        val a = Math.floor((fnt.asc * size + .5f).toDouble()).toFloat()
+        val d = Math.floor((fnt.desc * size + .5f).toDouble()).toFloat()
+        val g = Math.floor((fnt.gap * size + .5f).toDouble()).toFloat()
+        if (lh == null) lineH = a + d + g
+        base = a + Math.floor(((lineH ?: (a + d)) - a - d) / 2.0).toFloat()
+    }
+    val shift = if (base < 0f) Modifier else Modifier.layout { m, cons ->
+        val pl = m.measure(cons)
+        val bl = pl[androidx.compose.ui.layout.FirstBaseline]
+        val dy = if (bl == androidx.compose.ui.layout.AlignmentLine.Unspecified) 0 else (base * density - bl).let { Math.round(it) }
+        layout(pl.width, pl.height) { pl.place(0, dy) }
+    }
     BasicText(
         text,
-        modifier,
+        modifier.then(shift),
         style = TextStyle(
             color = c,
             fontFamily = fnt.fam,
@@ -319,6 +340,7 @@ fun T(
             lineHeight = if (lineH != null) lineH.sp else TextUnit.Unspecified,
             lineHeightStyle = if (lineH != null) LHS else null,
             letterSpacing = if (ls != null) ls.sp else TextUnit.Unspecified,
+            fontFeatureSettings = feat,
             textAlign = align,
             textDecoration = deco,
             shadow = shadow

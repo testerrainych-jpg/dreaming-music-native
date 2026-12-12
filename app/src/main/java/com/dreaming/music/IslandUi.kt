@@ -69,7 +69,7 @@ fun IslandRoot() {
     val pal = remember(h, dark) { Pal(h, dark) }
     val dens0 = LocalDensity.current
     val dens = remember(dens0.density) { Density(dens0.density, 1f) }
-    CompositionLocalProvider(LocalPal provides pal, LocalDensity provides dens) { Box(Modifier.fillMaxSize()) { IslandBody(c) } }
+    CompositionLocalProvider(LocalPal provides pal, LocalDensity provides dens, LocalFnt provides IslFnt) { Box(Modifier.fillMaxSize()) { IslandBody(c) } }
 }
 
 private class Zone(val bw: Float, val nt: Float, val inW: Float, val chh: Float, val aL: Float, val aT: Float, val aS: Float)
