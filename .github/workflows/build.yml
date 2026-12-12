@@ -27,5 +27,5 @@ jobs:
         run: |
           mkdir -p /tmp/pub && cp app/build/outputs/apk/release/app-release.apk /tmp/pub/DreamingMusic.apk
           cd /tmp/pub && git init -q && git checkout -q -b builds && git add . 
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "build ${GITHUB_SHA}"
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "build ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" builds

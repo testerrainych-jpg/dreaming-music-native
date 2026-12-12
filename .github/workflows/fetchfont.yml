@@ -19,7 +19,7 @@ jobs:
             fonttools varLib.instancer /tmp/vf/q.ttf wght=$1 -o app/src/main/res/font/quicksand_$2.ttf
           done
           ls -la app/src/main/res/font
-          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/src/main/res/font
           git commit -m "tambah font Quicksand" || echo "tidak ada perubahan"
           git push || true

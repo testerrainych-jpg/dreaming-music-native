@@ -45,5 +45,5 @@ jobs:
         run: |
           mkdir -p shots && cd shots && git init -q && git checkout -q -b shots
           git add -A . 2>/dev/null || true
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "shots ${GITHUB_SHA}" --allow-empty
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "shots ${GITHUB_SHA}" --allow-empty
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" shots
