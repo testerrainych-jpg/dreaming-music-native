@@ -236,7 +236,7 @@ private fun IslandBody(c: IslC) {
                                 .graphicsLayer { alpha = ctl.nttO.v; translationY = ctl.nttY.v * density; scaleX = ctl.nttS.v; scaleY = ctl.nttS.v },
                             contentAlignment = if (gl) Alignment.Center else Alignment.CenterStart
                         ) {
-                            if (gl) GreetText("Selamat $gk!", c.tx, ctl.greetT0, ctl.appearing)
+                            if (gl) GreetText("Selamat $gk!", c.tx, ctl.greetT0, ctl.appearing, max(1f, inW - left - right))
                             else {
                                 val sw = rememberSwap((if (ly) "1" else "0") + txt, 300)
                                 T(
@@ -341,18 +341,30 @@ private fun EqBars(color: Color, on: Boolean) {
 }
 
 @Composable
-private fun GreetText(txt: String, color: Color, t0: Long, appearing: Boolean) {
+private fun GreetText(txt: String, color: Color, t0: Long, appearing: Boolean, avail: Float) {
     var now by remember { mutableLongStateOf(nowMs()) }
     val tm = rememberTextMeasurer()
     val den = LocalDensity.current.density
     val st = TextStyle(fontFamily = DmFont, fontSize = 13.sp, fontWeight = FontWeight(700))
     val spW = remember { (tm.measure("a a", st).size.width - tm.measure("aa", st).size.width) / den }
+    // web: tiap huruf = <i> inline-block (tanpa kerning antar huruf); span punya overflow:hidden + text-overflow:ellipsis
+    val ws = remember(txt) { txt.map { ch -> if (ch == ' ') spW else tm.measure(ch.toString(), st).size.width / den } }
+    val ellW = remember { tm.measure("…", st).size.width / den }
+    val total = ws.sum()
+    var shown = txt.length
+    var ell = false
+    if (total > avail + .01f) {
+        var acc = ellW; var k = 0
+        while (k < txt.length && acc + ws[k] <= avail) { acc += ws[k]; k++ }
+        shown = k; ell = true
+    }
     LaunchedEffect(t0, appearing) {
         while (!appearing && nowMs() - t0 < 80L + 30L * txt.length + 700L) { withFrameMillis { now = nowMs() } }
         now = nowMs()
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.then(if (ell) Modifier.fixed(avail.dp, 40.dp) else Modifier), verticalAlignment = Alignment.CenterVertically) {
         for ((i, ch) in txt.withIndex()) {
+            if (i >= shown) break
             val u = if (appearing) -1f else (now - t0 - (80L + 30L * i)) / 620f
             val e = IE.pop.transform(u.coerceIn(0f, 1f))
             val a = if (u < 0f) 0f else e.coerceIn(0f, 1f)
@@ -360,5 +372,6 @@ private fun GreetText(txt: String, color: Color, t0: Long, appearing: Boolean) {
             if (ch == ' ') Spacer(Modifier.width(spW.dp))
             else Box(mod) { T(ch.toString(), 13f, color = color, weight = 700, softWrap = false) }
         }
+        if (ell) T("…", 13f, color = color, weight = 700, softWrap = false)
     }
 }
