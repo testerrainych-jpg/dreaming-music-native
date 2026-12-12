@@ -287,6 +287,16 @@ internal class IslCtl(private val scope: CoroutineScope) {
         closeCard(true); applySize(true); winRest()
     }
 
+    /** Keadaan awal sebelum frame pertama (agar tidak ada kedipan). */
+    fun init(n: Boolean, h: Boolean, i: Boolean, appearNow: Boolean) {
+        notch = n; hid = h; idle = i
+        rad.snap(if (h) 3f else 18f)
+        if (h) { hidP.snap(1f); hidSh.snap(1f); artO.snap(0f); eqO.snap(0f); nttO.snap(0f) }
+        applySize(true)
+        if (appearNow && !h) { appearing = true; wrapW.snap(startW()); wrapH.snap(startH()) }
+        restyle()
+    }
+
     fun init0() { applySize(true); restyle(); rad.snap(if (hid) 3f else 18f); winRest() }
 
     fun dp(v: Float) = v.dp
