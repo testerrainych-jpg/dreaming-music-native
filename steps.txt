@@ -1,0 +1,15 @@
+11:53:05.231104778 mulai isllyropen state=device
+11:53:05.238097840 force-stop
+11:53:05.270299916 after force-stop state=device
+11:53:06.966084870 after start state=device
+11:53:12.992238562 after wait state=device
+11:53:17.656567314 mulai isllyrfull state=device
+11:53:17.669611978 force-stop
+11:53:17.797845546 after force-stop state=device
+11:53:19.571430120 after start state=device
+11:53:25.591398049 after wait state=device
+11:53:31.932621583 mulai islopen state=device
+11:53:31.955210945 force-stop
+11:53:32.166541862 after force-stop state=device
+11:53:33.717410788 after start state=device
+11:53:39.736174134 after wait state=device
