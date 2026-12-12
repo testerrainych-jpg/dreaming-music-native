@@ -31,6 +31,7 @@ adb logcat -c
 (adb logcat -v threadtime > shots/logcat_live.txt 2>&1 &)
 SCEN="${SCENARIOS:-home}"
 for s in $SCEN; do
+  echo "$(date +%T.%N) mulai $s state=$(adb get-state 2>&1)" >> shots/steps.txt
   case "$s" in
     rec_*)
       # rekam video dengan animasi sistem menyala (Compose mengikuti skala animator)
@@ -57,7 +58,9 @@ for s in $SCEN; do
       adb shell settings put global animator_duration_scale 0
       continue ;;
   esac
+  echo "$(date +%T.%N) force-stop" >> shots/steps.txt
   adb shell am force-stop com.dreaming.music
+  echo "$(date +%T.%N) after force-stop state=$(adb get-state 2>&1)" >> shots/steps.txt
   nav="$s"; [ "$s" = "notif" ] && nav="play"
   case "$s" in
     isl*) adb shell appops set com.dreaming.music SYSTEM_ALERT_WINDOW allow ;;
@@ -73,7 +76,9 @@ for s in $SCEN; do
       adb shell settings put secure accessibility_enabled 1 ;;
   esac
   adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$nav" > /dev/null
+  echo "$(date +%T.%N) after start state=$(adb get-state 2>&1)" >> shots/steps.txt
   sleep "${WAIT:-6}"
+  echo "$(date +%T.%N) after wait state=$(adb get-state 2>&1)" >> shots/steps.txt
   if [ "$s" = "notif" ]; then
     adb shell cmd statusbar expand-notifications; sleep 3
   fi
@@ -86,6 +91,7 @@ for s in $SCEN; do
   if [ ! -s "shots/$s.png" ]; then
     echo "layar $s: screencap kosong (macet?) state=$(adb get-state 2>&1)" >> shots/hang.txt
     ls -la /tmp/android-runner/ >> shots/hang.txt 2>&1
+    mkdir -p shots/crashdb; cp -r /tmp/android-runner/emu-crash-*.db shots/crashdb/ 2>/dev/null; cp /tmp/android-runner/netsimd/* shots/crashdb/ 2>/dev/null; ls /tmp/*.log /tmp/android-unknown 2>/dev/null >> shots/hang.txt
     timeout 30 adb shell "kill -3 \$(pidof com.dreaming.music)" >> shots/hang.txt 2>&1
     sleep 3
     timeout 40 adb logcat -d -t 600 > "shots/hang_$s.txt" 2>&1
