@@ -147,6 +147,19 @@ class MainActivity : ComponentActivity() {
                 hd.postDelayed({ Dm.page = "more" }, 8500)
                 hd.postDelayed({ Dm.page = "gallery" }, 11000)
             }
+            "bgimg" -> {
+                // uji warna bar sistem: gambar latar langit (biru) -> status/nav bar harus ikut warna tepi gambar
+                Dm.page = "home"
+                val bm = android.graphics.Bitmap.createBitmap(600, 1200, android.graphics.Bitmap.Config.ARGB_8888)
+                val cv = android.graphics.Canvas(bm)
+                val pt = android.graphics.Paint()
+                pt.shader = android.graphics.LinearGradient(0f, 0f, 0f, 1200f, intArrayOf(0xFF66C7F2.toInt(), 0xFF8AD9FF.toInt(), 0xFF4A98E0.toInt()), null, android.graphics.Shader.TileMode.CLAMP)
+                cv.drawRect(0f, 0f, 600f, 1200f, pt)
+                Imgs.saveJpeg(bm, java.io.File(Dm.globalDir, "bg.jpg"), 90)
+                Dm.dark = false
+                Dm.hasBg = true
+                Dm.loadBg()
+            }
             "isl", "islnotch", "islgreet", "islgreetn", "isllyr" -> {
                 Dm.page = "home"
                 val nn = nav == "islnotch" || nav == "isllyr" || nav == "islgreetn"

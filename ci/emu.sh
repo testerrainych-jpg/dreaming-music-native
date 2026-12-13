@@ -39,11 +39,12 @@ for s in $SCEN; do
       adb shell am force-stop com.dreaming.music
       nav="${s#rec_}"; navk="$nav"
       case "$nav" in isl*rec) navk="${nav%rec}" ;; esac
+      case "$nav" in islnotchcloserec|islleaverec|islclosenrec) navk=islnotch ;; esac
       case "$nav" in
         isl*) adb shell appops set com.dreaming.music SYSTEM_ALERT_WINDOW allow ;;
       esac
       case "$nav" in
-        islnotchrec|islaxrec|islaxnotch|islgreetnrec) adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y; adb shell settings put secure accessibility_enabled 1 ;;
+        islnotchrec|islaxrec|islaxnotch|islgreetnrec|islnotchcloserec|islleaverec) adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y; adb shell settings put secure accessibility_enabled 1 ;;
       esac
       adb shell rm -f /sdcard/rec.mp4
       (adb shell screenrecord --time-limit "${RECSEC:-14}" --bit-rate 6000000 /sdcard/rec.mp4 &) 
@@ -52,6 +53,8 @@ for s in $SCEN; do
       case "$nav" in
         islrec) sleep 5; adb shell input tap 360 195; sleep 3; adb shell input tap 360 120; sleep 2 ;;
         islnotchrec|islaxrec) sleep 5; adb shell input tap 360 50; sleep 3; adb shell input tap 360 40; sleep 2 ;;
+        islnotchcloserec) sleep 5; adb shell input tap 360 50; sleep 4; adb shell input tap 360 1100; sleep 2 ;;
+        islleaverec) sleep 5; adb shell input tap 360 50; sleep 3; adb shell am start -n com.dreaming.music/.MainActivity > /dev/null; sleep 2 ;;
       esac
       sleep "${RECSEC:-14}"; sleep 3
       adb pull /sdcard/rec.mp4 "shots/$s.mp4" > /dev/null 2>&1
