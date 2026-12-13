@@ -321,26 +321,31 @@ fun T(
     softWrap: Boolean = true,
     deco: TextDecoration? = null,
     shadow: androidx.compose.ui.graphics.Shadow? = null,
-    feat: String? = null
+    feat: String? = null,
+    rich: androidx.compose.ui.text.AnnotatedString? = null
 ) {
     val c = if (alpha < 1f) color.copy(alpha = color.alpha * alpha) else color
     val fnt = LocalFnt.current
+    // WebView Android memperbesar/memperkecil SEMUA teks (ukuran font + tinggi baris) sebesar skala font sistem; sp di sini ikut skala itu (Density.fontScale)
+    val z = androidx.compose.ui.platform.LocalDensity.current.fontScale
     var lineH = lh ?: (if (fnt.normalLh > 0f) size * fnt.normalLh else null)
+    var lz = if (lineH != null) lineH * z else 0f   // tinggi baris setelah skala (satuan desain)
     var base = -1f
     if (fnt.exact) {
         // Chrome (DPR >= 2, posisi subpiksel aktif): ascent/descent/lineGap dibulatkan; jika descent terbulat ke bawah,
         // 1 satuan dipinjam dari ascent. Half-leading dilantai.
+        val sz = size * z
         fun rd(x: Float) = Math.floor((x + .5f).toDouble()).toFloat()
-        var a = rd(fnt.asc * size)
-        var d = rd(fnt.desc * size)
-        if (d < fnt.desc * size && a >= 1f) { d += 1f; a -= 1f }
-        val g = rd(fnt.gap * size)
-        if (lh == null) lineH = a + d + g
-        base = a + Math.floor(((lineH ?: (a + d)) - a - d) / 2.0).toFloat()
+        var a = rd(fnt.asc * sz)
+        var d = rd(fnt.desc * sz)
+        if (d < fnt.desc * sz && a >= 1f) { d += 1f; a -= 1f }
+        val g = rd(fnt.gap * sz)
+        if (lh == null) { lz = a + d + g; lineH = lz / z } else lz = lh * z
+        base = a + Math.floor(((lz - a - d) / 2.0)).toFloat()
     }
     // Tinggi kotak = jumlah baris x tinggi baris CSS (Compose menambah tinggi bila lineHeight < tinggi font) + baseline persis Chrome
     val nLines = remember { androidx.compose.runtime.mutableIntStateOf(1) }
-    val lh0 = lineH ?: 0f
+    val lh0 = lz
     val shift = if (base < 0f) Modifier else Modifier.layout { m, cons ->
         val pl = m.measure(cons)
         val bl = pl[androidx.compose.ui.layout.FirstBaseline]
@@ -349,7 +354,7 @@ fun T(
         layout(pl.width, h) { pl.place(0, dy) }
     }
     BasicText(
-        text,
+        rich ?: androidx.compose.ui.text.AnnotatedString(text),
         modifier.then(shift),
         style = TextStyle(
             color = c,
@@ -358,7 +363,7 @@ fun T(
             fontWeight = FontWeight(weight),
             lineHeight = if (lineH != null) lineH.sp else TextUnit.Unspecified,
             lineHeightStyle = if (lineH != null) LHS else null,
-            letterSpacing = if (ls != null) ls.sp else TextUnit.Unspecified,
+            letterSpacing = if (ls != null) (ls / z).sp else TextUnit.Unspecified,   // letter-spacing px CSS tidak ikut zoom teks
             fontFeatureSettings = feat,
             textAlign = align,
             textDecoration = deco,

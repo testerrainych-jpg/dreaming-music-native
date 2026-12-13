@@ -141,6 +141,7 @@ internal class IslCtl(private val scope: CoroutineScope) {
             nttS.to(1f, 500, IE.pop, n0); nttY.to(0f, 500, IE.pop, n0); nttO.to(vis, 300, IE.ease, n0)
         }
         if (hid) cardO.to(0f, 220, IE.ease)
+        else if (leaving) cardO.to(0f, if (notch) 120 else 200, if (notch) IE.fOut else IE.easeIn)
         else if (open) cardO.to(1f, 300, IE.ease, 140) else cardO.to(0f, 220, IE.ease)
         klO.to(if (view == "line") 1f else 0f, 250, CssEase)
         lyO.to(if (view == "full") 1f else 0f, 250, CssEase)
@@ -222,6 +223,13 @@ internal class IslCtl(private val scope: CoroutineScope) {
 
     fun leave(cb: (() -> Unit)?) {
         lvJ?.cancel(); appearEnd()
+        if (st == "card") {
+            // kartu terbuka: kartu menutup (isinya memudar cepat) sambil badan menyusut ke waterdrop; tidak ada teks pil yang berkedip
+            st = "pill"; openJ?.cancel(); idleJ?.cancel(); shrinkJ?.cancel(); openC = false
+            view = "line"
+            nttO.snap(0f); nttS.snap(1f); nttY.snap(0f)
+            if (notch) mp.snap(1f)
+        }
         leaving = true; restyle()
         lvJ = scope.launch {
             if (notch) {

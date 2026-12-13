@@ -92,6 +92,10 @@ private fun IslandBody(c: IslC) {
 
     LaunchedEffect(Unit) { ctl.run() }
     LaunchedEffect(Unit) { ctl.winRest() }
+    androidx.compose.runtime.DisposableEffect(ctl) {
+        Island.onOutside = { if (ctl.st == "card" && !ctl.hid) { ctl.tick(); ctl.closeCard() } }
+        onDispose { Island.onOutside = null }
+    }
     LaunchedEffect(notchCfg) { ctl.reshape(notchCfg) }
     LaunchedEffect(hidCfg) { ctl.setHidden(hidCfg) }
     LaunchedEffect(idle) { ctl.applyIdle(idle) }

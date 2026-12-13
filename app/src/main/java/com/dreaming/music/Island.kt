@@ -101,6 +101,8 @@ object Island {
     var pendingLyrics = false
     var wantPerm = false
     var wantAx = false
+    /** dipanggil UI island saat ada sentuhan di luar jendela island (ACTION_OUTSIDE) */
+    var onOutside: (() -> Unit)? = null
     /** naik setiap ada perubahan izin (agar sheet pengaturan ikut menyegarkan tampilan) */
     var permVer by mutableIntStateOf(0)
 
@@ -191,7 +193,7 @@ object Island {
         else if (view != null) {
             val r = Runnable { detach() }
             removeR = r
-            h.postDelayed(r, 1100)
+            h.postDelayed(r, 1300)
         }
     }
 
@@ -240,11 +242,14 @@ object Island {
         v.setViewTreeSavedStateRegistryOwner(o)
         v.setViewTreeViewModelStoreOwner(o)
         v.setContent { IslandRoot() }
+        // ketuk di luar kartu (di mana saja) -> kartu island mengecil lagi, seperti versi web; sentuhan tetap diteruskan ke aplikasi di belakang
+        v.setOnTouchListener { _, ev -> if (ev.actionMasked == android.view.MotionEvent.ACTION_OUTSIDE) { onOutside?.invoke(); true } else false }
         winW = 0f; winH = 0f
         val dn = ctx.resources.displayMetrics.density
         val lp = WindowManager.LayoutParams(
             (240 * dn).toInt(), (90 * dn).toInt(), typeFor(mode),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT

@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -221,7 +222,10 @@ fun HomePage() {
             T(Dm.name, 30f, color = pal.p, weight = 700, lh = 36f, softWrap = false, modifier = Modifier.at(45, 17))
             T("✦", 18f, color = pal.p, weight = 700, lh = 18f, modifier = Modifier.at(266, 24).graphicsLayer { val s = 1f - .45f * tw; scaleX = s; scaleY = s; rotationZ = 25f * tw; alpha = 1f - .5f * tw })
             Row(Modifier.at(46, 54).width(270.dp)) {
-                T("♡ " + Dm.pfBio, 14f, lh = 14f * 1.45f)
+                T("♡ " + Dm.pfBio, 14f, lh = 14f * 1.45f, rich = androidx.compose.ui.text.buildAnnotatedString {
+                    withStyle(androidx.compose.ui.text.SpanStyle(color = pal.p)) { append("♡") }
+                    append(" " + Dm.pfBio)
+                })
             }
             Box(
                 Modifier.at(44, 103).sz(96, 26).tap { Dm.page = "profile" }.clip(RoundedCornerShape(13.dp)).background(pal.p),
@@ -481,7 +485,7 @@ fun Carousel() {
             Canvas(Modifier.fillMaxSize()) { drawCover(img, 0f, 0f, size.width, size.height) }
         }
         Box(
-            Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).sz(36, 36)
+            Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp).sz(36, 36)
                 .softShadow(18.dp, Color(0x33000000), 8.dp, 2.dp)
                 .tap { openImageManager() }.clip(CircleShape)
                 .background(if (pal.dk) hsl(pal.h, 16f, 13.5f, .85f) else Color(1f, 1f, 1f, .9f)),
@@ -548,34 +552,62 @@ fun HeroText(nowMs: Long) {
     if (lines.isNotEmpty()) {
         val maxW = if (nc) 440f else 158f
         val txt = lines.joinToString("\n")
-        val fs = remember(txt, maxW, dens.density) {
-            var f = 45
-            fun style(v: Int) = TextStyle(fontFamily = DmFont, fontSize = v.sp, fontWeight = FontWeight.Bold, lineHeight = (v * 49f / 45f).sp)
+        val dn = dens.density
+        // ---- fitHero() web, ditiru persis: mulai 45 px, turun 1 px sampai tidak "bad" (scrollHeight > 149 atau kata lebih lebar dari kotak) ----
+        class Fit(val fs: Int, val lh: Float, val wrapped: List<String>?)
+        val fit = remember(txt, maxW, dn, dens.fontScale) {
+            fun lhOf(v: Int) = Math.round(v * 49f / 45f * 10f) / 10f   // toFixed(1)
+            fun style(v: Int) = TextStyle(fontFamily = DmFont, fontSize = v.sp, fontWeight = FontWeight.Bold)
+            fun wOf(str: String, v: Int): Float {
+                val r = measurer.measure(androidx.compose.ui.text.AnnotatedString(str), style(v), softWrap = false, maxLines = 1)
+                return (r.getLineRight(0) - r.getLineLeft(0)) / dn
+            }
+            fun wrap(v: Int): List<String> {
+                val out = ArrayList<String>()
+                for (src in lines) {
+                    var cur = ""
+                    for (w in src.split(Regex("\\s+"))) {
+                        if (w.isEmpty()) continue
+                        val cand = if (cur.isEmpty()) w else "$cur $w"
+                        if (cur.isEmpty() || wOf(cand, v) <= maxW + .02f) cur = cand else { out.add(cur); cur = w }
+                    }
+                    out.add(cur)
+                }
+                return out
+            }
             fun bad(v: Int): Boolean {
-                val r = measurer.measure(txt, style(v), constraints = androidx.compose.ui.unit.Constraints(maxWidth = with(dens) { maxW.dp.roundToPx() }))
-                if (r.size.height > with(dens) { 149.dp.toPx() }) return true
-                // kata tunggal yang lebih lebar dari kotak = overflow
-                for (ln in lines) for (w in ln.split(Regex("\\s+"))) {
-                    if (w.isEmpty()) continue
-                    val rw = measurer.measure(w, style(v), softWrap = false, maxLines = 1).size.width
-                    if (rw > with(dens) { maxW.dp.toPx() } + 1f) return true
-                }
-                return false
+                val ls = wrap(v)
+                val lh = lhOf(v)
+                val widest = ls.maxOf { wOf(it, v) }
+                if (Math.round(widest) > maxW + 1f && widest > maxW) return true
+                // tinggi scroll Chrome: kotak garis + area glyph baris terakhir (ascent/descent dibulatkan)
+                // zoom teks WebView (skala font sistem): ukuran font & tinggi baris ikut dikalikan zt
+                val zt = dens.fontScale
+                val vz = v * zt; val lz = lh * zt
+                fun rd(x: Float) = Math.floor((x + .5f).toDouble()).toFloat()
+                var a = rd(1.05f * vz); var d = rd(.35f * vz)
+                if (d < .35f * vz && a >= 1f) { d += 1f; a -= 1f }
+                val base = a + Math.floor(((lz - a - d) / 2f).toDouble()).toFloat()
+                val n = ls.size
+                val sh = Math.round(Math.max(n * lz, (n - 1) * lz + base + d))
+                return sh > 149
             }
-            var g = 0
+            var f = 45; var g = 0
             while (f > 16 && g++ < 40 && bad(f)) f--
-            if (bad(f)) {
-                g = 0
-                while (f > 16 && g++ < 40) {
-                    val r = measurer.measure(txt, style(f), constraints = androidx.compose.ui.unit.Constraints(maxWidth = with(dens) { maxW.dp.roundToPx() }))
-                    if (r.size.height <= with(dens) { 149.dp.toPx() }) break
-                    f--
-                }
-            }
-            f
+            if (bad(f)) Fit(f, lhOf(f), null) else Fit(f, lhOf(f), wrap(f))
         }
-        T(txt, fs.toFloat(), color = pal.p, weight = 700, lh = fs * 49f / 45f, shadow = shadow,
-            modifier = Modifier.at(216, 308).widthIn(max = maxW.dp).pop(3))
+        val body = fit.wrapped?.joinToString("\n") ?: txt
+        val outline = Color.White
+        Box(Modifier.at(216, 308).then(if (fit.wrapped == null) Modifier.widthIn(max = maxW.dp) else Modifier).pop(3)) {
+            // outline putih: salinan teks putih digeser melingkar (radius 2 px desain), lalu teks berwarna di atasnya
+            val R = 2f
+            for (i in 0 until 16) {
+                val ang = i * Math.PI * 2 / 16
+                T(body, fit.fs.toFloat(), color = outline, weight = 700, lh = fit.lh, softWrap = fit.wrapped == null, shadow = if (i == 0) shadow else null,
+                    modifier = Modifier.offset((R * Math.cos(ang)).toFloat().dp, (R * Math.sin(ang)).toFloat().dp))
+            }
+            T(body, fit.fs.toFloat(), color = pal.p, weight = 700, lh = fit.lh, softWrap = fit.wrapped == null)
+        }
     }
     if (pill.isNotEmpty()) {
         val maxP = if (nc) 400f else 236f

@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.geometry.Size
@@ -56,18 +57,25 @@ import kotlinx.coroutines.delay
 fun App() {
     val pal = remember(Dm.hue, Dm.dark) { Pal(Dm.hue.toFloat(), Dm.dark) }
     val dens0 = LocalDensity.current
-    val dens = remember(dens0.density) { Density(dens0.density, 1f) }   // web memakai px: ukuran teks tidak ikut skala font sistem
+    val dens = remember(dens0.density, dens0.fontScale) { Density(dens0.density, dens0.fontScale) }   // WebView Android menskalakan semua teks dengan skala font sistem; native ikut sama
     CompositionLocalProvider(LocalPal provides pal, LocalDensity provides dens, LocalFnt provides IslFnt) {
         val view = LocalView.current
+        // web: bars() memakai warna rata-rata tepi atas+bawah gambar latar (uiEdge) bila ada gambar latar, bila tidak warna --bg
+        val bgb = Dm.bgBmp
+        val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+        val edge = remember(bgb, Dm.hasBg, Dm.bgDim, Dm.dark, cfg.screenWidthDp, cfg.screenHeightDp) {
+            if (Dm.hasBg && bgb != null) bgEdge(bgb, cfg.screenWidthDp.toFloat(), cfg.screenHeightDp.toFloat(), Dm.bgDim / 100f, Dm.dark) else null
+        }
         SideEffect {
             val w = (view.context as? Activity)?.window
             if (w != null) {
-                val bc = (Np.barColor ?: pal.bg).toArgb()
+                val bc = (Np.barColor ?: edge?.first ?: pal.bg).toArgb()
                 w.statusBarColor = bc
                 w.navigationBarColor = bc
                 val c = WindowCompat.getInsetsController(w, view)
-                c.isAppearanceLightStatusBars = !pal.dk && !Np.open
-                c.isAppearanceLightNavigationBars = !pal.dk && !Np.open
+                val light = if (Np.open) false else if (edge != null) !edge.second else !pal.dk
+                c.isAppearanceLightStatusBars = light
+                c.isAppearanceLightNavigationBars = light
             }
         }
         LaunchedEffect(Unit) { delay(1300); Dm.splash = false; if (Dm.sess.isNotEmpty()) Dm.pageKick++ }
@@ -222,4 +230,35 @@ fun SplashHost() {
             T("HELLO!", 34f, color = pal.p, weight = 700, modifier = Modifier.graphicsLayer { scaleX = s; scaleY = s })
         }
     }
+}
+
+
+/** Terjemahan uiEdge() web: gambar latar digambar "cover" ke kanvas 40 px lebar dengan rasio layar, rata-rata 6% baris atas + 6% baris bawah,
+ *  lalu dicampur dengan redaman (gelap: dikalikan 1-dim; terang: dicampur putih). Mengembalikan (warna, apakah gelap). */
+fun bgEdge(img: androidx.compose.ui.graphics.ImageBitmap, vw: Float, vh: Float, dv: Float, dk: Boolean): Pair<Color, Boolean>? {
+    return try {
+        val src = img.asAndroidBitmap()
+        val W = 40
+        val H = Math.max(40, Math.round(W * Math.max(1f, vh) / Math.max(1f, vw)))
+        val bm = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(bm)
+        val iw = src.width.toFloat(); val ih = src.height.toFloat()
+        val k = Math.max(W / iw, H / ih)
+        val dw = iw * k; val dh = ih * k
+        val p = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG)
+        cv.drawBitmap(src, null, android.graphics.RectF((W - dw) / 2f, (H - dh) / 2f, (W - dw) / 2f + dw, (H - dh) / 2f + dh), p)
+        val bh = Math.max(2, Math.round(H * .06f))
+        val px = IntArray(W * bh)
+        var r = 0.0; var g = 0.0; var b = 0.0; var n = 0
+        for (y0 in intArrayOf(0, H - bh)) {
+            bm.getPixels(px, 0, W, 0, y0, W, bh)
+            for (c in px) { r += (c shr 16) and 255; g += (c shr 8) and 255; b += c and 255; n++ }
+        }
+        r /= n; g /= n; b /= n
+        if (dk) { r *= 1 - dv; g *= 1 - dv; b *= 1 - dv } else { r = r * (1 - dv) + 255 * dv; g = g * (1 - dv) + 255 * dv; b = b * (1 - dv) + 255 * dv }
+        fun q(v: Double) = Math.max(0, Math.min(255, Math.round(v).toInt()))
+        val rr = q(r); val gg = q(g); val bb = q(b)
+        bm.recycle()
+        Pair(Color(rr, gg, bb), (.299 * rr + .587 * gg + .114 * bb) < 140)
+    } catch (e: Throwable) { null }
 }
