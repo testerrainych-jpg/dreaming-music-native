@@ -209,6 +209,7 @@ fun Modifier.panel(
     val bdc = if (gl && glassBorder && borderW > 0f) pal.glBd else borderColor
     val sh = if (gl) (if (pal.dk) Color(0f, 0f, 0f, .34f) else Color(36 / 255f, 48 / 255f, 96 / 255f, .16f)) else (shadow ?: pal.shadow)
     var pos by remember { mutableStateOf(Offset.Zero) }
+    val ks = LocalCanvasK.current
     val blur = Dm.bgBlur
     return this
         .softShadow(radius.dp, sh, if (gl) 30.dp else 28.dp, if (gl) 10.dp else 8.dp)
@@ -220,7 +221,7 @@ fun Modifier.panel(
                 if (gl && blur != null) {
                     val rw = Dm.rootW
                     val rh = Dm.rootH
-                    if (rw > 0f && rh > 0f) drawCover(blur, -pos.x, -pos.y, rw, rh)
+                    if (rw > 0f && rh > 0f) drawCover(blur, -pos.x / ks, -pos.y / ks, rw / ks, rh / ks)
                 }
                 drawRect(fill)
             }
@@ -230,6 +231,15 @@ fun Modifier.panel(
                     bdc, topLeft = Offset(bw / 2, bw / 2), size = Size(size.width - bw, size.height - bw),
                     cornerRadius = CornerRadius(maxOf(0f, r - bw / 2), maxOf(0f, r - bw / 2)), style = androidx.compose.ui.graphics.drawscope.Stroke(bw)
                 )
+            }
+            if (gl) {
+                // html.gl .cd,#nv,#bar,.tabv: box-shadow inset 0 1px 0 rgba(255,255,255,.2) (kilau 1 px di dalam tepi atas)
+                val bw = borderW.dp.toPx()
+                val ir = maxOf(0f, r - bw)
+                val inner = Path().apply { addRoundRect(RoundRect(bw, bw, size.width - bw, size.height - bw, CornerRadius(ir, ir))) }
+                val shifted = Path().apply { addRoundRect(RoundRect(bw, bw + 1.dp.toPx(), size.width - bw, size.height - bw + 1.dp.toPx(), CornerRadius(ir, ir))) }
+                val hl = Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, inner, shifted)
+                drawPath(hl, Color(1f, 1f, 1f, .2f))
             }
         }
         .then(if (clip) Modifier.clip(shape) else Modifier)
@@ -290,6 +300,8 @@ val PopFnt = Fnt(DmFont, 1.5f)
 val IslFnt = Fnt(DmFont, 1.5f, exact = true)
 val QsFnt = Fnt(QsFont, 0f)
 val LocalFnt = androidx.compose.runtime.staticCompositionLocalOf { PopFnt }
+/** Skala kanvas desain 735 px (1 = tanpa skala). */
+val LocalCanvasK = androidx.compose.runtime.staticCompositionLocalOf { 1f }
 
 private val LHS = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 

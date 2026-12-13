@@ -134,8 +134,9 @@ fun MainContent() {
         LaunchedEffect(Dm.testScroll) {
             if (Dm.testScroll > 0) scroll.scrollTo((Dm.testScroll * base.density * k).toInt())
         }
-        CompositionLocalProvider(LocalDensity provides Density(base.density * k, 1f)) {
-            Column(Modifier.width(735.dp).fillMaxHeight().verticalScroll(scroll)) {
+        // seperti web: #app berukuran 735 px lalu transform:scale(w/735) -> tata letak dalam satuan desain, tepi/teks diskalakan pecahan
+        Column(Modifier.width(w).fillMaxHeight().verticalScroll(scroll)) {
+            ScaledCanvas(k) {
                 Box(
                     Modifier.width(735.dp).drawBehind {
                         if (Dm.glass && !Dm.hasBg) {
@@ -156,6 +157,26 @@ fun MainContent() {
                         }
                     }
                     NavBar()
+                }
+            }
+        }
+    }
+}
+
+/** Mengukur isi tanpa batas lalu menampilkannya dengan skala [k] (asal kiri-atas), ukuran terlapor = ukuran setelah skala. */
+@Composable
+fun ScaledCanvas(k: Float, content: @Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalCanvasK provides k) {
+        androidx.compose.ui.layout.Layout(content = content) { ms, _ ->
+            val pls = ms.map { it.measure(androidx.compose.ui.unit.Constraints()) }
+            val w = Math.round((pls.maxOfOrNull { it.width } ?: 0) * k)
+            val h = Math.round((pls.maxOfOrNull { it.height } ?: 0) * k)
+            layout(w, h) {
+                pls.forEach {
+                    it.placeWithLayer(0, 0) {
+                        scaleX = k; scaleY = k
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
+                    }
                 }
             }
         }
