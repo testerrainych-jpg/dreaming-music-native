@@ -179,8 +179,8 @@ internal fun notchRbx(w: Float, h: Float): Float {
 }
 
 /** Ukuran waterdrop (dp) = hasil ukur video referensi (ponsel 360 dp lebar); sc = lebar layar / 360. */
-internal fun dropOuterW(sc: Float) = 73f * sc
-internal fun dropH(sc: Float) = 20.5f * sc
+internal fun dropOuterW(sc: Float) = 74f * sc
+internal fun dropH(sc: Float) = 20.75f * sc
 
 /**
  * Siluet notch saat tumbuh dari waterdrop (q=0: sisi miring, lengkung atas lebar, dasar membulat) ke pil penuh (q=1 = [notchPathDp]).
@@ -201,18 +201,18 @@ internal fun notchMorphPathDp(w: Float, h: Float, d: Float, q: Float, sc: Float)
     val xs = fx + slant * (ysb - fy)
     val rbx = min(12f * sc + (rbyF - 12f * sc) * qq, max(0f, wo / 2f - xs))
     val a = .4f + (k - .4f) * qq
-    val p1x = a * fx; val p2x = fx - a * fy * slant; val p2y = fy * (1f - a)
+    val p1x = a * fx; val p1y = .3f * (1f - qq) * a * fx; val p2x = fx - a * fy * slant; val p2y = fy * (1f - a)
     val ex = xs + rbx
     val q1x = xs + k * rby * slant; val q1y = ysb + k * rby; val q2x = ex - k * rbx
     val p = Path()
     p.moveTo(0f, 0f)
-    p.cubicTo(p1x * d, 0f, p2x * d, p2y * d, fx * d, fy * d)
+    p.cubicTo(p1x * d, p1y * d, p2x * d, p2y * d, fx * d, fy * d)
     p.lineTo(xs * d, ysb * d)
     p.cubicTo(q1x * d, q1y * d, q2x * d, h * d, ex * d, h * d)
     p.lineTo((wo - ex) * d, h * d)
     p.cubicTo((wo - q2x) * d, h * d, (wo - q1x) * d, q1y * d, (wo - xs) * d, ysb * d)
     p.lineTo((wo - fx) * d, fy * d)
-    p.cubicTo((wo - p2x) * d, p2y * d, (wo - p1x) * d, 0f, wo * d, 0f)
+    p.cubicTo((wo - p2x) * d, p2y * d, (wo - p1x) * d, p1y * d, wo * d, 0f)
     p.close()
     return p
 }
