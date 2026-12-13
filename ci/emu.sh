@@ -99,6 +99,9 @@ for s in $SCEN; do
     isl1full|isl1info) adb shell input tap 360 50; sleep 3; adb shell input tap 626 375; sleep 3 ;;
   esac
   timeout 40 adb exec-out screencap -p > "shots/$s.png"
+  # dump hierarki aksesibilitas (batas semua teks, dalam piksel layar) untuk perbandingan posisi teks vs web
+  timeout 40 adb shell uiautomator dump /sdcard/ui_$s.xml > shots/ui_dump_log_$s.txt 2>&1
+  timeout 30 adb pull /sdcard/ui_$s.xml "shots/$s.xml" > /dev/null 2>&1
   if [ ! -s "shots/$s.png" ]; then
     echo "layar $s: screencap kosong (macet?) state=$(adb get-state 2>&1)" >> shots/hang.txt
     ls -la /tmp/android-runner/ >> shots/hang.txt 2>&1

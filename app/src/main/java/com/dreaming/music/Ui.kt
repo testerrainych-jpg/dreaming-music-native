@@ -440,7 +440,8 @@ fun Field(
     maxLines: Int = 1,
     readOnlyClick: (() -> Unit)? = null,
     keyboard: KeyboardOptions = KeyboardOptions.Default,
-    fill: Color? = null
+    fill: Color? = null,
+    trailing: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val pal = LocalPal.current
     val src = remember { MutableInteractionSource() }
@@ -475,6 +476,7 @@ fun Field(
                     T(placeholder, fs, color = pal.tx, alpha = .45f, maxLines = 1)
                 }
                 inner()
+                if (trailing != null) trailing()
             }
         }
     )

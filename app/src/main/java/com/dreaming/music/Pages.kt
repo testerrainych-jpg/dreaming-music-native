@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -61,13 +62,42 @@ fun H3(t: String, extra: String? = null) {
 
 /** label di halaman (.pg label). */
 @Composable
-fun PgLabel(t: String) {
-    T(t, 19f, alpha = .75f, modifier = Modifier.padding(top = 6.dp, bottom = 8.dp))
+fun PgLabel(t: String, first: Boolean = false) {
+    // CSS: label{margin:6px 0 8px}; margin atas 6px runtuh (collapse) dengan margin bawah input 14px di atasnya -> hanya label pertama yang punya 6px
+    T(t, 19f, alpha = .75f, modifier = Modifier.padding(top = if (first) 6.dp else 0.dp, bottom = 8.dp))
 }
 
 @Composable
-fun BigField(v: String, onV: (String) -> Unit, placeholder: String = "", click: (() -> Unit)? = null, modifier: Modifier = Modifier) {
-    Field(v, onV, modifier.padding(bottom = 14.dp), placeholder, h = 62f, fs = 22f, rd = 22f, padX = 22f, readOnlyClick = click)
+fun BigField(v: String, onV: (String) -> Unit, placeholder: String = "", click: (() -> Unit)? = null, modifier: Modifier = Modifier, trailing: (@Composable BoxScope.() -> Unit)? = null) {
+    Field(v, onV, modifier.padding(bottom = 14.dp), placeholder, h = 62f, fs = 22f, rd = 22f, padX = 22f, readOnlyClick = click, trailing = trailing)
+}
+
+/** <input type=date> Chromium menampilkan nilai dengan format tanggal lokal (id: dd/mm/yyyy, en-US: mm/dd/yyyy) */
+fun dateDisp(iso: String): String {
+    val p = iso.split("-")
+    val y = p.getOrNull(0)?.toIntOrNull(); val m = p.getOrNull(1)?.toIntOrNull(); val d = p.getOrNull(2)?.toIntOrNull()
+    if (y == null || m == null || d == null) return iso
+    return try {
+        val df = java.text.DateFormat.getDateInstance(java.text.DateFormat.SHORT, java.util.Locale.getDefault()) as java.text.SimpleDateFormat
+        val pat = df.toPattern().replace(Regex("y+"), "yyyy").replace(Regex("M+"), "MM").replace(Regex("d+"), "dd")
+        val c = java.util.Calendar.getInstance(); c.clear(); c.set(y, m - 1, d)
+        java.text.SimpleDateFormat(pat, java.util.Locale.getDefault()).format(c.time)
+    } catch (e: Exception) { "%02d/%02d/%04d".format(d, m, y) }
+}
+
+/** ikon pemilih tanggal Chromium (kalender 19x19) */
+@Composable
+fun BoxScope.CalIcon() {
+    val c = LocalPal.current.tx
+    Canvas(Modifier.align(Alignment.CenterEnd).size(19.dp)) {
+        val u = size.width / 19f
+        val st = 2f * u
+        drawRoundRect(c, topLeft = Offset(1f * u, 3.5f * u), size = androidx.compose.ui.geometry.Size(17f * u, 14.5f * u), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f * u),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(st))
+        drawRect(c, topLeft = Offset(1f * u, 3.5f * u), size = androidx.compose.ui.geometry.Size(17f * u, 4f * u))
+        drawRoundRect(c, topLeft = Offset(4.2f * u, .5f * u), size = androidx.compose.ui.geometry.Size(2f * u, 4f * u), cornerRadius = androidx.compose.ui.geometry.CornerRadius(1f * u))
+        drawRoundRect(c, topLeft = Offset(12.8f * u, .5f * u), size = androidx.compose.ui.geometry.Size(2f * u, 4f * u), cornerRadius = androidx.compose.ui.geometry.CornerRadius(1f * u))
+    }
 }
 
 @Composable
@@ -92,11 +122,11 @@ fun ProfilePage() {
             }
         }
         FlCard(pop = 2) {
-            PgLabel("Nama tampilan"); BigField(f0, { f0 = it })
+            PgLabel("Nama tampilan", first = true); BigField(f0, { f0 = it })
             PgLabel("Role"); BigField(f1, { f1 = it })
             PgLabel("Kepribadian"); BigField(f2, { f2 = it })
             PgLabel("Tanggal lahir")
-            BigField(f3, { f3 = it }, click = {
+            BigField(dateDisp(f3), { }, trailing = { CalIcon() }, click = {
                 val p = f3.split("-")
                 val y = p.getOrNull(0)?.toIntOrNull() ?: 2011
                 val m = (p.getOrNull(1)?.toIntOrNull() ?: 6) - 1
