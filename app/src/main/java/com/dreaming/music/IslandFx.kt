@@ -54,6 +54,49 @@ object IE {
     val lcurN = CubicBezierEasing(.82f, .06f, .68f, .92f)
     val lcurP = CubicBezierEasing(.6f, 0f, .8f, .5f)
     val easeIn = CubicBezierEasing(.42f, 0f, 1f, 1f)
+    /** Notch muncul dari waterdrop (ukur dari video referensi, ms -> progres 0..1 bentuk waterdrop -> pil). */
+    const val N_APP_MS = 920
+    val nApp: Easing = PchipEasing(
+        N_APP_MS, intArrayOf(0, 51, 83, 120, 167, 217, 251, 301, 336, 384, 418, 470, 538, 638, 670, 705, 753, 786, 841, 871, 920),
+        floatArrayOf(0f, .037f, .109f, .206f, .356f, .487f, .553f, .644f, .694f, .756f, .794f, .838f, .850f, .850f, .863f, .956f, .972f, .981f, .991f, .994f, 1f)
+    )
+    /** Notch pergi: pil menyusut kembali ke waterdrop (nilai = 1 - progres pil). */
+    const val N_LEAVE_MS = 700
+    val nLeave: Easing = PchipEasing(
+        N_LEAVE_MS, intArrayOf(0, 52, 84, 120, 168, 201, 252, 284, 336, 369, 419, 454, 507, 539, 589, 623, 676, 700),
+        floatArrayOf(0f, 0f, .006f, .019f, .05f, .084f, .156f, .219f, .338f, .428f, .569f, .662f, .791f, .856f, .931f, .969f, .997f, 1f)
+    )
+    /** Isi notch memudar keluar (video: 255 -> 87 -> 32 -> 5 dalam ~120 ms). */
+    val fOut = CubicBezierEasing(.25f, .46f, .45f, .94f)
+}
+
+/** Interpolasi kubik monoton (Fritsch-Carlson) melalui titik sampel (ms -> nilai), diskalakan ke fraksi 0..1 dari [totalMs]. */
+class PchipEasing(private val totalMs: Int, ms: IntArray, private val y: FloatArray) : Easing {
+    private val x = FloatArray(ms.size) { ms[it].toFloat() }
+    private val d = FloatArray(ms.size)
+    init {
+        val n = x.size
+        val h = FloatArray(n - 1) { x[it + 1] - x[it] }
+        val dl = FloatArray(n - 1) { (y[it + 1] - y[it]) / h[it] }
+        d[0] = 0f; d[n - 1] = 0f
+        for (k in 1 until n - 1) {
+            if (dl[k - 1] * dl[k] <= 0f) d[k] = 0f
+            else {
+                val w1 = 2 * h[k] + h[k - 1]; val w2 = h[k] + 2 * h[k - 1]
+                d[k] = (w1 + w2) / (w1 / dl[k - 1] + w2 / dl[k])
+            }
+        }
+    }
+    override fun transform(fraction: Float): Float {
+        val t = fraction.coerceIn(0f, 1f) * totalMs
+        var k = 0
+        while (k < x.size - 2 && t > x[k + 1]) k++
+        val h = x[k + 1] - x[k]
+        val s = ((t - x[k]) / h).coerceIn(0f, 1f)
+        val s2 = s * s; val s3 = s2 * s
+        val v = (2 * s3 - 3 * s2 + 1) * y[k] + (s3 - 2 * s2 + s) * h * d[k] + (-2 * s3 + 3 * s2) * y[k + 1] + (s3 - s2) * h * d[k + 1]
+        return v.coerceIn(0f, 1f)
+    }
 }
 
 internal fun nowMs(): Long = System.nanoTime() / 1_000_000L
@@ -133,6 +176,45 @@ internal fun notchRbx(w: Float, h: Float): Float {
     val rby = max(0f, min(30f, min(h * .41f, h - ryf - .5f)))
     val rbx = min(w / 2f, rby * (1f + 2.4f * (1f - s)))
     return max(rbx, rby)
+}
+
+/** Ukuran waterdrop (dp) = hasil ukur video referensi (ponsel 360 dp lebar); sc = lebar layar / 360. */
+internal fun dropOuterW(sc: Float) = 73f * sc
+internal fun dropH(sc: Float) = 20.5f * sc
+
+/**
+ * Siluet notch saat tumbuh dari waterdrop (q=0: sisi miring, lengkung atas lebar, dasar membulat) ke pil penuh (q=1 = [notchPathDp]).
+ * w,h = ukuran wrap (dp, lebar luar = w+18). Parameter dicocokkan ke frame video (selisih rata-rata ~0,6 dp).
+ */
+internal fun notchMorphPathDp(w: Float, h: Float, d: Float, q: Float, sc: Float): Path {
+    if (q >= .999f) return notchPathDp(w, h, d)
+    val qq = q.coerceIn(0f, 1f)
+    val k = .5523f
+    val wo = w + 18f
+    val ryf = min(12f, h * .42f)
+    val rbyF = max(0f, min(30f, min(h * .41f, h - ryf - .5f)))
+    val fx = 15f * sc + (9f - 15f * sc) * qq
+    val fy = 8f * sc + (ryf - 8f * sc) * qq
+    val slant = 1.2f * Math.pow((1f - qq).toDouble(), 1.3).toFloat()
+    val rby = min(5f * sc + (rbyF - 5f * sc) * qq, max(0f, h - fy))
+    val ysb = h - rby
+    val xs = fx + slant * (ysb - fy)
+    val rbx = min(12f * sc + (rbyF - 12f * sc) * qq, max(0f, wo / 2f - xs))
+    val a = .4f + (k - .4f) * qq
+    val p1x = a * fx; val p2x = fx - a * fy * slant; val p2y = fy * (1f - a)
+    val ex = xs + rbx
+    val q1x = xs + k * rby * slant; val q1y = ysb + k * rby; val q2x = ex - k * rbx
+    val p = Path()
+    p.moveTo(0f, 0f)
+    p.cubicTo(p1x * d, 0f, p2x * d, p2y * d, fx * d, fy * d)
+    p.lineTo(xs * d, ysb * d)
+    p.cubicTo(q1x * d, q1y * d, q2x * d, h * d, ex * d, h * d)
+    p.lineTo((wo - ex) * d, h * d)
+    p.cubicTo((wo - q2x) * d, h * d, (wo - q1x) * d, q1y * d, (wo - xs) * d, ysb * d)
+    p.lineTo((wo - fx) * d, fy * d)
+    p.cubicTo((wo - p2x) * d, p2y * d, (wo - p1x) * d, 0f, wo * d, 0f)
+    p.close()
+    return p
 }
 
 private val blurs = HashMap<Int, BlurMaskFilter>()

@@ -43,7 +43,7 @@ for s in $SCEN; do
         isl*) adb shell appops set com.dreaming.music SYSTEM_ALERT_WINDOW allow ;;
       esac
       case "$nav" in
-        islnotchrec|islaxrec|islaxnotch) adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y; adb shell settings put secure accessibility_enabled 1 ;;
+        islnotchrec|islaxrec|islaxnotch|islgreetnrec) adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y; adb shell settings put secure accessibility_enabled 1 ;;
       esac
       adb shell rm -f /sdcard/rec.mp4
       (adb shell screenrecord --time-limit "${RECSEC:-14}" --bit-rate 6000000 /sdcard/rec.mp4 &) 

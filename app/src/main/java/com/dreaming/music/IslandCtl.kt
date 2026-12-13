@@ -69,6 +69,7 @@ internal class IslCtl(private val scope: CoroutineScope) {
     val pressS = cv(1f)
     val nudX = cv(0f); val nudS = cv(1f)
     val bumpS = cv(1f); val bumpR = cv(0f)
+    val mp = cv(1f)   // notch: 0 = bentuk waterdrop, 1 = pil penuh (tumbuh dari / menyusut ke waterdrop seperti video referensi)
 
     private var wMs = 520
     private var wE: Easing = IE.smooth
@@ -88,8 +89,10 @@ internal class IslCtl(private val scope: CoroutineScope) {
     fun hb() = cardH() + nt()
     private fun win(w: Float, h: Float) = Island.setWin(ceil(w), ceil(h))
     fun winRest() { if (hid) win(96f, 22f) else win(pillW() + 2 * padX(), pillH() + padB()) }
-    private fun startW() = (pillW() * (if (notch) .34f else .5f)).roundToInt().toFloat()
-    private fun startH() = (pillH() * .62f).roundToInt().toFloat()
+    private fun sc() = scrW / 360f
+    // notch: ukuran awal = waterdrop (lebar luar waterdrop - 18 dp lengkung samping)
+    private fun startW() = if (notch) max(1f, dropOuterW(sc()) - 18f) else (pillW() * .5f).roundToInt().toFloat()
+    private fun startH() = if (notch) dropH(sc()) else (pillH() * .62f).roundToInt().toFloat()
 
     fun applySize(snap: Boolean = false) {
         val w: Float; val h: Float
@@ -110,12 +113,25 @@ internal class IslCtl(private val scope: CoroutineScope) {
         hidSh.to(if (hid) 1f else 0f, 400, CssEase)
         artSh.to(if (open) 1f else 0f, 400, CssEase)
         if (appearing) {
-            artS.snap(.18f); artO.snap(0f); eqS.snap(.18f); eqO.snap(0f)
-            nttO.snap(0f); nttS.snap(.92f); nttY.snap(5f)
+            if (notch) {   // isi notch hanya memudar (tanpa skala) setelah bentuk hampir selesai
+                artS.snap(1f); artO.snap(0f); eqS.snap(1f); eqO.snap(0f)
+                nttO.snap(0f); nttS.snap(1f); nttY.snap(0f)
+            } else {
+                artS.snap(.18f); artO.snap(0f); eqS.snap(.18f); eqO.snap(0f)
+                nttO.snap(0f); nttS.snap(.92f); nttY.snap(5f)
+            }
         } else if (leaving) {
-            artS.to(.18f, 240, IE.lcurP); artO.to(0f, 200, IE.easeIn)
-            eqS.to(.18f, 240, IE.lcurP); eqO.to(0f, 200, IE.easeIn)
-            nttO.to(0f, 180, IE.easeIn); nttY.to(-4f, 220, IE.easeIn); nttS.to(.94f, 220, IE.easeIn)
+            if (notch) {
+                artO.to(0f, 120, IE.fOut); eqO.to(0f, 120, IE.fOut); nttO.to(0f, 120, IE.fOut)
+            } else {
+                artS.to(.18f, 240, IE.lcurP); artO.to(0f, 200, IE.easeIn)
+                eqS.to(.18f, 240, IE.lcurP); eqO.to(0f, 200, IE.easeIn)
+                nttO.to(0f, 180, IE.easeIn); nttY.to(-4f, 220, IE.easeIn); nttS.to(.94f, 220, IE.easeIn)
+            }
+        } else if (notch && reveal) {
+            val vis = if (hid) 0f else 1f
+            artO.to(vis, 150, IE.ease); eqO.to(vis, 150, IE.ease); nttO.to(vis, 150, IE.ease)
+            artS.to(1f, 550, IE.pop); eqS.to(if (open) 1.25f else 1f, 550, IE.pop); nttS.to(1f, 500, IE.pop); nttY.to(0f, 500, IE.pop)
         } else {
             val e0 = if (reveal) 100 else 0
             val n0 = if (reveal) 60 else 0
@@ -136,6 +152,8 @@ internal class IslCtl(private val scope: CoroutineScope) {
         if (st == "card" || hid || greet) return
         if (idle) { tick(); Island.openApp(); return }
         st = "card"; shrinkJ?.cancel(); openJ?.cancel()
+        if (notch && wE === IE.nApp) { wMs = 520; wE = IE.smooth }
+        if (notch && mp.v < 1f) mp.to(1f, 300, IE.smooth)
         win(cardW() + 2 * padX(), hb() + padB())
         openJ = later(70) { openC = true; restyle(); applySize(); resetIdle() }
         tick()
@@ -192,10 +210,11 @@ internal class IslCtl(private val scope: CoroutineScope) {
         wrapO.snap(1f)
         bumpJ?.cancel(); bumpS.snap(1f); bumpR.snap(0f)
         wrapW.snap(startW()); wrapH.snap(startH())
-        if (notch) { wMs = 640; wE = IE.ncur }
+        if (notch) { wMs = IE.N_APP_MS; wE = IE.nApp; mp.snap(0f) } else mp.snap(1f)
         applySize()
+        if (notch) mp.to(1f, IE.N_APP_MS, IE.nApp)
         restyle()
-        apJ = later(if (notch) 300L else 140L) {
+        apJ = later(if (notch) 700L else 140L) {
             appearing = false; greetT0 = nowMs(); reveal = true; restyle()
             rvJ = later(if (notch) 1000L else 760L) { reveal = false; wMs = 520; wE = IE.smooth; restyle() }
         }
@@ -205,12 +224,21 @@ internal class IslCtl(private val scope: CoroutineScope) {
         lvJ?.cancel(); appearEnd()
         leaving = true; restyle()
         lvJ = scope.launch {
-            delay(190)
-            val e = if (notch) IE.lcurN else IE.lcurP
-            wrapW.to(startW(), 460, e); wrapH.to(startH(), 460, e)
-            wrapO.to(0f, 200, IE.easeIn, 300); gone = true
-            delay(540)
-            cb?.invoke()
+            if (notch) {
+                // isi memudar (120 ms) -> pil menyusut kembali ke waterdrop (700 ms) -> waterdrop bertahan -> hilang
+                wrapW.to(startW(), IE.N_LEAVE_MS, IE.nLeave); wrapH.to(startH(), IE.N_LEAVE_MS, IE.nLeave)
+                mp.to(0f, IE.N_LEAVE_MS, IE.nLeave)
+                delay(960)
+                wrapO.to(0f, 50, androidx.compose.animation.core.LinearEasing); gone = true
+                delay(70)
+                cb?.invoke()
+            } else {
+                delay(190)
+                wrapW.to(startW(), 460, IE.lcurP); wrapH.to(startH(), 460, IE.lcurP)
+                wrapO.to(0f, 200, IE.easeIn, 300); gone = true
+                delay(540)
+                cb?.invoke()
+            }
         }
     }
 
@@ -221,7 +249,7 @@ internal class IslCtl(private val scope: CoroutineScope) {
         if (st == "card") closeCard(true)
         greet = true
         appear()
-        grJ = later(3400) { endGreet() }
+        grJ = later(if (notch) 3400L + 400L else 3400L) { endGreet() }
     }
 
     fun stopGreet() {
@@ -284,6 +312,7 @@ internal class IslCtl(private val scope: CoroutineScope) {
     fun reshape(n: Boolean) {
         if (n == notch) return
         notch = n
+        mp.snap(1f)
         closeCard(true); applySize(true); winRest()
     }
 
@@ -293,7 +322,7 @@ internal class IslCtl(private val scope: CoroutineScope) {
         rad.snap(if (h) 3f else 18f)
         if (h) { hidP.snap(1f); hidSh.snap(1f); artO.snap(0f); eqO.snap(0f); nttO.snap(0f) }
         applySize(true)
-        if (appearNow && !h) { appearing = true; wrapW.snap(startW()); wrapH.snap(startH()) }
+        if (appearNow && !h) { appearing = true; wrapW.snap(startW()); wrapH.snap(startH()); mp.snap(if (n) 0f else 1f) }
         restyle()
     }
 

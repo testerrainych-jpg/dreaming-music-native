@@ -165,9 +165,12 @@ private fun IslandBody(c: IslC) {
                         if (bw > 0f) drawPath(rrPath(bw * d / 2f, bw * d / 2f, size.width - bw * d / 2f, size.height - bw * d / 2f, (rad - bw / 2f) * d), c.bd, style = Stroke(bw * d))
                     } else {
                         translate(left = -9f * d) {
-                            val np = notchPathDp(w, hgt, d)
-                            if (!hid) cssShadow(c.nsh, np, 3f * d, 6f * d, outsideOnly = false)
-                            if (hp < 1f) drawPath(np, c.nb.mulA(1f - hp))
+                            // tumbuh dari / menyusut ke waterdrop: bentuk berubah mulus, warna dimulai hitam seperti lubang kamera
+                            val mq = if (hid || ctl.st == "card") 1f else ctl.mp.v
+                            val np = notchMorphPathDp(w, hgt, d, mq, scrW / 360f)
+                            if (!hid) cssShadow(c.nsh.mulA(mq), np, 3f * d, 6f * d, outsideOnly = false)
+                            val ck = ((mq - .2f) / .5f).coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
+                            if (hp < 1f) drawPath(np, (if (mq < 1f) lerp(Color.Black, c.nb, ck) else c.nb).mulA(1f - hp))
                         }
                         if (hp > 0f) {
                             val r = rad * d
