@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -134,7 +135,8 @@ private fun NowCard(c: Track?, pl: Boolean) {
         val durMs = Player.dur
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             T(fm(if (drag != null) (drag!! / 1000f * durMs).toLong() else Player.pos), 18f, softWrap = false)
-            DmSlider(shown, 0f, 1000f, { drag = it }, Modifier.weight(1f), onDone = {
+            // web: input[type=range] tingginya 10px (jempol 30px meluap), jadi tinggi baris ditentukan teks (27px), bukan jempol
+            DmSlider(shown, 0f, 1000f, { drag = it }, Modifier.weight(1f).height(27.dp).wrapContentHeight(align = Alignment.CenterVertically, unbounded = true), onDone = {
                 val d = drag
                 if (d != null && durMs > 0) Player.seekMs((d / 1000f * durMs).toLong())
                 drag = null

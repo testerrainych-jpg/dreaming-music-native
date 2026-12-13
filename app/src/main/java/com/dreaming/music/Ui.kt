@@ -264,12 +264,12 @@ fun Pane(
     }
 }
 
-/** Kartu mengalir (.cd.fl): padding 26, margin bawah 22. */
+/** Kartu mengalir (.cd.fl): border 2 + padding 26, margin bawah 22. */
 @Composable
 fun FlCard(modifier: Modifier = Modifier, pop: Int = -1, content: @Composable ColumnScope.() -> Unit) {
     val pal = LocalPal.current
     Column(
-        modifier.fillMaxWidth().padding(bottom = 22.dp).popIf(pop).panel(32f, pal.cw, 2f, pal.bd).padding(26.dp),
+        modifier.fillMaxWidth().padding(bottom = 22.dp).popIf(pop).panel(32f, pal.cw, 2f, pal.bd).padding(28.dp),   // 2 border + 26 padding (border-box CSS)
         content = content
     )
 }

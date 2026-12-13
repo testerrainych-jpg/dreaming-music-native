@@ -28,6 +28,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -54,10 +57,13 @@ fun H2(t: String, pop: Int = -1) {
 @Composable
 fun H3(t: String, extra: String? = null) {
     val pal = LocalPal.current
-    Row(Modifier.padding(bottom = 16.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        T(t, 27f, color = pal.pd, weight = 700)
-        if (extra != null) T(extra, 18f, color = pal.pd, alpha = .8f)
+    // web: <h3>judul <small style="font-size:18px">extra</small></h3> -> satu baris sebaris (baseline sama), small mewarisi tebal & warna h3
+    val txt = if (extra == null) t else "$t $extra"
+    val rich = if (extra == null) null else androidx.compose.ui.text.buildAnnotatedString {
+        append("$t ")
+        withStyle(androidx.compose.ui.text.SpanStyle(fontSize = 18.sp)) { append(extra) }
     }
+    T(txt, 27f, color = pal.pd, weight = 700, rich = rich, modifier = Modifier.padding(bottom = 16.dp))
 }
 
 /** label di halaman (.pg label). */
@@ -209,7 +215,7 @@ fun MorePage() {
                         }.clip(RoundedCornerShape(26.dp)).background(pal.rowBg).padding(horizontal = 18.dp, vertical = 14.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(Modifier.width(44.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.width(44.dp), contentAlignment = Alignment.CenterStart) {
                             if (x.d) Ic("check", 28f, pal.p) else T("○", 28f, color = pal.p)
                         }
                         T(x.t, 23f, weight = 700, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -227,7 +233,10 @@ fun MorePage() {
         }
         FlCard(pop = 2) {
             H3("Akun")
-            T("Masuk sebagai @" + Dm.sess, 21f, modifier = Modifier.padding(bottom = 16.dp))
+            T("Masuk sebagai @" + Dm.sess, 21f, modifier = Modifier.padding(bottom = 16.dp), rich = androidx.compose.ui.text.buildAnnotatedString {
+                append("Masuk sebagai ")
+                withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append("@" + Dm.sess) }
+            })
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Btn("Pengaturan", ghost = true) { openSettings() }
                 Btn("Keluar", icon = "logout") {
