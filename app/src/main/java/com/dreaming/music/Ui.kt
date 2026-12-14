@@ -441,6 +441,7 @@ fun Field(
     readOnlyClick: (() -> Unit)? = null,
     keyboard: KeyboardOptions = KeyboardOptions.Default,
     fill: Color? = null,
+    padY: Float? = null,
     trailing: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val pal = LocalPal.current
@@ -469,7 +470,7 @@ fun Field(
                     .background(fill ?: pal.inBg)
                     .border(BorderStroke(2.dp, if (foc) pal.p else pal.bd), shape)
                     .then(if (readOnlyClick != null) Modifier.plainClick(readOnlyClick) else Modifier)
-                    .padding(horizontal = padX.dp, vertical = if (multiline) 12.dp else 0.dp),
+                    .padding(horizontal = (padX + 2f).dp, vertical = (padY ?: if (multiline) 10f else 0f).plus(if (multiline) 2f else 0f).dp), // + border 2 (CSS: border 2 + padding)
                 contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart
             ) {
                 if (value.isEmpty() && placeholder.isNotEmpty()) {
