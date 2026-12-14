@@ -444,6 +444,29 @@ fun RoundBtn(modifier: Modifier, icon: String, iconSize: Float, bg: Color, fg: C
 }
 
 // ---------- input ----------
+/** Chrome boleh memutus baris setelah tanda hubung di antara huruf; Minikin tidak → titik putus tanpa lebar (hanya tampilan). */
+private val HYPH_VT = Regex("(?<=\\p{L})-(?=\\p{L})")
+private object HyphenBreakVT : VisualTransformation {
+    override fun filter(text: androidx.compose.ui.text.AnnotatedString): androidx.compose.ui.text.input.TransformedText {
+        val src = text.text
+        val pos = HYPH_VT.findAll(src).map { it.range.first + 1 }.toList()
+        if (pos.isEmpty()) return androidx.compose.ui.text.input.TransformedText(text, androidx.compose.ui.text.input.OffsetMapping.Identity)
+        val sb = StringBuilder()
+        var last = 0
+        for (p in pos) { sb.append(src, last, p); sb.append('\u200B'); last = p }
+        sb.append(src, last, src.length)
+        val map = object : androidx.compose.ui.text.input.OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int = offset + pos.count { it <= offset }
+            override fun transformedToOriginal(offset: Int): Int {
+                var o = offset
+                for ((j, p) in pos.withIndex()) { if (offset > p + j) o-- else break }
+                return o.coerceIn(0, src.length)
+            }
+        }
+        return androidx.compose.ui.text.input.TransformedText(androidx.compose.ui.text.AnnotatedString(sb.toString()), map)
+    }
+}
+
 @Composable
 fun Field(
     value: String,
@@ -482,7 +505,7 @@ fun Field(
         minLines = if (multiline) minLines else 1,
         maxLines = if (multiline) maxLines else 1,
         interactionSource = src,
-        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+        visualTransformation = if (password) PasswordVisualTransformation() else if (multiline) HyphenBreakVT else VisualTransformation.None,
         keyboardOptions = keyboard,
         readOnly = readOnlyClick != null,
         decorationBox = { inner ->

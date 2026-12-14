@@ -417,7 +417,7 @@ private fun AiBubble(i: Int, q: String, maxB: androidx.compose.ui.unit.Dp, v: In
             }
             if (m.t.isNotEmpty()) {
                 val txt = aiFmt(if (m.t.indexOf('-') > 0) m.t.replace(Regex("(?<=\\p{L})-(?=\\p{L})"), "-\u200B") else m.t, q, if (user) Color.White else hsl(pal.h, 90f, 82f), if (user) pal.au else pal.tx)
-                BasicText(txt, Modifier.padding(top = if (hasIm) 6.dp else 0.dp), style = TextStyle(color = fg, fontFamily = QsFont, fontSize = 14.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
+                T("", 14.5f, Modifier.padding(top = if (hasIm) 6.dp else 0.dp), color = fg, lh = 21.025f, rich = txt)
             }
             if (m.ed) T("diedit", 10.5f, color = fg, alpha = .6f, align = TextAlign.End, modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
         }
@@ -496,7 +496,7 @@ fun aiCharsSheet() {
                 Column(Modifier.weight(1f).plainClick { if (!isCur) { Ov.close(); Ai.switchTo(c.id) } else Ov.close() }) {
                     val nm = androidx.compose.ui.text.buildAnnotatedString {
                         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(c.name) }
-                        if (isCur) withStyle(SpanStyle(color = pal.p, fontWeight = FontWeight.SemiBold)) { append(" \u00b7 aktif") }
+                        if (isCur) withStyle(SpanStyle(color = pal.p, fontWeight = FontWeight.SemiBold)) { append(" \u00b7aktif") }
                     }
                     T("", 14f, maxLines = 1, overflow = TextOverflow.Ellipsis, rich = nm)
                     T(sn, 12f, alpha = .65f, maxLines = 1, overflow = TextOverflow.Ellipsis)
