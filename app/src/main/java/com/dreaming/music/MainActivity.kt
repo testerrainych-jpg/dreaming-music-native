@@ -46,7 +46,9 @@ class MainActivity : ComponentActivity() {
     /** Pintasan untuk pengujian otomatis: --es nav "home" / "profile" / "settings" ... (opsional "_s800" = gulir). */
     private fun handleNav(i: Intent?) {
         if (!BuildConfig.DEBUG_NAV) return
-        val raw = i?.getStringExtra("nav") ?: return
+        val raw0 = i?.getStringExtra("nav") ?: return
+        val hm = Regex("_h(\\d+)$").find(raw0)            // "_h560" = gulir sheet 560 dp
+        val raw = if (hm != null) raw0.removeSuffix(hm.value) else raw0
         val parts = raw.split("_s")
         val nav = parts[0]
         if (nav == "login") { logout(); Dm.splash = false; return }
@@ -54,7 +56,7 @@ class MainActivity : ComponentActivity() {
         Dm.splash = false
         Ov.close(); Ov.lb = -1
         Dm.testScroll = parts.getOrNull(1)?.toIntOrNull() ?: 0
-        Dm.testSheetScroll = if (nav.endsWith("end")) 100000 else 0
+        Dm.testSheetScroll = if (hm != null) (hm.groupValues[1].toInt() * resources.displayMetrics.density).toInt() else if (nav.endsWith("end")) 100000 else 0
         when (nav) {
             "home", "profile", "gallery", "playlist", "more" -> Dm.page = nav
             "settings", "settingsend" -> { Dm.page = "home"; openSettings() }

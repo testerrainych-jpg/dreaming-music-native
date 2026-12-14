@@ -14,6 +14,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.text.withStyle
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -84,19 +87,47 @@ fun openImageManager() { Ov.show { ImageManagerSheet() } }
 
 private val HUES = listOf(343, 5, 32, 48, 145, 185, 215, 265, 300)
 
+/** .uih: margin 18 0 2, border-atas 1 + padding-atas 14, <b> 15px (kotak 38 tinggi). */
 @Composable
-private fun SectionHead(t: String) {
+private fun SectionHead(t: String, modifier: Modifier) {
     val pal = LocalPal.current
-    Box(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 2.dp).drawBehind {
-        drawLine(pal.bd, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx())
-    }.padding(top = 14.dp)) { T(t, 15f, color = pal.pd, weight = 700) }
+    Box(modifier.fillMaxWidth().drawBehind {
+        drawLine(pal.bd, androidx.compose.ui.geometry.Offset(0f, .5.dp.toPx()), androidx.compose.ui.geometry.Offset(size.width, .5.dp.toPx()), 1.dp.toPx())
+    }.padding(top = 15.dp)) { T(t, 15f, color = pal.pd, weight = 700) }
 }
 
+/** .uis: baris slider 18 tinggi (range 10 + nilai 12px) */
 @Composable
-private fun SliderRow(value: Float, min: Float, max: Float, suffix: String, onChange: (Float) -> Unit, onDone: (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        DmSlider(value, min, max, onChange, Modifier.weight(1f), onDone = onDone)
+private fun SliderRow(value: Float, min: Float, max: Float, suffix: String, modifier: Modifier, onChange: (Float) -> Unit, onDone: (() -> Unit)? = null) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        DmSlider(value, min, max, onChange, Modifier.weight(1f).height(18.dp).wrapContentHeight(Alignment.CenterVertically, unbounded = true), onDone = onDone)
         T("${value.toInt()}$suffix", 12f, weight = 600, alpha = .8f, align = TextAlign.End, modifier = Modifier.width(44.dp))
+    }
+}
+
+/** small.hn: 12px, opacity .65; bagian tebal dikirim lewat [bold]. */
+@Composable
+private fun Hint(t: String, bold: List<String>, modifier: Modifier) {
+    val rich = androidx.compose.ui.text.buildAnnotatedString {
+        var i = 0
+        while (i < t.length) {
+            var hit: String? = null
+            for (b in bold) if (t.startsWith(b, i)) { hit = b; break }
+            if (hit != null) {
+                withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) { append(hit) }
+                i += hit.length
+            } else { append(t[i]); i++ }
+        }
+    }
+    T(t, 12f, alpha = .65f, modifier = modifier, rich = rich)
+}
+
+/** label.btn tanpa display:flex (halaman karakter): teks menempel di atas kotak 44. */
+@Composable
+private fun TopLabelBtn(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val pal = LocalPal.current
+    Box(modifier.height(44.dp).tap(onClick = onClick).clip(RoundedCornerShape(22.dp)).background(pal.p).padding(horizontal = 20.dp)) {
+        T(text, 15f, color = Color.White, weight = 600, maxLines = 1)
     }
 }
 
@@ -107,16 +138,17 @@ fun ColumnScope.SettingsSheet() {
     var nm by remember { mutableStateOf(Dm.name) }
     var ht by remember { mutableStateOf(Dm.heroText) }
     var hp by remember { mutableStateOf(Dm.heroPill) }
-    SheetTitle("Pengaturan")
-    SheetLabel("Nama profil")
-    Field(nm, { nm = it; Dm.name = it.ifEmpty { "kaoruko waguri" }; Dm.saveSettings() })
-    SheetLabel("Warna tampilan")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val f = Flow()
+    SheetTitle("Pengaturan", f.m(0f, 12f))
+    SheetLabel("Nama profil", f.m(10f, 4f))
+    Field(nm, { nm = it; Dm.name = it.ifEmpty { "kaoruko waguri" }; Dm.saveSettings() }, f.m(0f, 14f))
+    SheetLabel("Warna tampilan", f.m(10f, 4f))
+    FlowRow(f.m(0f, 0f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (h in HUES) {
             val on = Dm.hue == h
             Box(
                 Modifier.size(36.dp).tap { Dm.hue = h; Dm.saveSettings() }.drawBehind {
-                    if (on) drawCircle(pal.tx, radius = 19.dp.toPx(), style = Stroke(2.dp.toPx()))
+                    if (on) drawCircle(pal.tx, radius = 20.dp.toPx() - 1.dp.toPx(), style = Stroke(2.dp.toPx()))
                 },
                 contentAlignment = Alignment.Center
             ) {
@@ -124,27 +156,28 @@ fun ColumnScope.SettingsSheet() {
             }
         }
     }
-    SheetLabel("Mode tampilan")
-    Segmented(listOf("☀ Terang", "☾ Gelap"), if (Dm.dark) 1 else 0, { Dm.dark = it == 1; Dm.saveSettings() })
+    SheetLabel("Mode tampilan", f.m(10f, 4f))
+    Segmented(listOf("☀ Terang", "☾ Gelap"), if (Dm.dark) 1 else 0, { Dm.dark = it == 1; Dm.saveSettings() }, f.m(0f, 16f))
 
-    SectionHead("Tampilan halaman utama")
-    SheetLabel("Teks besar di halaman utama (satu baris = satu baris teks)")
-    Field(ht, { ht = it.replace("\r", "").take(80); Dm.heroText = ht; Dm.saveSettings() }, multiline = true, minLines = 3, maxLines = 4, h = 100f)
-    SheetLabel("Teks tombol")
-    Field(hp, { hp = it.take(24); Dm.heroPill = hp; Dm.saveSettings() })
-    Spacer(Modifier.height(8.dp))
-    Btn("Kembalikan teks bawaan", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+    SectionHead("Tampilan halaman utama", f.m(18f, 2f))
+    SheetLabel("Teks besar di halaman utama (satu baris = satu baris teks)", f.m(10f, 4f))
+    Field(ht, { ht = it.replace("\r", "").take(80); Dm.heroText = ht; Dm.saveSettings() }, f.m(0f, 14f), multiline = true, minLines = 3, maxLines = 4, h = 104f, lh = 22.4f)
+    SheetLabel("Teks tombol", f.m(10f, 4f))
+    Field(hp, { hp = it.take(24); Dm.heroPill = hp; Dm.saveSettings() }, f.m(0f, 14f))
+    Btn("Kembalikan teks bawaan", ghost = true, k = BtnK.Sheet, modifier = f.m(8f, 6f).fillMaxWidth()) {
         ht = "let’s\nbe\nfriends"; hp = "onii-chan"
         Dm.heroText = ht; Dm.heroPill = hp; Dm.saveSettings()
         Ov.toast("Teks dikembalikan ✓")
     }
-    SheetLabel("Background aplikasi")
+    SheetLabel("Background aplikasi", f.m(10f, 4f))
     Box(
-        Modifier.fillMaxWidth().height(112.dp).padding(bottom = 0.dp).clip(RoundedCornerShape(16.dp)).background(pal.ch)
+        f.m(0f, 10f).fillMaxWidth().height(112.dp).clip(RoundedCornerShape(16.dp)).background(pal.ch)
             .drawBehind {
                 if (!Dm.hasBg) drawRoundRect(
-                    pal.bd, cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx()),
-                    style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f)))
+                    pal.bd, topLeft = androidx.compose.ui.geometry.Offset(1.dp.toPx(), 1.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(15.dp.toPx()),
+                    style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())))
                 )
             }
             .then(if (Dm.hasBg) Modifier.border(2.dp, pal.p, RoundedCornerShape(16.dp)) else Modifier),
@@ -154,8 +187,7 @@ fun ColumnScope.SettingsSheet() {
         if (Dm.hasBg && bgb != null) Canvas(Modifier.fillMaxSize()) { drawCover(bgb, 0f, 0f, size.width, size.height) }
         else T("Belum ada background · memakai warna tema", 12f, align = TextAlign.Center, modifier = Modifier.padding(8.dp))
     }
-    Spacer(Modifier.height(10.dp))
-    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(f.m(0f, 6f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Btn("Pilih gambar", k = BtnK.Sheet, modifier = Modifier.weight(1f)) {
             Pick.image { us ->
                 val u = us.firstOrNull() ?: return@image
@@ -168,22 +200,22 @@ fun ColumnScope.SettingsSheet() {
             if (!Dm.hasBg) Ov.toast("Belum ada background") else { Dm.clearBg(); Ov.toast("Background dihapus") }
         }
     }
-    SheetLabel("Redupkan background")
-    SliderRow(Dm.bgDim.toFloat(), 0f, 80f, "%", { Dm.bgDim = it.toInt() }, { Dm.saveSettings() })
-    SheetLabel("Panel kaca blur")
-    Segmented(listOf("Kaca blur", "Biasa"), if (Dm.glass) 0 else 1, { Dm.glass = it == 0; Dm.saveSettings() })
+    SheetLabel("Redupkan background", f.m(10f, 4f))
+    SliderRow(Dm.bgDim.toFloat(), 0f, 80f, "%", f.m(0f, 10f), { Dm.bgDim = it.toInt() }, { Dm.saveSettings() })
+    SheetLabel("Panel kaca blur", f.m(10f, 4f))
+    Segmented(listOf("Kaca blur", "Biasa"), if (Dm.glass) 0 else 1, { Dm.glass = it == 0; Dm.saveSettings() }, f.m(0f, 16f))
     if (Dm.glass) {
-        SheetLabel("Kekuatan blur")
-        SliderRow(Dm.glassBlur.toFloat(), 0f, 30f, " px", { Dm.glassBlur = it.toInt() }, { Dm.saveSettings(); Dm.rebuildBgBlur() })
-        SheetLabel("Kepekatan panel")
-        SliderRow((if (Dm.glassAlpha >= 0) Dm.glassAlpha else if (Dm.dark) 42 else 58).toFloat(), 5f, 92f, "%", { Dm.glassAlpha = it.toInt() }, { Dm.saveSettings() })
+        SheetLabel("Kekuatan blur", f.m(10f, 4f))
+        SliderRow(Dm.glassBlur.toFloat(), 0f, 30f, " px", f.m(0f, 10f), { Dm.glassBlur = it.toInt() }, { Dm.saveSettings(); Dm.rebuildBgBlur() })
+        SheetLabel("Kepekatan panel", f.m(10f, 4f))
+        SliderRow((if (Dm.glassAlpha >= 0) Dm.glassAlpha else if (Dm.dark) 42 else 58).toFloat(), 5f, 92f, "%", f.m(0f, 10f), { Dm.glassAlpha = it.toInt() }, { Dm.saveSettings() })
     }
-    SheetLabel("Karakter besar di halaman utama")
-    Segmented(listOf("Tampilkan", "Sembunyikan"), if (Dm.hideChar) 1 else 0, { Dm.hideChar = it == 1; Dm.saveSettings() })
+    SheetLabel("Karakter besar di halaman utama", f.m(10f, 4f))
+    Segmented(listOf("Tampilkan", "Sembunyikan"), if (Dm.hideChar) 1 else 0, { Dm.hideChar = it == 1; Dm.saveSettings() }, f.m(0f, 16f))
 
-    SheetLabel("Gambar karakter di halaman utama")
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Btn("Pilih gambar", k = BtnK.Sheet) {
+    SheetLabel("Gambar karakter di halaman utama", f.m(10f, 4f))
+    Row(f.m(0f, 0f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        TopLabelBtn("Pilih gambar") {
             Pick.image { us ->
                 val u = us.firstOrNull() ?: return@image
                 bgWork({ Dm.setCharFromUri(u) }) { ok ->
@@ -193,66 +225,92 @@ fun ColumnScope.SettingsSheet() {
         }
         Btn("Reset", ghost = true, k = BtnK.Sheet) { Dm.resetChar(); Ov.toast("Gambar dikembalikan") }
     }
-    SheetLabel("Gambar panel, kartu tanggal & media")
-    Btn("Kelola gambar", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { openImageManager() }
-    IslandSection()
-    SheetRow { Btn("Selesai", k = BtnK.Sheet) { Ov.close() } }
+    SheetLabel("Gambar panel, kartu tanggal & media", f.m(10f, 4f))
+    Btn("Kelola gambar", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) { openImageManager() }
+    IslandSection(f)
+    SheetRow(f.m(14f, 0f)) { Btn("Selesai", k = BtnK.Sheet) { Ov.close() } }
 }
 
 // ---------- Dynamic Island / Notch ----------
+/** ikon bentuk (svg 36x15, viewBox 40x16) untuk segmen Mode. */
 @Composable
-private fun IslandHint(t: String) {
-    T(t, 12f, alpha = .65f, lh = 17f, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+private fun ShapeIcon(shape: Int, color: Color) {
+    Canvas(Modifier.size(36.dp, 15.dp)) {
+        val u = size.width / 40f
+        val oy = (size.height - 16f * u) / 2f
+        drawLine(color.copy(alpha = color.alpha * .35f), androidx.compose.ui.geometry.Offset(2f * u, oy + .75f * u), androidx.compose.ui.geometry.Offset(38f * u, oy + .75f * u), 1.5f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        if (shape == 0) {
+            drawRoundRect(color, androidx.compose.ui.geometry.Offset(11f * u, oy + 4f * u), androidx.compose.ui.geometry.Size(18f * u, 8f * u), androidx.compose.ui.geometry.CornerRadius(4f * u))
+        } else {
+            val p = androidx.compose.ui.graphics.Path().apply {
+                moveTo(7f * u, oy + .75f * u); quadraticBezierTo(11f * u, oy + .75f * u, 11f * u, oy + 4.75f * u)
+                lineTo(11f * u, oy + 8f * u); quadraticBezierTo(11f * u, oy + 12f * u, 15f * u, oy + 12f * u)
+                lineTo(25f * u, oy + 12f * u); quadraticBezierTo(29f * u, oy + 12f * u, 29f * u, oy + 8f * u)
+                lineTo(29f * u, oy + 4.75f * u); quadraticBezierTo(29f * u, oy + .75f * u, 33f * u, oy + .75f * u); close()
+            }
+            drawPath(p, color)
+        }
+    }
 }
 
 @Composable
-private fun ColumnScope.IslandSection() {
+private fun IslandSection(f: Flow) {
     val pal = LocalPal.current
     Island.permVer
     val canDraw = Island.canDraw
     val ax = Island.a11y
-    SectionHead("Dynamic Island / Notch (saat di luar app)")
-    CheckRow(IslCfg.on, "Tampilkan di atas layar ketika aplikasi lain dibuka") {
+    SheetLabel("Dynamic Island / Notch (saat di luar app)", f.m(10f, 4f))
+    CheckRow(IslCfg.on, "Tampilkan di atas layar ketika aplikasi lain dibuka", f.m(12f, 4f)) {
         IslCfg.on = !IslCfg.on; IslCfg.save()
-        if (IslCfg.on && Island.curMode() == 0) { Ov.toast("Beri izin dulu ya \u2661"); Island.requestPermission() }
+        if (IslCfg.on && Island.curMode() == 0) { Ov.toast("Beri izin dulu ya ♡"); Island.requestPermission() }
     }
     if (!canDraw) {
-        IslandHint("Perlu izin Tampil di atas aplikasi lain, atau cukup nyalakan layanan Aksesibilitas di bawah.")
-        Btn("Beri izin", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { Island.requestPermission() }
+        Hint("Perlu izin Tampil di atas aplikasi lain, atau cukup nyalakan layanan Aksesibilitas di bawah.", listOf("Tampil di atas aplikasi lain"), f.m(-8f, 6f))
+        Btn("Beri izin", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) { Island.requestPermission() }
     }
-    SheetLabel("Di atas bar status")
+    SheetLabel("Di atas bar status", f.m(10f, 4f))
     if (ax) {
-        IslandHint("\u2713 Aktif: notch/island tampil di atas jam, sinyal & baterai (layanan Aksesibilitas \u201cDreaming Music Notch\u201d). Layanan ini tidak membaca layar.")
-        Btn("Kelola layanan", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { Island.openA11y() }
+        Hint("✓ Aktif: notch/island tampil di atas jam, sinyal & baterai (layanan Aksesibilitas “Dreaming Music Notch”). Layanan ini tidak membaca layar.", emptyList(), f.m(-8f, 6f))
+        Btn("Kelola layanan", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) { Island.openA11y() }
     } else {
-        IslandHint("Di banyak HP, bar status (jam, sinyal, baterai) tergambar di atas notch. Nyalakan layanan Aksesibilitas \u201cDreaming Music Notch\u201d supaya notch menutupinya. Layanan ini hanya untuk menampilkan notch, tidak membaca layar.")
-        Btn("Nyalakan di Aksesibilitas", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { Island.openA11y() }
-        IslandHint("Layanan abu-abu atau \u201csetelan dibatasi\u201d? Buka Info aplikasi \u203a \u22ee \u203a Izinkan setelan terbatas, lalu coba lagi.")
-        Btn("Buka Info aplikasi", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth()) { Island.openAppInfo() }
+        Hint("Di banyak HP, bar status (jam, sinyal, baterai) tergambar di atas notch. Nyalakan layanan Aksesibilitas “Dreaming Music Notch” supaya notch menutupinya. Layanan ini hanya untuk menampilkan notch, tidak membaca layar.", listOf("di atas", "“Dreaming Music Notch”"), f.m(-8f, 6f))
+        Btn("Nyalakan di Aksesibilitas", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) { Island.openA11y() }
+        Hint("Layanan abu-abu atau “setelan dibatasi”? Buka Info aplikasi › ⋮ › Izinkan setelan terbatas, lalu coba lagi.", listOf("Izinkan setelan terbatas"), f.m(-8f, 6f))
+        Btn("Buka Info aplikasi", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) { Island.openAppInfo() }
     }
-    SheetLabel("Mode")
-    Segmented(listOf("Dynamic Island", "Notch"), IslCfg.shape, {
+    SheetLabel("Mode", f.m(10f, 4f))
+    val shNames = listOf("Dynamic Island", "Notch")
+    Segmented(shNames, IslCfg.shape, {
         IslCfg.shape = it
         // notch meniru gambar referensi (hitam): bila gaya masih "Ikuti app", otomatis pilih "Hitam"
         if (it == 1 && IslCfg.style == 0) IslCfg.style = 3
         IslCfg.save()
+    }, f.m(0f, 8f), h = 40f, content = { i, c ->
+        Row(Modifier.padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            ShapeIcon(i, c)
+            T(shNames[i], 13f, color = c, align = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
+        }
     })
-    SheetLabel("Gaya warna")
-    Segmented(listOf("Ikuti app", "Gelap", "Terang", "Hitam"), IslCfg.style, { IslCfg.style = it; IslCfg.save() })
-    Spacer(Modifier.height(4.dp))
-    CheckRow(IslCfg.sb, "Selalu standby di atas: tetap tampil walau lagu dijeda atau belum ada lagu (ada notifikasi kecil saat aktif)") { IslCfg.sb = !IslCfg.sb; IslCfg.save() }
-    CheckRow(IslCfg.hid, "Sembunyikan sementara") { IslCfg.hid = !IslCfg.hid; IslCfg.save() }
-    Box(Modifier.graphicsLayer { alpha = if (IslCfg.hid) 1f else .6f }) {
-        CheckRow(IslCfg.hh, "Sisakan garis kecil di atas untuk memunculkannya lagi") { IslCfg.hh = !IslCfg.hh; IslCfg.save() }
-    }
-    CheckRow(IslCfg.gr, "Sapaan saat app dibuka: notch/island menampilkan \"Selamat pagi / siang / sore / malam!\"") {
+    SheetLabel("Gaya warna", f.m(10f, 4f))
+    val stNames = listOf("Ikuti app", "Gelap", "Terang", "Hitam")
+    Segmented(stNames, IslCfg.style, { IslCfg.style = it; IslCfg.save() }, f.m(0f, 8f), h = 34f, fs = 12f, padX = 4f)
+    CheckRow(IslCfg.sb, "Selalu standby di atas: tetap tampil walau lagu dijeda atau belum ada lagu (ada notifikasi kecil saat aktif)", f.m(12f, 4f)) { IslCfg.sb = !IslCfg.sb; IslCfg.save() }
+    CheckRow(IslCfg.hid, "Sembunyikan sementara", f.m(12f, 4f)) { IslCfg.hid = !IslCfg.hid; IslCfg.save() }
+    CheckRow(IslCfg.hh, "Sisakan garis kecil di atas untuk memunculkannya lagi", f.m(12f, 4f).graphicsLayer { alpha = if (IslCfg.hid) 1f else .6f }) { IslCfg.hh = !IslCfg.hh; IslCfg.save() }
+    CheckRow(IslCfg.gr, "Sapaan saat app dibuka: notch/island menampilkan \"Selamat pagi / siang / sore / malam!\"", f.m(12f, 4f)) {
         IslCfg.gr = !IslCfg.gr; IslCfg.save()
-        if (IslCfg.gr && Island.curMode() == 0) { Ov.toast("Beri izin dulu ya \u2661"); Island.requestPermission() }
+        if (IslCfg.gr && Island.curMode() == 0) { Ov.toast("Beri izin dulu ya ♡"); Island.requestPermission() }
     }
-    Btn("Coba sapaan", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Island.greetTest() }
+    Btn("Coba sapaan", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) { Island.greetTest() }
     if (IslCfg.shape == 0) {
-        SheetLabel("Posisi dari atas: ${IslCfg.y} dp")
-        SliderRow(IslCfg.y.toFloat(), -20f, 160f, " dp", { IslCfg.y = it.toInt() }, { IslCfg.save() })
+        SheetLabel("Posisi dari atas: ${IslCfg.y} dp", f.m(10f, 4f))
+        // input[type=range] sebaris: garis 21 tinggi, range 10 mulai 5 px dari atas (margin tepi 2 + baseline)
+        Box(f.m(0f, 0f).fillMaxWidth().height(21.dp)) {
+            DmSlider(IslCfg.y.toFloat(), -20f, 160f, { IslCfg.y = it.toInt() }, Modifier.height(21.dp).wrapContentHeight(Alignment.CenterVertically, unbounded = true), onDone = { IslCfg.save() })
+        }
+        Hint("Hanya tampil saat app di luar layar. Geser ke atas pada island/notch untuk menyembunyikan; ketuk garis kecilnya untuk memunculkan lagi. Notch menempel di tepi atas; dengan layanan Aksesibilitas aktif ia menutupi isi bar status (jam, sinyal, baterai) di belakangnya.", emptyList(), f.m(2f, 6f))
+    } else {
+        Hint("Hanya tampil saat app di luar layar. Geser ke atas pada island/notch untuk menyembunyikan; ketuk garis kecilnya untuk memunculkan lagi. Notch menempel di tepi atas; dengan layanan Aksesibilitas aktif ia menutupi isi bar status (jam, sinyal, baterai) di belakangnya.", emptyList(), f.m(2f, 6f))
     }
 }
 

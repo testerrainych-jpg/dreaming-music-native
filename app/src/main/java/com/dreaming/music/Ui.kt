@@ -10,6 +10,9 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -442,6 +445,7 @@ fun Field(
     keyboard: KeyboardOptions = KeyboardOptions.Default,
     fill: Color? = null,
     padY: Float? = null,
+    lh: Float? = null,
     trailing: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val pal = LocalPal.current
@@ -452,7 +456,9 @@ fun Field(
         value = value,
         onValueChange = onValue,
         modifier = modifier.fillMaxWidth(),
-        textStyle = TextStyle(color = pal.tx, fontFamily = LocalFnt.current.fam, fontSize = fs.sp, fontWeight = FontWeight.Medium),
+        textStyle = TextStyle(color = pal.tx, fontFamily = LocalFnt.current.fam, fontSize = fs.sp, fontWeight = FontWeight.Medium).let {
+            if (lh == null) it else it.copy(lineHeight = lh.sp, lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.None))
+        },
         cursorBrush = SolidColor(pal.p),
         singleLine = !multiline,
         minLines = if (multiline) minLines else 1,
@@ -571,39 +577,60 @@ fun DmSlider(
 
 fun Modifier.androidx_onSize(f: (androidx.compose.ui.unit.IntSize) -> Unit): Modifier = this.onSizeChanged(f)
 
-/** Kotak centang untuk dialog (input checkbox). */
+/** label.ck: kotak centang 20x20 (rupa kontrol form Chrome) + teks 13px/1.4, jarak 10. Margin default 12 0 4. */
 @Composable
-fun CheckRow(checked: Boolean, label: String, onToggle: () -> Unit) {
+fun CheckRow(checked: Boolean, label: String, modifier: Modifier = Modifier.padding(top = 12.dp, bottom = 4.dp), onToggle: () -> Unit) {
     val pal = LocalPal.current
     Row(
-        Modifier.fillMaxWidth().plainClick(onToggle).padding(vertical = 6.dp),
+        modifier.fillMaxWidth().plainClick(onToggle),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Box(
-            Modifier.padding(top = 1.dp).size(18.dp).clip(RoundedCornerShape(4.dp))
-                .background(if (checked) pal.p else Color.Transparent)
-                .border(BorderStroke(1.5.dp, if (checked) pal.p else pal.tx.copy(alpha = .6f)), RoundedCornerShape(4.dp)),
-            contentAlignment = Alignment.Center
-        ) { if (checked) Ic("check", 13f, Color.White) }
-        T(label, 13f, alpha = .9f, modifier = Modifier.weight(1f))
+        val fillOff = if (pal.dk) Color(0xFF3B3B3B) else Color.White
+        val bdOff = if (pal.dk) Color(0xFF858585) else Color(0xFF767676)
+        val tick = if (pal.dk) Color(0xFF303030) else Color.White
+        Canvas(Modifier.size(20.dp)) {
+            val u = size.width / 20f
+            val rr = androidx.compose.ui.geometry.CornerRadius(3f * u)
+            if (checked) {
+                drawRoundRect(pal.p, cornerRadius = rr)
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(4.2f * u, 10.6f * u); lineTo(8.2f * u, 14.6f * u); lineTo(15.6f * u, 5.2f * u)
+                }
+                drawPath(path, tick, style = Stroke(2f * u))
+            } else {
+                drawRoundRect(fillOff, cornerRadius = rr)
+                drawRoundRect(bdOff, topLeft = Offset(.5f * u, .5f * u), size = androidx.compose.ui.geometry.Size(size.width - u, size.height - u),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.5f * u), style = Stroke(1f * u))
+            }
+        }
+        T(label, 13f, lh = 18.2f, modifier = Modifier.weight(1f))
     }
 }
 
-/** Tombol dua pilihan (.lt) seperti Terang/Gelap. */
+/** Tombol dua+ pilihan (.lt): padding 4, tombol h x flex 1, aktif = latar --wh + bayangan 0 2px 8px #0001. */
 @Composable
-fun Segmented(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, h: Float = 38f) {
+fun Segmented(
+    labels: List<String>, selected: Int, onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier.padding(bottom = 16.dp), h: Float = 38f, fs: Float = 14f, padX: Float = 0f,
+    content: (@Composable (Int, Color) -> Unit)? = null
+) {
     val pal = LocalPal.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(pal.ch).padding(4.dp)) {
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(pal.ch).padding(4.dp)) {
         for ((i, lab) in labels.withIndex()) {
             val on = i == selected
             Box(
                 Modifier.weight(1f).height(h.dp)
                     .tap { onSelect(i) }
+                    .then(if (on) Modifier.softShadow(16.dp, Color(0x11000000), 8.dp, 2.dp) else Modifier)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (on) pal.wh else Color.Transparent),
+                    .background(if (on) pal.wh else Color.Transparent)
+                    .padding(horizontal = padX.dp),
                 contentAlignment = Alignment.Center
-            ) { T(lab, 14f, color = pal.pd) }
+            ) {
+                if (content != null) Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) { content(i, pal.pd) }
+                else T(lab, fs, color = pal.pd, maxLines = 1)
+            }
         }
     }
 }

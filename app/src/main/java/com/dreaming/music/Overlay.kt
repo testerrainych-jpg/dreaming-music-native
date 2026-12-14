@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
@@ -109,22 +110,42 @@ object Pick {
 
 // ---------- komponen sheet (ukuran dp normal, seperti .sh) ----------
 @Composable
-fun SheetTitle(t: String) {
-    T(t, 19f, color = LocalPal.current.pd, weight = 700, modifier = Modifier.padding(bottom = 12.dp))
+fun SheetTitle(t: String, modifier: Modifier = Modifier.padding(bottom = 12.dp)) {
+    T(t, 19f, color = LocalPal.current.pd, weight = 700, modifier = modifier)
 }
 
 @Composable
-fun SheetLabel(t: String) {
-    T(t, 13f, alpha = .7f, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+fun SheetLabel(t: String, modifier: Modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)) {
+    T(t, 13f, alpha = .7f, modifier = modifier)
 }
 
 @Composable
-fun SheetRow(content: @Composable () -> Unit) {
+fun SheetRow(modifier: Modifier = Modifier.padding(top = 14.dp), content: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(top = 14.dp),
+        modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
         verticalAlignment = Alignment.CenterVertically
     ) { content() }
+}
+
+/**
+ * Margin CSS antar saudara blok: jarak = max(margin-bawah sebelumnya, margin-atas berikutnya); margin negatif menjumlah.
+ * m(mt, mb) WAJIB dipanggil berurutan di badan composable pemanggil (bukan di dalam komponen anak yang bisa dilewati recomposition).
+ */
+class Flow {
+    private var prev = 0f
+    fun m(mt: Float, mb: Float): Modifier {
+        val extra = if (mt < 0f) mt else (mt - prev).coerceAtLeast(0f)
+        prev = mb
+        val top = if (extra < 0f) Modifier.negTop(extra) else Modifier.padding(top = extra.dp)
+        return top.padding(bottom = mb.dp)
+    }
+}
+
+fun Modifier.negTop(dp: Float): Modifier = this.layout { m, c ->
+    val p = m.measure(c)
+    val o = (dp * density).toInt()
+    layout(p.width, (p.height + o).coerceAtLeast(0)) { p.place(0, o) }
 }
 
 @Composable
