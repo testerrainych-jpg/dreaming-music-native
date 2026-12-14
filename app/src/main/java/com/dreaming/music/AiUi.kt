@@ -444,7 +444,7 @@ fun aiEditSheet(i: Int) {
         val f = Flow()
         SheetTitle("Edit pesan " + (if (m.r == "u") "kamu" else Ai.name), f.m(0f, 12f))
         if (m.im.isNotEmpty()) T("Pesan ini berisi foto.", 12f, alpha = .65f, modifier = f.m(0f, 6f))
-        Field(tx, { tx = it }, f.m(0f, 14f), placeholder = "Tulis pesan…", multiline = true, minLines = 3, maxLines = 60, h = 104f, lh = 22.4f, fixedH = true)
+        Field(tx, { tx = it }, f.m(0f, 14f), placeholder = "Tulis pesan…", multiline = true, minLines = 3, maxLines = 60, h = 104f, lh = 22.4f, fixedH = true, focusEnd = true)
         SheetRow(f.m(14f, 0f)) {
             Btn("Hapus", ghost = true, k = BtnK.Sheet) {
                 Ov.ask("Hapus pesan ini?") {

@@ -413,7 +413,7 @@ object Ai {
     fun fd(t: Long): String {
         val c = java.util.Calendar.getInstance(); c.timeInMillis = t
         val mon = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")[c.get(java.util.Calendar.MONTH)]
-        return String.format(Locale.US, "%d %s %02d.%02d", c.get(java.util.Calendar.DAY_OF_MONTH), mon, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))
+        return String.format(Locale.US, "%d %s, %02d.%02d", c.get(java.util.Calendar.DAY_OF_MONTH), mon, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))
     }
 }
 

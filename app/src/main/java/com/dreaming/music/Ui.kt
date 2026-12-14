@@ -46,6 +46,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -487,47 +488,74 @@ fun Field(
     padY: Float? = null,
     lh: Float? = null,
     fixedH: Boolean = false,
+    focusEnd: Boolean = false,
     trailing: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val pal = LocalPal.current
     val src = remember { MutableInteractionSource() }
     val foc by src.collectIsFocusedAsState()
     val shape = RoundedCornerShape(rd.dp)
-    BasicTextField(
-        value = value,
-        onValueChange = onValue,
-        modifier = modifier.fillMaxWidth(),
-        textStyle = TextStyle(color = pal.tx, fontFamily = LocalFnt.current.fam, fontSize = fs.sp, fontWeight = FontWeight.Medium).let {
-            if (lh == null) it else it.copy(lineHeight = lh.sp, lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.None))
-        },
-        cursorBrush = SolidColor(pal.p),
-        singleLine = !multiline,
-        minLines = if (multiline) minLines else 1,
-        maxLines = if (multiline) maxLines else 1,
-        interactionSource = src,
-        visualTransformation = if (password) PasswordVisualTransformation() else if (multiline) HyphenBreakVT else VisualTransformation.None,
-        keyboardOptions = keyboard,
-        readOnly = readOnlyClick != null,
-        decorationBox = { inner ->
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .then(if (multiline && !fixedH) Modifier.heightIn(min = h.dp) else Modifier.height(h.dp))
-                    .clip(shape)
-                    .background(fill ?: pal.inBg)
-                    .border(BorderStroke(2.dp, if (foc) pal.p else pal.bd), shape)
-                    .then(if (readOnlyClick != null) Modifier.plainClick(readOnlyClick) else Modifier)
-                    .padding(horizontal = (padX + 2f).dp, vertical = (padY ?: if (multiline) 10f else 0f).plus(if (multiline) 2f else 0f).dp), // + border 2 (CSS: border 2 + padding)
-                contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart
-            ) {
-                if (value.isEmpty() && placeholder.isNotEmpty()) {
-                    T(placeholder, fs, color = pal.tx, alpha = .45f, maxLines = 1)
-                }
-                inner()
-                if (trailing != null) trailing()
+    val tstyle = TextStyle(color = pal.tx, fontFamily = LocalFnt.current.fam, fontSize = fs.sp, fontWeight = FontWeight.Medium).let {
+        if (lh == null) it else it.copy(lineHeight = lh.sp, lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.None))
+    }
+    val vt = if (password) PasswordVisualTransformation() else if (multiline) HyphenBreakVT else VisualTransformation.None
+    val deco: @Composable (@Composable () -> Unit) -> Unit = { inner ->
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .then(if (multiline && !fixedH) Modifier.heightIn(min = h.dp) else Modifier.height(h.dp))
+                .clip(shape)
+                .background(fill ?: pal.inBg)
+                .border(BorderStroke(2.dp, if (foc) pal.p else pal.bd), shape)
+                .then(if (readOnlyClick != null) Modifier.plainClick(readOnlyClick) else Modifier)
+                .padding(horizontal = (padX + 2f).dp, vertical = (padY ?: if (multiline) 10f else 0f).plus(if (multiline) 2f else 0f).dp), // + border 2 (CSS: border 2 + padding)
+            contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart
+        ) {
+            if (value.isEmpty() && placeholder.isNotEmpty()) {
+                T(placeholder, fs, color = pal.tx, alpha = .45f, maxLines = 1)
             }
+            inner()
+            if (trailing != null) trailing()
         }
-    )
+    }
+    if (focusEnd) {
+        // web: textarea mendapat fokus 80 ms setelah sheet terbuka, kursor di akhir teks
+        val fr = remember { androidx.compose.ui.focus.FocusRequester() }
+        var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(value, androidx.compose.ui.text.TextRange(value.length))) }
+        if (tfv.text != value) tfv = tfv.copy(text = value, selection = androidx.compose.ui.text.TextRange(value.length))
+        LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); try { fr.requestFocus() } catch (e: Throwable) { } }
+        BasicTextField(
+            value = tfv,
+            onValueChange = { tfv = it; if (it.text != value) onValue(it.text) },
+            modifier = modifier.fillMaxWidth().focusRequester(fr),
+            textStyle = tstyle,
+            cursorBrush = SolidColor(pal.p),
+            singleLine = !multiline,
+            minLines = if (multiline) minLines else 1,
+            maxLines = if (multiline) maxLines else 1,
+            interactionSource = src,
+            visualTransformation = vt,
+            keyboardOptions = keyboard,
+            readOnly = readOnlyClick != null,
+            decorationBox = deco
+        )
+    } else {
+        BasicTextField(
+            value = value,
+            onValueChange = onValue,
+            modifier = modifier.fillMaxWidth(),
+            textStyle = tstyle,
+            cursorBrush = SolidColor(pal.p),
+            singleLine = !multiline,
+            minLines = if (multiline) minLines else 1,
+            maxLines = if (multiline) maxLines else 1,
+            interactionSource = src,
+            visualTransformation = vt,
+            keyboardOptions = keyboard,
+            readOnly = readOnlyClick != null,
+            decorationBox = deco
+        )
+    }
 }
 
 
