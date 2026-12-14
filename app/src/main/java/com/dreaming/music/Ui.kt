@@ -396,7 +396,7 @@ fun T(
 private val HY_BREAK = Regex("(?<=\\p{L})-(?=\\p{L})")
 
 // ---------- tombol ----------
-enum class BtnK { Big, Sheet, Login, Dvc, Ah }
+enum class BtnK { Big, Sheet, Login, Dvc, Ah, Sm }
 
 @Composable
 fun Btn(
@@ -415,6 +415,7 @@ fun Btn(
         BtnK.Login -> listOf(48f, 20f, 16f, 24f)
         BtnK.Dvc -> listOf(52f, 20f, 18f, 26f)
         BtnK.Ah -> listOf(52f, 22f, 19f, 26f)
+        BtnK.Sm -> listOf(40f, 16f, 14f, 22f)
     }
     val bg = if (ghost) pal.ch else pal.p
     val fg = if (danger) Color(0xFFDD3333) else if (ghost) pal.pd else Color.White
@@ -462,6 +463,7 @@ fun Field(
     fill: Color? = null,
     padY: Float? = null,
     lh: Float? = null,
+    fixedH: Boolean = false,
     trailing: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val pal = LocalPal.current
@@ -487,7 +489,7 @@ fun Field(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .then(if (multiline) Modifier.heightIn(min = h.dp) else Modifier.height(h.dp))
+                    .then(if (multiline && !fixedH) Modifier.heightIn(min = h.dp) else Modifier.height(h.dp))
                     .clip(shape)
                     .background(fill ?: pal.inBg)
                     .border(BorderStroke(2.dp, if (foc) pal.p else pal.bd), shape)

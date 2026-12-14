@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -120,7 +121,7 @@ fun SheetLabel(t: String, modifier: Modifier = Modifier.padding(top = 10.dp, bot
 }
 
 @Composable
-fun SheetRow(modifier: Modifier = Modifier.padding(top = 14.dp), content: @Composable () -> Unit) {
+fun SheetRow(modifier: Modifier = Modifier.padding(top = 14.dp), content: @Composable RowScope.() -> Unit) {
     Row(
         modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),

@@ -107,7 +107,7 @@ private fun SliderRow(value: Float, min: Float, max: Float, suffix: String, modi
 
 /** small.hn: 12px, opacity .65; bagian tebal dikirim lewat [bold]. */
 @Composable
-private fun Hint(t: String, bold: List<String>, modifier: Modifier) {
+internal fun Hint(t: String, bold: List<String>, modifier: Modifier) {
     val rich = androidx.compose.ui.text.buildAnnotatedString {
         var i = 0
         while (i < t.length) {
@@ -161,7 +161,7 @@ fun ColumnScope.SettingsSheet() {
 
     SectionHead("Tampilan halaman utama", f.m(18f, 2f))
     SheetLabel("Teks besar di halaman utama (satu baris = satu baris teks)", f.m(10f, 4f))
-    Field(ht, { ht = it.replace("\r", "").take(80); Dm.heroText = ht; Dm.saveSettings() }, f.m(0f, 14f), multiline = true, minLines = 3, maxLines = 4, h = 104f, lh = 22.4f)
+    Field(ht, { ht = it.replace("\r", "").take(80); Dm.heroText = ht; Dm.saveSettings() }, f.m(0f, 14f), multiline = true, minLines = 3, maxLines = 20, h = 104f, lh = 22.4f, fixedH = true)
     SheetLabel("Teks tombol", f.m(10f, 4f))
     Field(hp, { hp = it.take(24); Dm.heroPill = hp; Dm.saveSettings() }, f.m(0f, 14f))
     Btn("Kembalikan teks bawaan", ghost = true, k = BtnK.Sheet, modifier = f.fi(8f, 6f).fillMaxWidth()) {
@@ -315,29 +315,32 @@ private fun IslandSection(f: Flow) {
 }
 
 // ---------- Kelola gambar ----------
+/** .it: border 2 + tombol/gambar mengisi kotak dalam (inset 0), pojok dalam 12. */
 @Composable
 private fun ImgTile(img: ImageBitmap?, ratio: Float, modifier: Modifier, add: Boolean = false, onPick: () -> Unit, onDel: (() -> Unit)? = null) {
     val pal = LocalPal.current
     Box(modifier.aspectRatio(ratio).clip(RoundedCornerShape(14.dp)).background(pal.ch).border(2.dp, pal.bd, RoundedCornerShape(14.dp))) {
-        Box(Modifier.fillMaxSize().tap(scale = .96f, onClick = onPick), contentAlignment = Alignment.Center) {
-            if (add) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Ic("plus", 22f, pal.pd)
-                    T("Tambah", 12f, color = pal.pd, alpha = .9f)
+        Box(Modifier.fillMaxSize().padding(2.dp).clip(RoundedCornerShape(12.dp))) {
+            Box(Modifier.fillMaxSize().tap(scale = .96f, onClick = onPick), contentAlignment = Alignment.Center) {
+                if (add) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Ic("plus", 22f, pal.pd)
+                        T("Tambah", 12f, color = pal.pd, alpha = .9f)
+                    }
+                } else if (img != null) {
+                    Canvas(Modifier.fillMaxSize()) { drawCover(img, 0f, 0f, size.width, size.height) }
+                    Box(
+                        Modifier.align(Alignment.BottomEnd).padding(6.dp).size(26.dp).clip(CircleShape).background(pal.p),
+                        contentAlignment = Alignment.Center
+                    ) { Ic("upload", 14f, Color.White) }
                 }
-            } else if (img != null) {
-                Canvas(Modifier.fillMaxSize()) { drawCover(img, 0f, 0f, size.width, size.height) }
-                Box(
-                    Modifier.align(Alignment.BottomEnd).padding(6.dp).size(26.dp).clip(CircleShape).background(pal.p),
-                    contentAlignment = Alignment.Center
-                ) { Ic("upload", 14f, Color.White) }
             }
-        }
-        if (onDel != null) {
-            Box(
-                Modifier.align(Alignment.TopEnd).padding(6.dp).size(24.dp).tap(onClick = onDel).clip(CircleShape).background(Color(0xCC000000)),
-                contentAlignment = Alignment.Center
-            ) { T("✕", 12f, color = Color.White) }
+            if (onDel != null) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(6.dp).size(24.dp).tap(onClick = onDel).clip(CircleShape).background(Color(0xCC000000)),
+                    contentAlignment = Alignment.Center
+                ) { T("✕", 12f, color = Color.White) }
+            }
         }
     }
 }
@@ -348,12 +351,13 @@ fun ColumnScope.ImageManagerSheet() {
     var title by remember { mutableStateOf(Dm.ttl) }
     val L = Dm.banners
     val canDel = L.size > 1
-    SheetTitle("Kelola gambar")
-    SheetLabel("Judul kartu tanggal")
-    Field(title, { title = it; Dm.ttl = it.trim(); Dm.saveSettings() }, placeholder = "otomatis dari nama profil")
-    SheetLabel("Panel besar (geser otomatis) · ${L.size}/8 gambar")
+    val f = Flow()
+    SheetTitle("Kelola gambar", f.m(0f, 12f))
+    SheetLabel("Judul kartu tanggal", f.m(10f, 4f))
+    Field(title, { title = it; Dm.ttl = it.trim(); Dm.saveSettings() }, f.m(0f, 14f), placeholder = "otomatis dari nama profil")
+    SheetLabel("Panel besar (geser otomatis) · ${L.size}/8 gambar", f.m(10f, 4f))
     val cells = L.size + (if (L.size < 8) 1 else 0)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(f.m(0f, 6f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         var i = 0
         while (i < cells) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -373,19 +377,19 @@ fun ColumnScope.ImageManagerSheet() {
             i += 2
         }
     }
-    SheetLabel("Foto kartu tanggal (1:1)")
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    SheetLabel("Foto kartu tanggal (1:1)", f.m(10f, 4f))
+    Row(f.m(0f, 6f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ImgTile(Dm.avatar, 1f, Modifier.weight(1f), onPick = { Pick.image { us -> val u = us.firstOrNull() ?: return@image; ImgOps.setAvatar(u) } })
         Spacer(Modifier.weight(1f)); Spacer(Modifier.weight(1f))
     }
-    SheetLabel("Media & Gallery (2:3)")
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    SheetLabel("Media & Gallery (2:3)", f.m(10f, 4f))
+    Row(f.m(0f, 6f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val md = Dm.media
         for (i in 0 until 3) {
             ImgTile(md[i], 2f / 3f, Modifier.weight(1f), onPick = { Pick.image { us -> val u = us.firstOrNull() ?: return@image; ImgOps.setMedia(i, u) } })
         }
     }
-    SheetRow {
+    SheetRow(f.m(14f, 0f)) {
         Btn("Reset gambar", ghost = true, k = BtnK.Sheet) {
             Ov.ask("Kembalikan semua gambar ke bawaan?") {
                 ImgOps.resetAll(); Dm.ttl = ""; Dm.saveSettings()

@@ -143,15 +143,15 @@ fun PathCover(desc: String, px: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AiAv(av: String, name: String, d: Int, modifier: Modifier = Modifier, bg: Color? = null) {
+fun AiAv(av: String, name: String, d: Int, modifier: Modifier = Modifier, bg: Color? = null, border: Color = Color(0x88FFFFFF)) {
     val pal = LocalPal.current
     val bmp = rememberCover(if (av.isNotEmpty()) Ai.imgPath(av) else "", 128)
     Box(
-        modifier.size(d.dp).clip(CircleShape).background(bg ?: Color(0x33FFFFFF)).border(BorderStroke(2.dp, Color(0x88FFFFFF)), CircleShape),
+        modifier.size(d.dp).clip(CircleShape).background(bg ?: Color(0x33FFFFFF)).border(BorderStroke(2.dp, border), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         if (bmp != null) Canvas(Modifier.fillMaxSize()) { drawCover(bmp, 0f, 0f, size.width, size.height) }
-        else T((name.trim().firstOrNull()?.toString() ?: "✦").uppercase(), d * .43f, color = Color.White, weight = 700)
+        else T((name.trim().firstOrNull()?.toString() ?: "✦").uppercase(), when (d) { 46 -> 20f; 40 -> 17f; 64 -> 26f; else -> d * .43f }, color = Color.White, weight = 700)
     }
 }
 
@@ -441,11 +441,12 @@ fun aiEditSheet(i: Int) {
     if (Ai.busy) { Ov.toast("Tunggu balasan selesai dulu"); return }
     Ov.show {
         var tx by remember { mutableStateOf(m.t) }
-        SheetTitle("Edit pesan " + (if (m.r == "u") "kamu" else Ai.name))
-        if (m.im.isNotEmpty()) T("Pesan ini berisi foto.", 12f, alpha = .65f, modifier = Modifier.padding(bottom = 6.dp))
-        Field(tx, { tx = it }, placeholder = "Tulis pesan…", multiline = true, minLines = 4, maxLines = 10, fs = 15f, rd = 16f)
-        SheetRow {
-            Btn("Hapus", ghost = true, k = BtnK.Sheet, modifier = Modifier.padding(end = 0.dp)) {
+        val f = Flow()
+        SheetTitle("Edit pesan " + (if (m.r == "u") "kamu" else Ai.name), f.m(0f, 12f))
+        if (m.im.isNotEmpty()) T("Pesan ini berisi foto.", 12f, alpha = .65f, modifier = f.m(0f, 6f))
+        Field(tx, { tx = it }, f.m(0f, 14f), placeholder = "Tulis pesan…", multiline = true, minLines = 3, maxLines = 60, h = 104f, lh = 22.4f, fixedH = true)
+        SheetRow(f.m(14f, 0f)) {
+            Btn("Hapus", ghost = true, k = BtnK.Sheet) {
                 Ov.ask("Hapus pesan ini?") {
                     val k = Ai.msgs.indexOf(m)
                     if (k >= 0) Ai.msgs.removeAt(k)
@@ -454,6 +455,7 @@ fun aiEditSheet(i: Int) {
                     Ai.save(); Ai.bump(); Ov.toast("Pesan dihapus")
                 }
             }
+            Spacer(Modifier.weight(1f))
             Btn("Batal", ghost = true, k = BtnK.Sheet) { Ov.close() }
             Btn("Simpan", k = BtnK.Sheet) {
                 val t = tx.trim()
@@ -467,23 +469,36 @@ fun aiEditSheet(i: Int) {
 }
 
 // ---------------- sheet: karakter, riwayat ----------------
+/** .hi: baris daftar (padding 10, garis bawah 1) */
+private fun Modifier.hiRow(c: Color): Modifier = this.fillMaxWidth().drawBehind {
+    val w = 1.dp.toPx()
+    drawLine(c, Offset(0f, size.height - w / 2), Offset(size.width, size.height - w / 2), w)
+}.padding(top = 10.dp, bottom = 11.dp)
+
+private fun oneLine(t: String) = t.replace(Regex("\\s+"), " ").trim()
+
 fun aiCharsSheet() {
     Ov.show {
         val pal = LocalPal.current
         val cur = Ai.pack()
         val l = listOf(cur to true) + Ai.chars.map { it to false }
-        SheetTitle("Karakter saya (${l.size})")
-        T("Ketuk karakter untuk pindah chat. Karakter sebelumnya dan chatnya tetap tersimpan.", 12f, alpha = .65f, modifier = Modifier.padding(bottom = 6.dp))
+        val f = Flow()
+        SheetTitle("Karakter saya (${l.size})", f.m(0f, 12f))
+        T("Ketuk karakter untuk pindah chat. Karakter sebelumnya dan chatnya tetap tersimpan.", 12f, alpha = .65f, modifier = f.m(0f, 6f))
         for ((c, isCur) in l) {
             val last = c.msgs.lastOrNull { it.r != "s" }
-            val sn = if (last == null) "Belum ada chat" else last.t.replace("*", "").ifEmpty { "📷 Foto" }
+            val sn = if (last == null) "Belum ada chat" else oneLine(last.t).ifEmpty { "📷 Foto" }
             Row(
-                Modifier.fillMaxWidth().drawBehind { drawLine(pal.bd, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }.padding(vertical = 10.dp),
+                f.m(0f, 0f).hiRow(pal.bd),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
             ) {
-                AiAv(c.av, c.name, 40, bg = pal.p)
+                AiAv(c.av, c.name, 40, bg = pal.p, border = pal.ch)
                 Column(Modifier.weight(1f).plainClick { if (!isCur) { Ov.close(); Ai.switchTo(c.id) } else Ov.close() }) {
-                    T(c.name + (if (isCur) " · aktif" else ""), 14f, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val nm = androidx.compose.ui.text.buildAnnotatedString {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(c.name) }
+                        if (isCur) withStyle(SpanStyle(color = pal.p, fontWeight = FontWeight.SemiBold)) { append(" \u00b7 aktif") }
+                    }
+                    T("", 14f, maxLines = 1, overflow = TextOverflow.Ellipsis, rich = nm)
                     T(sn, 12f, alpha = .65f, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (!isCur) Box(Modifier.height(34.dp).tap(scale = .94f) {
@@ -495,24 +510,25 @@ fun aiCharsSheet() {
                 }.clip(RoundedCornerShape(17.dp)).background(pal.ch).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { T("Hapus", 13f, color = pal.pd, weight = 700) }
             }
         }
-        Btn("＋ Buat karakter baru", k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+        Btn("＋ Buat karakter baru", k = BtnK.Sheet, modifier = f.fi(8f, 0f).fillMaxWidth()) {
             if (Ai.busy) Ov.toast("Tunggu balasan selesai dulu")
             else if (Ai.chars.size >= 11) Ov.toast("Maksimal 12 karakter. Hapus salah satu dulu.")
             else aiSetSheet(true)
         }
-        SheetRow { Btn("Tutup", ghost = true, k = BtnK.Sheet) { Ov.close() } }
+        SheetRow(f.m(14f, 0f)) { Btn("Tutup", ghost = true, k = BtnK.Sheet) { Ov.close() } }
     }
 }
 
 fun aiHistSheet() {
     Ov.show {
         val pal = LocalPal.current
-        SheetTitle("Riwayat chat")
-        if (Ai.arch.isEmpty()) T("Belum ada chat tersimpan. Chat lama otomatis masuk ke sini saat kamu mulai chat baru.", 13f, alpha = .65f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp))
+        val f = Flow()
+        SheetTitle("Riwayat chat", f.m(0f, 12f))
+        if (Ai.arch.isEmpty()) T("Belum ada chat tersimpan. Chat lama otomatis masuk ke sini saat kamu mulai chat baru.", 12f, weight = 600, alpha = .65f, align = TextAlign.Center, modifier = f.m(0f, 0f).fillMaxWidth().padding(vertical = 18.dp))
         for ((i, c) in Ai.arch.withIndex()) {
             val last = c.msgs.lastOrNull { it.r != "s" }
             Row(
-                Modifier.fillMaxWidth().drawBehind { drawLine(pal.bd, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }.padding(vertical = 10.dp),
+                f.m(0f, 0f).hiRow(pal.bd),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f).plainClick {
@@ -526,7 +542,7 @@ fun aiHistSheet() {
                     }
                 }) {
                     T(c.n + " · " + Ai.fd(c.t), 14f, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    T("${c.msgs.count { it.r == "u" }} pesanmu · ${(last?.t ?: "").replace("*", "")}", 12f, alpha = .65f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    T("${c.msgs.count { it.r == "u" }} pesanmu · ${oneLine(last?.t ?: "")}", 12f, alpha = .65f, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Box(Modifier.height(34.dp).tap(scale = .94f) {
                     Ov.ask("Hapus chat tersimpan ini?") {
@@ -538,8 +554,27 @@ fun aiHistSheet() {
                 Unit
             }
         }
-        SheetRow { Btn("Kembali", ghost = true, k = BtnK.Sheet) { aiSetSheet(false) } }
+        SheetRow(f.m(14f, 0f)) { Btn("Kembali", ghost = true, k = BtnK.Sheet) { aiSetSheet(false) } }
     }
+}
+
+/** small.hn dengan tautan sebaris (opacity .65 untuk seluruh kelompok; tautan tebal + garis bawah). */
+@Composable
+private fun LinkHint(pre: String, link: String, post: String, url: String, modifier: Modifier) {
+    val pal = LocalPal.current
+    val rich = androidx.compose.ui.text.buildAnnotatedString {
+        append(pre)
+        withStyle(SpanStyle(color = pal.pd, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)) { append(link) }
+        append(post)
+    }
+    var lay by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+    T("", 12f, rich = rich, onLayout = { lay = it }, modifier = modifier.graphicsLayer { alpha = .65f }.pointerInput(Unit) {
+        detectTapGestures { pos ->
+            val l = lay ?: return@detectTapGestures
+            val o = l.getOffsetForPosition(pos)
+            if (o >= pre.length && o <= pre.length + link.length) Online.open(url)
+        }
+    })
 }
 
 // ---------------- sheet: pengaturan AI / karakter baru ----------------
@@ -573,27 +608,28 @@ fun aiSetSheet(nw: Boolean) {
         val rdK = { ky.replace(Regex("\\s+"), "") }
         val rdM = { mo.trim().replace(Regex("^models/"), "").ifEmpty { "gemini-3.6-flash" } }
 
-        SheetTitle(if (nw) "Karakter baru" else "Pengaturan AI")
-        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            AiAv(tav, nm.ifBlank { "✦" }, 64, bg = pal.p)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Btn("Ganti foto", ghost = true, k = BtnK.Sheet) {
+        val f = Flow()
+        SheetTitle(if (nw) "Karakter baru" else "Pengaturan AI", f.m(0f, 12f))
+        Row(f.m(0f, 6f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            AiAv(tav, nm.ifBlank { "✦" }, 64, bg = pal.p, border = pal.ch)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn("Ganti foto", ghost = true, k = BtnK.Sm) {
                     Pick.image(false) { uris ->
                         val u = uris.firstOrNull() ?: return@image
                         AiCrop.start(u) { id -> tav = id }
                     }
                 }
-                Btn("Reset foto", ghost = true, k = BtnK.Sheet) { tav = "" }
+                Btn("Reset foto", ghost = true, k = BtnK.Sm) { tav = "" }
             }
         }
-        SheetLabel("Nama karakter")
-        Field(nm, { if (it.length <= 24) nm = it }, placeholder = if (nw) "Contoh: Sakura" else "")
+        SheetLabel("Nama karakter", f.m(10f, 4f))
+        Field(nm, { if (it.length <= 24) nm = it }, f.m(0f, 14f), placeholder = if (nw) "Contoh: Sakura" else "")
         if (!nw) {
-            SheetLabel("Namamu (cara AI memanggilmu)")
-            Field(us, { if (it.length <= 24) us = it }, placeholder = Dm.sess)
+            SheetLabel("Namamu (cara AI memanggilmu)", f.m(10f, 4f))
+            Field(us, { if (it.length <= 24) us = it }, f.m(0f, 14f), placeholder = Dm.sess)
         }
-        SheetLabel("Kepribadian — pilih satu atau lebih, atau tulis sendiri")
-        FlowRow(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SheetLabel("Kepribadian — pilih satu atau lebih, atau tulis sendiri", f.m(10f, 4f))
+        FlowRow(f.m(0f, 10f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (p in AIP) {
                 val on = pe.contains(p.p)
                 Box(Modifier.tap(scale = .94f) { togglePersona(p) }.clip(RoundedCornerShape(16.dp)).background(if (on) pal.p else pal.ch).padding(horizontal = 12.dp, vertical = 7.dp)) {
@@ -601,21 +637,18 @@ fun aiSetSheet(nw: Boolean) {
                 }
             }
         }
-        Field(pe, { if (it.length <= 3000) pe = it }, placeholder = "Contoh: Gadis pendiam yang suka hujan, bicara pelan dan puitis...", multiline = true, minLines = 4, maxLines = 8, fs = 15f, rd = 16f)
-        SheetLabel("Pesan pembuka (untuk chat baru)")
-        Field(gr, { if (it.length <= 1000) gr = it }, placeholder = if (nw) "Kosongkan untuk pesan pembuka bawaan" else "", multiline = true, minLines = 3, maxLines = 6, fs = 15f, rd = 16f)
-        T("{n} = nama karakter · {u} = namamu", 12f, alpha = .65f, modifier = Modifier.padding(top = 4.dp))
-        CheckRow(ad, "Aktifkan mode 18+ (percakapan romantis & dewasa). Dengan mencentang, aku menyatakan berusia 18 tahun ke atas.") { ad = !ad }
+        Field(pe, { if (it.length <= 3000) pe = it }, f.m(0f, 14f), placeholder = "Contoh: Gadis pendiam yang suka hujan, bicara pelan dan puitis...", multiline = true, minLines = 3, maxLines = 60, h = 104f, lh = 22.4f, fixedH = true)
+        SheetLabel("Pesan pembuka (untuk chat baru)", f.m(10f, 4f))
+        Field(gr, { if (it.length <= 1000) gr = it }, f.m(0f, 14f), placeholder = if (nw) "Kosongkan untuk pesan pembuka bawaan" else "", multiline = true, minLines = 3, maxLines = 60, h = 91.17f, lh = 22.4f, fixedH = true)
+        Hint("{n} = nama karakter · {u} = namamu", emptyList(), f.m(-8f, 6f))
+        CheckRow(ad, "Aktifkan mode 18+ (percakapan romantis & dewasa). Dengan mencentang, aku menyatakan berusia 18 tahun ke atas.", f.m(12f, 4f)) { ad = !ad }
         if (!nw) {
-            SheetLabel("Gemini API key")
-            Field(ky, { ky = it }, placeholder = "AIza...", password = true)
-            Row(Modifier.padding(top = 4.dp)) {
-                T("Disimpan hanya di perangkat ini dan hanya dikirim ke Google. Buat key di ", 12f, alpha = .65f, lh = 17f, modifier = Modifier.weight(1f, false))
-            }
-            T("Google AI Studio", 12f, color = pal.pd, weight = 700, deco = TextDecoration.Underline, modifier = Modifier.tap(scale = .96f) { Online.open("https://aistudio.google.com/apikey") })
-            SheetLabel("Model")
-            Field(mo, { mo = it }, placeholder = "gemini-3.6-flash")
-            Btn(if (testing) "Menguji…" else "Tes koneksi", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+            SheetLabel("Gemini API key", f.m(10f, 4f))
+            Field(ky, { ky = it }, f.m(0f, 14f), placeholder = "AIza...", password = true)
+            LinkHint("Disimpan hanya di perangkat ini dan hanya dikirim ke Google. Buat key di ", "Google AI Studio", ".", "https://aistudio.google.com/apikey", f.m(-8f, 6f))
+            SheetLabel("Model", f.m(10f, 4f))
+            Field(mo, { mo = it }, f.m(0f, 14f), placeholder = "gemini-3.6-flash")
+            Btn(if (testing) "Menguji…" else "Tes koneksi", ghost = true, k = BtnK.Sheet, modifier = f.fi(8f, 0f).fillMaxWidth()) {
                 if (testing) return@Btn
                 val k = rdK()
                 if (k.isEmpty()) { trOk = false; tr = "Isi API key dulu." } else {
@@ -628,10 +661,11 @@ fun aiSetSheet(nw: Boolean) {
                     }
                 }
             }
-            if (tr.isNotEmpty()) T(tr, 13f, lh = 18f, color = if (trOk) Color(0xFF2E8B57) else Color(0xFFD33), modifier = Modifier.padding(top = 8.dp))
-            Btn("Karakter saya (${Ai.chars.size + 1})", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { aiCharsSheet() }
-            Btn("Riwayat chat (${Ai.arch.size})", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { aiHistSheet() }
-            Btn("Mulai chat baru", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            // .asx: 13px, tinggi baris 1.4, min-tinggi 18, margin-atas 8
+            T(tr, 13f, lh = 18.2f, color = if (tr.isEmpty()) pal.tx else if (trOk) Color(0xFF2E8B57) else Color(0xFFD33), modifier = f.m(8f, 0f).fillMaxWidth().heightIn(min = 18.dp))
+            Btn("Karakter saya (${Ai.chars.size + 1})", ghost = true, k = BtnK.Sheet, modifier = f.fi(8f, 0f).fillMaxWidth()) { aiCharsSheet() }
+            Btn("Riwayat chat (${Ai.arch.size})", ghost = true, k = BtnK.Sheet, modifier = f.fi(8f, 0f).fillMaxWidth()) { aiHistSheet() }
+            Btn("Mulai chat baru", ghost = true, k = BtnK.Sheet, modifier = f.fi(8f, 0f).fillMaxWidth()) {
                 if (Ai.busy) Ov.toast("Tunggu balasan selesai dulu") else {
                     val n = rdN()
                     Ov.ask("Mulai chat baru dengan $n? Chat lama disimpan di Riwayat chat.") {
@@ -643,7 +677,7 @@ fun aiSetSheet(nw: Boolean) {
                 }
             }
         }
-        SheetRow {
+        SheetRow(f.m(14f, 0f)) {
             if (nw) Btn("Kembali", ghost = true, k = BtnK.Sheet) { aiCharsSheet() } else Btn("Batal", ghost = true, k = BtnK.Sheet) { Ov.close() }
             Btn(if (nw) "Buat karakter" else "Simpan", k = BtnK.Sheet) {
                 if (nw) {
