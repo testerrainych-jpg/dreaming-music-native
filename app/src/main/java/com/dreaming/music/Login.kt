@@ -79,21 +79,7 @@ fun LoginScreen() {
             T("Welcome!", 28f, color = pal.p, weight = 700, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             T("masuk untuk melihat profilmu", 14f, alpha = .7f, align = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 18.dp))
-            Row(
-                Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(20.dp)).background(pal.ch).padding(4.dp)
-            ) {
-                for ((i, lab) in listOf("Masuk", "Daftar").withIndex()) {
-                    val on = (i == 1) == reg
-                    Box(
-                        Modifier.weight(1f).height(38.dp)
-                            .tap { reg = i == 1; err = "" }
-                            .then(if (on) Modifier.softShadow(16.dp, Color(0x11000000), 8.dp, 2.dp) else Modifier)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (on) pal.wh else Color.Transparent),
-                        contentAlignment = Alignment.Center
-                    ) { T(lab, 14f, color = pal.pd) }
-                }
-            }
+            Segmented(listOf("Masuk", "Daftar"), if (reg) 1 else 0, { reg = it == 1; err = "" })
             Field(u, { u = it }, placeholder = "Username", h = 48f, fs = 16f, rd = 16f, padX = 16f,
                 keyboard = KeyboardOptions(keyboardType = KeyboardType.Text))
             Spacer(Modifier.height(14.dp))
@@ -104,16 +90,11 @@ fun LoginScreen() {
                 Spacer(Modifier.height(14.dp))
             }
             Row(
-                Modifier.plainClick { show = !show }.padding(vertical = 2.dp),
+                Modifier.plainClick { show = !show },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    Modifier.size(16.dp).clip(RoundedCornerShape(3.dp))
-                        .background(if (show) pal.p else Color.Transparent)
-                        .border(BorderStroke(1.5.dp, if (show) pal.p else pal.tx.copy(alpha = .6f)), RoundedCornerShape(3.dp)),
-                    contentAlignment = Alignment.Center
-                ) { if (show) Ic("check", 12f, Color.White) }
+                ChromeCheck(show, 13f)
                 T("tampilkan password", 13f)
             }
             T(err, 13f, color = Color(0xFFDD3333), modifier = Modifier.padding(vertical = 2.dp).heightIn18())

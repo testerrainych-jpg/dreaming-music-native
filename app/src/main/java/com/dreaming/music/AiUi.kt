@@ -11,6 +11,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -114,12 +116,16 @@ fun aiFmt(s: String, q: String, markBg: Color, markFg: Color): AnnotatedString {
     }
     seg(s.substring(last), false)
     if (q.isNotEmpty()) {
-        val plain = b.toAnnotatedString().text
+        val plainZ = b.toAnnotatedString().text
+        val idx = ArrayList<Int>(plainZ.length)
+        val sb = StringBuilder()
+        for (k in plainZ.indices) if (plainZ[k] != '\u200B') { sb.append(plainZ[k]); idx.add(k) }
+        val plain = sb.toString()
         var from = 0
         while (true) {
             val i = plain.indexOf(q, from, ignoreCase = true)
             if (i < 0) break
-            b.addStyle(SpanStyle(background = markBg, color = markFg), i, i + q.length)
+            b.addStyle(SpanStyle(background = markBg, color = markFg), idx[i], idx[i + q.length - 1] + 1)
             from = i + q.length
         }
     }
@@ -188,12 +194,18 @@ private fun AiHostInner() {
             val shape = RoundedCornerShape(24.dp)
             Column(
                 Modifier.weight(1f).fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 18.dp)
-                    .shadow(14.dp, shape, clip = false, ambientColor = hsl(pal.h, 50f, 50f, .4f), spotColor = hsl(pal.h, 50f, 50f, .4f))
+                    .softShadow(24.dp, hsl(pal.h, 50f, 50f, .18f), 40.dp, 14.dp)
                     .clip(shape).background(pal.wh)
             ) {
                 // header
                 Row(
-                    Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(hsl(pal.h, 80f, 73f), hsl(pal.h, 72f, 63f)))).padding(horizontal = 16.dp, vertical = 14.dp),
+                    Modifier.fillMaxWidth().drawBehind {
+                        // linear-gradient(120deg, ...) CSS: garis gradien sepanjang |w sin| + |h cos| melewati pusat
+                        val a = Math.toRadians(120.0); val dx = Math.sin(a).toFloat(); val dy = (-Math.cos(a)).toFloat()
+                        val len = Math.abs(size.width * dx) + Math.abs(size.height * dy)
+                        val c = Offset(size.width / 2f, size.height / 2f)
+                        drawRect(Brush.linearGradient(listOf(hsl(pal.h, 80f, 73f), hsl(pal.h, 72f, 63f)), Offset(c.x - dx * len / 2f, c.y - dy * len / 2f), Offset(c.x + dx * len / 2f, c.y + dy * len / 2f)))
+                    }.padding(horizontal = 16.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
                     AiAv(Ai.av, Ai.name, 46, Modifier.tap(scale = .94f) { aiSetSheet(false) })
@@ -209,7 +221,7 @@ private fun AiHostInner() {
                     }
                 }
                 if (search) Box(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp)) {
-                    Field(Ai.q, { Ai.q = it; Ai.bump() }, placeholder = "Cari di percakapan…", h = 40f, rd = 20f, padX = 16f)
+                    Field(Ai.q, { Ai.q = it; Ai.bump() }, placeholder = "Cari di percakapan…", h = 40f, rd = 20f, padX = 16f, fill = Color.Transparent)
                 }
                 AiList(Modifier.weight(1f), v)
                 if (!search) {
@@ -237,12 +249,12 @@ private fun AiInput() {
         Modifier.fillMaxWidth().drawBehind { drawLine(pal.bd, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }.padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom
     ) {
-        Box(Modifier.size(40.dp).tap { Ai.attach() }.clip(CircleShape).background(pal.ch), contentAlignment = Alignment.Center) { KIc("image", 21f, pal.pd) }
-        Field(txt, { if (it.length <= 2000) txt = it }, Modifier.weight(1f), placeholder = "Type a message…", h = 44f, fs = 15f, rd = 22f, padX = 14f, multiline = true, minLines = 1, maxLines = 5)
+        Box(Modifier.size(44.dp).tap { Ai.attach() }.clip(CircleShape).background(pal.ch), contentAlignment = Alignment.Center) { KIc("image", 21f, pal.pd) }
+        Field(txt, { if (it.length <= 2000) txt = it }, Modifier.weight(1f), placeholder = "Type a message…", h = 44f, fs = 16f, rd = 22f, padX = 16f, multiline = true, minLines = 1, maxLines = 5, fill = Color.Transparent, padY = 8f, lh = 23.2f)
         Box(
             Modifier.height(44.dp).alpha(if (Ai.busy) .55f else 1f).tap { if (Ai.send(txt)) { txt = "" } }
-                .shadow(8.dp, RoundedCornerShape(22.dp), clip = false, ambientColor = hsl(pal.h, 70f, 60f, .35f), spotColor = hsl(pal.h, 70f, 60f, .35f))
-                .clip(RoundedCornerShape(22.dp)).background(pal.au).padding(horizontal = 18.dp),
+                .softShadow(22.dp, hsl(pal.h, 70f, 60f, .35f), 18.dp, 8.dp)
+                .clip(RoundedCornerShape(22.dp)).background(pal.au).padding(horizontal = 24.dp),
             contentAlignment = Alignment.Center
         ) { T("Send", 15f, color = Color.White, weight = 700) }
     }
@@ -258,13 +270,24 @@ private fun AiKeyBox() {
             drawRoundRect(dash, cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
         }.padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        T("Hubungkan Gemini ✦", 14f, color = pal.pd, weight = 700)
-        Row {
-            T("Tempel API key Gemini agar ${Ai.name} bisa membalas. Buat key di ", 13f, lh = 19f)
+        T("Hubungkan Gemini ✦", 14f, color = pal.pd, weight = 700, lh = 21f, modifier = Modifier.padding(bottom = 2.dp))
+        val pre = "Tempel API key Gemini agar ${Ai.name} bisa membalas. Buat key di "
+        val link = "Google AI Studio"
+        val rich = androidx.compose.ui.text.buildAnnotatedString {
+            append(pre)
+            withStyle(SpanStyle(color = pal.pd, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)) { append(link) }
+            append(".")
         }
-        T("Google AI Studio", 13f, color = pal.pd, weight = 700, deco = TextDecoration.Underline, modifier = Modifier.tap(scale = .96f) { Online.open("https://aistudio.google.com/apikey") })
+        var lay by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+        T("", 13f, lh = 19.5f, rich = rich, onLayout = { lay = it }, modifier = Modifier.pointerInput(Unit) {
+            detectTapGestures { pos ->
+                val l = lay ?: return@detectTapGestures
+                val o = l.getOffsetForPosition(pos)
+                if (o >= pre.length && o <= pre.length + link.length) Online.open("https://aistudio.google.com/apikey")
+            }
+        })
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Field(kv, { kv = it }, Modifier.weight(1f), placeholder = "Tempel API key…", h = 40f, rd = 20f, fs = 15f, password = true)
+            Field(kv, { kv = it }, Modifier.weight(1f), placeholder = "Tempel API key…", h = 40f, rd = 20f, fs = 16f, password = true, fill = Color.Transparent)
             Box(Modifier.height(40.dp).tap {
                 val v = kv.replace(Regex("\\s+"), "").trim('"', '\'')
                 if (v.length < 10) Ov.toast("API key tidak valid") else { Ai.key = v; kv = ""; Ai.save(); Ai.bump(); Ai.toBottom(); Ov.toast("API key tersimpan ✓") }
@@ -327,20 +350,23 @@ private fun AiList(modifier: Modifier, v: Int) {
     }
 }
 
+private val EaseCss = androidx.compose.animation.core.CubicBezierEasing(.25f, .1f, .25f, 1f)
+
+/** .dots i: @keyframes dj 1s infinite (0%,60%,100% y0 α.5 · 30% y-5 α1), jeda 0/.15/.3 dtk, tiap segmen pakai `ease`. */
 @Composable
 private fun AiDots() {
     val pal = LocalPal.current
     val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "dots")
+    val t by tr.animateFloat(
+        0f, 1000f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "dt"
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(21.dp)) {
         for (k in 0 until 3) {
-            val a by tr.animateFloat(
-                0.4f, 1f,
-                androidx.compose.animation.core.infiniteRepeatable(
-                    androidx.compose.animation.core.keyframes { durationMillis = 1000; 0.4f at (k * 150); 1f at (k * 150 + 300); 0.4f at (k * 150 + 600) },
-                    androidx.compose.animation.core.RepeatMode.Restart
-                ), label = "d$k"
-            )
-            Box(Modifier.size(7.dp).alpha(a).clip(CircleShape).background(pal.p))
+            val ph = (((t - 150f * k) % 1000f) + 1000f) % 1000f
+            val u = if (ph < 300f) EaseCss.transform(ph / 300f) else if (ph < 600f) 1f - EaseCss.transform((ph - 300f) / 300f) else 0f
+            Box(Modifier.size(7.dp).graphicsLayer { translationY = -5.dp.toPx() * u; alpha = .5f + .5f * u }.clip(CircleShape).background(pal.p))
         }
     }
 }
@@ -390,7 +416,7 @@ private fun AiBubble(i: Int, q: String, maxB: androidx.compose.ui.unit.Dp, v: In
                 PathCover(Ai.imgPath(m.im), 512, Modifier.fillMaxWidth().aspectRatio(ar).clip(RoundedCornerShape(14.dp)).tap(scale = .98f) { aiZoomSheet(m.im) })
             }
             if (m.t.isNotEmpty()) {
-                val txt = aiFmt(m.t, q, if (user) Color.White else hsl(pal.h, 90f, 82f), if (user) pal.au else pal.tx)
+                val txt = aiFmt(if (m.t.indexOf('-') > 0) m.t.replace(Regex("(?<=\\p{L})-(?=\\p{L})"), "-\u200B") else m.t, q, if (user) Color.White else hsl(pal.h, 90f, 82f), if (user) pal.au else pal.tx)
                 BasicText(txt, Modifier.padding(top = if (hasIm) 6.dp else 0.dp), style = TextStyle(color = fg, fontFamily = QsFont, fontSize = 14.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
             }
             if (m.ed) T("diedit", 10.5f, color = fg, alpha = .6f, align = TextAlign.End, modifier = Modifier.fillMaxWidth().padding(top = 2.dp))

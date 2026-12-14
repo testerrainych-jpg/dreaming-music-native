@@ -164,7 +164,7 @@ fun ColumnScope.SettingsSheet() {
     Field(ht, { ht = it.replace("\r", "").take(80); Dm.heroText = ht; Dm.saveSettings() }, f.m(0f, 14f), multiline = true, minLines = 3, maxLines = 4, h = 104f, lh = 22.4f)
     SheetLabel("Teks tombol", f.m(10f, 4f))
     Field(hp, { hp = it.take(24); Dm.heroPill = hp; Dm.saveSettings() }, f.m(0f, 14f))
-    Btn("Kembalikan teks bawaan", ghost = true, k = BtnK.Sheet, modifier = f.m(8f, 6f).fillMaxWidth()) {
+    Btn("Kembalikan teks bawaan", ghost = true, k = BtnK.Sheet, modifier = f.fi(8f, 6f).fillMaxWidth()) {
         ht = "let’s\nbe\nfriends"; hp = "onii-chan"
         Dm.heroText = ht; Dm.heroPill = hp; Dm.saveSettings()
         Ov.toast("Teks dikembalikan ✓")

@@ -10,6 +10,9 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.Canvas
@@ -170,25 +173,33 @@ val POP_EASE = CubicBezierEasing(.2f, 1.3f, .4f, 1f)
 @Composable
 fun Modifier.popIf(i: Int): Modifier = if (i >= 0) pop(i) else this
 
-/** Bayangan lembut berwarna (box-shadow 0 dy blur color) tanpa tembus ke dalam panel. */
-fun Modifier.softShadow(radius: Dp, color: Color, blur: Dp, dy: Dp): Modifier = this.drawBehind {
-    if (color.alpha <= 0.001f) return@drawBehind
+/**
+ * Bayangan CSS `box-shadow: 0 dy blur color` (tanpa spread) tanpa tembus ke dalam panel.
+ * Gaussian sungguhan (sigma = blur/2) dirender sekali ke bitmap topeng (BlurMaskFilter, kanvas perangkat lunak),
+ * warna dipakai saat menggambar sehingga animasi warna tidak membangun ulang bitmap.
+ */
+fun Modifier.softShadow(radius: Dp, color: Color, blur: Dp, dy: Dp): Modifier = this.drawWithCache {
+    val w = size.width.toInt(); val h = size.height.toInt()
+    if (color.alpha <= 0.001f || w <= 0 || h <= 0) return@drawWithCache onDrawBehind { }
     val r = radius.toPx()
     val b = blur.toPx()
     val off = dy.toPx()
+    val sigma = (b / 2f).coerceAtLeast(.1f)
+    val pad = Math.ceil((sigma * 3f + 2f).toDouble()).toInt()
+    val bw = w + 2 * pad; val bh = h + 2 * pad
     val clipP = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
-    val n = 16
-    clipPath(clipP, ClipOp.Difference) {
-        for (i in 0 until n) {
-            val t = (i + 1).toFloat() / n
-            val e = b * 0.6f * t
-            val c = color.copy(alpha = color.alpha / n * 1.15f)
-            drawRoundRect(
-                c,
-                topLeft = Offset(-e, off - e),
-                size = Size(size.width + 2 * e, size.height + 2 * e),
-                cornerRadius = CornerRadius(r + e, r + e)
-            )
+    if (bw.toLong() * bh > 9_000_000L) return@drawWithCache onDrawBehind { }
+    val bmp = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888)
+    val cv = android.graphics.Canvas(bmp)
+    val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = android.graphics.Color.BLACK
+        maskFilter = android.graphics.BlurMaskFilter(((sigma - .5f) / .57735f).coerceAtLeast(.1f), android.graphics.BlurMaskFilter.Blur.NORMAL)
+    }
+    cv.drawRoundRect(android.graphics.RectF(pad.toFloat(), pad.toFloat(), (pad + w).toFloat(), (pad + h).toFloat()), r, r, pt)
+    val img = bmp.asImageBitmap()
+    onDrawBehind {
+        clipPath(clipP, ClipOp.Difference) {
+            drawImage(img, Offset(-pad.toFloat(), off - pad), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(color, BlendMode.SrcIn))
         }
     }
 }
@@ -325,7 +336,8 @@ fun T(
     deco: TextDecoration? = null,
     shadow: androidx.compose.ui.graphics.Shadow? = null,
     feat: String? = null,
-    rich: androidx.compose.ui.text.AnnotatedString? = null
+    rich: androidx.compose.ui.text.AnnotatedString? = null,
+    onLayout: ((androidx.compose.ui.text.TextLayoutResult) -> Unit)? = null
 ) {
     val c = if (alpha < 1f) color.copy(alpha = color.alpha * alpha) else color
     val fnt = LocalFnt.current
@@ -356,8 +368,10 @@ fun T(
         val h = Math.round(nLines.intValue * lh0 * density)
         layout(pl.width, h) { pl.place(0, dy) }
     }
+    // Chrome boleh memutus baris setelah tanda hubung di antara huruf ("s-senang"); Minikin tidak → beri titik putus tanpa lebar
+    val shown = if (rich == null && softWrap && maxLines != 1 && text.indexOf('-') > 0) text.replace(HY_BREAK, "-\u200B") else text
     BasicText(
-        rich ?: androidx.compose.ui.text.AnnotatedString(text),
+        rich ?: androidx.compose.ui.text.AnnotatedString(shown),
         modifier.then(shift),
         style = TextStyle(
             color = c,
@@ -375,9 +389,11 @@ fun T(
         maxLines = maxLines,
         overflow = overflow,
         softWrap = softWrap,
-        onTextLayout = if (base < 0f) null else { r -> if (nLines.intValue != r.lineCount) nLines.intValue = r.lineCount }
+        onTextLayout = if (base < 0f && onLayout == null) null else { r -> if (base >= 0f && nLines.intValue != r.lineCount) nLines.intValue = r.lineCount; onLayout?.invoke(r) }
     )
 }
+
+private val HY_BREAK = Regex("(?<=\\p{L})-(?=\\p{L})")
 
 // ---------- tombol ----------
 enum class BtnK { Big, Sheet, Login, Dvc, Ah }
@@ -577,6 +593,31 @@ fun DmSlider(
 
 fun Modifier.androidx_onSize(f: (androidx.compose.ui.unit.IntSize) -> Unit): Modifier = this.onSizeChanged(f)
 
+/** Kotak centang rupa kontrol form Chrome (mode gelap/terang), ukuran [sz] dp. */
+@Composable
+fun ChromeCheck(checked: Boolean, sz: Float) {
+    val pal = LocalPal.current
+    val fillOff = if (pal.dk) Color(0xFF3B3B3B) else Color.White
+    val bdOff = if (pal.dk) Color(0xFF858585) else Color(0xFF767676)
+    val tick = if (pal.dk) Color(0xFF303030) else Color.White
+    Canvas(Modifier.size(sz.dp)) {
+        val u = size.width / 20f            // koordinat tanda centang digambar dalam kotak 20
+        val one = 1.dp.toPx()
+        val rd = (if (sz >= 18f) 3f else 2f).dp.toPx()
+        if (checked) {
+            drawRoundRect(pal.p, cornerRadius = androidx.compose.ui.geometry.CornerRadius(rd))
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(3.8f * u, 10.8f * u); lineTo(8.0f * u, 15.1f * u); lineTo(16.0f * u, 4.4f * u)
+            }
+            drawPath(path, tick, style = Stroke(2.3f * u))
+        } else {
+            drawRoundRect(fillOff, cornerRadius = androidx.compose.ui.geometry.CornerRadius(rd))
+            drawRoundRect(bdOff, topLeft = Offset(.5f * one, .5f * one), size = androidx.compose.ui.geometry.Size(size.width - one, size.height - one),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(rd - .5f * one), style = Stroke(one))
+        }
+    }
+}
+
 /** label.ck: kotak centang 20x20 (rupa kontrol form Chrome) + teks 13px/1.4, jarak 10. Margin default 12 0 4. */
 @Composable
 fun CheckRow(checked: Boolean, label: String, modifier: Modifier = Modifier.padding(top = 12.dp, bottom = 4.dp), onToggle: () -> Unit) {
@@ -586,24 +627,7 @@ fun CheckRow(checked: Boolean, label: String, modifier: Modifier = Modifier.padd
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Top
     ) {
-        val fillOff = if (pal.dk) Color(0xFF3B3B3B) else Color.White
-        val bdOff = if (pal.dk) Color(0xFF858585) else Color(0xFF767676)
-        val tick = if (pal.dk) Color(0xFF303030) else Color.White
-        Canvas(Modifier.size(20.dp)) {
-            val u = size.width / 20f
-            val rr = androidx.compose.ui.geometry.CornerRadius(3f * u)
-            if (checked) {
-                drawRoundRect(pal.p, cornerRadius = rr)
-                val path = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(4.2f * u, 10.6f * u); lineTo(8.2f * u, 14.6f * u); lineTo(15.6f * u, 5.2f * u)
-                }
-                drawPath(path, tick, style = Stroke(2f * u))
-            } else {
-                drawRoundRect(fillOff, cornerRadius = rr)
-                drawRoundRect(bdOff, topLeft = Offset(.5f * u, .5f * u), size = androidx.compose.ui.geometry.Size(size.width - u, size.height - u),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.5f * u), style = Stroke(1f * u))
-            }
-        }
+        ChromeCheck(checked, 20f)
         T(label, 13f, lh = 18.2f, modifier = Modifier.weight(1f))
     }
 }

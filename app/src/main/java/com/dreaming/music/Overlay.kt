@@ -140,6 +140,12 @@ class Flow {
         val top = if (extra < 0f) Modifier.negTop(extra) else Modifier.padding(top = extra.dp)
         return top.padding(bottom = mb.dp)
     }
+
+    /** elemen sebaris (button inline-flex, input range...): margin tidak runtuh dengan tetangga; margin sendiri ikut tinggi baris. */
+    fun fi(mt: Float, mb: Float): Modifier {
+        prev = 0f
+        return Modifier.padding(top = mt.dp, bottom = mb.dp)
+    }
 }
 
 fun Modifier.negTop(dp: Float): Modifier = this.layout { m, c ->
