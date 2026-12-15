@@ -352,7 +352,7 @@ private fun GreetText(txt: String, color: Color, t0: Long, appearing: Boolean, a
     var now by remember { mutableLongStateOf(nowMs()) }
     val tm = rememberTextMeasurer()
     val den = LocalDensity.current.density
-    val st = TextStyle(fontFamily = DmFont, fontSize = 13.sp, fontWeight = FontWeight(700))
+    val st = TextStyle(fontFamily = DmFont, fontSize = 13.sp, fontWeight = FontWeight(700)).fine()
     val spW = remember { (tm.measure("a a", st).size.width - tm.measure("aa", st).size.width) / den }
     // web: tiap huruf = <i> inline-block (tanpa kerning antar huruf); span punya overflow:hidden + text-overflow:ellipsis
     val ws = remember(txt) { txt.map { ch -> if (ch == ' ') spW else tm.measure(ch.toString(), st).size.width / den } }

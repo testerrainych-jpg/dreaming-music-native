@@ -63,7 +63,7 @@ internal fun KaraokeLine(c: IslC, kind: String, timed: List<LyLine>, idx: Int, p
     else if (kind == "plain") "Lirik belum diberi waktu — ketuk ikon lirik" else "Belum ada lirik — ketuk ikon lirik untuk menambah"
     val fs = if (dim) 13f else 15f
     val fw = if (dim) 600 else 700
-    val tw = remember(txt, dim) { tm.measure(txt, TextStyle(fontFamily = DmFont, fontSize = fs.sp, fontWeight = FontWeight(fw))).size.width }
+    val tw = remember(txt, dim) { tm.measure(txt, TextStyle(fontFamily = DmFont, fontSize = fs.sp, fontWeight = FontWeight(fw)).fine()).size.width }
     var cw by remember { mutableIntStateOf(0) }
     val sw = rememberSwap("$kind|$idx|$txt", 320)
     val pr = if (kind == "sync" && idx >= 0) {

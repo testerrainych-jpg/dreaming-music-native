@@ -453,7 +453,7 @@ fun BottomBar(nowMs: Long, tw: Float) {
             if (q.isEmpty()) T("find your favorite", 12f, alpha = .45f, softWrap = false)
             BasicTextField(
                 q, { q = it }, Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = 12.sp, fontWeight = FontWeight.Medium).fine(),
                 cursorBrush = SolidColor(pal.p), singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { val v = q.trim(); q = ""; openSearch(v) })
@@ -557,7 +557,7 @@ fun HeroText(nowMs: Long) {
         class Fit(val fs: Int, val lh: Float, val wrapped: List<String>?)
         val fit = remember(txt, maxW, dn, dens.fontScale) {
             fun lhOf(v: Int) = Math.round(v * 49f / 45f * 10f) / 10f   // toFixed(1)
-            fun style(v: Int) = TextStyle(fontFamily = DmFont, fontSize = v.sp, fontWeight = FontWeight.Bold)
+            fun style(v: Int) = TextStyle(fontFamily = DmFont, fontSize = v.sp, fontWeight = FontWeight.Bold).fine()
             fun wOf(str: String, v: Int): Float {
                 val r = measurer.measure(androidx.compose.ui.text.AnnotatedString(str), style(v), softWrap = false, maxLines = 1)
                 return (r.getLineRight(0) - r.getLineLeft(0)) / dn
@@ -615,7 +615,7 @@ fun HeroText(nowMs: Long) {
             var f = 33
             var g = 0
             while (f > 13 && g++ < 30) {
-                val w = measurer.measure(pill, TextStyle(fontFamily = DmFont, fontSize = f.sp, fontWeight = FontWeight.SemiBold), softWrap = false, maxLines = 1).size.width
+                val w = measurer.measure(pill, TextStyle(fontFamily = DmFont, fontSize = f.sp, fontWeight = FontWeight.SemiBold).fine(), softWrap = false, maxLines = 1).size.width
                 if (w <= with(dens) { (maxP - 44f).dp.toPx() } + 1f) break
                 f--
             }

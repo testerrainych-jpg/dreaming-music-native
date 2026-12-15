@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+
 package com.dreaming.music
 
 import androidx.compose.animation.core.Animatable
@@ -325,6 +327,9 @@ val LocalCanvasK = androidx.compose.runtime.staticCompositionLocalOf { 1f }
 
 private val LHS = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
+/** Teks tanpa pembulatan lebar huruf per glyph (linear + posisi subpiksel) = lebar teks persis seperti Chrome (tanpa ini tiap huruf dibulatkan ke piksel utuh -> lebar menyimpang hingga 1-2 px). */
+fun TextStyle.fine(): TextStyle = this.merge(TextStyle(textMotion = androidx.compose.ui.text.style.TextMotion.Animated))
+
 @Composable
 fun T(
     text: String,
@@ -390,7 +395,8 @@ fun T(
             fontFeatureSettings = feat,
             textAlign = align,
             textDecoration = deco,
-            shadow = shadow
+            shadow = shadow,
+            textMotion = androidx.compose.ui.text.style.TextMotion.Animated
         ),
         maxLines = maxLines,
         overflow = overflow,
@@ -500,7 +506,7 @@ fun Field(
     val src = remember { MutableInteractionSource() }
     val foc by src.collectIsFocusedAsState()
     val shape = RoundedCornerShape(rd.dp)
-    val tstyle = TextStyle(color = pal.tx, fontFamily = LocalFnt.current.fam, fontSize = fs.sp, fontWeight = FontWeight.Medium).let {
+    val tstyle = TextStyle(color = pal.tx, fontFamily = LocalFnt.current.fam, fontSize = fs.sp, fontWeight = FontWeight.Medium).fine().let {
         if (lh == null) it else it.copy(lineHeight = lh.sp, lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.None))
     }
     val vt = if (password) PasswordVisualTransformation() else if (multiline) HyphenBreakVT else VisualTransformation.None

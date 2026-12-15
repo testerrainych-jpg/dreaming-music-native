@@ -694,7 +694,7 @@ fun SearchHost() {
                             Box(
                                 Modifier.height(36.dp).tap { Sq.pickKind(id) }.clip(RoundedCornerShape(18.dp)).background(if (on) pal.p else pal.ch).padding(horizontal = 13.dp),
                                 contentAlignment = Alignment.Center
-                            ) { T(lab, 14f, color = if (on) Color.White else pal.pd, softWrap = false, maxLines = 1) }
+                            ) { T(lab, 14f, color = if (on) Color.White else pal.tx, softWrap = false, maxLines = 1) }
                         }
                     }
                 }
@@ -707,8 +707,8 @@ fun SearchHost() {
                         Modifier.height(28.dp).tap { sourceSheet() }.clip(RoundedCornerShape(14.dp)).background(pal.ch).padding(start = 12.dp, end = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
                     ) {
-                        T(Sq.srcLabel(), 12.5f, color = pal.pd, softWrap = false, maxLines = 1)
-                        KIc("down", 14f, pal.pd, sw = 2.4f)
+                        T(Sq.srcLabel(), 12.5f, color = pal.tx, softWrap = false, maxLines = 1)
+                        KIc("down", 14f, pal.tx, sw = 2.4f)
                     }
                     Spacer(Modifier.weight(1f))
                     KnIb("sliders", { onlineSettingsSheet() }, box = 36f, ic = 19f)
@@ -786,7 +786,7 @@ private fun SearchTop(kb: androidx.compose.ui.platform.SoftwareKeyboardControlle
                 BasicTextField(
                     Sq.q, { Sq.typed(it) },
                     Modifier.fillMaxWidth().focusRequester(fr).onFocusChanged { Sq.fieldFocus = it.isFocused },
-                    textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = 16.sp, fontWeight = FontWeight.Medium),
+                    textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = 16.sp, fontWeight = FontWeight.Medium).fine(),
                     cursorBrush = SolidColor(pal.tx), singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { kb?.hide(); clearFocus(); Sq.submit(Sq.q) })
