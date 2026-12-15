@@ -106,7 +106,7 @@ val CssEaseInOut = CubicBezierEasing(.42f, 0f, .58f, 1f)
  *  - pointerdown pada button memicu `.tap{animation:tap .45s}` -> 1 -> .84 (40%) -> 1.1 (70%) -> 1 (memantul)
  * Untuk scale selain bawaan (.86) dipakai efek tekan biasa (tanpa pantulan) dengan transisi .2s.
  */
-fun Modifier.tap(enabled: Boolean = true, scale: Float = .86f, onClick: () -> Unit): Modifier = composed {
+fun Modifier.tap(enabled: Boolean = true, scale: Float = .86f, onHold: ((Boolean) -> Unit)? = null, onClick: () -> Unit): Modifier = composed {
     val sc = remember { Animatable(1f) }
     val held = remember { booleanArrayOf(false) }
     val scope = rememberCoroutineScope()
@@ -119,6 +119,7 @@ fun Modifier.tap(enabled: Boolean = true, scale: Float = .86f, onClick: () -> Un
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)
                 held[0] = true
+                onHold?.invoke(true)
                 job[0]?.cancel()
                 job[0] = scope.launch {
                     if (bounce) {
@@ -133,6 +134,7 @@ fun Modifier.tap(enabled: Boolean = true, scale: Float = .86f, onClick: () -> Un
                 }
                 waitForUpOrCancellation()
                 held[0] = false
+                onHold?.invoke(false)
                 if (!bounce) { job[0]?.cancel(); job[0] = scope.launch { sc.animateTo(1f, tween(200, easing = CssEase)) } }
                 else if (job[0]?.isActive != true) { job[0] = scope.launch { sc.animateTo(1f, tween(200, easing = CssEase)) } }
             }
@@ -215,7 +217,10 @@ fun Modifier.panel(
     glassable: Boolean = true,
     glassBorder: Boolean = true,
     shadow: Color? = null,
-    clip: Boolean = false
+    clip: Boolean = false,
+    shBlur: Float? = null,
+    shDy: Float? = null,
+    noShadow: Boolean = false
 ): Modifier {
     val pal = LocalPal.current
     val gl = glassable && Dm.glass
@@ -227,7 +232,7 @@ fun Modifier.panel(
     val ks = LocalCanvasK.current
     val blur = Dm.bgBlur
     return this
-        .softShadow(radius.dp, sh, if (gl) 30.dp else 28.dp, if (gl) 10.dp else 8.dp)
+        .then(if (noShadow) Modifier else Modifier.softShadow(radius.dp, sh, (shBlur ?: if (gl) (if (pal.dk) 34f else 30f) else 28f).dp, (shDy ?: if (gl) (if (pal.dk) 10f else 8f) else 8f).dp))
         .onGloballyPositioned { pos = it.positionInRoot() }
         .drawBehind {
             val r = radius.dp.toPx()
@@ -247,7 +252,7 @@ fun Modifier.panel(
                     cornerRadius = CornerRadius(maxOf(0f, r - bw / 2), maxOf(0f, r - bw / 2)), style = androidx.compose.ui.graphics.drawscope.Stroke(bw)
                 )
             }
-            if (gl) {
+            if (gl && !noShadow) {
                 // html.gl .cd,#nv,#bar,.tabv: box-shadow inset 0 1px 0 rgba(255,255,255,.2) (kilau 1 px di dalam tepi atas)
                 val bw = borderW.dp.toPx()
                 val ir = maxOf(0f, r - bw)

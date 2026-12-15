@@ -40,6 +40,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -93,6 +97,7 @@ object Sq {
     var sugs by mutableStateOf<List<String>>(emptyList())
     var lbFrom by mutableStateOf(false)
     var fieldFocus by mutableStateOf(false)
+    var noFocus = false   // uji: jangan autofokus kolom cari
     var focusTick by mutableIntStateOf(0)
     val res = mutableStateMapOf<String, KRes>()
     val det = mutableStateListOf<DetailSt>()
@@ -180,6 +185,7 @@ object Sq {
                         if (bad.isNotEmpty()) note = "Tidak merespons: " + bad.joinToString(", ") + "."
                     }
                     else -> {
+                        if (src == "sp" && !OnSet.spOk()) throw NetErr("Spotify belum diatur")
                         val o = OnlineApi.runSafe(src, qs, k)
                         if (o.err != null) throw o.err
                         items = o.r!!.items; next = o.r.next; via = o.r.via
@@ -266,322 +272,270 @@ fun NetCover(url: String, px: Int, modifier: Modifier = Modifier, icon: String =
     val bmp = rememberCover(if (url.startsWith("http")) "n:$url" else "", px)
     Box(modifier.background(pal.ch), contentAlignment = Alignment.Center) {
         if (bmp != null) Canvas(Modifier.fillMaxSize()) { drawCover(bmp, 0f, 0f, size.width, size.height) }
-        else KIc(icon, 22f, pal.pd)
+        else KIc(icon, 22f, LocalPal.current.pd)
     }
 }
 
-@Composable
-private fun Badge(s: String) {
-    val pal = LocalPal.current
-    Box(Modifier.padding(end = 6.dp).clip(RoundedCornerShape(5.dp)).background(pal.ch).padding(horizontal = 5.dp, vertical = 1.dp)) {
-        T(s, 9.5f, color = pal.pd, weight = 700, lh = 12f)
-    }
-}
+/** knBadge: lencana sumber hanya bila sumber "Semua digabung" atau bukan YouTube. */
+private fun badgeOf(x: OItem): String = if (OnSet.src == "all" || x.src != "yt") (KN_LAB[x.src] ?: "") else ""
 
-private fun subText(x: OItem): String {
-    val l = ArrayList<String>()
-    if (x.a.isNotEmpty()) l.add(x.a)
-    if (x.al.isNotEmpty() && !knNameEq(x.al, x.t)) l.add(x.al)
-    if (x.dur > 0) l.add(fm(x.dur * 1000L))
-    return l.joinToString(" · ")
+/** knPvHint + catatan hasil (knNoteHTML). */
+private fun noteOf(note: String, l: List<OItem>): String {
+    val pv = if (l.any { it.k == "song" && (it.src == "dz" || it.src == "it") }) "Lagu Deezer/iTunes diputar penuh dari YouTube bila tersedia; jika tidak, diputar pratinjau 30 detik." else ""
+    return listOf(note, pv).filter { it.isNotEmpty() }.joinToString("\n")
 }
 
 fun playItems(list: List<OItem>, i: Int, from: String) {
     val songs = list.filter { it.k == "song" }
     val x = list.getOrNull(i) ?: return
     if (x.k != "song") return
-    val ids = songs.map { Online.track(it).id }
+    val ids = songs.map { Online.track(it).id }.toMutableList()
+    val id = Online.track(x).id
+    if (!ids.contains(id)) ids.add(id)
     Player.fromNext = from
-    Player.play(Online.track(x).id, ids)
+    Player.play(id, ids)
+}
+
+/** knPlayRow: baris yang sedang diputar -> jeda/lanjut; selain itu putar daftar dari baris ini. */
+private fun playRow(list: List<OItem>, x: OItem, from: String) {
+    if (x.k != "song") return
+    val tk = Online.known(x)
+    if (tk != null && Player.cur == tk.id) {
+        if (tk.on && (tk.err || tk.u.isEmpty())) playItems(list, maxOf(0, list.indexOf(x)), from) else Player.tg()
+        return
+    }
+    playItems(list, maxOf(0, list.indexOf(x)), from)
+}
+
+private fun playAll(list: List<OItem>, from: String) {
+    if (Player.mode == 1) Player.mode = 0
+    playItems(list, 0, from)
 }
 
 private fun shuffleItems(list: List<OItem>, from: String) {
     val songs = list.filter { it.k == "song" }
     if (songs.isEmpty()) return
-    val ids = songs.map { Online.track(it).id }.shuffled()
-    Player.fromNext = from
-    Player.play(ids[0], ids)
+    Player.mode = 1
+    playItems(songs, (Math.random() * songs.size).toInt(), from)
 }
 
+private fun KRes?.st(): String = if (this == null || !done) "load" else if (items.isEmpty() && err.isNotEmpty()) "err" else "ok"
+
+// ---------------- baris & kartu ----------------
+/** knRowHTML (lagu) / lbRowHTML (rank != 0, tanpa lencana, sub = artis · album). */
 @Composable
-fun SongRow(x: OItem, onPlay: () -> Unit, showBadge: Boolean, rank: Int = 0) {
+private fun SongRowK(x: OItem, list: List<OItem>, from: String, rank: Int = 0) {
     val pal = LocalPal.current
     val tk = Online.known(x)
-    val cur = tk != null && Player.cur == tk.id
-    val busy = cur && Player.busy == tk!!.id
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 1.dp).clip(RoundedCornerShape(14.dp))
-            .background(if (cur) hsl(Dm.hue.toFloat(), 60f, 60f, .16f) else Color.Transparent)
-            .plainClick(onPlay).padding(start = 6.dp, top = 6.dp, bottom = 6.dp, end = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
-    ) {
+    val on = tk != null && Player.cur == tk.id
+    KnRowBox(on, { playRow(list, x, from) }) {
         if (rank > 0) {
-            val c = when (rank) { 1 -> Color(0xFFF0B020); 2 -> Color(0xFFA9B4C4); 3 -> Color(0xFFCF8A4A); else -> pal.tx.copy(alpha = .55f) }
-            Box(Modifier.width(26.dp), contentAlignment = Alignment.Center) { T(rank.toString(), if (rank <= 3) 18f else 15f, color = c, weight = 700, align = TextAlign.Center) }
+            val sz = when (rank) { 1 -> 19f; 2 -> 18f; 3 -> 17f; else -> 15f }
+            val c = when (rank) { 1 -> Color(0xFFF0B020); 2 -> Color(0xFFA9B4C4); 3 -> Color(0xFFCF8A4A); else -> pal.tx.copy(alpha = .6f) }
+            Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) { T(rank.toString(), sz, color = c, weight = 700, align = TextAlign.Center, feat = "tnum", maxLines = 1, softWrap = false) }
         }
-        NetCover(x.img, 128, Modifier.size(54.dp).clip(RoundedCornerShape(10.dp)))
-        Column(Modifier.weight(1f)) {
-            T(x.t, 15f, weight = 600, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (cur) pal.pd else pal.tx)
-            Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (showBadge) Badge(KN_LAB[x.src] ?: x.src.uppercase())
-                T(subText(x), 12.5f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
-            }
-        }
-        if (busy) Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { KnSpin(18f, pal.p) }
-        Box(Modifier.size(40.dp).tap { itemMenu(x) }, contentAlignment = Alignment.Center) { KIc("more", 20f, pal.tx.copy(alpha = .7f), sw = 3.4f) }
+        KnThumb(x.img, 54f)
+        if (rank > 0) KnTx(x.t, x.a + (if (x.al.isNotEmpty()) " · " + x.al else ""))
+        else KnTx(x.t, x.a + (if (x.dur > 0) " · " + fm(x.dur * 1000L) else ""), badgeOf(x))
+        KnIb("more", { itemMenu(x) }, sw = 3.4f, alpha = .8f)
     }
 }
 
+/** knRowHTML untuk album/artis. */
 @Composable
-private fun CardItem(x: OItem, onClick: () -> Unit) {
-    val pal = LocalPal.current
+private fun ItemRowK(x: OItem) {
     val artist = x.k == "artist"
-    Column(Modifier.width(128.dp).tap(scale = .95f, onClick = onClick), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        NetCover(x.img, 256, Modifier.size(128.dp).clip(if (artist) CircleShape else RoundedCornerShape(16.dp)), if (artist) "user" else "music")
-        T(x.name, 13.5f, weight = 600, maxLines = 2, overflow = TextOverflow.Ellipsis, lh = 17f, align = if (artist) TextAlign.Center else TextAlign.Start, modifier = Modifier.fillMaxWidth())
-        val sub = if (artist) (if (x.sub > 0) knNum(x.sub) + (if (x.src == "yt") " pelanggan" else if (x.src == "dz") " penggemar" else " pengikut") else "")
-        else listOf(x.artist, x.year).filter { it.isNotEmpty() }.joinToString(" · ")
-        if (sub.isNotEmpty()) T(sub, 11.5f, alpha = .65f, maxLines = 1, overflow = TextOverflow.Ellipsis, align = if (artist) TextAlign.Center else TextAlign.Start, modifier = Modifier.fillMaxWidth())
+    KnRowBox(false, { Sq.openDetail(x) }) {
+        KnThumb(x.img, 54f, round = artist, icon = if (artist) "user" else "disc")
+        val sub = if (artist) "Artis" + (if (x.sub > 0) " · " + knNum(x.sub) + " pengikut" else "")
+        else "Album" + (if (x.artist.isNotEmpty()) " · " + x.artist else "") + (if (x.year.isNotEmpty()) " · " + x.year else "") + (if (x.n > 0) " · " + x.n + " lagu" else "")
+        KnTx(x.name, sub, badgeOf(x))
     }
 }
 
+/** knCardHTML (.kn-card). */
 @Composable
-private fun ListItemRow(x: OItem, onClick: () -> Unit) {
-    val pal = LocalPal.current
+private fun CardK(x: OItem) {
     val artist = x.k == "artist"
+    Column(Modifier.width(128.dp).plainClick { Sq.openDetail(x) }) {
+        KnThumb(x.img, 128f, round = artist, rad = 12f, icon = if (artist) "user" else "disc", px = 256)
+        T(x.name, 13f, weight = 600, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+        T(if (artist) "Artis" else x.artist.ifEmpty { "Album" }, 11.5f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** `.kn-top1`. */
+@Composable
+private fun Top1(top: OItem, sl: List<OItem>, from: String) {
+    val pal = LocalPal.current
+    val song = top.k == "song"
+    val tk = if (song) Online.known(top) else null
+    val pl = tk != null && Player.cur == tk.id && Player.playing
+    val artist = top.k == "artist"
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 1.dp).clip(RoundedCornerShape(14.dp)).plainClick(onClick).padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(pal.ch)
+            .plainClick { if (song) playRow(sl, top, from) else Sq.openDetail(top) }.padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically
     ) {
-        NetCover(x.img, 128, Modifier.size(54.dp).clip(if (artist) CircleShape else RoundedCornerShape(10.dp)), if (artist) "user" else "music")
-        Column(Modifier.weight(1f)) {
-            T(x.name, 15f, weight = 600, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val sub = if (artist) (if (x.sub > 0) knNum(x.sub) + (if (x.src == "yt") " pelanggan" else if (x.src == "dz") " penggemar" else " pengikut") else "Artis")
-            else listOf(x.artist, if (x.n > 0) "${x.n} lagu" else "", x.year).filter { it.isNotEmpty() }.joinToString(" · ")
-            Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (OnSet.src == "all" || x.src != "yt") Badge(KN_LAB[x.src] ?: x.src.uppercase())
-                T(sub, 12.5f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
-            }
-        }
-        KIc("next", 16f, pal.tx.copy(alpha = .4f))
+        KnThumb(top.img, 84f, round = artist, rad = 14f, icon = if (artist) "user" else if (song) "music" else "disc", px = 256)
+        if (song) KnTx(top.t, top.a + (if (top.dur > 0) " · " + fm(top.dur * 1000L) else ""), badgeOf(top), tsz = 18f, ssz = 13f)
+        else KnTx(top.name, if (artist) "Artis" else "Album · " + top.artist, "", tsz = 18f, ssz = 13f)
+        if (song) Box(Modifier.size(48.dp).tap { playRow(sl, top, from) }.clip(CircleShape).background(pal.p), contentAlignment = Alignment.Center) { KIc(if (pl) "pause" else "play", 22f, Color.White) }
     }
 }
 
+/** `.kn-hist`: riwayat / saran (ikon 14px opacity .55, teks 15px, tombol hapus opsional). */
 @Composable
-private fun Loading(msg: String = "Mencari…") {
+private fun KnHist(icon: String, text: String, onClick: () -> Unit, onDel: (() -> Unit)? = null) {
     val pal = LocalPal.current
-    Row(Modifier.fillMaxWidth().padding(vertical = 26.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-        KnSpin(20f, pal.p); T(msg, 14f, alpha = .75f)
+    var held by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (held) hsl(pal.h, 30f, 50f, .12f) else Color.Transparent)
+            .pointerInput(onClick) { detectTapGestures(onPress = { held = true; tryAwaitRelease(); held = false }, onTap = { onClick() }) }
+            .padding(horizontal = 4.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.graphicsLayer { alpha = .55f }) { KIc(icon, 14f, pal.tx) }
+        T(text, 15f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (onDel != null) KnIb("x", onDel, box = 36f, ic = 16f, alpha = .6f, iconAlpha = .55f)
     }
 }
 
+/** knErrHTML. */
 @Composable
-private fun ErrBox(msg: String, onRetry: (() -> Unit)?) {
-    val pal = LocalPal.current
-    Column(Modifier.fillMaxWidth().padding(vertical = 18.dp).clip(RoundedCornerShape(18.dp)).background(pal.ch).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        T(msg, 13.5f, lh = 19f, align = TextAlign.Center, alpha = .9f)
-        if (onRetry != null) Btn("Coba lagi", k = BtnK.Sheet, icon = "retry") { onRetry() }
-    }
-}
-
-@Composable
-private fun MoreBtn(label: String, busy: Boolean, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-        if (busy) Box(Modifier.height(44.dp), contentAlignment = Alignment.Center) { KnSpin(20f, LocalPal.current.p) }
-        else Btn(label, ghost = true, k = BtnK.Sheet, onClick = onClick)
+private fun KnErrK(msg: String, onRetry: () -> Unit) {
+    val sp = msg == "Spotify belum diatur"
+    KnEm(if (sp) "Spotify belum diatur" else "Pencarian gagal", msg.ifEmpty { "Coba lagi nanti" }) {
+        if (sp) KnBtn("Atur Spotify", { onlineSettingsSheet() }, icon = "sliders", fs = 15f)
+        else { KnBtn("Coba lagi", onRetry, icon = "refresh", fs = 15f); KnBtn("Pengaturan", { onlineSettingsSheet() }, ghost = true, icon = "sliders", fs = 15f) }
     }
 }
 
 // ---------------- isi daftar ----------------
 private fun LazyListScope.homeBody() {
-    item("hn") {
-        Column(Modifier.fillMaxWidth()) {
-            T("Sumber: ${Sq.srcLabel()} · " + (KN_SRC.firstOrNull { it.first == OnSet.src }?.third ?: ""), 12f, alpha = .65f, lh = 17f, modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp))
-            if (Sq.hist.isEmpty()) T("Belum ada riwayat pencarian. Ketik judul lagu, artis, atau album di atas.", 13.5f, alpha = .7f, lh = 20f, modifier = Modifier.padding(4.dp))
-        }
+    if (Sq.hist.isNotEmpty()) {
+        item("hh") { KnH("Riwayat pencarian") }
+        itemsIndexed(Sq.hist, key = { i, _ -> "h$i" }) { _, h -> KnHist("clock", h, { Sq.submit(h) }, { Sq.delHist(h) }) }
+        item("hc") { Box(Modifier.padding(horizontal = 2.dp, vertical = 10.dp)) { KnBtn("Hapus riwayat", { Sq.clearHist() }, ghost = true) } }
+    } else item("hn") { KnEm("Cari musik online", "Ketik judul lagu, album, atau nama artis.") }
+    item("hnote") {
+        val src = KN_SRC.firstOrNull { it.first == OnSet.src } ?: KN_SRC[0]
+        val tail = " · " + src.third + ". Ganti lewat tombol Sumber di atas." + (if (OnSet.spOk()) "" else " Spotify bisa disambungkan lewat ikon pengaturan di kanan atas.")
+        KnBodyNote("Sumber: " + src.second + tail, knRich("Sumber: " to false, src.second to true, tail to false))
     }
-    items(Sq.hist, key = { "h$it" }) { h ->
-        val pal = LocalPal.current
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).plainClick { Sq.submit(h) }.padding(start = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            KIc("clock", 19f, pal.tx.copy(alpha = .6f))
-            T(h, 15f, modifier = Modifier.weight(1f).padding(vertical = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Box(Modifier.size(44.dp).tap { Sq.delHist(h) }, contentAlignment = Alignment.Center) { KIc("x", 17f, pal.tx.copy(alpha = .55f)) }
-        }
-    }
-    if (Sq.hist.isNotEmpty()) item("hc") { MoreBtn("Hapus riwayat", false) { Sq.clearHist() } }
 }
 
 private fun LazyListScope.sugBody() {
-    item("sq") {
-        val pal = LocalPal.current
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).plainClick { Sq.submit(Sq.q) }.padding(start = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            KIc("search", 19f, pal.p)
-            T("Cari “${Sq.q.trim()}”", 15f, weight = 600, color = pal.pd, modifier = Modifier.weight(1f).padding(vertical = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-    items(Sq.sugs, key = { "s$it" }) { s ->
-        val pal = LocalPal.current
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).plainClick { Sq.submit(s) }.padding(start = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            KIc("search", 19f, pal.tx.copy(alpha = .55f))
-            T(s, 15f, modifier = Modifier.weight(1f).padding(vertical = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
+    item("sq") { KnHist("search", "Cari “${Sq.q.trim()}”", { Sq.submit(Sq.q) }) }
+    itemsIndexed(Sq.sugs, key = { i, _ -> "s$i" }) { _, s -> KnHist("search", s, { Sq.submit(s) }) }
 }
 
 private fun LazyListScope.resBody() {
     val k = Sq.kind
-    val from = "Pencarian · " + Sq.q
-    val showB = OnSet.src == "all"
+    val from = "Hasil pencarian"
     if (k == "all") {
         val s = Sq.res["song"]; val a = Sq.res["album"]; val r = Sq.res["artist"]
-        val all = listOfNotNull(s, a, r)
-        val busyAll = all.isEmpty() || all.all { it.busy }
-        val anyItems = all.any { it.items.isNotEmpty() }
-        val errAll = all.isNotEmpty() && all.all { it.done && it.err.isNotEmpty() }
-        if (!anyItems && busyAll) { item("ld") { Loading() }; return }
-        if (!anyItems && errAll) { item("er") { ErrBox(s?.err ?: "Pencarian gagal") { Sq.fetchKind("song", true); Sq.fetchKind("album", true); Sq.fetchKind("artist", true) } }; return }
-        if (!anyItems && all.all { it.done }) { item("em") { T("Tidak ada hasil untuk “${Sq.q}”.", 14f, alpha = .75f, modifier = Modifier.padding(18.dp)) }; return }
-        val note = (s?.note?.ifEmpty { null } ?: a?.note?.ifEmpty { null } ?: r?.note ?: "")
-        if (note.isNotEmpty()) item("nt") { KnNote(note) }
-        val songs = s?.items ?: emptyList()
-        if (songs.isNotEmpty()) {
-            item("top") {
-                val pal = LocalPal.current
-                val x = songs[0]
-                Column(Modifier.fillMaxWidth()) {
-                T("Hasil teratas", 16f, weight = 700, modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 8.dp))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(pal.ch).plainClick { playItems(songs, 0, from) }.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    NetCover(x.img, 256, Modifier.size(84.dp).clip(RoundedCornerShape(16.dp)))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        T(x.t, 17f, weight = 700, maxLines = 2, overflow = TextOverflow.Ellipsis, lh = 21f)
-                        T(subText(x), 13f, alpha = .75f, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Box(Modifier.size(46.dp).tap { playItems(songs, 0, from) }.clip(CircleShape).background(pal.p), contentAlignment = Alignment.Center) { KIc("play", 20f, Color.White) }
-                }
-                T("Lagu", 16f, weight = 700, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp))
-                }
-            }
-            items(songs.take(6), key = { "a" + it.key }) { x -> SongRow(x, { playItems(songs, songs.indexOf(x), from) }, showB) }
-            if (songs.size > 6 || s?.next != null) item("sa") { MoreBtn("Lihat semua lagu", false) { Sq.pickKind("song") } }
-        } else if (s != null && s.busy) item("sl") { Loading() }
-        val albums = a?.items ?: emptyList()
-        if (albums.isNotEmpty()) item("alb") {
-            Column(Modifier.fillMaxWidth()) {
-                T("Album", 16f, weight = 700, modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-                    items(albums.take(12), key = { "al" + it.src + it.id }) { x -> CardItem(x) { Sq.openDetail(x) } }
-                }
-            }
+        val sts = listOf(s, a, r).map { it.st() }
+        if (s != null && a != null && r != null && sts.all { it == "err" }) { item("er") { KnErrK(s.err) { Sq.submit(Sq.q, false) } }; return }
+        if (sts.all { it == "load" }) { item("ld") { KnLoad() }; return }
+        val sl = s?.items ?: emptyList(); val al = a?.items ?: emptyList(); val ar = r?.items ?: emptyList()
+        val qn = knNorm(Sq.q)
+        val top = ar.firstOrNull { knNorm(it.name) == qn } ?: sl.firstOrNull() ?: al.firstOrNull { knNorm(it.name) == qn } ?: ar.firstOrNull() ?: al.firstOrNull()
+        val sLoad = s != null && sts[0] == "load"
+        if (sl.isNotEmpty()) { val nt = noteOf(s?.note ?: "", sl); if (nt.isNotEmpty()) item("nt") { KnBodyNote(nt) } }
+        if (top != null) {
+            item("th") { KnH("Hasil teratas") }
+            item("top") { Top1(top, sl, from) }
         }
-        val arts = r?.items ?: emptyList()
-        if (arts.isNotEmpty()) item("art") {
-            Column(Modifier.fillMaxWidth()) {
-                T("Artis", 16f, weight = 700, modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-                    items(arts.take(12), key = { "ar" + it.src + it.id }) { x -> CardItem(x) { Sq.openDetail(x) } }
-                }
-            }
+        if (sl.isNotEmpty()) {
+            item("sh") { KnH("Lagu") }
+            itemsIndexed(sl.take(6), key = { i, _ -> "a$i" }) { _, x -> SongRowK(x, sl, from) }
+            if (sl.size > 6) item("sa") { Box(Modifier.fillMaxWidth().padding(vertical = 6.dp)) { KnBtn("Lihat semua lagu", { Sq.pickKind("song") }, Modifier.fillMaxWidth(), ghost = true) } }
+        } else if (sLoad) { item("sh") { KnH("Lagu") }; item("sl") { KnLoad() } }
+        if (al.isNotEmpty()) {
+            item("ah") { KnH("Album") }
+            item("al") { LazyRow(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 6.dp)) { itemsIndexed(al.take(10), key = { i, _ -> "al$i" }) { _, x -> CardK(x) } } }
+        }
+        if (ar.isNotEmpty()) {
+            item("rh") { KnH("Artis") }
+            item("ar") { LazyRow(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 6.dp)) { itemsIndexed(ar.take(10), key = { i, _ -> "ar$i" }) { _, x -> CardK(x) } } }
+        }
+        if (top == null && sl.isEmpty() && !sLoad && al.isEmpty() && ar.isEmpty()) {
+            val e = if (s != null && s.err.isNotEmpty()) s.err else listOfNotNull(s, a, r).firstOrNull { it.err.isNotEmpty() && it.items.isEmpty() && it.done }?.err ?: ""
+            item("er") { KnErrK(e) { Sq.submit(Sq.q, false) } }
         }
         return
     }
-    val r = Sq.res[k]
-    if (r == null || (r.busy && r.items.isEmpty())) { item("ld") { Loading() }; return }
-    if (r.err.isNotEmpty() && r.items.isEmpty()) { item("er") { ErrBox(r.err) { Sq.fetchKind(k, true) } }; return }
-    if (r.items.isEmpty()) {
-        item("em") { T(if (k == "video") "Tidak ada video untuk “${Sq.q}”." else "Tidak ada hasil untuk “${Sq.q}”.", 14f, alpha = .75f, modifier = Modifier.padding(18.dp)) }
-        return
+    val x = Sq.res[k]
+    val st = x.st()
+    if (x == null || st == "load") { item("ld") { KnLoad() }; return }
+    if (st == "err") { item("er") { KnErrK(x.err) { Sq.fetchKind(k, true) } }; return }
+    if (x.items.isEmpty()) { item("em") { KnEm("Tidak ada hasil", "Coba kata kunci lain.") }; return }
+    if (k == "video" && OnSet.src != "yt" && OnSet.src != "auto" && OnSet.src != "all") item("vn") { KnBodyNote("Video selalu dicari dari YouTube.") }
+    val nt = noteOf(x.note, x.items)
+    if (nt.isNotEmpty()) item("nt") { KnBodyNote(nt) }
+    val list = x.items
+    if (k == "song" || k == "video") itemsIndexed(list, key = { i, _ -> "s$i" }) { _, y -> SongRowK(y, list, from) }
+    else itemsIndexed(list, key = { i, _ -> "x$i" }) { _, y -> ItemRowK(y) }
+    if (x.next != null) {
+        if (x.moreBusy) item("mo") { KnLoad("Memuat…") }
+        else item("mo") { Box(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { KnBtn("Muat lainnya", { Sq.more(k) }, Modifier.fillMaxWidth(), ghost = true) } }
     }
-    if (r.note.isNotEmpty()) item("nt") { KnNote(r.note) }
-    val list = r.items
-    if (k == "song" || k == "video") {
-        items(list, key = { "s" + it.key }) { x -> SongRow(x, { playItems(list, list.indexOf(x), from) }, showB || x.src != "yt") }
-    } else {
-        items(list, key = { "x" + it.k + it.src + it.id }) { x -> ListItemRow(x) { Sq.openDetail(x) } }
-    }
-    if (r.next != null) item("mo") { MoreBtn("Muat lainnya", r.moreBusy) { Sq.more(k) } }
 }
 
 private fun LazyListScope.detBody() {
     val d = Sq.det.lastOrNull() ?: return
+    val x = d.item
+    val dd = d.d
+    val artist = x.k == "artist"
+    val name = dd?.name?.ifEmpty { null } ?: x.name
+    val img = dd?.img?.ifEmpty { null } ?: x.img
+    val items = dd?.items ?: emptyList()
+    val ok = !d.busy && d.err.isEmpty() && dd != null
     item("dh") {
-        val pal = LocalPal.current
-        val x = d.item
-        val artist = x.k == "artist"
-        val dd = d.d
-        val name = dd?.name?.ifEmpty { null } ?: x.name
-        val img = dd?.img?.ifEmpty { null } ?: x.img
-        Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            NetCover(img, 256, Modifier.size(110.dp).clip(if (artist) CircleShape else RoundedCornerShape(18.dp)), if (artist) "user" else "music")
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                T(name, 20f, weight = 700, maxLines = 3, overflow = TextOverflow.Ellipsis, lh = 24f)
-                val sub = if (artist) "Artis" else listOf(dd?.artist?.ifEmpty { null } ?: x.artist, if (dd != null) "${dd.items.size} lagu" else "").filter { it.isNotEmpty() }.joinToString(" · ")
-                if (sub.isNotEmpty()) T(sub, 13.5f, alpha = .75f, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        val items = dd?.items ?: emptyList()
-        if (items.isNotEmpty()) {
-            val from = (if (artist) "Artis " else "Album ") + name
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn("Putar semua", k = BtnK.Sheet, icon = "play", modifier = Modifier.weight(1f)) { playItems(items, 0, from) }
-                Btn("Acak", ghost = true, k = BtnK.Sheet, icon = "shuffle", modifier = Modifier.weight(1f)) { shuffleItems(items, from) }
-            }
-            if (dd!!.note.isNotEmpty()) KnNote(dd.note)
-        }
+        Row(Modifier.fillMaxWidth().padding(start = 2.dp, top = 6.dp, end = 2.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            KnThumb(img, 110f, round = artist, rad = 14f, icon = if (artist) "user" else "disc", px = 256)
+            val sub = (if (artist) "Artis" else (dd?.artist?.ifEmpty { null } ?: x.artist.ifEmpty { "Album" })) + (if (ok && items.isNotEmpty()) " · ${items.size} lagu" else "")
+            KnTx(name, sub, "", tsz = 19f, ssz = 13f, subMt = 3f)
         }
     }
-    if (d.busy) { item("dl") { Loading("Memuat…") }; return }
-    if (d.err.isNotEmpty()) { item("de") { ErrBox(d.err) { Sq.loadDetail(d) } }; return }
-    val dd = d.d ?: return
-    if (dd.items.isEmpty()) { item("dm") { T("Tidak ada lagu yang bisa ditampilkan.", 14f, alpha = .75f, modifier = Modifier.padding(18.dp)) }; return }
-    val from = (if (d.item.k == "artist") "Artis " else "Album ") + (dd.name.ifEmpty { d.item.name })
-    val showB = OnSet.src == "all"
-    items(dd.items, key = { "d" + it.key }) { x -> SongRow(x, { playItems(dd.items, dd.items.indexOf(x), from) }, showB || x.src != "yt") }
+    if (d.busy) { item("dl") { KnLoad("Memuat…") }; return }
+    if (d.err.isNotEmpty()) { item("de") { KnEm("Gagal memuat", d.err) { KnBtn("Coba lagi", { Sq.loadDetail(d) }, icon = "refresh", fs = 15f) } }; return }
+    if (items.isEmpty()) { item("dm") { KnEm("Kosong", "Tidak ada lagu ditemukan.") }; return }
+    val from = name
+    item("da") {
+        Row(Modifier.padding(top = 6.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            KnBtn("Putar semua", { playAll(items, from) }, icon = "play")
+            KnBtn("Acak", { shuffleItems(items, from) }, ghost = true, icon = "shuffle")
+        }
+    }
+    val nt = noteOf(dd?.note ?: "", items)
+    if (nt.isNotEmpty()) item("dn") { KnBodyNote(nt) }
+    itemsIndexed(items, key = { i, _ -> "d$i" }) { _, y -> SongRowK(y, items, from) }
 }
 
 private fun LazyListScope.lbBody() {
     val c = Lb.cc
     val r = Lb.r(c)
-    item("lbh") {
-        val pal = LocalPal.current
-        Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).tap { Sq.back() }, contentAlignment = Alignment.Center) { KIc("back", 22f, pal.tx) }
-            Column(Modifier.weight(1f)) {
-                T("Lagu Populer", 21f, weight = 700)
-                val sub = listOf(Lb.name(c), if (r.via.isNotEmpty()) "via ${r.via}" else "", if (r.ts > 0) "diperbarui ${Lb.whenStr(r.ts)}" else "").filter { it.isNotEmpty() }.joinToString(" · ")
-                T(sub, 12f, alpha = .7f, maxLines = 2, overflow = TextOverflow.Ellipsis, lh = 16f)
-            }
-            Box(Modifier.size(44.dp).tap { Lb.load(c, true) }, contentAlignment = Alignment.Center) {
-                if (r.busy) KnSpin(20f, pal.p) else KIc("refresh", 21f, pal.tx)
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp).height(46.dp).clip(RoundedCornerShape(23.dp)).background(pal.ch).plainClick { countrySheet() }.padding(horizontal = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
-        ) {
-            T(Lb.flag(c), 20f)
-            T(Lb.name(c), 15f, weight = 600, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            KIc("down", 18f, pal.pd)
-        }
-        }
-    }
     val its = r.items
     if (its.isEmpty()) {
-        if (r.busy) item("lbl") { Loading("Memuat chart…") }
-        else item("lbe") { ErrBox(r.err.ifEmpty { "Chart belum dimuat." }) { Lb.load(c, true) } }
+        if (r.err.isNotEmpty() && !r.busy) item("lbe") { KnEm("Leaderboard belum bisa dimuat", r.err) { KnBtn("Coba lagi", { Lb.load(c, true) }, icon = "refresh", fs = 15f) } }
+        else item("lbl") { KnLoad("Memuat lagu populer…") }
         return
     }
     val from = "Leaderboard " + Lb.name(c)
+    val n = minOf(Lb.show, its.size)
     item("lba") {
-        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Btn("Putar semua", k = BtnK.Sheet, icon = "play", modifier = Modifier.weight(1f)) { playItems(its, 0, from) }
-            Btn("Acak", ghost = true, k = BtnK.Sheet, icon = "shuffle", modifier = Modifier.weight(1f)) { shuffleItems(its, from) }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            KnBtn("Putar semua", { playAll(its, from) }, Modifier.weight(1f), icon = "play")
+            KnBtn("Acak", { shuffleItems(its, from) }, Modifier.weight(1f), ghost = true, icon = "shuffle")
         }
     }
-    val n = minOf(Lb.show, its.size)
-    items(its.take(n).withIndex().toList(), key = { "r" + it.value.key }) { iv -> SongRow(iv.value, { playItems(its, iv.index, from) }, true, rank = iv.index + 1) }
-    if (n < its.size) item("lbmore") { MoreBtn("Tampilkan lebih banyak (${its.size - n})", false) { Lb.show += 50 } }
+    if (r.err.isNotEmpty() && !r.busy) item("lber") { Box(Modifier.padding(top = 4.dp)) { KnErrBox("Gagal memperbarui: ${r.err} Menampilkan data tersimpan.") } }
+    itemsIndexed(its.take(n), key = { i, _ -> "r$i" }) { i, x -> SongRowK(x, its, from, rank = i + 1) }
+    if (n < its.size) item("lbmore") { Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) { KnBtn("Tampilkan lebih banyak (${its.size - n})", { Lb.show += 50 }, ghost = true) } }
+    val nt = noteOf("", its)
+    if (nt.isNotEmpty()) item("lbnt") { KnBodyNote(nt) }
 }
 
 // ---------------- sheet ----------------
@@ -716,42 +670,58 @@ fun SearchHost() {
     val fman = LocalFocusManager.current
     BackHandler { kb?.hide(); fman.clearFocus(); Sq.back() }
     val lbm = Sq.mode == "lbm"
+    val det = Sq.det.isNotEmpty()
     val sheetOn = KnSh.content != null || Ov.sheet != null
     LaunchedEffect(sheetOn) { if (sheetOn) { fman.clearFocus(); kb?.hide() } }
+    val bgb = Dm.bgBmp
     Box(Modifier.fillMaxSize().background(pal.bg).plainClick { }) {
+        // html.hasbg #kns: gradien --ovl di atas gambar latar
+        if (Dm.hasBg && bgb != null) Canvas(Modifier.fillMaxSize()) {
+            drawCover(bgb, 0f, 0f, size.width, size.height)
+            drawRect(if (pal.dk) Color(9 / 255f, 13 / 255f, 22 / 255f, .76f) else Color(1f, 1f, 1f, .74f))
+        }
         Column(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
-            if (!lbm) {
+            if (lbm) LbHeader()
+            else {
                 SearchTop(kb) { fman.clearFocus() }
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
-                ) {
-                    for ((id, lab) in SQ_KINDS) {
-                        val on = Sq.kind == id
-                        Box(
-                            Modifier.height(36.dp).tap { Sq.pickKind(id) }.clip(RoundedCornerShape(18.dp)).background(if (on) pal.p else pal.ch).padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) { T(lab, 13.5f, color = if (on) Color.White else pal.tx, weight = 600, softWrap = false) }
+                if (Sq.mode == "res" && !det) {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        for ((id, lab) in SQ_KINDS) {
+                            val on = Sq.kind == id
+                            Box(
+                                Modifier.height(36.dp).tap { Sq.pickKind(id) }.clip(RoundedCornerShape(18.dp)).background(if (on) pal.p else pal.ch).padding(horizontal = 13.dp),
+                                contentAlignment = Alignment.Center
+                            ) { T(lab, 14f, color = if (on) Color.White else pal.pd, softWrap = false, maxLines = 1) }
+                        }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    T("Sumber", 12.5f, alpha = .7f)
-                    Row(Modifier.height(28.dp).tap(scale = .94f) { sourceSheet() }.clip(RoundedCornerShape(14.dp)).background(pal.ch).padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        T(Sq.srcLabel(), 12.5f, color = pal.pd, weight = 600, softWrap = false)
-                        KIc("down", 14f, pal.pd)
+                Row(
+                    Modifier.fillMaxWidth().graphicsLayer { alpha = .9f }.padding(start = 14.dp, end = 14.dp, bottom = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+                ) {
+                    T("Sumber", 12f)
+                    Row(
+                        Modifier.height(28.dp).tap { sourceSheet() }.clip(RoundedCornerShape(14.dp)).background(pal.ch).padding(start = 12.dp, end = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        T(Sq.srcLabel(), 12.5f, color = pal.pd, softWrap = false, maxLines = 1)
+                        KIc("down", 14f, pal.pd, sw = 2.4f)
                     }
                     Spacer(Modifier.weight(1f))
-                    Box(Modifier.size(36.dp).tap { onlineSettingsSheet() }, contentAlignment = Alignment.Center) { KIc("sliders", 20f, pal.tx.copy(alpha = .8f)) }
+                    KnIb("sliders", { onlineSettingsSheet() }, box = 36f, ic = 19f)
                 }
             }
             val st = rememberLazyListState()
             LaunchedEffect(Sq.mode, Sq.kind, Sq.q, Sq.det.size) { try { st.scrollToItem(0) } catch (e: Throwable) { } }
             LazyColumn(
                 Modifier.weight(1f).fillMaxWidth(), st,
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = if (lbm) 8.dp else 4.dp, bottom = if (Sq.fieldFocus) 24.dp else 170.dp)
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 170.dp)
             ) {
                 when {
-                    Sq.det.isNotEmpty() -> detBody()
+                    det -> detBody()
                     lbm -> lbBody()
                     Sq.mode == "sug" -> sugBody()
                     Sq.mode == "res" -> resBody()
@@ -759,11 +729,44 @@ fun SearchHost() {
                 }
             }
         }
-        if (!Sq.fieldFocus) {
-            Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.BottomCenter)) {
-                SearchMini(Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp, start = 12.dp, end = 12.dp))
-                SearchNav(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp, start = 12.dp, end = 12.dp))
+        Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.BottomCenter)) {
+            KnMini(Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp, start = 12.dp, end = 12.dp))
+            KnNav(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp, start = 12.dp, end = 12.dp), searchOn = !lbm, lbOn = lbm) { id ->
+                when (id) {
+                    "home" -> { kb?.hide(); fman.clearFocus(); Sq.close(); Dm.page = "home" }
+                    "search" -> { Sq.det.clear(); if (Sq.mode == "lbm") Sq.mode = "home"; Sq.focusTick++ }
+                    "lib" -> { kb?.hide(); fman.clearFocus(); Sq.close(); Lib.view = "all"; Dm.page = "playlist" }
+                    else -> { kb?.hide(); fman.clearFocus(); Sq.det.clear(); Sq.mode = "lbm"; Sq.lbFrom = false; Lb.load(Lb.cc) }
+                }
             }
+        }
+    }
+}
+
+/** `.lb-h`: kepala Leaderboard (tetap, tidak ikut gulir). */
+@Composable
+private fun LbHeader() {
+    val pal = LocalPal.current
+    val c = Lb.cc
+    val r = Lb.r(c)
+    val sub = if (r.items.isNotEmpty()) r.via.ifEmpty { "Chart" } + " · diperbarui " + Lb.whenStr(r.ts) + (if (r.busy) " · memperbarui…" else "")
+    else if (r.busy) "Memuat lagu populer…" else if (r.err.isNotEmpty()) "Gagal memuat" else "Lagu populer saat ini"
+    Column(Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, end = 14.dp, bottom = 6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            KnIb("back", { Sq.back() }, sw = 2.2f)
+            Column(Modifier.weight(1f).padding(start = 2.dp)) {
+                T("Leaderboard", 22f, weight = 700, lh = 25.3f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                T(sub, 12f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+            }
+            KnIb("refresh", { Lb.load(c, true) }, spin = r.busy)
+        }
+        Row(
+            Modifier.padding(top = 8.dp, start = 6.dp).fillMaxWidth().height(46.dp).tap { countrySheet() }.panel(23f, pal.ch, noShadow = true).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
+        ) {
+            T(Lb.flag(c), 21f, lh = 21f, maxLines = 1, softWrap = false)
+            T(Lb.name(c), 14f, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.graphicsLayer { alpha = .7f }) { KIc("down", 14f, pal.tx, sw = 2.4f) }
         }
     }
 }
@@ -773,77 +776,23 @@ private fun SearchTop(kb: androidx.compose.ui.platform.SoftwareKeyboardControlle
     val pal = LocalPal.current
     val fr = remember { FocusRequester() }
     LaunchedEffect(Sq.focusTick) {
-        if (Sq.mode == "home" && Sq.q.isEmpty() && Sq.det.isEmpty()) { delay(250); try { fr.requestFocus() } catch (e: Throwable) { } }
+        if (!Sq.noFocus && Sq.mode == "home" && Sq.q.isEmpty() && Sq.det.isEmpty()) { delay(250); try { fr.requestFocus() } catch (e: Throwable) { } }
     }
-    Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).tap { kb?.hide(); clearFocus(); Sq.back() }, contentAlignment = Alignment.Center) { KIc("back", 22f, pal.tx) }
-        Row(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp)).background(pal.ch).padding(start = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                if (Sq.q.isEmpty()) T("Cari lagu, artis, album…", 15.5f, alpha = .5f, maxLines = 1)
+    Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 8.dp, end = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        KnIb("back", { kb?.hide(); clearFocus(); Sq.back() }, sw = 2.2f)
+        Row(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp)).background(pal.ch).padding(start = 18.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                if (Sq.q.isEmpty()) T("Cari lagu, album, artis…", 16f, alpha = .55f, maxLines = 1, softWrap = false)
                 BasicTextField(
                     Sq.q, { Sq.typed(it) },
                     Modifier.fillMaxWidth().focusRequester(fr).onFocusChanged { Sq.fieldFocus = it.isFocused },
-                    textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = 15.5.sp, fontWeight = FontWeight.Medium),
-                    cursorBrush = SolidColor(pal.p), singleLine = true,
+                    textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = 16.sp, fontWeight = FontWeight.Medium),
+                    cursorBrush = SolidColor(pal.tx), singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { kb?.hide(); clearFocus(); Sq.submit(Sq.q) })
                 )
             }
-            if (Sq.q.isNotEmpty()) Box(Modifier.size(44.dp).tap { Sq.typed(""); try { fr.requestFocus() } catch (e: Throwable) { } }, contentAlignment = Alignment.Center) { KIc("x", 18f, pal.tx.copy(alpha = .7f)) }
-        }
-    }
-}
-
-@Composable
-private fun SearchMini(modifier: Modifier) {
-    val t = Lib.tr(Player.cur) ?: return
-    val pal = LocalPal.current
-    val busy = Player.busy == t.id
-    val shape = RoundedCornerShape(29.dp)
-    Box(modifier.fillMaxWidth().height(58.dp).shadow(6.dp, shape, clip = false).clip(shape).background(pal.nb.compositeOver(pal.bg)).plainClick { openNowPlaying() }) {
-        Row(Modifier.fillMaxSize().padding(start = 6.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(46.dp).clip(CircleShape).background(pal.ch), contentAlignment = Alignment.Center) {
-                KIc("music", 20f, pal.pd)
-                TrackCover(t, 96, Modifier.fillMaxSize())
-            }
-            Column(Modifier.weight(1f)) {
-                T(t.t, 14f, weight = 600, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                T(t.a, 12f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Box(Modifier.size(42.dp).tap { if (!busy) Player.tg() }.clip(CircleShape).background(pal.p), contentAlignment = Alignment.Center) {
-                if (busy) KnSpin(20f, Color.White) else KIc(if (Player.playing) "pause" else "play", 20f, Color.White)
-            }
-            Box(Modifier.size(40.dp).tap { Player.nx() }, contentAlignment = Alignment.Center) { KIc("next", 20f, pal.tx) }
-        }
-        val fr = if (Player.dur > 0) (Player.pos.toFloat() / Player.dur).coerceIn(0f, 1f) else 0f
-        Box(Modifier.align(Alignment.BottomStart).padding(start = 26.dp, end = 26.dp).fillMaxWidth().height(2.5.dp).clip(RoundedCornerShape(2.dp)).background(pal.tx.copy(alpha = .1f))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(fr).background(pal.p))
-        }
-    }
-}
-
-@Composable
-private fun SearchNav(modifier: Modifier) {
-    val pal = LocalPal.current
-    val shape = RoundedCornerShape(32.dp)
-    Row(modifier.fillMaxWidth().height(64.dp).shadow(6.dp, shape, clip = false).clip(shape).background(pal.nb.compositeOver(pal.bg)).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        fun on(id: String) = when (id) { "lb" -> Sq.mode == "lbm"; "s" -> Sq.mode != "lbm"; else -> false }
-        for ((id, ic, lab) in listOf(Triple("home", "home", "Beranda"), Triple("s", "search", "Cari"), Triple("lib", "music", "Pustaka"), Triple("lb", "trophy", "Leaderboard"))) {
-            val sel = on(id)
-            Column(
-                Modifier.weight(1f).fillMaxHeight().tap(scale = .92f) {
-                    when (id) {
-                        "home" -> { Sq.close(); Dm.page = "home" }
-                        "s" -> { Sq.det.clear(); if (Sq.mode == "lbm") { Sq.mode = "home" }; Sq.focusTick++ }
-                        "lib" -> { Sq.close(); Lib.view = "all"; Dm.page = "playlist" }
-                        else -> { Sq.det.clear(); Sq.mode = "lbm"; Sq.lbFrom = false; Lb.load(Lb.cc) }
-                    }
-                }.clip(RoundedCornerShape(26.dp)).background(if (sel) pal.ch else Color.Transparent),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
-            ) {
-                KIc(ic, 20f, if (sel) pal.pd else pal.tx.copy(alpha = .75f))
-                T(lab, 10.5f, color = if (sel) pal.pd else pal.tx, weight = 600, alpha = if (sel) 1f else .75f, softWrap = false, modifier = Modifier.padding(top = 2.dp))
-            }
+            if (Sq.q.isNotEmpty()) KnIb("x", { Sq.typed(""); try { fr.requestFocus() } catch (e: Throwable) { } }, box = 40f, ic = 18f, alpha = .7f)
         }
     }
 }

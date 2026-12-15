@@ -136,12 +136,12 @@ fun KIc(name: String, sz: Float, tint: Color, modifier: Modifier = Modifier, sw:
 
 @Composable
 fun KnSpin(sz: Float, color: Color) {
+    // .kn-spin: border 2.5px solid currentColor + border-right-color transparent, putar .8s linear
     val inf = rememberInfiniteTransition(label = "ks")
     val r by inf.animateFloat(0f, 360f, infiniteRepeatable(tween(800, easing = LinearEasing), RepeatMode.Restart), label = "r")
     Canvas(Modifier.size(sz.dp).graphicsLayer { rotationZ = r }) {
-        val w = size.width * 0.13f
-        drawArc(color.copy(alpha = .25f), 0f, 360f, false, Offset(w / 2, w / 2), GSize(size.width - w, size.height - w), style = Stroke(w))
-        drawArc(color, 0f, 90f, false, Offset(w / 2, w / 2), GSize(size.width - w, size.height - w), style = Stroke(w, cap = StrokeCap.Round))
+        val w = 2.5.dp.toPx()
+        drawArc(color, 45f, 270f, false, Offset(w / 2, w / 2), GSize(size.width - w, size.height - w), style = Stroke(w))
     }
 }
 

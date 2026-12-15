@@ -74,7 +74,8 @@ class MainActivity : ComponentActivity() {
             "search" -> { Dm.page = "home"; openSearch("") }
             "searchq" -> { Dm.page = "home"; Sq.kind = "all"; openSearch("tulus") }
             "searchs" -> { Dm.page = "home"; Sq.kind = "song"; openSearch("tulus") }
-            "lb" -> { Dm.page = "home"; openLeaderboard(true) }
+            "lb" -> { Dm.page = "home"; DevSeed.lb(); Sq.noFocus = true; Sq.loadHist(); closeNowPlaying(); Sq.open = true; Sq.mode = "lbm"; Sq.lbFrom = true; Sq.det.clear() }
+            "searchhist", "searchempty", "searchres", "searchsong", "searchalb", "searchload", "searcherr", "searchsug", "searchdet" -> { Dm.page = "home"; DevSeed.search(nav) }
             "lbsheet" -> { Dm.page = "home"; openLeaderboard(true); countrySheet() }
             "onset" -> { Dm.page = "home"; openSearch(""); onlineSettingsSheet() }
             "share" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()); Player.pause(); Lib.tr(1L)?.let { shareSheet(it) } }
@@ -94,7 +95,7 @@ class MainActivity : ComponentActivity() {
                     Np.ly = true; openNowPlaying()
                 }
             }
-            "searchdet" -> {
+            "searchdetnet" -> {
                 Dm.page = "home"; Sq.kind = "album"; openSearch("tulus")
                 AppScope.launch { delay(6000); Sq.res["album"]?.items?.firstOrNull()?.let { Sq.openDetail(it) } }
             }
