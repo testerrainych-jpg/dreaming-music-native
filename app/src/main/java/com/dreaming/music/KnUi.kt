@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -218,5 +219,85 @@ fun KnMini(modifier: Modifier) {
         Box(Modifier.align(Alignment.BottomStart).padding(start = (22 + bw).dp, end = (22 + bw).dp, bottom = bw.dp).fillMaxWidth().height(3.dp)) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(fr).clip(RoundedCornerShape(2.dp)).background(pal.p))
         }
+    }
+}
+
+// ============ komponen sheet `#kn-sl` ============
+
+/** `.kn-sh label` (12px, op .7, margin 8 4 2). Margin vertikal dipasang lewat Flow pemanggil. */
+@Composable
+fun KnLabel(text: String, modifier: Modifier = Modifier) {
+    T(text, 12f, alpha = .7f, modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp))
+}
+
+/** `.kn-in`: input 46px, border 2, radius 14, bg hsla(h,20%,60%,.12), 15px, placeholder #757575 (bawaan Chrome). */
+@Composable
+fun KnIn(
+    value: String, onValue: (String) -> Unit, modifier: Modifier = Modifier, placeholder: String = "",
+    keyboard: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
+    password: Boolean = false
+) {
+    val pal = LocalPal.current
+    Field(value, onValue, modifier, placeholder, h = 46f, fs = 15f, rd = 14f, padX = 14f, password = password, keyboard = keyboard, fill = hsl(pal.h, 20f, 60f, .12f), phColor = Color(0xFF757575))
+}
+
+/** `.kn-rw`: baris tombol (padding 8 4 0, gap 10); anak memakai Modifier.weight(1f). */
+@Composable
+fun KnRw(content: @Composable RowScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), content = content)
+}
+
+/** `.lb-fl`: bendera 21px, lebar 26 (glif Noto), tinggi 21. */
+@Composable
+fun KnFlag(f: String) {
+    Box(Modifier.size(26.dp, 21.dp)) { T(f, 21f, lh = 21f, maxLines = 1, softWrap = false) }
+}
+
+/**
+ * `.kn-it`: baris sheet. min-height 52, padding 8 10, gap 14, radius 14; ikon 21px op .8; b 15/600, small 12 (mt 1, op .65).
+ * [ck] != null memasang slot centang (web selalu menaruh span.ck: lebar 0 bila tidak terpilih, tetapi gap 14 tetap ada).
+ */
+@Composable
+fun KnIt(
+    label: String, sub: String = "", icon: String? = null, lead: (@Composable () -> Unit)? = null, ck: Boolean? = null,
+    dim: Boolean = false, tint: Color? = null, modifier: Modifier = Modifier, subSpin: Boolean = false, onClick: () -> Unit
+) {
+    val pal = LocalPal.current
+    var held by remember { mutableStateOf(false) }
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 52.dp).graphicsLayer { alpha = if (dim) .45f else 1f }
+            .tap(onHold = { held = it }, onClick = onClick)
+            .clip(RoundedCornerShape(14.dp)).background(if (held) hsl(pal.h, 30f, 50f, .14f) else Color.Transparent)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (lead != null) lead()
+        else if (icon != null) KIc(icon, 21f, (tint ?: pal.tx).copy(alpha = .8f))
+        Column(Modifier.weight(1f)) {
+            T(label, 15f, weight = 600)
+            if (subSpin) Row(Modifier.padding(top = 1.dp)) {
+                // web: `<span class="kn-spin" style="font-size:12px"></span> Mencari…` (inline-block 12px bertumpu pada baseline)
+                Box(Modifier.padding(top = 1.2.dp)) { KnSpin(12f, pal.tx.copy(alpha = .65f)) }
+                T("\u0020" + sub, 12f, alpha = .65f, lh = 18f)
+            }
+            else if (sub.isNotEmpty()) T(sub, 12f, alpha = .65f, modifier = Modifier.padding(top = 1.dp))
+        }
+        if (ck != null) {
+            if (ck) Box(Modifier.size(21.dp, 27.dp)) { KIc("check", 21f, pal.p.copy(alpha = .8f), sw = 2.6f) } else Box(Modifier.size(0.dp))
+        }
+    }
+}
+
+/** `.kn-lk`: kotak tautan (12.5px, padding 10 12, radius 12, gap 8, bg hsla(h,20%,60%,.12)); [busy] = spinner + "Mencari link video…". */
+@Composable
+fun KnLk(text: String, busy: Boolean, modifier: Modifier = Modifier) {
+    val pal = LocalPal.current
+    Row(
+        modifier.padding(horizontal = 6.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(hsl(pal.h, 20f, 60f, .12f)).padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (busy) { KnSpin(12.5f, pal.tx); T("\u00a0Mencari link video…", 12.5f) }
+        // word-break:break-all -> boleh putus di huruf mana pun (U+200B = peluang putus tanpa lebar)
+        else T(text.toCharArray().joinToString("\u200B"), 12.5f)
     }
 }

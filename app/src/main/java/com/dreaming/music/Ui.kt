@@ -496,6 +496,7 @@ fun Field(
     readOnlyClick: (() -> Unit)? = null,
     keyboard: KeyboardOptions = KeyboardOptions.Default,
     fill: Color? = null,
+    phColor: Color? = null,
     padY: Float? = null,
     lh: Float? = null,
     fixedH: Boolean = false,
@@ -523,7 +524,7 @@ fun Field(
             contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart
         ) {
             if (value.isEmpty() && placeholder.isNotEmpty()) {
-                T(placeholder, fs, color = pal.tx, alpha = .45f, maxLines = 1)
+                T(placeholder, fs, color = phColor ?: pal.tx, alpha = if (phColor != null) 1f else .45f, maxLines = 1)
             }
             inner()
             if (trailing != null) trailing()

@@ -529,20 +529,9 @@ private fun LyricsList(t: Track, L: List<LyLine>) {
 
 // ================= sheet "Sumber lirik" =================
 @Composable
-fun KnItemCk(label: String, sub: String, checked: Boolean, icon: String? = null, onClick: () -> Unit) {
-    val pal = LocalPal.current
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).plainClick(onClick).padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (icon != null) KIc(icon, 21f, pal.tx.copy(alpha = .8f))
-        Column(Modifier.weight(1f)) {
-            T(label, 15f, weight = 600)
-            if (sub.isNotEmpty()) T(sub, 12f, alpha = .65f, modifier = Modifier.padding(top = 1.dp))
-        }
-        if (checked) KIc("check", 20f, pal.p, sw = 2.6f)
-    }
-}
+fun KnItemCk(label: String, sub: String, checked: Boolean, icon: String? = null, spin: Boolean = false, onClick: () -> Unit) =
+    // web: span.ck hanya dibuat bila terpilih (tanpa slot 0-lebar + gap 14 saat tidak terpilih)
+    KnIt(label, sub, icon = icon, ck = if (checked) true else null, subSpin = spin, onClick = onClick)
 
 fun lyricsSourceSheet() {
     val t0 = Lib.tr(Player.cur) ?: return
@@ -557,11 +546,11 @@ fun lyricsSourceSheet() {
             val r = S.res[p.id]
             val stt = if (r == null) (if (p.vid && t.vid.isEmpty() && t.src != "sp") "Hanya untuk lagu YouTube" else "Ketuk untuk mencari")
             else when (r.st) {
-                "load" -> "Mencari\u2026"; "sync" -> "Sinkron"; "plain" -> "Tidak sinkron"
+"load" -> "\u0001Mencari\u2026"; "sync" -> "Sinkron"; "plain" -> "Tidak sinkron"
                 "none" -> if (r.nov) "Hanya untuk lagu YouTube" else if (r.inst) "Instrumental" else "Tidak ditemukan"
                 else -> "Gagal: " + r.err.take(50)
             }
-            KnItemCk(p.name, stt, sel == p.id) { Lyr.use(t, p.id) }
+            KnItemCk(p.name, stt.removePrefix("\u0001"), sel == p.id, spin = stt.startsWith("\u0001")) { Lyr.use(t, p.id) }
         }
         if (L.isNotEmpty() && !Lyr.hasLys(t)) KnItemCk("Lirik Anda", "Ditulis / diimpor sendiri", true) { }
         Spacer(Modifier.height(6.dp))
@@ -576,20 +565,23 @@ fun lyricsQuerySheet(t: Track) {
         val sp = Lyr.split(t)
         var a by remember { mutableStateOf(sp.first) }
         var b by remember { mutableStateOf(sp.second) }
-        T("Judul lagu", 12f, alpha = .7f, modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp))
-        Field(a, { a = it })
-        T("Artis (boleh kosong)", 12f, alpha = .7f, modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp))
-        Field(b, { b = it })
+        val fl = Flow()
+        KnLabel("Judul lagu", fl.m(8f, 2f))
+        KnIn(a, { a = it }, fl.m(4f, 8f))
+        KnLabel("Artis (boleh kosong)", fl.m(8f, 2f))
+        KnIn(b, { b = it }, fl.m(4f, 8f))
         KnNote("Berguna bila judul lagu berisi nama file atau tag yang tidak rapi.")
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
-            Btn("Reset", ghost = true, k = BtnK.Sheet) { Lyr.setQuery(t, null, null); Lyr.state(t).res.clear(); KnSh.close(); Lyr.auto(t, false) }
-            Btn("Cari lirik", k = BtnK.Sheet) {
+        KnRw {
+            KnBtn("Reset", { Lyr.setQuery(t, null, null); Lyr.state(t).res.clear(); KnSh.close(); Lyr.auto(t, false) }, Modifier.weight(1f), ghost = true)
+            KnBtn("Cari lirik", {
                 val x = a.trim(); val y = b.trim()
-                if (x.isEmpty()) { Ov.toast("Isi judul lagu"); return@Btn }
-                Lyr.setQuery(t, x, y)
-                val S = Lyr.state(t); S.res.clear(); S.tried = true
-                KnSh.close(); Lyr.auto(t, false)
-            }
+                if (x.isEmpty()) Ov.toast("Isi judul lagu")
+                else {
+                    Lyr.setQuery(t, x, y)
+                    val S = Lyr.state(t); S.res.clear(); S.tried = true
+                    KnSh.close(); Lyr.auto(t, false)
+                }
+            }, Modifier.weight(1f))
         }
     }
 }

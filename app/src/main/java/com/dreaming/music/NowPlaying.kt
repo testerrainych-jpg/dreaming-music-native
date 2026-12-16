@@ -61,7 +61,9 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -176,29 +178,20 @@ object KnSh {
     var content by mutableStateOf<(@Composable ColumnScope.() -> Unit)?>(null)
     var title by mutableStateOf<() -> String>({ "" })
     var id by mutableStateOf("")
+    var ver by mutableStateOf(0)
+    var ss: androidx.compose.foundation.ScrollState? = null
+    var vp = 0
     fun show(t: String, id: String = "x", body: @Composable ColumnScope.() -> Unit) = show({ t }, id, body)
-    fun show(t: () -> String, id: String = "x", body: @Composable ColumnScope.() -> Unit) { title = t; this.id = id; content = body }
+    fun show(t: () -> String, id: String = "x", body: @Composable ColumnScope.() -> Unit) { title = t; this.id = id; content = body; ver++ }
     fun close() { content = null; id = "" }
 }
 
 @Composable
-fun KnItem(icon: String?, label: String, sub: String = "", dim: Boolean = false, tint: Color? = null, onClick: () -> Unit) {
-    val pal = LocalPal.current
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).plainClick(onClick).padding(horizontal = 10.dp, vertical = 8.dp)
-            .graphicsLayer { alpha = if (dim) .45f else 1f },
-        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (icon != null) KIc(icon, 21f, tint ?: pal.tx.copy(alpha = .8f))
-        Column(Modifier.weight(1f)) {
-            T(label, 15f, weight = 600)
-            if (sub.isNotEmpty()) T(sub, 12f, alpha = .65f, modifier = Modifier.padding(top = 1.dp))
-        }
-    }
-}
+fun KnItem(icon: String?, label: String, sub: String = "", dim: Boolean = false, tint: Color? = null, onClick: () -> Unit) =
+    KnIt(label, sub, icon = icon, dim = dim, tint = tint, onClick = onClick)
 
 @Composable
-fun KnNote(t: String) { T(t, 12f, alpha = .7f, lh = 18f, modifier = Modifier.padding(4.dp)) }
+fun KnNote(t: String, modifier: Modifier = Modifier) { T(t, 12f, alpha = .7f, lh = 18f, modifier = modifier.fillMaxWidth().padding(4.dp)) }
 
 @Composable
 fun KnSheetHost() {
@@ -207,17 +200,28 @@ fun KnSheetHost() {
     BackHandler { KnSh.close() }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.88f).dp
     Box(Modifier.fillMaxSize().background(Color(0x66000000)).plainClick { KnSh.close() }, contentAlignment = Alignment.BottomCenter) {
-        Column(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxH)
-                .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(pal.wh).plainClick { }
-                .padding(top = 8.dp, bottom = 14.dp)
-        ) {
-            Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 6.dp).size(38.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(pal.tx.copy(alpha = .25f)))
-            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                T(KnSh.title(), 18f, weight = 700, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Box(Modifier.size(36.dp).tap { KnSh.close() }, contentAlignment = Alignment.Center) { KIc("x", 20f, pal.tx) }
+        // web: knSh() membuat ulang .kn-sh tiap dipanggil -> animasi `up .3s cubic-bezier(.2,.9,.3,1)` diputar ulang
+        androidx.compose.runtime.key(KnSh.ver) {
+            val vs = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
+            val sst = rememberScrollState()
+            androidx.compose.runtime.SideEffect { KnSh.ss = sst }
+            androidx.compose.animation.AnimatedVisibility(
+                visibleState = vs,
+                enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.CubicBezierEasing(.2f, .9f, .3f, 1f))) { it }
+            ) {
+                Column(
+                    Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxH)
+                        .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(pal.wh).plainClick { }
+                        .padding(top = 8.dp, bottom = 14.dp)
+                ) {
+                    Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 6.dp).size(38.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(pal.tx.copy(alpha = .25f)))
+                    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        T(KnSh.title(), 18f, weight = 700, modifier = Modifier.weight(1f))
+                        KnIb("x", { KnSh.close() }, box = 36f, ic = 14f)
+                    }
+                    Column(Modifier.weight(1f, false).onSizeChanged { KnSh.vp = it.height }.verticalScroll(sst).padding(horizontal = 12.dp)) { body() }
+                }
             }
-            Column(Modifier.weight(1f, false).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) { body() }
         }
     }
 }
@@ -383,17 +387,27 @@ fun Modifier.swipeDown(onClose: () -> Unit): Modifier = this.pointerInput(Unit) 
 // ---------- antrean ----------
 fun queueSheet() {
     if (Lib.tr(Player.cur) == null) return
-    KnSh.show({ "Daftar putar · ${Player.qver.let { Player.q.size }} lagu" }, "queue") {
+    // web: judul dibuat sekali saat dibuka (tidak ikut berubah saat lagu dihapus dari antrean)
+    KnSh.show("Daftar putar · ${Player.q.size} lagu", "queue") {
         val pal = LocalPal.current
         val ver = Player.qver
         val ids = Player.q.filter { Lib.tr(it) != null }.take(300)
         val ci = ids.indexOf(Player.cur)
+        val cpos = remember { intArrayOf(-1, 0) }
+        // web: baris yang sedang diputar di-scrollIntoView({block:'center'}) sekali saat dibuka
+        LaunchedEffect(Unit) {
+            androidx.compose.runtime.withFrameNanos { }
+            androidx.compose.runtime.withFrameNanos { }
+            val ss = KnSh.ss
+            if (ss != null && cpos[0] >= 0 && KnSh.vp > 0) ss.scrollTo((cpos[0] + cpos[1] / 2 - KnSh.vp / 2).coerceAtLeast(0))
+        }
         if (ids.isEmpty()) KnNote("Antrean kosong.")
         for ((k, i) in ids.withIndex()) {
             val t = Lib.tr(i) ?: continue
             val on = i == Player.cur
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (on) hsl(Dm.hue.toFloat(), 60f, 60f, .16f) else Color.Transparent)
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (on) hsl(pal.h, 60f, 60f, .16f) else Color.Transparent)
+                    .then(if (on) Modifier.onGloballyPositioned { c -> cpos[0] = c.positionInParent().y.toInt(); cpos[1] = c.size.height } else Modifier)
                     .plainClick { if (!on) Player.play(i) }.padding(6.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
             ) {
@@ -406,17 +420,19 @@ fun queueSheet() {
                     T(t.a, 12.5f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
                 }
                 if (!on) {
-                    if (ci >= 0 && k > ci + 1) Box(Modifier.size(36.dp).tap {
+                    if (ci >= 0 && k > ci + 1) KnIb("up", {
                         val nq = ArrayList(Player.q); nq.remove(i); val c = nq.indexOf(Player.cur); nq.add(c + 1, i); Player.q = nq; Ov.toast("Diputar berikutnya ✓")
-                    }, contentAlignment = Alignment.Center) { KIc("up", 17f, pal.tx.copy(alpha = .7f)) }
-                    Box(Modifier.size(36.dp).tap { val nq = ArrayList(Player.q); nq.remove(i); Player.q = nq }, contentAlignment = Alignment.Center) { KIc("x", 17f, pal.tx.copy(alpha = .7f)) }
+                    }, box = 36f, ic = 14f, alpha = .7f)
+                    KnIb("x", { val nq = ArrayList(Player.q); nq.remove(i); Player.q = nq }, box = 36f, ic = 14f, alpha = .7f)
                 }
             }
         }
-        if (ids.size > 1) Btn("Kosongkan antrean berikutnya", ghost = true, k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            val k = Player.q.indexOf(Player.cur)
-            Player.q = if (k >= 0) ArrayList(Player.q.take(k + 1)) else arrayListOf(Player.cur)
-            Ov.toast("Antrean dikosongkan")
+        if (ids.size > 1) KnRw {
+            KnBtn("Kosongkan antrean berikutnya", {
+                val k = Player.q.indexOf(Player.cur)
+                Player.q = if (k >= 0) ArrayList(Player.q.take(k + 1)) else arrayListOf(Player.cur)
+                Ov.toast("Antrean dikosongkan")
+            }, Modifier.weight(1f), ghost = true)
         }
     }
 }
@@ -428,22 +444,27 @@ fun sleepSheet() {
         Player.sleepTick
         val on = Player.sleepEnd > 0 || Player.sleepEot
         if (on) Row(
-            Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 8.dp).clip(RoundedCornerShape(14.dp)).background(hsl(Dm.hue.toFloat(), 60f, 60f, .16f)).padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 8.dp).clip(RoundedCornerShape(14.dp)).background(hsl(pal.h, 60f, 60f, .16f)).padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
         ) {
             T(if (Player.sleepEot) "Berhenti di akhir lagu" else "Berhenti dalam " + fm(Player.sleepLeftMs()), 14f, weight = 700, modifier = Modifier.weight(1f))
+            // web: `#kn-sl button{font:inherit}` mengalahkan font-size 13px/600 -> 14px/500 putih
             Box(Modifier.height(32.dp).tap { Player.clearSleep(); KnSh.close(); Ov.toast("Timer tidur dimatikan") }.clip(RoundedCornerShape(16.dp)).background(pal.p).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                T("Matikan", 13f, color = Color.White, weight = 600)
+                T("Matikan", 14f, color = Color.White, weight = 500, maxLines = 1, softWrap = false)
             }
         }
-        for (m in listOf(5, 10, 15, 30, 45, 60)) KnItem("clock", "$m menit") { Player.setSleep(m); KnSh.close(); Ov.toast("Timer tidur: $m menit 🌙") }
-        KnItem("music", "Akhir lagu ini", "Berhenti setelah lagu selesai") { Player.setSleepEot(); KnSh.close(); Ov.toast("Musik berhenti setelah lagu ini 🌙") }
+        for (m in listOf(5, 10, 15, 30, 45, 60)) KnIt("$m menit", icon = "clock") { Player.setSleep(m); KnSh.close(); Ov.toast("Timer tidur: $m menit 🌙") }
+        KnIt("Akhir lagu ini", "Berhenti setelah lagu selesai", icon = "music") { Player.setSleepEot(); KnSh.close(); Ov.toast("Musik berhenti setelah lagu ini 🌙") }
         var cv by remember { mutableStateOf("") }
-        T("Atur sendiri (menit)", 12f, alpha = .7f, modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp))
-        Field(cv, { cv = it.filter { c -> c.isDigit() }.take(3) }, placeholder = "mis. 20", keyboard = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
-        Btn("Mulai timer", k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            val v = cv.toIntOrNull() ?: 0
-            if (v in 1..720) { Player.setSleep(v); KnSh.close(); Ov.toast("Timer tidur: $v menit 🌙") } else Ov.toast("Isi 1–720 menit")
+        val fl = Flow()
+        KnLabel("Atur sendiri (menit)", fl.m(8f, 2f))
+        KnIn(cv, { cv = it.filter { c -> c.isDigit() }.take(3) }, fl.m(4f, 8f), placeholder = "mis. 20",
+            keyboard = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+        KnRw {
+            KnBtn("Mulai timer", {
+                val v = cv.toIntOrNull() ?: 0
+                if (v in 1..720) { Player.setSleep(v); KnSh.close(); Ov.toast("Timer tidur: $v menit 🌙") } else Ov.toast("Isi 1–720 menit")
+            }, Modifier.weight(1f))
         }
     }
 }
@@ -451,15 +472,13 @@ fun sleepSheet() {
 // ---------- menu lagu ----------
 fun trackMenuSheet(t: Track) {
     KnSh.show(t.t, "tm") {
-        if (t.on) KnItem(if (t.sv) "trash" else "heart", if (t.sv) "Hapus dari pustaka" else "Simpan ke pustaka") {
-            KnSh.close(); if (t.sv) Online.delete(t) else { t.sv = true; Lib.onlineVer++; Lib.save(); Ov.toast("Disimpan ke Pustaka › Online ✓") }
-        }
-        KnItem("pl", "Tambah ke playlist") { playlistSheet(t) }
-        KnItem("search", "Cari artis") { KnSh.close(); openSearch(Online.split(t).second.ifEmpty { t.a }) }
-        KnItem("edit", "Edit info lagu") { KnSh.close(); editTrackSheet(t) }
-        KnItem("lyr", "Sumber lirik") { lyricsSourceSheet() }
+        if (t.on) KnIt(if (t.sv) "Hapus dari pustaka" else "Simpan ke pustaka", icon = if (t.sv) "trash" else "heart") { KnSh.close(); Online.save(t, !t.sv) }
+        KnIt("Tambah ke playlist", icon = "pl") { playlistSheet(t) }
+        KnIt("Cari artis", icon = "search") { KnSh.close(); openSearch(Online.split(t).second.ifEmpty { t.a }) }
+        KnIt("Edit info lagu", icon = "edit") { KnSh.close(); editTrackSheet(t) }
+        KnIt("Sumber lirik", icon = "lyr") { lyricsSourceSheet() }
         val lk = if (t.on) Online.anyLink(t) else ""
-        if (lk.isNotEmpty()) KnItem("link", "Salin link") { Ov.toast(if (Online.copy(lk)) "Link disalin \u2713" else "Gagal menyalin link") }
+        if (lk.isNotEmpty()) KnIt("Salin link", icon = "link") { Ov.toast(if (Online.copy(lk)) "Link disalin \u2713" else "Gagal menyalin link") }
     }
 }
 
@@ -471,16 +490,17 @@ fun playlistSheet(t: Track) {
     }
     KnSh.show("Tambah ke playlist", "pl") {
         if (Lib.playlists.isEmpty()) KnNote("Belum ada playlist. Buat satu di bawah.")
-        for (p in Lib.playlists) KnItem("list", p.name, "${p.ids.size} lagu" + (if (p.ids.contains(t.id)) " · sudah ada" else "")) { add(p) }
+        for (p in Lib.playlists) KnIt(p.name, "${p.ids.size} lagu" + (if (p.ids.contains(t.id)) " · sudah ada" else ""), icon = "list") { add(p) }
         var n by remember { mutableStateOf("") }
-        T("Playlist baru", 12f, alpha = .7f, modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp))
-        Field(n, { n = it }, placeholder = "Nama playlist")
-        Btn("Buat & tambahkan", k = BtnK.Sheet, icon = "plus", modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            val nm = n.trim()
-            if (nm.isEmpty()) { Ov.toast("Isi nama playlist"); return@Btn }
-            val p = Playlist(System.currentTimeMillis(), nm); Lib.playlists.add(p); add(p)
+        val fl = Flow()
+        KnLabel("Playlist baru", fl.m(8f, 2f))
+        KnIn(n, { n = it }, fl.m(4f, 8f), placeholder = "Nama playlist")
+        KnRw {
+            KnBtn("Buat & tambahkan", {
+                val nm = n.trim()
+                if (nm.isEmpty()) Ov.toast("Isi nama playlist")
+                else { val p = Playlist(System.currentTimeMillis(), nm); Lib.playlists.add(p); add(p) }
+            }, Modifier.weight(1f), icon = "plus")
         }
     }
 }
-
-

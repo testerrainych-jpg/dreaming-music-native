@@ -76,6 +76,23 @@ class MainActivity : ComponentActivity() {
             "searchs" -> { Dm.page = "home"; Sq.kind = "song"; openSearch("tulus") }
             "lb" -> { Dm.page = "home"; DevSeed.lb(); Sq.noFocus = true; Sq.loadHist(); closeNowPlaying(); Sq.open = true; Sq.mode = "lbm"; Sq.lbFrom = true; Sq.det.clear() }
             "searchhist", "searchempty", "searchres", "searchsong", "searchalb", "searchload", "searcherr", "searchsug", "searchdet" -> { Dm.page = "home"; DevSeed.search(nav) }
+            "shsrc", "shmenu", "shmenu2", "shshare", "shpl", "shcountry" -> {
+                Dm.page = "home"
+                DevSeed.search(if (nav == "shsrc" || nav == "shcountry") "searchempty" else "searchsong")
+                when (nav) {
+                    "shsrc" -> sourceSheet()
+                    "shcountry" -> countrySheet()
+                    "shmenu" -> itemMenu(DevSeed.song(2))
+                    "shmenu2" -> itemMenu(DevSeed.song(0))
+                    "shshare" -> shareSheet(Online.track(DevSeed.song(0)))
+                    else -> playlistSheet(Online.track(DevSeed.song(0)))
+                }
+            }
+            "shsleep", "shsleepon" -> {
+                Dm.page = "home"; closeNowPlaying(); Ov.close()
+                if (nav == "shsleepon") Player.setSleepEot()
+                sleepSheet()
+            }
             "lbsheet" -> { Dm.page = "home"; openLeaderboard(true); countrySheet() }
             "onset" -> { Dm.page = "home"; openSearch(""); onlineSettingsSheet() }
             "share" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()); Player.pause(); Lib.tr(1L)?.let { shareSheet(it) } }

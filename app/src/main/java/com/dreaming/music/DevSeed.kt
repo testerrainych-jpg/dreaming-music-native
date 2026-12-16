@@ -15,6 +15,8 @@ object DevSeed {
     private fun artists(): List<OItem> = listOf(Triple("r1", "Tulus", 1200000L), Triple("r2", "Tulus Rotella", 3400L), Triple("r3", "Tulus Band", 120L))
         .map { OItem("artist", key = "ar:" + it.first, src = "dz", id = it.first, name = it.second, sub = it.third) }
 
+    fun song(i: Int): OItem = songs()[i]
+
     private fun kres(items: List<OItem>, next: Next? = null) = KRes().apply { this.items = items; this.next = next; via = "Deezer"; done = true }
 
     fun lb() {

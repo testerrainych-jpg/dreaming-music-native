@@ -542,20 +542,22 @@ private fun LazyListScope.lbBody() {
 fun countrySheet() {
     KnSh.show("Pilih negara", "lbc") {
         var f by remember { mutableStateOf("") }
-        Field(f, { f = it }, placeholder = "Cari negara…", modifier = Modifier.padding(bottom = 6.dp))
+        val fl = Flow()
+        KnIn(f, { f = it }, fl.m(4f, 8f), placeholder = "Cari negara…")
         val q = f.trim().lowercase()
         val l = Lb.LBC.filter { q.isEmpty() || it.second.lowercase().contains(q) || it.first == q }
         if (l.isEmpty()) KnNote("Negara tidak ditemukan.")
-        for ((code, nm) in l) KnItemCk(Lb.flag(code) + "  " + nm, "", Lb.cc == code) { Lb.pickCc(code); KnSh.close() }
+        for ((code, nm) in l) KnIt(nm, lead = { KnFlag(Lb.flag(code)) }, ck = Lb.cc == code) { Lb.pickCc(code); KnSh.close() }
+        KnNote("Chart lagu populer diambil dari iTunes (cadangan: Deezer). Pilihan ini juga dipakai panel “Lagu Populer” di halaman utama.")
     }
 }
 
 fun sourceSheet() {
     KnSh.show("Sumber pencarian", "src") {
-        for ((id, lab, desc) in KN_SRC) KnItemCk(lab, desc, OnSet.src == id) {
-            val ch = OnSet.src != id
+        for ((id, lab, desc) in KN_SRC) KnIt(lab, desc, ck = OnSet.src == id) {
             OnSet.src = id; OnSet.save(); KnSh.close()
-            if (ch && (Sq.mode == "res" || Sq.det.isNotEmpty()) && Sq.q.isNotBlank()) Sq.submit(Sq.q, false)
+            if (id == "sp" && !OnSet.spOk()) { Ov.toast("Isi Client ID & Secret Spotify dulu"); onlineSettingsSheet(); return@KnIt }
+            if ((Sq.mode == "res" || Sq.det.isNotEmpty()) && Sq.q.isNotBlank()) Sq.submit(Sq.q, false)
         }
     }
 }
@@ -563,49 +565,79 @@ fun sourceSheet() {
 fun itemMenu(x: OItem) {
     if (x.k != "song") return
     KnSh.show(x.t, "im") {
-        val t = Online.track(x)
-        KnItem("play", "Putar") { KnSh.close(); Player.fromNext = "Pencarian"; Player.play(t.id, listOf(t.id)) }
-        KnItem("queue", "Putar berikutnya") { KnSh.close(); Player.queueNext(t) }
-        KnItem("list", "Tambahkan ke antrean") { KnSh.close(); Player.queueAdd(t) }
-        KnItem(if (t.sv) "trash" else "heart", if (t.sv) "Hapus dari pustaka" else "Simpan ke pustaka") { KnSh.close(); Online.save(t, !t.sv) }
-        KnItem("pl", "Tambah ke playlist") { playlistSheet(t) }
-        KnItem("share", "Bagi link") { shareSheet(t) }
-        val lk = Online.anyLink(t)
-        if (lk.isNotEmpty()) KnItem("link", "Salin link") { KnSh.close(); Ov.toast(if (Online.copy(lk)) "Link disalin ✓" else "Gagal menyalin link") }
+        val sv = Online.known(x)?.sv == true
+        KnIt("Putar berikutnya", icon = "next1") { KnSh.close(); Player.queueNext(Online.track(x)) }
+        KnIt("Tambahkan ke antrean", icon = "queue") { KnSh.close(); Player.queueAdd(Online.track(x)) }
+        KnIt(if (sv) "Hapus dari pustaka" else "Simpan ke pustaka", icon = if (sv) "trash" else "heart") { KnSh.close(); val t = Online.track(x); Online.save(t, !t.sv) }
+        KnIt("Tambah ke playlist", icon = "pl") { playlistSheet(Online.track(x)) }
+        KnIt("Bagi link video", icon = "share") { shareSheet(Online.track(x)) }
+        KnIt("Salin link", icon = "link") {
+            val lk = Online.anyLink(Online.track(x))
+            Ov.toast(if (lk.isEmpty()) "Link belum tersedia" else if (Online.copy(lk)) "Link disalin ✓" else "Gagal menyalin link")
+        }
     }
 }
 
+private class ShSt {
+    var links by mutableStateOf<List<Triple<String, String, String>>>(emptyList())
+    var note by mutableStateOf("")
+    var err by mutableStateOf("")
+}
+
+private fun shLinks(t: Track): List<Triple<String, String, String>> {
+    val l = ArrayList<Triple<String, String, String>>()
+    if (t.vid.isNotEmpty()) { l.add(Triple("yt", "Link video YouTube", Online.link(t, "yt"))); l.add(Triple("ytm", "Link YouTube Music", Online.link(t, "ytm"))) }
+    if (t.sp.isNotEmpty()) l.add(Triple("sp", "Link Spotify", Online.link(t, "sp")))
+    if (t.src == "dz" && t.xid.isNotEmpty()) l.add(Triple("dz", "Link Deezer", Online.link(t, "dz")))
+    return l
+}
+
 fun shareSheet(t: Track) {
-    KnSh.show("Bagi link", "share") {
-        val text = t.t + (if (t.a.isNotEmpty()) " — " + t.a else "")
-        if (!t.on) { KnNote("Lagu dari perangkat tidak punya link untuk dibagikan."); return@show }
-        val yt = Online.link(t, "yt"); val ytm = Online.link(t, "ytm"); val sp = Online.link(t, "sp"); val dz = Online.link(t, "dz")
-        val main = Online.anyLink(t)
-        if (main.isEmpty()) KnNote("Lagu ini belum punya link. Cari link YouTube-nya dulu.")
-        if (yt.isNotEmpty()) KnItem("link", "Salin link YouTube", yt) { Ov.toast(if (Online.copy(yt)) "Link disalin ✓" else "Gagal menyalin link") }
-        if (ytm.isNotEmpty()) KnItem("link", "Salin link YouTube Music", ytm) { Ov.toast(if (Online.copy(ytm)) "Link disalin ✓" else "Gagal menyalin link") }
-        if (sp.isNotEmpty()) KnItem("link", "Salin link Spotify", sp) { Ov.toast(if (Online.copy(sp)) "Link disalin ✓" else "Gagal menyalin link") }
-        if (dz.isNotEmpty()) KnItem("link", "Salin link Deezer", dz) { Ov.toast(if (Online.copy(dz)) "Link disalin ✓" else "Gagal menyalin link") }
-        if (main.isEmpty() || (t.vid.isEmpty() && t.src != "yt")) KnItem("search", "Cari link YouTube", "Mencocokkan lagu ini di YouTube") {
-            Ov.toast("Mencari di YouTube…")
-            AppScope.launch {
-                try { OnlineApi.match(t); if (t.sv) Lib.save(); shareSheet(t) }
-                catch (e: CancellationException) { throw e }
-                catch (e: Throwable) { Ov.toast(e.message?.ifEmpty { null } ?: "Tidak menemukan link") }
-            }
+    val text = t.t + " — " + t.a
+    KnSh.show("Bagi link video", "share") {
+        val st = remember(t) { ShSt() }
+        LaunchedEffect(t) {
+            try {
+                if (t.on && t.vid.isEmpty() && t.src != "yt") {
+                    val base = shLinks(t)
+                    st.links = base; st.note = if (base.isNotEmpty()) "Lagu ini belum dicocokkan ke video YouTube." else ""
+                    try { OnlineApi.match(t); if (t.sv) Lib.save(); st.links = shLinks(t); st.note = "" }
+                    catch (e: CancellationException) { throw e }
+                    catch (e: Throwable) { if (base.isEmpty()) st.err = "Tidak menemukan link video untuk lagu ini: " + (e.message ?: e.toString()) }
+                } else if (t.on && t.vid.isNotEmpty()) {
+                    st.links = shLinks(t)
+                } else {
+                    val tmp = Track(0L); val sp = Online.split(t)
+                    tmp.t = sp.first; tmp.a = sp.second; tmp.durS = t.durS
+                    try { OnlineApi.match(tmp); st.links = shLinks(tmp); st.note = "Lagu ini dari perangkat. Link adalah kecocokan terbaik di YouTube." }
+                    catch (e: CancellationException) { throw e }
+                    catch (e: Throwable) { st.err = "Tidak menemukan versi online untuk lagu ini: " + (e.message ?: e.toString()) }
+                }
+            } catch (e: CancellationException) { throw e }
         }
-        if (main.isNotEmpty()) {
-            KnItem("wa", "Kirim lewat WhatsApp") { KnSh.close(); Online.open("https://wa.me/?text=" + enc("$text $main")) }
-            KnItem("tg", "Kirim lewat Telegram") { KnSh.close(); Online.open("https://t.me/share/url?url=" + enc(main) + "&text=" + enc(text)) }
-            KnItem("share", "Bagikan lewat aplikasi lain") { KnSh.close(); Online.systemShare(text, main) }
-            KnItem("ext", "Buka link") { KnSh.close(); Online.open(main) }
+        fun copy(u: String) = Ov.toast(if (Online.copy(u)) "Link disalin ✓" else "Gagal menyalin link")
+        if (st.err.isNotEmpty()) KnNote(st.err)
+        else {
+            val fl = Flow()
+            val main = st.links.firstOrNull()
+            KnLk(main?.third ?: "", main == null, fl.m(4f, 8f))
+            if (st.note.isNotEmpty()) KnNote(st.note)
+            if (main != null) {
+                val u = main.third
+                KnIt("Salin link", main.second, icon = "link") { copy(u) }
+                for (l in st.links.drop(1)) KnIt("Salin " + l.second.replace(Regex("^Link"), "link"), icon = "link") { copy(l.third) }
+                KnIt("WhatsApp", icon = "wa") { Online.open("https://wa.me/?text=" + enc(text + "\n" + u)) }
+                KnIt("Telegram", icon = "tg") { Online.open("https://t.me/share/url?url=" + enc(u) + "&text=" + enc(text)) }
+                KnIt("Bagikan lewat aplikasi lain…", icon = "share") { Online.systemShare(text, u) }
+                val mu = st.links.firstOrNull { it.second.contains("Music") }
+                KnIt(if (mu != null) "Buka di YouTube Music" else "Buka tautan", icon = "ext") { Online.open(mu?.third ?: u) }
+            }
         }
     }
 }
 
 fun onlineSettingsSheet() {
     KnSh.show("Pengaturan online", "onset") {
-        val pal = LocalPal.current
         var pip by remember { mutableStateOf(OnSet.pip) }
         var inv by remember { mutableStateOf(OnSet.inv) }
         var sid by remember { mutableStateOf(OnSet.sid) }
@@ -613,51 +645,54 @@ fun onlineSettingsSheet() {
         var au by remember { mutableStateOf(OnSet.aukey) }
         var radio by remember { mutableStateOf(OnSet.radio) }
         var lya by remember { mutableStateOf(OnSet.lyAuto) }
-        val tests = remember { mutableStateMapOf<String, String>() }
+        var busy by remember { mutableStateOf(false) }
+        var res by remember { mutableStateOf("") }
         fun commit() {
-            OnSet.pip = pip.trim(); OnSet.inv = inv.trim(); OnSet.sid = sid.trim(); OnSet.ssec = ssec.trim(); OnSet.aukey = au.trim()
+            OnSet.pip = Inst.urls(pip).joinToString(", "); OnSet.inv = Inst.urls(inv).joinToString(", ")
+            OnSet.sid = sid.trim(); OnSet.ssec = ssec.trim(); OnSet.aukey = au.trim()
             OnSet.radio = radio; OnSet.lyAuto = lya
             OnSet.spTok = ""; OnSet.spExp = 0L
             OnSet.save(); Inst.clear()
         }
-        @Composable fun lbl(s: String) = T(s, 12f, alpha = .7f, modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 2.dp))
-        KnNote("Server pencarian & streaming YouTube memakai instance publik Piped / Invidious. Isi sendiri bila server bawaan sedang bermasalah (pisahkan dengan koma).")
-        lbl("Piped (API)"); Field(pip, { pip = it }, placeholder = "https://pipedapi.contoh.com", fs = 14f)
-        lbl("Invidious"); Field(inv, { inv = it }, placeholder = "https://invidious.contoh.com", fs = 14f)
-        lbl("Spotify Client ID"); Field(sid, { sid = it }, placeholder = "opsional", fs = 14f)
-        lbl("Spotify Client Secret"); Field(ssec, { ssec = it }, placeholder = "opsional", fs = 14f, password = true)
-        lbl("Audius API key"); Field(au, { au = it }, placeholder = "opsional", fs = 14f)
-        Column(Modifier.padding(top = 10.dp, start = 4.dp)) {
-            CheckRow(radio, "Radio otomatis (lanjut ke lagu terkait saat antrean habis)") { radio = !radio }
-            CheckRow(lya, "Cari lirik otomatis saat lagu diputar") { lya = !lya }
+        val fl = Flow()
+        KnLabel("Server Piped kustom (opsional, pisahkan dengan koma)", fl.m(8f, 2f))
+        KnIn(pip, { pip = it }, fl.m(4f, 8f), "https://pipedapi.contoh.com")
+        KnLabel("Server Invidious kustom (opsional)", fl.m(8f, 2f))
+        KnIn(inv, { inv = it }, fl.m(4f, 8f), "https://inv.contoh.com")
+        KnNote("Aplikasi mencoba beberapa server publik secara otomatis. Bila semuanya sedang bermasalah, isi server milikmu sendiri di sini.", fl.m(0f, 0f))
+        KnLabel("Spotify Client ID", fl.m(8f, 2f))
+        KnIn(sid, { sid = it }, fl.m(4f, 8f))
+        KnLabel("Spotify Client Secret", fl.m(8f, 2f))
+        KnIn(ssec, { ssec = it }, fl.m(4f, 8f), password = true)
+        KnNote("Buat aplikasi gratis di developer.spotify.com/dashboard lalu salin Client ID & Secret. Spotify hanya memberi data lagu (judul, artis, cover); audio diputar dari YouTube. Kunci disimpan di perangkat ini saja.", fl.m(0f, 0f))
+        KnLabel("Audius API key (opsional)", fl.m(8f, 2f))
+        KnIn(au, { au = it }, fl.m(4f, 8f))
+        KnNote("Audius bisa meminta API key; buat gratis di api.audius.co/plans bila pencarian Audius menolak akses.", fl.m(0f, 0f))
+        KnIt("Radio otomatis", "Lanjut memutar lagu serupa saat antrean habis", ck = radio, modifier = fl.m(0f, 0f)) { radio = !radio }
+        KnIt("Cari lirik otomatis", "Cari lirik online saat lagu diputar", ck = lya, modifier = fl.m(0f, 0f)) { lya = !lya }
+        if (busy) Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) { KnSpin(12f, LocalPal.current.tx); T(" Menguji koneksi…", 12f, alpha = .7f, lh = 18f) }
+        else if (res.isNotEmpty()) KnNote(res)
+        else Spacer(Modifier.height(8.dp))
+        KnRw {
+            KnBtn("Tes koneksi", {
+                if (!busy) { commit(); busy = true
+                AppScope.launch {
+                    val L = ArrayList<String>()
+                    try { val r = OnlineApi.soft(12000) { Yt.search("lofi", "song") }; L.add("✓ YouTube (${r.via}): ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ YouTube: " + (e.message ?: e.toString())) }
+                    try { val r = OnlineApi.soft(9000) { Dz.search("lofi", "song") }; L.add("✓ Deezer: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
+                    try { val r = OnlineApi.soft(9000) { It.search("lofi", "song") }; L.add("✓ iTunes: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
+                    try { val r = OnlineApi.soft(10000) { Au.search("lofi", "song") }; L.add("✓ Audius: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
+                    if (OnSet.spOk()) { try { OnlineApi.soft(10000) { Sp.token() }; val r = OnlineApi.soft(10000) { Sp.search("lofi", "song") }; L.add("✓ Spotify: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ Spotify: " + (e.message ?: e.toString())) } }
+                    else L.add("• Spotify: belum diisi")
+                    try { OnlineApi.soft(7000) { Net.json("https://lrclib.net/api/search?q=lofi", 7000) }; L.add("✓ Lirik (LrcLib): terhubung") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ Lirik (LrcLib): " + (e.message ?: e.toString())) }
+                    res = L.joinToString("\n"); busy = false
+                } }
+            }, Modifier.weight(1f), ghost = true)
+            KnBtn("Simpan", {
+                commit(); KnSh.close(); Ov.toast("Pengaturan online disimpan ✓")
+                if ((Sq.mode == "res" || Sq.det.isNotEmpty()) && Sq.q.isNotBlank() && OnSet.src != "yt") Sq.submit(Sq.q, false)
+            }, Modifier.weight(1f))
         }
-        Btn("Tes koneksi", ghost = true, k = BtnK.Sheet, icon = "retry", modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            commit()
-            val names = listOf("YouTube", "Deezer", "iTunes", "Audius", "Spotify", "LrcLib")
-            for (n in names) tests[n] = "…"
-            for (n in names) AppScope.launch {
-                val t0 = System.currentTimeMillis()
-                try {
-                    val info: String = when (n) {
-                        "YouTube" -> { val r = OnlineApi.soft(12000) { Yt.search("lagu", "song") }; "${r.via} · ${r.items.size} hasil" }
-                        "Deezer" -> { val r = OnlineApi.soft(9000) { Dz.search("lagu", "song") }; "${r.items.size} hasil" }
-                        "iTunes" -> { val r = OnlineApi.soft(9000) { It.search("lagu", "song") }; "${r.items.size} hasil" }
-                        "Audius" -> { val r = OnlineApi.soft(10000) { Au.search("lagu", "song") }; "${r.items.size} hasil" }
-                        "Spotify" -> { if (!OnSet.spOk()) "belum diisi (opsional)" else { OnlineApi.soft(10000) { Sp.token() }; "token OK" } }
-                        else -> { OnlineApi.soft(9000) { Net.json("https://lrclib.net/api/search?q=lagu", 9000) }; "OK" }
-                    }
-                    tests[n] = "✓ $info · ${System.currentTimeMillis() - t0} ms"
-                } catch (e: CancellationException) { throw e }
-                catch (e: Throwable) { tests[n] = "✗ " + (e.message ?: "gagal").take(70) }
-            }
-        }
-        for ((n, v) in tests.entries.sortedBy { listOf("YouTube", "Deezer", "iTunes", "Audius", "Spotify", "LrcLib").indexOf(it.key) }) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                T(n, 13f, weight = 700, modifier = Modifier.width(72.dp))
-                T(v, 12.5f, alpha = .85f, lh = 17f, modifier = Modifier.weight(1f), color = if (v.startsWith("✓")) pal.pd else pal.tx)
-            }
-        }
-        Btn("Simpan", k = BtnK.Sheet, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { commit(); KnSh.close(); Ov.toast("Pengaturan online disimpan ✓") }
     }
 }
 
