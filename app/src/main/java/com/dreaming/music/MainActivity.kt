@@ -95,6 +95,21 @@ class MainActivity : ComponentActivity() {
             }
             "lbsheet" -> { Dm.page = "home"; openLeaderboard(true); countrySheet() }
             "onset" -> { Dm.page = "home"; Sq.noFocus = true; openSearch(""); onlineSettingsSheet() }
+            "nply0", "nplyl", "nplyp" -> {
+                Dm.page = "playlist"; Lib.view = "all"; OnSet.lyAuto = false
+                val sec = Lib.all().getOrNull(1) ?: 1L
+                Player.play(sec, Lib.all()); Player.pause()
+                Lib.tr(sec)?.let { t ->
+                    if (nav == "nplyl") Lyr.set(t, Lyr.parse("[00:01.00]Halo dunia kecil\n[00:05.00]Aku berjalan di bawah langit\n[00:09.00]Menunggu bintang pertama\n[00:14.00]Nyanyikan lagu ini bersamaku\n[00:19.00]Sampai pagi menjemput kita\n[00:24.00]Kawaii kaiwai kawaii kaiwai"))
+                    if (nav == "nplyp") Lyr.set(t, Lyr.parse("Halo dunia kecil\nAku berjalan di bawah langit\n\nMenunggu bintang pertama\nNyanyikan lagu ini bersamaku\nSampai pagi menjemput kita"))
+                }
+                Np.ly = true; openNowPlaying()
+            }
+            "searchmini" -> {
+                Dm.page = "home"
+                DevSeed.search("searchsong")
+                Player.play(Lib.all().getOrNull(1) ?: 1L, Lib.all()); Player.pause()
+            }
             "mini" -> { Dm.page = "home"; Lib.view = "all"; Player.play(Lib.all().getOrNull(1) ?: 1L, Lib.all()); Player.pause() }
             "share" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()); Player.pause(); Lib.tr(1L)?.let { shareSheet(it) } }
             "searchplay", "lbplay" -> {

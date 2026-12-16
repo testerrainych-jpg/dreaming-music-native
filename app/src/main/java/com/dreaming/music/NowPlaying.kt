@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
@@ -150,13 +151,13 @@ fun KnSpin(sz: Float, color: Color) {
 }
 
 @Composable
-fun KnSlider(value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+fun KnSlider(value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier, h: Float = 28f) {
     var wPx by remember { mutableStateOf(1f) }
     val tp = androidx.compose.ui.platform.LocalDensity.current.run { 14.dp.toPx() }
     fun setFrom(x: Float) { onChange(((x - tp / 2f) / (wPx - tp).coerceAtLeast(1f)).coerceIn(0f, 1f)) }
     val frac = value.coerceIn(0f, 1f)
     Box(
-        modifier.fillMaxWidth().height(28.dp).onSizeChanged { wPx = it.width.toFloat() }
+        modifier.fillMaxWidth().height(h.dp).onSizeChanged { wPx = it.width.toFloat() }
             .pointerInput(Unit) { detectTapGestures(onTap = { setFrom(it.x); onDone() }) }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
@@ -301,14 +302,19 @@ fun NowPlayingHost() {
                         val dd = drag
                         if (dd != null && dur > 0) Player.seekMs((dd * dur).toLong())
                         drag = null
-                    })
-                    Row(Modifier.fillMaxWidth().offset(y = (-4).dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    }, h = if (compact) 20f else 28f)
+                    // .tm{margin-top:-4px}: ikut mengurangi tinggi tata letak (offset saja tidak cukup)
+                    Row(Modifier.fillMaxWidth().layout { m, c ->
+                        val pl = m.measure(c); val up = 4.dp.roundToPx()
+                        layout(pl.width, pl.height - up) { pl.place(0, -up) }
+                    }, horizontalArrangement = Arrangement.SpaceBetween) {
                         T(fm(p), 12f, color = Color.White, alpha = .75f)
                         T("-" + fm(maxOf(0L, dur - p)), 12f, color = Color.White, alpha = .75f)
                     }
                 }
                 // kualitas
-                Box(Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 10.dp).heightIn(min = if (compact) 30.dp else 36.dp), contentAlignment = Alignment.Center) {
+                // .kn-q: min-height 36 (border-box) termasuk padding-top 10
+                Box(Modifier.fillMaxWidth().heightIn(min = if (compact) 30.dp else 36.dp).padding(top = if (compact) 4.dp else 10.dp), contentAlignment = Alignment.Center) {
                     Row(Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = .14f)).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         val busy = Player.busy == t.id
                         if (t.on) {
