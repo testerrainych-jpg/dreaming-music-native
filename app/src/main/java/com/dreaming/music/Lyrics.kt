@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -57,6 +58,7 @@ import java.io.File
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 class LyLine(var t: Long, var s: String)
 class PRes(val st: String, val lines: List<LyLine> = emptyList(), val err: String = "", val inst: Boolean = false, val nov: Boolean = false)
@@ -425,54 +427,96 @@ fun LyricsPane(t: Track) {
     val L = Lyr.get(t)
     val S = Lyr.state(t)
     LaunchedEffect(t.id) { Lyr.track(t) }
-    Box(Modifier.fillMaxSize()) {
+    // @media (max-width:350px){.kn-lys .kn-ln{font-size:21px}}
+    val compactW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp <= 350
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val lw = maxWidth
         Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+            // .kn-lyh button: tinggi 34, padding 0 14, radius 17, 13px/600, gap 6, max-width 80%
             Row(
-                Modifier.height(34.dp).widthIn(max = 280.dp).clip(RoundedCornerShape(17.dp)).background(Color.White.copy(alpha = .14f)).tap { lyricsSourceSheet() }.padding(horizontal = 14.dp),
+                Modifier.height(34.dp).widthIn(max = lw * .8f).clip(RoundedCornerShape(17.dp)).background(Color.White.copy(alpha = .14f)).tap { lyricsSourceSheet() }.padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
             ) {
                 T(if (S.busy) "Mencari lirik\u2026" else if (L.isNotEmpty()) "Lirik dari " + Lyr.src(t) else "Lirik", 13f, color = Color.White, weight = 600, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
-                KIc("down", 14f, Color.White, sw = 2.4f)
+                KIc("down", 13f, Color.White, sw = 2.4f)
             }
         }
-        Box(Modifier.fillMaxSize().padding(top = 44.dp)) {
-            if (L.isEmpty()) LyricsEmpty(t, S) else LyricsList(t, L)
+        // .kn-lys: top 44, mask-image linear-gradient(transparent,#000 12%,#000 88%,transparent)
+        Box(
+            Modifier.fillMaxSize().padding(top = 44.dp).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, .12f to Color.Black, .88f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                }
+        ) {
+            if (L.isEmpty()) LyricsEmpty(t, S) else LyricsList(t, L, compactW)
         }
     }
 }
 
+/** `.kn-lm .kn-btn`: font diwarisi (15px/500, `.kn-ov button{font:inherit}`), padding 0 20, gap 8, latar putih .16 */
 @Composable
 private fun LyBtn(label: String, icon: String?, onClick: () -> Unit) {
     Row(
-        Modifier.height(42.dp).clip(RoundedCornerShape(21.dp)).background(Color.White.copy(alpha = .16f)).tap(onClick = onClick).padding(horizontal = 20.dp),
+        Modifier.clip(RoundedCornerShape(21.dp)).background(Color.White.copy(alpha = .16f)).tap(onClick = onClick).padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon != null) KIc(icon, 18f, Color.White)
-        T(label, 14f, color = Color.White, weight = 600)
+        if (icon != null) KIc(icon, 15f, Color.White)
+        T(label, 15f, color = Color.White, weight = 500, maxLines = 1, softWrap = false)
     }
 }
 
+/**
+ * `.kn-lys{padding:30% 22px 30%}` + `.kn-lm{height:100%;padding:30px 24px;display:flex;flex-direction:column;
+ * align-items:center;justify-content:center;gap:12px}`. Tinggi 100% memakai kotak isi `.kn-lys` (setelah padding 30%),
+ * jadi di layar pendek tombol (tinggi 42, flex-shrink 1) menciut sampai tinggi garis teks 22.5 dan kolomnya meluap
+ * simetris di sekitar titik tengah.
+ */
 @Composable
 private fun LyricsEmpty(t: Track, S: LySt) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
-        if (S.busy) {
-            KnSpin(26f, Color.White)
-            T("Mencari lirik online\u2026", 15f, color = Color.White, alpha = .9f, align = TextAlign.Center)
+    val busy = S.busy
+    val errs = S.res.values.count { it.st == "err" }
+    val msg = if (S.res.isNotEmpty()) (if (errs == S.res.size) "Gagal mencari lirik.\nPeriksa koneksi internet." else "Lirik belum ditemukan untuk lagu ini.") else "Belum ada lirik."
+    androidx.compose.ui.layout.Layout(
+        content = {
+            if (busy) {
+                KnSpin(26f, Color.White)
+                T("Mencari lirik online\u2026", 15f, color = Color.White, align = TextAlign.Center)
+            } else {
+                T(msg, 15f, color = Color.White, align = TextAlign.Center, lh = 22.5f)
+                LyBtn("Cari lirik", "refresh") { if (!S.busy) Lyr.auto(t, false) }
+                LyBtn("Pilih sumber", null) { lyricsSourceSheet() }
+                LyBtn("Tulis sendiri", "edit") { lyricsEditor(t, "txt") }
+            }
+        },
+        modifier = Modifier.fillMaxSize().alpha(.9f)
+    ) { ms, c ->
+        val W = c.maxWidth; val Hl = c.maxHeight
+        val gap = 12.dp.roundToPx(); val padY = 30.dp.roundToPx(); val padX = 24.dp.roundToPx()
+        val cw = (W - 2 * padX).coerceAtLeast(0)
+        val topPad = (W * 0.3f).roundToInt()
+        val cH = maxOf(0, Hl - (W * 0.6f).roundToInt() - 2 * padY)
+        val ps = ArrayList<androidx.compose.ui.layout.Placeable>()
+        if (busy) {
+            ps.add(ms[0].measure(androidx.compose.ui.unit.Constraints()))
+            ps.add(ms[1].measure(androidx.compose.ui.unit.Constraints(maxWidth = cw)))
         } else {
-            val errs = S.res.values.count { it.st == "err" }
-            T(
-                if (S.res.isNotEmpty()) (if (errs == S.res.size) "Gagal mencari lirik.\nPeriksa koneksi internet." else "Lirik belum ditemukan untuk lagu ini.") else "Belum ada lirik.",
-                15f, color = Color.White, alpha = .9f, align = TextAlign.Center, lh = 22f
-            )
-            LyBtn("Cari lirik", "refresh") { if (!S.busy) Lyr.auto(t, false) }
-            LyBtn("Pilih sumber", null) { lyricsSourceSheet() }
-            LyBtn("Tulis sendiri", "edit") { lyricsEditor(t, "txt") }
+            val tx = ms[0].measure(androidx.compose.ui.unit.Constraints(maxWidth = cw))
+            val n = ms.size - 1
+            val base = 42.dp.roundToPx(); val minH = 22.5f.dp.roundToPx()
+            var bh = base
+            if (tx.height + n * base + n * gap > cH) bh = maxOf(minH, (cH - tx.height - n * gap) / n)
+            ps.add(tx)
+            for (i in 1..n) ps.add(ms[i].measure(androidx.compose.ui.unit.Constraints(minHeight = bh, maxHeight = bh, maxWidth = cw)))
         }
+        val total = ps.sumOf { it.height } + gap * (ps.size - 1)
+        var y = (topPad + padY + cH / 2f - total / 2f).roundToInt()
+        layout(W, Hl) { for (p in ps) { p.place((W - p.width) / 2, y); y += p.height + gap } }
     }
 }
 
 @Composable
-private fun LyricsList(t: Track, L: List<LyLine>) {
+private fun LyricsList(t: Track, L: List<LyLine>, compactW: Boolean) {
     val sync = L.any { it.t >= 0 }
     val ls = rememberLazyListState()
     var touchUntil by remember { mutableLongStateOf(0L) }
@@ -481,11 +525,6 @@ private fun LyricsList(t: Track, L: List<LyLine>) {
     if (sync) for (i in L.indices) if (L[i].t >= 0 && L[i].t <= pos) lo = i
     BoxWithConstraints(
         Modifier.fillMaxSize()
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                drawRect(Brush.verticalGradient(0f to Color.Transparent, .12f to Color.Black, .88f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-            }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     while (true) {
@@ -496,7 +535,7 @@ private fun LyricsList(t: Track, L: List<LyLine>) {
                 }
             }
     ) {
-        val pad = maxHeight * 0.3f
+        val pad = maxWidth * 0.3f   // padding 30% = persen dari LEBAR
         val vpPx = with(LocalDensity.current) { maxHeight.toPx() }
         LaunchedEffect(t.id) { ls.scrollToItem(0) }
         LaunchedEffect(lo) {
@@ -515,7 +554,7 @@ private fun LyricsList(t: Track, L: List<LyLine>) {
                     val a by animateFloatAsState(if (!sync) .9f else if (cur) 1f else if (past) .5f else .38f, tween(300), label = "la")
                     val sc by animateFloatAsState(if (cur) 1.03f else 1f, tween(300), label = "ls")
                     T(
-                        r.s, if (sync) 21f else 19f, color = Color.White, weight = if (sync) 700 else 600, lh = if (sync) 27.3f else 24.7f,
+                        r.s, if (sync) (if (compactW) 21f else 24f) else 19f, color = Color.White, weight = if (sync) 700 else 600, lh = if (sync) (if (compactW) 27.3f else 31.2f) else 24.7f,
                         modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = a; scaleX = sc; scaleY = sc; transformOrigin = TransformOrigin(0f, .5f) }
                             .then(if (sync && r.t >= 0) Modifier.plainClick { Player.seekMs(r.t); if (!Player.playing) Player.resume() } else Modifier)
                             .padding(vertical = 7.dp)

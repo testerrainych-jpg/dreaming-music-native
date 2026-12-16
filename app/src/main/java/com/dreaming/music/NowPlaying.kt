@@ -260,6 +260,7 @@ fun NowPlayingHost() {
         ) {
             val bgH = minOf(maxWidth.value, maxHeight.value * .56f, 520f)
             val compact = maxHeight.value <= 640f   // @media (max-height:640px)
+            val compactW = maxWidth.value <= 350f   // @media (max-width:350px)
             Canvas(Modifier.fillMaxWidth().height(bgH.dp).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = lyA }) {
                 if (big != null) drawCover(big, 0f, 0f, size.width, size.height) else drawDefaultCover()
                 drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = .38f), .3f to Color.Transparent, 1f to Color.Transparent))
@@ -285,7 +286,7 @@ fun NowPlayingHost() {
                 // meta
                 Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        T(t.t, if (compact) 19f else 22f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        T(t.t, if (compact || compactW) 19f else 22f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         T(t.a + (if (t.al.isNotEmpty() && t.al != t.t) " · " + t.al else ""), 15f, color = Color.White, alpha = .75f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
                     }
                     KnIb("heart", { toggleFav(t) }, box = 44f, ic = 14f, tint = if (t.f) accent else Color.White, fill = t.f)
@@ -326,7 +327,7 @@ fun NowPlayingHost() {
                 }
                 // kontrol
                 val cs = if (compact) 46f else 52f
-                Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(if (compactW) 4.dp else 10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                     CtlBtn(cs, { Player.toggleShuffle() }) { KIc("shuffle", 24f, if (Player.mode == 1) accent else Color.White, modifier = Modifier.alpha(if (Player.mode == 1) 1f else .9f)) }
                     CtlBtn(cs, { Player.pv() }) { KIc("prev", 24f, Color.White, modifier = Modifier.alpha(.9f)) }
                     val busy = Player.busy == t.id
@@ -352,12 +353,12 @@ fun NowPlayingHost() {
                     KIc("vol", 20f, Color.White)
                 }
                 // panel bawah
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PanBtn("lyr", "Lirik", Np.ly, Modifier.weight(1f), compact = compact) { Np.ly = !Np.ly }
-                    PanBtn("queue", "Daftar putar", false, Modifier.weight(1f), compact = compact) { queueSheet() }
-                    PanBtn("share", "Bagi link", false, Modifier.weight(1f), compact = compact) { shareSheet(t) }
+                Row(Modifier.fillMaxWidth().padding(start = if (compactW) 10.dp else 16.dp, end = if (compactW) 10.dp else 16.dp, top = 10.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(if (compactW) 6.dp else 10.dp)) {
+                    PanBtn("lyr", "Lirik", Np.ly, Modifier.weight(1f), compact = compact, small = compactW) { Np.ly = !Np.ly }
+                    PanBtn("queue", "Daftar putar", false, Modifier.weight(1f), compact = compact, small = compactW) { queueSheet() }
+                    PanBtn("share", "Bagi link", false, Modifier.weight(1f), compact = compact, small = compactW) { shareSheet(t) }
                     val sb = Player.sleepTick.let { if (Player.sleepEot) "akhir" else if (Player.sleepEnd > 0) "${Math.ceil(Player.sleepLeftMs() / 60000.0).toInt()} mnt" else "" }
-                    PanBtn("moon", "Waktu tidur", false, Modifier.weight(1f), badge = sb, compact = compact) { sleepSheet() }
+                    PanBtn("moon", "Waktu tidur", sb.isNotEmpty(), Modifier.weight(1f), badge = sb, compact = compact, small = compactW) { sleepSheet() }
                 }
             }
         }
@@ -376,7 +377,7 @@ private fun CtlBtn(size: Float, onClick: () -> Unit, content: @Composable BoxSco
 
 /** `.kn-pan button`: min-height 60 (50), padding 6 2, kolom gap 3, 11px/600 lh 1.15, radius 18; `.on` .26, :active .2 */
 @Composable
-private fun PanBtn(icon: String, label: String, on: Boolean, modifier: Modifier, badge: String = "", compact: Boolean = false, onClick: () -> Unit) {
+private fun PanBtn(icon: String, label: String, on: Boolean, modifier: Modifier, badge: String = "", compact: Boolean = false, small: Boolean = false, onClick: () -> Unit) {
     val badgeC = hsl(Dm.hue.toFloat(), 90f, 76f)
     var held by remember { mutableStateOf(false) }
     Box(
@@ -386,7 +387,7 @@ private fun PanBtn(icon: String, label: String, on: Boolean, modifier: Modifier,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
             KIc(icon, 21f, Color.White)
-            T(label, 11f, color = Color.White, weight = 600, align = TextAlign.Center, lh = 12.65f, maxLines = 2)
+            T(label, if (small) 10f else 11f, color = Color.White, weight = 600, align = TextAlign.Center, lh = if (small) 11.5f else 12.65f, maxLines = 2)
         }
         if (badge.isNotEmpty()) Box(Modifier.align(Alignment.TopEnd).offset(x = (-6).dp)) { T(badge, 10f, color = badgeC, weight = 700) }
     }
