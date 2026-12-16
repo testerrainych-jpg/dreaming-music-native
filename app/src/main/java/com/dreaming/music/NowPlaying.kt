@@ -16,6 +16,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -43,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -154,7 +156,7 @@ fun KnSlider(value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, modifi
     fun setFrom(x: Float) { onChange(((x - tp / 2f) / (wPx - tp).coerceAtLeast(1f)).coerceIn(0f, 1f)) }
     val frac = value.coerceIn(0f, 1f)
     Box(
-        modifier.fillMaxWidth().height(32.dp).onSizeChanged { wPx = it.width.toFloat() }
+        modifier.fillMaxWidth().height(28.dp).onSizeChanged { wPx = it.width.toFloat() }
             .pointerInput(Unit) { detectTapGestures(onTap = { setFrom(it.x); onDone() }) }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
@@ -256,6 +258,7 @@ fun NowPlayingHost() {
                 .plainClick { }
         ) {
             val bgH = minOf(maxWidth.value, maxHeight.value * .56f, 520f)
+            val compact = maxHeight.value <= 640f   // @media (max-height:640px)
             Canvas(Modifier.fillMaxWidth().height(bgH.dp).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = lyA }) {
                 if (big != null) drawCover(big, 0f, 0f, size.width, size.height) else drawDefaultCover()
                 drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = .38f), .3f to Color.Transparent, 1f to Color.Transparent))
@@ -267,7 +270,7 @@ fun NowPlayingHost() {
                     Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(start = 8.dp, end = 8.dp, top = 6.dp).swipeDown { closeNowPlaying() },
                     horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(44.dp).tap { closeNowPlaying() }, contentAlignment = Alignment.Center) { KIc("down", 22f, Color.White, sw = 2.4f) }
+                    KnIb("down", { closeNowPlaying() }, box = 44f, ic = 14f, sw = 2.4f, tint = Color.White)
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         T("Sedang diputar", 12f, color = Color.White, alpha = .75f, align = TextAlign.Center)
                         T(Player.from.ifEmpty { "Pustaka" }, 15f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis, align = TextAlign.Center)
@@ -281,11 +284,11 @@ fun NowPlayingHost() {
                 // meta
                 Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        T(t.t, 19f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        T(t.t, if (compact) 19f else 22f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         T(t.a + (if (t.al.isNotEmpty() && t.al != t.t) " · " + t.al else ""), 15f, color = Color.White, alpha = .75f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
                     }
-                    Box(Modifier.size(44.dp).tap { toggleFav(t) }, contentAlignment = Alignment.Center) { KIc("heart", 22f, if (t.f) accent else Color.White, fill = t.f) }
-                    Box(Modifier.size(44.dp).tap { trackMenuSheet(t) }, contentAlignment = Alignment.Center) { KIc("more", 22f, Color.White, sw = 3.4f) }
+                    KnIb("heart", { toggleFav(t) }, box = 44f, ic = 14f, tint = if (t.f) accent else Color.White, fill = t.f)
+                    KnIb("more", { trackMenuSheet(t) }, box = 44f, ic = 14f, sw = 3.4f, tint = Color.White)
                 }
                 // seekbar
                 var drag by remember { mutableStateOf<Float?>(null) }
@@ -305,7 +308,7 @@ fun NowPlayingHost() {
                     }
                 }
                 // kualitas
-                Box(Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 30.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 10.dp).heightIn(min = if (compact) 30.dp else 36.dp), contentAlignment = Alignment.Center) {
                     Row(Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = .14f)).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         val busy = Player.busy == t.id
                         if (t.on) {
@@ -316,60 +319,70 @@ fun NowPlayingHost() {
                     }
                 }
                 // kontrol
-                Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                    CtlBtn(onClick = { Player.toggleShuffle() }) { KIc("shuffle", 24f, if (Player.mode == 1) accent else Color.White.copy(alpha = .9f)) }
-                    CtlBtn(onClick = { Player.pv() }) { KIc("prev", 24f, Color.White.copy(alpha = .9f)) }
+                val cs = if (compact) 46f else 52f
+                Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+                    CtlBtn(cs, { Player.toggleShuffle() }) { KIc("shuffle", 24f, if (Player.mode == 1) accent else Color.White, modifier = Modifier.alpha(if (Player.mode == 1) 1f else .9f)) }
+                    CtlBtn(cs, { Player.pv() }) { KIc("prev", 24f, Color.White, modifier = Modifier.alpha(.9f)) }
                     val busy = Player.busy == t.id
                     val pl = Player.playing && !busy
-                    Box(Modifier.size(64.dp).tap { if (!busy) Player.tg() }.clip(RoundedCornerShape(26.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                        if (busy) KnSpin(28f, Color(0xFF111111)) else KIc(if (pl) "pause" else "play", 34f, Color(0xFF111111))
+                    var ppHeld by remember { mutableStateOf(false) }
+                    val ps = if (compact) 64f else 76f
+                    Box(Modifier.size(ps.dp).tap(onHold = { ppHeld = it }) { if (!busy) Player.tg() }.clip(RoundedCornerShape(26.dp)).background(if (ppHeld) Color(0xFFE6E6E6) else Color.White), contentAlignment = Alignment.Center) {
+                        if (busy) KnSpin(34f, Color(0xFF111111)) else KIc(if (pl) "pause" else "play", 34f, Color(0xFF111111))
                     }
-                    CtlBtn(onClick = { Player.nx() }) { KIc("next", 24f, Color.White.copy(alpha = .9f)) }
-                    CtlBtn(onClick = { Player.cycleRepeat() }) {
-                        Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
-                            KIc("repeat", 24f, if (Player.mode == 2 || Player.ra) accent else Color.White.copy(alpha = .9f))
-                            if (Player.mode == 2) Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 9.dp).clip(RoundedCornerShape(6.dp)).background(accent).padding(horizontal = 3.dp)) {
-                                T("1", 9f, color = Color(0xFF111111), weight = 700, lh = 12f)
-                            }
+                    CtlBtn(cs, { Player.nx() }) { KIc("next", 24f, Color.White, modifier = Modifier.alpha(.9f)) }
+                    CtlBtn(cs, { Player.cycleRepeat() }) {
+                        val on = Player.mode == 2 || Player.ra
+                        KIc("repeat", 24f, if (on) accent else Color.White, modifier = Modifier.alpha(if (on) 1f else .9f))
+                        if (Player.mode == 2) Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 9.dp).clip(RoundedCornerShape(6.dp)).background(accent).padding(horizontal = 3.dp)) {
+                            T("1", 9f, color = Color(0xFF111111), weight = 700, lh = 12f)
                         }
                     }
                 }
                 // volume
-                Row(Modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    KIc(if (Player.vol <= 0f) "vol0" else "vol1", 20f, Color.White.copy(alpha = .9f))
+                Row(Modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = 2.dp).alpha(.9f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    KIc(if (Player.vol <= 0f) "vol0" else "vol1", 20f, Color.White)
                     KnSlider(Player.vol, { Player.changeVol(it) }, { Player.saveVol() }, Modifier.weight(1f))
-                    KIc("vol", 20f, Color.White.copy(alpha = .9f))
+                    KIc("vol", 20f, Color.White)
                 }
                 // panel bawah
-                Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PanBtn("lyr", "Lirik", Np.ly, Modifier.weight(1f)) { Np.ly = !Np.ly }
-                    PanBtn("queue", "Daftar putar", false, Modifier.weight(1f)) { queueSheet() }
-                    PanBtn("share", "Bagi link", false, Modifier.weight(1f)) { shareSheet(t) }
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PanBtn("lyr", "Lirik", Np.ly, Modifier.weight(1f), compact = compact) { Np.ly = !Np.ly }
+                    PanBtn("queue", "Daftar putar", false, Modifier.weight(1f), compact = compact) { queueSheet() }
+                    PanBtn("share", "Bagi link", false, Modifier.weight(1f), compact = compact) { shareSheet(t) }
                     val sb = Player.sleepTick.let { if (Player.sleepEot) "akhir" else if (Player.sleepEnd > 0) "${Math.ceil(Player.sleepLeftMs() / 60000.0).toInt()} mnt" else "" }
-                    PanBtn("moon", "Waktu tidur", sb.isNotEmpty(), Modifier.weight(1f), badge = sb) { sleepSheet() }
+                    PanBtn("moon", "Waktu tidur", false, Modifier.weight(1f), badge = sb, compact = compact) { sleepSheet() }
                 }
             }
         }
     }
 }
 
+/** `.kn-ctl button`: bulat 52 (46 saat tinggi <= 640), :active = latar putih .14 + skala .86 */
 @Composable
-private fun CtlBtn(onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(Modifier.size(46.dp).tap(onClick = onClick), contentAlignment = Alignment.Center) { content() }
+private fun CtlBtn(size: Float, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
+    var held by remember { mutableStateOf(false) }
+    Box(
+        Modifier.size(size.dp).tap(onHold = { held = it }, onClick = onClick).clip(CircleShape).background(if (held) Color.White.copy(alpha = .14f) else Color.Transparent),
+        contentAlignment = Alignment.Center, content = content
+    )
 }
 
+/** `.kn-pan button`: min-height 60 (50), padding 6 2, kolom gap 3, 11px/600 lh 1.15, radius 18; `.on` .26, :active .2 */
 @Composable
-private fun PanBtn(icon: String, label: String, on: Boolean, modifier: Modifier, badge: String = "", onClick: () -> Unit) {
+private fun PanBtn(icon: String, label: String, on: Boolean, modifier: Modifier, badge: String = "", compact: Boolean = false, onClick: () -> Unit) {
     val badgeC = hsl(Dm.hue.toFloat(), 90f, 76f)
+    var held by remember { mutableStateOf(false) }
     Box(
-        modifier.heightIn(min = 50.dp).tap(onClick = onClick).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = if (on) .26f else .12f)).padding(horizontal = 2.dp, vertical = 6.dp),
+        modifier.heightIn(min = if (compact) 50.dp else 60.dp).tap(onHold = { held = it }, onClick = onClick).clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = if (held) .2f else if (on) .26f else .12f)).padding(horizontal = 2.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
             KIc(icon, 21f, Color.White)
-            T(label, 10f, color = Color.White, weight = 600, align = TextAlign.Center, lh = 11.5f, maxLines = 2)
+            T(label, 11f, color = Color.White, weight = 600, align = TextAlign.Center, lh = 12.65f, maxLines = 2)
         }
-        if (badge.isNotEmpty()) Box(Modifier.align(Alignment.TopEnd).padding(top = 0.dp, end = 6.dp)) { T(badge, 10f, color = badgeC, weight = 700) }
+        if (badge.isNotEmpty()) Box(Modifier.align(Alignment.TopEnd).offset(x = (-6).dp)) { T(badge, 10f, color = badgeC, weight = 700) }
     }
 }
 

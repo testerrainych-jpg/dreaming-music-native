@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun KnIb(
     icon: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-    box: Float = 44f, ic: Float = 14f, sw: Float = 2f, alpha: Float = 1f, tint: Color? = null, spin: Boolean = false, iconAlpha: Float = 1f
+    box: Float = 44f, ic: Float = 14f, sw: Float = 2f, alpha: Float = 1f, tint: Color? = null, spin: Boolean = false, iconAlpha: Float = 1f, fill: Boolean = false
 ) {
     val pal = LocalPal.current
     var held by remember { mutableStateOf(false) }
@@ -53,7 +53,7 @@ fun KnIb(
             .clip(CircleShape).background(if (held) hsl(pal.h, 30f, 50f, .18f) else Color.Transparent),
         contentAlignment = Alignment.Center
     ) {
-        if (spin) KnSpin(ic, col) else Box(Modifier.graphicsLayer { this.alpha = iconAlpha }) { KIc(icon, ic, col, sw = sw) }
+        if (spin) KnSpin(ic, col) else Box(Modifier.graphicsLayer { this.alpha = iconAlpha }) { KIc(icon, ic, col, sw = sw, fill = fill) }
     }
 }
 
