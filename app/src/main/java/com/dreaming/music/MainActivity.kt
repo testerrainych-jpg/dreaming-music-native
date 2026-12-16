@@ -94,7 +94,8 @@ class MainActivity : ComponentActivity() {
                 sleepSheet()
             }
             "lbsheet" -> { Dm.page = "home"; openLeaderboard(true); countrySheet() }
-            "onset" -> { Dm.page = "home"; openSearch(""); onlineSettingsSheet() }
+            "onset" -> { Dm.page = "home"; Sq.noFocus = true; openSearch(""); onlineSettingsSheet() }
+            "mini" -> { Dm.page = "home"; Lib.view = "all"; Player.play(Lib.all().getOrNull(1) ?: 1L, Lib.all()); Player.pause() }
             "share" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()); Player.pause(); Lib.tr(1L)?.let { shareSheet(it) } }
             "searchplay", "lbplay" -> {
                 Dm.page = "home"
