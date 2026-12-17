@@ -11,6 +11,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -398,8 +400,8 @@ private fun PanBtn(icon: String, label: String, on: Boolean, modifier: Modifier,
 
 /** web: touchstart/touchend -> dy > 90 && |dx| < 70 && durasi < 900 ms (tidak mengonsumsi sentuhan). */
 fun Modifier.swipeDown(onClose: () -> Unit): Modifier = this.pointerInput(Unit) {
-    androidx.compose.foundation.gestures.awaitEachGesture {
-        val down = androidx.compose.foundation.gestures.awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
         val x0 = down.position.x
         val y0 = down.position.y
         val t0 = down.uptimeMillis
