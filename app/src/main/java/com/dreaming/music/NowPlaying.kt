@@ -252,7 +252,10 @@ fun NowPlayingHost() {
     val k2 = if (Np.toneH >= 0) hsl(hh, maxOf(18f, ss - 10f), 8f) else hsl(Dm.hue.toFloat(), 40f, 9f)
     val accent = hsl(Dm.hue.toFloat(), 90f, 72f)
     val lyA by animateFloatAsState(if (Np.ly) .14f else 1f, tween(400), label = "ly")
-    Box(Modifier.fillMaxSize().background(pal.bg)) {
+    // #knp.pop { animation: knup .38s cubic-bezier(.2,.9,.3,1) } dari translateY(100%); menutup tanpa animasi
+    val popY = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(Unit) { popY.animateTo(0f, tween(380, easing = androidx.compose.animation.core.CubicBezierEasing(.2f, .9f, .3f, 1f))) }
+    Box(Modifier.fillMaxSize().graphicsLayer { translationY = popY.value * size.height }.background(pal.bg)) {
         BoxWithConstraints(
             Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)
                 .background(Brush.verticalGradient(0f to k1, .78f to k2, 1f to k2))
@@ -393,15 +396,25 @@ private fun PanBtn(icon: String, label: String, on: Boolean, modifier: Modifier,
     }
 }
 
+/** web: touchstart/touchend -> dy > 90 && |dx| < 70 && durasi < 900 ms (tidak mengonsumsi sentuhan). */
 fun Modifier.swipeDown(onClose: () -> Unit): Modifier = this.pointerInput(Unit) {
-    var total = 0f
-    var sx = 0f
-    detectVerticalDragGestures(
-        onDragStart = { total = 0f },
-        onDragEnd = { if (total > 90.dp.toPx()) onClose(); total = 0f },
-        onDragCancel = { total = 0f },
-        onVerticalDrag = { _, dy -> total += dy }
-    )
+    androidx.compose.foundation.gestures.awaitEachGesture {
+        val down = androidx.compose.foundation.gestures.awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+        val x0 = down.position.x
+        val y0 = down.position.y
+        val t0 = down.uptimeMillis
+        var fx = x0
+        var fy = y0
+        var ft = t0
+        var up = false
+        while (true) {
+            val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+            fx = ch.position.x; fy = ch.position.y; ft = ch.uptimeMillis
+            if (!ch.pressed) { up = true; break }
+        }
+        if (up && fy - y0 > 90.dp.toPx() && kotlin.math.abs(fx - x0) < 70.dp.toPx() && ft - t0 < 900L) onClose()
+    }
 }
 
 // ---------- antrean ----------

@@ -249,6 +249,14 @@ class MainActivity : ComponentActivity() {
             "newpl" -> { Dm.page = "playlist"; newPlaylistSheet() }
             "edittrack" -> { Dm.page = "playlist"; Lib.tr(1L)?.let { editTrackSheet(it) } }
             "devset" -> { Dm.page = "playlist"; devSetSheet() }
+            "newal" -> { Dm.page = "playlist"; newAlbumSheet() }
+            "lyedit0", "lyeditl" -> {
+                Dm.page = "playlist"; Lib.view = "all"
+                Lib.tr(1L)?.let { t ->
+                    if (nav == "lyeditl") Lyr.set(t, Lyr.parse("[00:01.00]Halo dunia kecil\n[00:05.00]Aku berjalan di bawah langit\n[00:09.00]Menunggu bintang pertama\n[00:14.00]Nyanyikan lagu ini bersamaku\n[00:19.00]Sampai pagi menjemput kita\n[00:24.00]Kawaii kaiwai kawaii kaiwai"))
+                    lyricsEditor(t, if (nav == "lyeditl") "time" else "txt")
+                }
+            }
             "light" -> { Dm.dark = false; Dm.page = "home" }
             "nogl" -> { Dm.glass = false; Dm.page = "home" }
             else -> Dm.page = "home"
