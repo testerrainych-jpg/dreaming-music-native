@@ -222,7 +222,8 @@ fun Modifier.panel(
     clip: Boolean = false,
     shBlur: Float? = null,
     shDy: Float? = null,
-    noShadow: Boolean = false
+    noShadow: Boolean = false,
+    backdrop: Backdrop? = null
 ): Modifier {
     val pal = LocalPal.current
     val gl = glassable && Dm.glass
@@ -233,6 +234,8 @@ fun Modifier.panel(
     var pos by remember { mutableStateOf(Offset.Zero) }
     val ks = LocalCanvasK.current
     val blur = Dm.bgBlur
+    val bdl = if (backdrop != null) androidx.compose.ui.graphics.rememberGraphicsLayer() else null
+    val dens = androidx.compose.ui.platform.LocalDensity.current.density
     return this
         .then(if (noShadow) Modifier else Modifier.softShadow(radius.dp, sh, (shBlur ?: if (gl) (if (pal.dk) 34f else 30f) else 28f).dp, (shDy ?: if (gl) (if (pal.dk) 10f else 8f) else 8f).dp))
         .onGloballyPositioned { pos = it.positionInRoot() }
@@ -240,7 +243,9 @@ fun Modifier.panel(
             val r = radius.dp.toPx()
             val path = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
             clipPath(path) {
-                if (gl && blur != null) {
+                if (gl && backdrop != null) {
+                    if (bdl != null) drawBackdrop(backdrop, bdl, pos, Dm.glassBlur * dens)
+                } else if (gl && blur != null) {
                     val rw = Dm.rootW
                     val rh = Dm.rootH
                     if (rw > 0f && rh > 0f) drawCover(blur, -pos.x / ks, -pos.y / ks, rw / ks, rh / ks)

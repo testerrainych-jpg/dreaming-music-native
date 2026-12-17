@@ -709,7 +709,9 @@ fun SearchHost() {
     val sheetOn = KnSh.content != null || Ov.sheet != null
     LaunchedEffect(sheetOn) { if (sheetOn) { fman.clearFocus(); kb?.hide() } }
     val bgb = Dm.bgBmp
-    Box(Modifier.fillMaxSize().background(pal.bg).plainClick { }) {
+    val bd = rememberBackdrop()
+    Box(Modifier.fillMaxSize().plainClick { }) {
+      Box(Modifier.fillMaxSize().backdropSource(bd).background(pal.bg)) {
         // html.hasbg #kns: gradien --ovl di atas gambar latar
         if (Dm.hasBg && bgb != null) Canvas(Modifier.fillMaxSize()) {
             drawCover(bgb, 0f, 0f, size.width, size.height)
@@ -764,9 +766,10 @@ fun SearchHost() {
                 }
             }
         }
+      }
         Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.BottomCenter)) {
-            KnMini(Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp, start = 12.dp, end = 12.dp))
-            KnNav(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp, start = 12.dp, end = 12.dp), searchOn = !lbm, lbOn = lbm) { id ->
+            KnMini(Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp, start = 12.dp, end = 12.dp), bd)
+            KnNav(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp, start = 12.dp, end = 12.dp), searchOn = !lbm, lbOn = lbm, backdrop = bd) { id ->
                 when (id) {
                     "home" -> { kb?.hide(); fman.clearFocus(); Sq.close(); Dm.page = "home" }
                     "search" -> { Sq.det.clear(); if (Sq.mode == "lbm") Sq.mode = "home"; Sq.focusTick++ }

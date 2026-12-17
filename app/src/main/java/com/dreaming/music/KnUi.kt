@@ -162,13 +162,13 @@ fun knRich(vararg parts: Pair<String, Boolean>): AnnotatedString = buildAnnotate
 
 /** Navigasi bawah overlay (`.kn-nav`): kaca di mode glass. */
 @Composable
-fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, onPick: (String) -> Unit) {
+fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, backdrop: Backdrop? = null, onPick: (String) -> Unit) {
     val pal = LocalPal.current
     val gl = Dm.glass
     val bw = if (gl) 1 else 0
     Row(
         modifier.fillMaxWidth().height(64.dp)
-            .panel(32f, pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f)
+            .panel(32f, pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, backdrop = backdrop)
             .padding(horizontal = (8 + bw).dp, vertical = bw.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -189,7 +189,7 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, onPick: (String)
 
 /** Pemutar mini overlay (`.kn-mini`). */
 @Composable
-fun KnMini(modifier: Modifier) {
+fun KnMini(modifier: Modifier, backdrop: Backdrop? = null) {
     val t = Lib.tr(Player.cur) ?: return
     val pal = LocalPal.current
     val busy = Player.busy == t.id
@@ -197,7 +197,7 @@ fun KnMini(modifier: Modifier) {
     val bw = if (gl) 1 else 0
     Box(
         modifier.fillMaxWidth().height(58.dp)
-            .panel(29f, pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, clip = true)
+            .panel(29f, pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, clip = true, backdrop = backdrop)
             .plainClick { openNowPlaying() }
     ) {
         Row(
