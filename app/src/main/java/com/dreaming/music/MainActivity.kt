@@ -247,6 +247,7 @@ class MainActivity : ComponentActivity() {
             "albums" -> { Dm.page = "playlist"; Lib.view = "alb" }
             "albumd" -> { Dm.page = "playlist"; Lib.view = "a:dreaming music" }
             "newpl" -> { Dm.page = "playlist"; newPlaylistSheet() }
+            "askq" -> { Dm.page = "playlist"; Ov.ask("Hapus \"moshi moshi\" dari aplikasi?") { } }
             "edittrack" -> { Dm.page = "playlist"; Lib.tr(1L)?.let { editTrackSheet(it) } }
             "devset" -> { Dm.page = "playlist"; devSetSheet() }
             "newal" -> { Dm.page = "playlist"; newAlbumSheet() }
