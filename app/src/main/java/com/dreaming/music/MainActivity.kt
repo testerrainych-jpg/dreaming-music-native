@@ -129,6 +129,48 @@ class MainActivity : ComponentActivity() {
                     Np.ly = true; openNowPlaying()
                 }
             }
+            "srctest" -> {
+                // uji sumber lagu: pencarian, detail, resolusi stream, pemutaran (hasil ke logcat: DMTEST)
+                Dm.page = "home"
+                AppScope.launch {
+                    suspend fun tst(s: String, k: String, q: String): List<OItem> {
+                        val o = try { OnlineApi.soft(25000) { OnlineApi.runSafe(s, q, k) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { OnlineApi.Out(s, err = e) }
+                        Log.i("DMTEST", "src=$s kind=$k q=$q n=${o.r?.items?.size} via=${o.r?.via} err=${o.err?.message} first=${o.r?.items?.firstOrNull()?.let { x -> x.t + x.name + " / " + x.a + x.artist + " / " + x.dur + "s / " + x.img.take(60) }}")
+                        return o.r?.items ?: emptyList()
+                    }
+                    val songs = HashMap<String, List<OItem>>(); val albs = HashMap<String, List<OItem>>(); val arts = HashMap<String, List<OItem>>()
+                    for (s in listOf("it", "dz", "au", "mb", "ia", "ov", "yt")) {
+                        val q = if (s == "ia" || s == "ov") "piano" else "yoasobi"
+                        songs[s] = tst(s, "song", q); albs[s] = tst(s, "album", q); arts[s] = tst(s, "artist", "yoasobi")
+                    }
+                    for (s in listOf("mb", "ia", "it")) {
+                        val a = albs[s]?.firstOrNull() ?: continue
+                        try { val d = OnlineApi.soft(30000) { OnlineApi.albumTracks(a) }; Log.i("DMTEST", "album src=$s ok n=${d.items.size} nama=${d.name} lagu1=${d.items.firstOrNull()?.let { x -> x.t + " / " + x.dur }} note=${d.note}") }
+                        catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "album src=$s GAGAL ${e.message}") }
+                    }
+                    arts["mb"]?.firstOrNull()?.let { a ->
+                        try { val d = OnlineApi.soft(30000) { OnlineApi.artistTracks(a) }; Log.i("DMTEST", "artist src=mb ok n=${d.items.size} lagu1=${d.items.firstOrNull()?.t}") }
+                        catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "artist src=mb GAGAL ${e.message}") }
+                    }
+                    for (s in listOf("ia", "ov", "au", "mb", "it")) {
+                        val x = songs[s]?.firstOrNull() ?: continue
+                        val t = Online.track(x)
+                        try { val r = OnlineApi.soft(40000) { OnlineApi.resolve(t) }; Log.i("DMTEST", "resolve src=$s ok via=${r.via} cands=${r.cands.size} url=${r.cands[0].url.take(110)}") }
+                        catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "resolve src=$s GAGAL ${e.message}") }
+                    }
+                    for (s in listOf("ov", "ia")) {
+                        val l = songs[s] ?: continue
+                        if (l.isEmpty()) continue
+                        playItems(l, 0, "Uji")
+                        for (k in 1..5) {
+                            delay(3000)
+                            val t = Lib.tr(Player.cur)
+                            Log.i("DMTEST", "main src=$s t=${k * 3}s lagu=${t?.t} playing=${Player.playing} pos=${Player.pos} dur=${Player.dur} busy=${Player.busy} err=${t?.err} qi=${t?.qi} via=${t?.rs?.via}")
+                        }
+                    }
+                    Log.i("DMTEST", "srctest selesai")
+                }
+            }
             "searchdetnet" -> {
                 Dm.page = "home"; Sq.kind = "album"; openSearch("tulus")
                 AppScope.launch { delay(6000); Sq.res["album"]?.items?.firstOrNull()?.let { Sq.openDetail(it) } }
