@@ -76,9 +76,12 @@ object Online {
         "dz" -> if (t.src == "dz" && t.xid.isNotEmpty()) "https://www.deezer.com/track/" + t.xid else ""
         "yt" -> if (t.vid.isNotEmpty()) "https://youtu.be/" + t.vid else ""
         "ytm" -> if (t.vid.isNotEmpty()) "https://music.youtube.com/watch?v=" + t.vid else ""
+        "ia" -> if (t.src == "ia" && t.xid.isNotEmpty()) "https://archive.org/details/" + t.xid.substringBefore('/') else ""
+        "mb" -> if (t.src == "mb" && t.xid.isNotEmpty()) "https://musicbrainz.org/recording/" + t.xid else ""
+        "ov" -> if (t.src == "ov" && t.xid.isNotEmpty()) "https://openverse.org/audio/" + t.xid else ""
         else -> ""
     }
-    fun anyLink(t: Track): String = if (t.vid.isNotEmpty()) link(t, "yt") else if (t.sp.isNotEmpty()) link(t, "sp") else link(t, "dz")
+    fun anyLink(t: Track): String = if (t.vid.isNotEmpty()) link(t, "yt") else if (t.sp.isNotEmpty()) link(t, "sp") else link(t, "dz").ifEmpty { link(t, "ia") }.ifEmpty { link(t, "ov") }.ifEmpty { link(t, "mb") }
 
     fun split(t: Track): Pair<String, String> = Lyr.split(t).let { Pair(it.first, it.second) }
 
@@ -124,7 +127,7 @@ object Online {
         if (t.err) Inst.clear()
         t.err = false
         val rs = t.rs
-        if (t.u.isNotEmpty() && rs != null && System.currentTimeMillis() - t.ut < (if (rs.preview) 45_000 else 1_800_000)) {
+        if (t.u.isNotEmpty() && rs != null && System.currentTimeMillis() - t.ut < 1_800_000) {
             Player.startUrl(t, t.u); return
         }
         AppScope.launch {
@@ -132,7 +135,6 @@ object Online {
                 val r = OnlineApi.resolve(t)
                 if (my != tok) return@launch
                 apply(t, r)
-                if (r.preview) Ov.toast("Stream penuh tidak tersedia \u00b7 memutar pratinjau 30 detik")
                 Player.startUrl(t, t.u)
             } catch (e: CancellationException) { throw e }
             catch (e: Throwable) {

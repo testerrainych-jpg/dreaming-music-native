@@ -9,6 +9,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
 import org.json.JSONObject
@@ -27,18 +29,22 @@ class SearchRes(val items: List<OItem>, val next: Next?, val via: String)
 class Detail(val name: String, val artist: String, val img: String, val items: List<OItem>, val note: String = "")
 class Cand(val url: String, val mime: String, val codec: String, val kbps: Int)
 class Sub(val url: String, val name: String, val code: String, val auto: Boolean, val mime: String)
-class Res(val inst: String, val via: String, val preview: Boolean, val cands: List<Cand>, val subs: List<Sub>, val rel: List<OItem>, val title: String, val artist: String, val dur: Int)
+class Res(val inst: String, val via: String, val cands: List<Cand>, val subs: List<Sub>, val rel: List<OItem>, val title: String, val artist: String, val dur: Int)
 
 val KN_SRC = listOf(
-    Triple("auto", "Otomatis", "YouTube; bila tidak bisa dihubungi, otomatis Deezer / iTunes"),
+    Triple("auto", "Otomatis", "YouTube; bila tidak bisa dihubungi, otomatis Deezer / Apple Music"),
     Triple("yt", "YT Music", "Server Piped / Invidious, stream penuh"),
-    Triple("dz", "Deezer", "Katalog besar. Diputar penuh dari YouTube bila tersedia, jika tidak pratinjau 30 detik"),
+    Triple("it", "Apple Music", "Katalog Apple Music (iTunes Search). Diputar penuh dari YouTube"),
+    Triple("dz", "Deezer", "Katalog besar. Diputar penuh dari YouTube"),
     Triple("au", "Audius", "Musik independen, stream penuh"),
     Triple("sp", "Spotify", "Perlu Client ID & Secret. Diputar dari YouTube"),
-    Triple("all", "Semua digabung", "YouTube + Deezer + Audius + Spotify")
+    Triple("mb", "MusicBrainz", "Basis data musik terbuka (jutaan rekaman). Diputar penuh dari YouTube"),
+    Triple("ia", "Internet Archive", "Arsip audio publik (konser, rekaman langka), stream penuh"),
+    Triple("ov", "Openverse", "Musik berlisensi terbuka (Jamendo, Freesound, dll), stream penuh"),
+    Triple("all", "Semua digabung", "YouTube + Apple Music + Deezer + Audius + MusicBrainz + Internet Archive + Openverse + Spotify")
 )
-val KN_SN = mapOf("yt" to "YouTube", "sp" to "Spotify", "dz" to "Deezer", "it" to "iTunes", "au" to "Audius")
-val KN_LAB = mapOf("yt" to "YT", "sp" to "SP", "dz" to "DZ", "it" to "IT", "au" to "AU", "mb" to "MB")
+val KN_SN = mapOf("yt" to "YouTube", "sp" to "Spotify", "dz" to "Deezer", "it" to "Apple Music", "au" to "Audius", "mb" to "MusicBrainz", "ia" to "Internet Archive", "ov" to "Openverse")
+val KN_LAB = mapOf("yt" to "YT", "sp" to "SP", "dz" to "DZ", "it" to "AM", "au" to "AU", "mb" to "MB", "ia" to "IA", "ov" to "OV")
 
 /** Pengaturan online (KNS pada web). */
 object OnSet {
@@ -440,7 +446,6 @@ object Dz {
         val j = get("/artist/${enc(it.id)}/top?limit=30")
         return Detail(it.name, "", it.img, j.a("data")?.mapObj { x -> if (ok(x)) song(x) else null } ?: emptyList())
     }
-    suspend fun trackPreview(xid: String): String = try { get("/track/${enc(xid)}", 7000).s("preview") } catch (e: CancellationException) { throw e } catch (e: Throwable) { "" }
 }
 
 // ---------------- iTunes ----------------
@@ -494,13 +499,80 @@ object Au {
         return SearchRes(emptyList(), null, "Audius")
     }
     suspend fun artist(it: OItem): Detail { val j = get("/users/${enc(it.id)}/tracks?limit=30"); return Detail(it.name, "", it.img, j.a("data")?.mapObj { x -> if (ok(x)) song(x) else null } ?: emptyList()) }
-    fun res(t: Track) = Res("", "Audius", false, listOf(Cand("$BASE/tracks/${enc(t.xid)}/stream?${q()}", "audio/mpeg", "MP3", 0)), emptyList(), emptyList(), t.t, t.a, t.durS.toInt())
+    fun res(t: Track) = Res("", "Audius", listOf(Cand("$BASE/tracks/${enc(t.xid)}/stream?${q()}", "audio/mpeg", "MP3", 0)), emptyList(), emptyList(), t.t, t.a, t.durS.toInt())
 }
 
 // ---------------- MusicBrainz ----------------
 object Mb {
-    private suspend fun get(p: String): JSONObject = Net.obj("https://musicbrainz.org/ws/2$p${if (p.contains("?")) "&" else "?"}fmt=json", 9000)
+    private const val UA = "DreamingMusic/1.0 (https://github.com/testerrainych-jpg/dreaming-music-native)"
+    private val gate = Mutex()
+    private var lastReq = 0L
+    /** MusicBrainz hanya mengizinkan ~1 permintaan per detik: antrekan semua permintaan. */
+    private suspend fun get(p: String): JSONObject = gate.withLock {
+        val w = lastReq + 1100 - System.currentTimeMillis()
+        if (w > 0) delay(w)
+        try { Net.obj("https://musicbrainz.org/ws/2$p${if (p.contains("?")) "&" else "?"}fmt=json", 9000, headers = mapOf("User-Agent" to UA, "Accept" to "application/json")) }
+        catch (e: NetErr) { throw NetErr(if (e.status == 503 || e.status == 429) "MusicBrainz membatasi permintaan, coba lagi sebentar lagi" else "MusicBrainz tidak bisa dihubungi (${e.message})") }
+        finally { lastReq = System.currentTimeMillis() }
+    }
     private fun name(a: JSONArray?): String = a?.mapObj { x -> (x.s("name").ifEmpty { x.o("artist")?.s("name") ?: "" }).ifEmpty { null } }?.joinToString(", ") ?: ""
+    private fun cover(rid: String) = if (rid.isEmpty()) "" else "https://coverartarchive.org/release/$rid/front-250"
+    private fun toks(qs: String): List<String> = qs.replace(Regex("[+\\-&|!(){}\\[\\]^\"~*?:\\\\/]"), " ").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(6)
+
+    private fun song(x: JSONObject): OItem? {
+        val id = x.s("id"); if (id.isEmpty()) return null
+        val rel = x.a("releases")?.optJSONObject(0)
+        return OItem("song", key = "mb:$id", src = "mb", xid = id, t = x.s("title").trim().ifEmpty { "Tanpa judul" }, a = name(x.a("artist-credit")).ifEmpty { "Unknown" }, al = rel?.s("title") ?: "", dur = knDur(x.n("length") / 1000), img = cover(rel?.s("id") ?: ""))
+    }
+
+    suspend fun search(qs: String, kind: String): SearchRes {
+        val tk = toks(qs)
+        if (kind == "video" || tk.isEmpty()) return SearchRes(emptyList(), null, "MusicBrainz")
+        if (kind == "song") {
+            val q = tk.joinToString(" AND ") { "(recording:$it OR artist:$it OR release:$it)" }
+            val j = get("/recording?query=${enc(q)}&limit=25")
+            val seen = HashSet<String>()
+            val l = (j.a("recordings") ?: JSONArray()).mapObj { x -> song(x) }.filter { seen.add(knNorm(it.t) + "|" + knNorm(knFirstArtist(it.a))) }
+            return SearchRes(l, null, "MusicBrainz")
+        }
+        if (kind == "album") {
+            val q = tk.joinToString(" AND ") { "(release:$it OR artist:$it)" }
+            val j = get("/release?query=${enc(q)}&limit=20")
+            val seen = HashSet<String>()
+            val l = (j.a("releases") ?: JSONArray()).mapObj { it }.sortedByDescending { if (it.s("status") == "Official") 1 else 0 }.mapNotNull { x ->
+                val id = x.s("id"); if (id.isEmpty()) return@mapNotNull null
+                val nm = x.s("title").ifEmpty { "Album" }; val ar = name(x.a("artist-credit"))
+                if (!seen.add(knNorm(nm) + "|" + knNorm(knFirstArtist(ar)))) return@mapNotNull null
+                OItem("album", src = "mb", id = id, name = nm, artist = ar, img = cover(id), n = x.n("track-count").toInt(), year = x.s("date").take(4))
+            }
+            return SearchRes(l, null, "MusicBrainz")
+        }
+        val q = tk.joinToString(" AND ") { "artist:$it" }
+        val j = get("/artist?query=${enc(q)}&limit=12")
+        return SearchRes((j.a("artists") ?: JSONArray()).mapObj { x -> if (x.s("id").isEmpty()) null else OItem("artist", src = "mb", id = x.s("id"), name = x.s("name").ifEmpty { "Artis" }) }, null, "MusicBrainz")
+    }
+
+    /** Lagu-lagu seorang artis (urutan sesuai skor MusicBrainz). */
+    suspend fun artist(it: OItem): Detail {
+        val j = get("/recording?query=${enc("arid:" + it.id)}&limit=40")
+        val seen = HashSet<String>()
+        val l = (j.a("recordings") ?: JSONArray()).mapObj { x -> song(x) }.filter { seen.add(knNorm(it.t) + "|" + knNorm(knFirstArtist(it.a))) }
+        return Detail(it.name, "", it.img, l, "Daftar lagu diambil dari MusicBrainz; audionya dicari di YouTube saat diputar.")
+    }
+
+    /** Isi sebuah rilisan (album) berdasarkan id MusicBrainz. */
+    suspend fun release(it: OItem): Detail {
+        val d = get("/release/${enc(it.id)}?inc=recordings+artist-credits")
+        val alb = d.s("title").ifEmpty { it.name }
+        val ar = name(d.a("artist-credit")).ifEmpty { it.artist }
+        val im = it.img.ifEmpty { cover(it.id) }
+        val items = ArrayList<OItem>()
+        d.a("media")?.each { m -> m.a("tracks")?.each { t ->
+            val rec = t.o("recording")
+            items.add(OItem("song", key = "mb:" + (rec?.s("id")?.ifEmpty { null } ?: t.s("id")), src = "mb", xid = rec?.s("id")?.ifEmpty { null } ?: t.s("id"), t = t.s("title").trim().ifEmpty { "Tanpa judul" }, a = name(t.a("artist-credit")).ifEmpty { ar.ifEmpty { "Unknown" } }, al = alb, dur = knDur((if (t.n("length") > 0) t.n("length") else (rec?.n("length") ?: 0.0)) / 1000), img = im))
+        } }
+        return Detail(alb, ar, im, items, "Daftar lagu diambil dari MusicBrainz; audionya dicari di YouTube saat diputar.")
+    }
 
     suspend fun albumTracks(it: OItem): Detail? {
         val nm = knAlbumClean(it.name); val ar = knFirstArtist(it.artist)
@@ -511,25 +583,111 @@ object Mb {
             x.s("id").isNotEmpty() && knNameEq(x.s("title"), nm) && (ar.isEmpty() || name(x.a("artist-credit")).isEmpty() || knNameEq(name(x.a("artist-credit")), ar) || (x.a("artist-credit")?.mapObj { c -> c }?.any { c -> knNameEq(c.s("name"), ar) } == true))
         }.sortedByDescending { if (it.s("status") == "Official") 1 else 0 }
         for (r in rel.take(2)) {
-            delay(1100)
-            val d = get("/release/${enc(r.s("id"))}?inc=recordings+artist-credits")
-            val items = ArrayList<OItem>()
-            val alb = d.s("title").ifEmpty { nm }
-            val im = it.img.ifEmpty { "https://coverartarchive.org/release/${r.s("id")}/front-250" }
-            d.a("media")?.each { m -> m.a("tracks")?.each { t ->
-                val rec = t.o("recording")
-                items.add(OItem("song", key = "mb:" + (rec?.s("id")?.ifEmpty { null } ?: t.s("id")), src = "mb", xid = t.s("id"), t = t.s("title").trim().ifEmpty { "Tanpa judul" }, a = name(t.a("artist-credit")).ifEmpty { name(d.a("artist-credit")).ifEmpty { ar.ifEmpty { "Unknown" } } }, al = alb, dur = knDur((if (t.n("length") > 0) t.n("length") else (rec?.n("length") ?: 0.0)) / 1000), img = im))
-            } }
-            if (items.isNotEmpty()) return Detail(alb, name(d.a("artist-credit")).ifEmpty { it.artist.ifEmpty { ar } }, im, items, "Daftar lagu diambil dari MusicBrainz; audionya dicari di YouTube saat diputar (bila tidak ada, diputar pratinjau 30 detik jika tersedia).")
+            val d = release(OItem("album", src = "mb", id = r.s("id"), name = nm, artist = it.artist, img = it.img))
+            if (d.items.isNotEmpty()) return d
         }
         return null
+    }
+}
+
+// ---------------- Internet Archive ----------------
+object Ia {
+    private fun cover(id: String) = "https://archive.org/services/img/${enc(id)}"
+    private fun toks(qs: String): List<String> = qs.replace(Regex("[+\\-&|!(){}\\[\\]^\"~*?:\\\\/]"), " ").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(6)
+    private fun str(x: JSONObject, k: String): String {
+        val v = x.opt(k)
+        return when (v) { is JSONArray -> if (v.length() > 0) v.optString(0) else ""; null, JSONObject.NULL -> ""; else -> v.toString() }.trim()
+    }
+    private suspend fun get(p: String): JSONObject = try { Net.obj("https://archive.org$p", 10000) } catch (e: NetErr) { throw NetErr("Internet Archive tidak bisa dihubungi (${e.message})") }
+
+    suspend fun search(qs: String, kind: String): SearchRes {
+        val tk = toks(qs)
+        if (kind == "artist" || kind == "video" || tk.isEmpty()) return SearchRes(emptyList(), null, "Internet Archive")
+        val q = "(" + tk.joinToString(" AND ") + ") AND mediatype:audio"
+        val j = get("/advancedsearch.php?q=${enc(q)}&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&sort%5B%5D=downloads%20desc&rows=25&page=1&output=json")
+        val docs = j.o("response")?.a("docs") ?: JSONArray()
+        val items = docs.mapObj { x ->
+            val id = str(x, "identifier"); if (id.isEmpty()) return@mapObj null
+            val t = str(x, "title").ifEmpty { id }; val a = str(x, "creator").ifEmpty { "Internet Archive" }
+            if (kind == "album") OItem("album", src = "ia", id = id, name = t, artist = a, img = cover(id))
+            else OItem("song", key = "ia:$id", src = "ia", xid = id, t = t, a = a, img = cover(id))
+        }
+        return SearchRes(items, null, "Internet Archive")
+    }
+
+    private fun len(v: String): Int {
+        if (v.isEmpty()) return 0
+        if (v.contains(":")) { var s = 0.0; for (p in v.split(":")) s = s * 60 + (p.toDoubleOrNull() ?: 0.0); return knDur(s) }
+        return knDur(v.toDoubleOrNull() ?: 0.0)
+    }
+
+    private fun audioFiles(j: JSONObject): List<JSONObject> {
+        val all = (j.a("files") ?: JSONArray()).mapObj { it }.filter { x -> x.s("name").isNotEmpty() && x.s("private") != "true" }
+        val mp3 = all.filter { Regex("mp3", RegexOption.IGNORE_CASE).containsMatchIn(it.s("format")) }
+        val l = if (mp3.isNotEmpty()) mp3 else all.filter { Regex("ogg vorbis", RegexOption.IGNORE_CASE).containsMatchIn(it.s("format")) }
+        return l.sortedWith(compareBy({ x -> x.s("track").substringBefore('/').toIntOrNull() ?: 9999 }, { x -> x.s("name") }))
+    }
+
+    suspend fun album(it: OItem): Detail {
+        val j = get("/metadata/${enc(it.id)}")
+        val md = j.o("metadata")
+        val nm = (md?.let { str(it, "title") } ?: "").ifEmpty { it.name }
+        val ar = (md?.let { str(it, "creator") } ?: "").ifEmpty { it.artist }
+        val im = it.img.ifEmpty { cover(it.id) }
+        val items = audioFiles(j).map { f ->
+            val file = f.s("name")
+            val base = file.substringAfterLast('/').substringBeforeLast('.')
+            OItem("song", key = "ia:" + it.id + "/" + file, src = "ia", xid = it.id + "/" + file, t = f.s("title").ifEmpty { base }, a = f.s("creator").ifEmpty { ar }, al = nm, dur = len(f.s("length")), img = im)
+        }
+        return Detail(nm, ar, im, items, if (items.isEmpty()) "Item ini tidak punya file audio yang bisa diputar." else "")
+    }
+
+    suspend fun res(t: Track): Res {
+        var id = t.xid; var file = ""
+        val i = id.indexOf('/')
+        if (i > 0) { file = id.substring(i + 1); id = id.substring(0, i) }
+        if (file.isEmpty()) {
+            val f = audioFiles(get("/metadata/${enc(id)}")).firstOrNull() ?: throw NetErr("Item Internet Archive ini tidak punya file audio")
+            file = f.s("name")
+        }
+        val u = "https://archive.org/download/${enc(id)}/" + file.split("/").joinToString("/") { enc(it) }
+        val ogg = file.endsWith(".ogg", true)
+        return Res("", "Internet Archive", listOf(Cand(u, if (ogg) "audio/ogg" else "audio/mpeg", if (ogg) "Vorbis" else "MP3", 0)), emptyList(), emptyList(), t.t, t.a, t.durS.toInt())
+    }
+}
+
+// ---------------- Openverse ----------------
+object Opv {
+    private const val BASE = "https://api.openverse.org/v1"
+    private suspend fun get(p: String): JSONObject = try { Net.obj(BASE + p, 9000) }
+    catch (e: NetErr) { throw NetErr(if (e.status == 429) "Openverse membatasi permintaan, coba lagi sebentar lagi" else if (e.status == 401 || e.status == 403) "Openverse menolak akses" else "Openverse tidak bisa dihubungi (${e.message})") }
+
+    suspend fun search(qs: String, kind: String): SearchRes {
+        if (kind != "song") return SearchRes(emptyList(), null, "Openverse")
+        val j = get("/audio/?q=${enc(qs)}&page_size=25")
+        val l = (j.a("results") ?: JSONArray()).mapObj { x ->
+            if (x.s("id").isEmpty()) null
+            else OItem("song", key = "ov:" + x.s("id"), src = "ov", xid = x.s("id"), t = x.s("title").trim().ifEmpty { "Tanpa judul" }, a = x.s("creator").ifEmpty { x.s("source").ifEmpty { "Unknown" } }, al = x.o("audio_set")?.s("title") ?: "", dur = knDur(x.n("duration") / 1000), img = x.s("thumbnail"))
+        }
+        return SearchRes(l, null, "Openverse")
+    }
+
+    suspend fun res(t: Track): Res {
+        val j = get("/audio/${enc(t.xid)}/")
+        val u = j.s("url")
+        if (!u.startsWith("http")) throw NetErr("Openverse tidak memberi alamat audio")
+        val ft = j.s("filetype").lowercase()
+        val mime = when { ft.contains("ogg") || ft.contains("oga") -> "audio/ogg"; ft.contains("wav") -> "audio/wav"; ft.contains("flac") -> "audio/flac"; ft.contains("m4a") || ft.contains("mp4") -> "audio/mp4"; else -> "audio/mpeg" }
+        val kb = Math.round(j.n("bit_rate") / 1000).toInt()
+        return Res("", "Openverse", listOf(Cand(u, mime, when (mime) { "audio/ogg" -> "Vorbis"; "audio/flac" -> "FLAC"; "audio/wav" -> "WAV"; "audio/mp4" -> "AAC"; else -> "MP3" }, kb)), emptyList(), emptyList(), t.t, t.a, t.durS.toInt())
     }
 }
 
 // ---------------- gabungan: pencarian, detail, cocokkan, resolusi ----------------
 object OnlineApi {
     suspend fun run(s: String, qs: String, kind: String): SearchRes = when (s) {
-        "yt" -> Yt.search(qs, kind); "sp" -> Sp.search(qs, kind); "dz" -> Dz.search(qs, kind); "it" -> It.search(qs, kind); else -> Au.search(qs, kind)
+        "yt" -> Yt.search(qs, kind); "sp" -> Sp.search(qs, kind); "dz" -> Dz.search(qs, kind); "it" -> It.search(qs, kind)
+        "mb" -> Mb.search(qs, kind); "ia" -> Ia.search(qs, kind); "ov" -> Opv.search(qs, kind); else -> Au.search(qs, kind)
     }
 
     class Out(val s: String, val r: SearchRes? = null, val err: Throwable? = null)
@@ -557,8 +715,8 @@ object OnlineApi {
     }
 
     suspend fun all(qs: String, kind: String): List<Out> = supervisorScope {
-        val ss = listOf("yt", "dz", "au") + (if (OnSet.spOk()) listOf("sp") else emptyList())
-        ss.map { s -> async { try { soft(if (s == "yt") 10000 else 8000) { runSafe(s, qs, kind) } } catch (e: CancellationException) { throw e } catch (e: Throwable) { Out(s, err = NetErr((KN_SN[s] ?: s) + " tidak merespons")) } } }.map { it.await() }
+        val ss = listOf("yt", "it", "dz", "au", "mb", "ia", "ov") + (if (OnSet.spOk()) listOf("sp") else emptyList())
+        ss.map { s -> async { try { soft(if (s == "yt") 10000 else if (s == "mb") 12000 else 8000) { runSafe(s, qs, kind) } } catch (e: CancellationException) { throw e } catch (e: Throwable) { Out(s, err = NetErr((KN_SN[s] ?: s) + " tidak merespons")) } } }.map { it.await() }
     }
 
     // ----- detail -----
@@ -605,7 +763,7 @@ object OnlineApi {
 
     suspend fun albumTracks(it: OItem): Detail {
         val S = ArrayList<suspend () -> Detail?>()
-        when (it.src) { "dz" -> S.add { Dz.album(it) }; "it" -> S.add { It.album(it) }; "sp" -> S.add { Sp.album(it) }; else -> S.add { Yt.album(it) } }
+        when (it.src) { "dz" -> S.add { Dz.album(it) }; "it" -> S.add { It.album(it) }; "sp" -> S.add { Sp.album(it) }; "mb" -> S.add { Mb.release(it) }; "ia" -> S.add { Ia.album(it) }; else -> S.add { Yt.album(it) } }
         S.add { albumElse(it) }; S.add { albumSp(it) }; S.add { Mb.albumTracks(it) }
         val r = first(S, "Tidak bisa memuat isi album")
         val nm = knAlbumClean(r?.name ?: it.name)
@@ -614,9 +772,9 @@ object OnlineApi {
 
     suspend fun artistTracks(it: OItem): Detail {
         val S = ArrayList<suspend () -> Detail?>()
-        when (it.src) { "dz" -> S.add { Dz.artist(it) }; "it" -> S.add { It.artist(it) }; "au" -> S.add { Au.artist(it) }; "sp" -> S.add { Sp.artist(it) }; else -> S.add { Yt.artist(it) } }
+        when (it.src) { "dz" -> S.add { Dz.artist(it) }; "it" -> S.add { It.artist(it) }; "au" -> S.add { Au.artist(it) }; "sp" -> S.add { Sp.artist(it) }; "mb" -> S.add { Mb.artist(it) }; else -> S.add { Yt.artist(it) } }
         S.add { artistElse(it) }
-        if (it.src != "au") S.add { artistBySearch(it) }
+        if (it.src != "au" && it.src != "mb") S.add { artistBySearch(it) }
         val r = first(S, "Tidak bisa memuat lagu artis")
         return Detail(r?.name ?: it.name, "", r?.img?.ifEmpty { null } ?: it.img, r?.items ?: emptyList(), r?.note ?: "")
     }
@@ -678,7 +836,7 @@ object OnlineApi {
             Cand(knAbs(x.s("url"), b), x.s("mimeType"), codec(x.s("mimeType") + " " + x.s("codec") + " " + x.s("format")), kb)
         })
         val subs = (j.a("subtitles") ?: JSONArray()).mapObj { s -> if (s.s("url").isEmpty()) null else Sub(knAbs(s.s("url"), b), s.s("name").ifEmpty { s.s("code") }, s.s("code"), s.optBoolean("autoGenerated"), s.s("mimeType")) }
-        return Res(b, "Piped", false, cands, subs, Yt.pipItems(j.a("relatedStreams"), "song"), j.s("title"), j.s("uploader"), knDur(j.n("duration")))
+        return Res(b, "Piped", cands, subs, Yt.pipItems(j.a("relatedStreams"), "song"), j.s("title"), j.s("uploader"), knDur(j.n("duration")))
     }
 
     private fun invStream(j: JSONObject, b: String): Res {
@@ -686,7 +844,7 @@ object OnlineApi {
         val cands = pick(au.map { x -> Cand(knAbs(x.s("url"), b), x.s("type"), codec(x.s("type")), Math.round(x.n("bitrate") / 1000).toInt()) })
         val subs = (j.a("captions") ?: JSONArray()).mapObj { c -> if (c.s("url").isEmpty()) null else Sub(knAbs(c.s("url"), b), c.s("label").ifEmpty { c.s("language_code") }, c.s("language_code"), Regex("auto", RegexOption.IGNORE_CASE).containsMatchIn(c.s("label")), "text/vtt") }
         val rel = (j.a("recommendedVideos") ?: JSONArray()).mapObj { x -> if (x.s("videoId").isNotEmpty() && x.n("lengthSeconds") > 0) Yt.invSong(x) else null }
-        return Res(b, "Invidious", false, cands, subs, rel, j.s("title"), j.s("author"), knDur(j.n("lengthSeconds")))
+        return Res(b, "Invidious", cands, subs, rel, j.s("title"), j.s("author"), knDur(j.n("lengthSeconds")))
     }
 
     private suspend fun resolveYt(t: Track, ex: String?): Res {
@@ -718,42 +876,28 @@ object OnlineApi {
         return r
     }
 
-    private suspend fun pvFind(t: Track): OItem? {
+    /** Cadangan bila YouTube gagal: cari lagu yang SAMA PERSIS (judul, artis, durasi) di Audius yang memberi stream penuh. Pratinjau 30 detik tidak pernah dipakai. */
+    private suspend fun fullAlt(t: Track): Res? {
         val a1 = t.a.split(Regex("\\s*[,&;]\\s*"))[0]; val qs = "$a1 ${t.t}".trim()
-        var c: List<OItem> = emptyList()
-        try { c = Dz.search(qs, "song").items.filter { it.pv.isNotEmpty() } } catch (e: CancellationException) { throw e } catch (e: Throwable) { }
-        if (c.isEmpty()) try { c = It.search(qs, "song").items.filter { it.pv.isNotEmpty() } } catch (e: CancellationException) { throw e } catch (e: Throwable) { }
+        val c = try { Au.search(qs, "song").items } catch (e: CancellationException) { throw e } catch (e: Throwable) { return null }
         val nt = knNorm(t.t); val na = knNorm(a1); val dur = t.durS.toInt()
-        c = c.filter { x ->
-            val xt = knNorm(x.t); val xa = knNorm(x.a)
-            val tm = xt.isNotEmpty() && nt.isNotEmpty() && (xt == nt || xt.contains(nt) || nt.contains(xt))
+        val m = c.filter { x ->
+            val xa = knNorm(x.a)
             val am = na.isNotEmpty() && xa.isNotEmpty() && (xa.contains(na) || na.contains(xa))
-            val dm = dur > 0 && x.dur > 0 && abs(dur - x.dur) <= 8
-            tm && (am || dm)
-        }
-        if (c.isEmpty()) return null
-        return c.sortedByDescending { score(t.t, t.a, dur, it) }[0]
+            val dm = dur > 0 && x.dur > 0 && abs(dur - x.dur) <= 3
+            nt.isNotEmpty() && knNorm(x.t) == nt && (am || dm) && (dur <= 0 || x.dur <= 0 || abs(dur - x.dur) <= 8)
+        }.maxByOrNull { score(t.t, t.a, dur, it) } ?: return null
+        val tmp = Track(0L); tmp.xid = m.xid; tmp.t = m.t; tmp.a = m.a; tmp.durS = m.dur.toFloat()
+        return Au.res(tmp)
     }
-
-    private suspend fun pvFresh(t: Track): String {
-        if (t.src == "dz" && t.xid.isNotEmpty()) { val p = Dz.trackPreview(t.xid); if (p.isNotEmpty()) { t.pv = p; return p } }
-        if (t.pv.isNotEmpty() && t.src != "dz") return t.pv
-        val m = pvFind(t)
-        if (m != null && m.pv.isNotEmpty()) return m.pv
-        return t.pv
-    }
-
-    private fun pvRes(t: Track, u: String) = Res("", "Pratinjau", true, listOf(Cand(u, if (Regex("\\.m4a|itunes\\.apple|mzstatic", RegexOption.IGNORE_CASE).containsMatchIn(u)) "audio/mp4" else "audio/mpeg", "Pratinjau 30 dtk", 0)), emptyList(), emptyList(), t.t, t.a, 0)
 
     suspend fun resolve(t: Track, ex: String? = null): Res {
-        if (t.src == "au" && t.xid.isNotEmpty()) return Au.res(t)
+        if (t.xid.isNotEmpty()) when (t.src) { "au" -> return Au.res(t); "ia" -> return Ia.res(t); "ov" -> return Opv.res(t) }
         var ye: Throwable? = null
         if (Inst.alive()) {
-            try { return soft(if (t.pv.isNotEmpty() || t.src == "dz" || t.src == "it") 10000 else 18000) { resolveYt(t, ex) } } catch (e: CancellationException) { throw e } catch (e: Throwable) { ye = e }
+            try { return soft(if (t.src == "dz" || t.src == "it" || t.src == "sp" || t.src == "mb") 14000 else 18000) { resolveYt(t, ex) } } catch (e: CancellationException) { throw e } catch (e: Throwable) { ye = e }
         } else ye = NetErr("Tidak bisa mengambil audio dari YouTube saat ini (semua server gagal). Coba lagi nanti atau isi server sendiri di Pengaturan online.")
-        var u = ""
-        try { u = pvFresh(t) } catch (e: CancellationException) { throw e } catch (e: Throwable) { }
-        if (u.isNotEmpty()) return pvRes(t, u)
+        try { fullAlt(t)?.let { return it } } catch (e: CancellationException) { throw e } catch (e: Throwable) { }
         throw ye ?: NetErr("Gagal")
     }
 }

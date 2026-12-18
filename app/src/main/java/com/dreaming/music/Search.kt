@@ -281,7 +281,7 @@ private fun badgeOf(x: OItem): String = if (OnSet.src == "all" || x.src != "yt")
 
 /** knPvHint + catatan hasil (knNoteHTML). */
 private fun noteOf(note: String, l: List<OItem>): String {
-    val pv = if (l.any { it.k == "song" && (it.src == "dz" || it.src == "it") }) "Lagu Deezer/iTunes diputar penuh dari YouTube bila tersedia; jika tidak, diputar pratinjau 30 detik." else ""
+    val pv = if (l.any { it.k == "song" && (it.src == "dz" || it.src == "it" || it.src == "mb" || it.src == "sp") }) "Lagu dari Deezer / Apple Music / MusicBrainz / Spotify diputar penuh dari YouTube. Pratinjau 30 detik tidak dipakai." else ""
     return listOf(note, pv).filter { it.isNotEmpty() }.joinToString("\n")
 }
 
@@ -589,6 +589,7 @@ private fun shLinks(t: Track): List<Triple<String, String, String>> {
     if (t.vid.isNotEmpty()) { l.add(Triple("yt", "Link video YouTube", Online.link(t, "yt"))); l.add(Triple("ytm", "Link YouTube Music", Online.link(t, "ytm"))) }
     if (t.sp.isNotEmpty()) l.add(Triple("sp", "Link Spotify", Online.link(t, "sp")))
     if (t.src == "dz" && t.xid.isNotEmpty()) l.add(Triple("dz", "Link Deezer", Online.link(t, "dz")))
+    for ((k, lab) in listOf("ia" to "Link Internet Archive", "mb" to "Link MusicBrainz", "ov" to "Link Openverse")) { val u = Online.link(t, k); if (u.isNotEmpty()) l.add(Triple(k, lab, u)) }
     return l
 }
 
@@ -680,7 +681,10 @@ fun onlineSettingsSheet() {
                     val L = ArrayList<String>()
                     try { val r = OnlineApi.soft(12000) { Yt.search("lofi", "song") }; L.add("✓ YouTube (${r.via}): ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ YouTube: " + (e.message ?: e.toString())) }
                     try { val r = OnlineApi.soft(9000) { Dz.search("lofi", "song") }; L.add("✓ Deezer: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
-                    try { val r = OnlineApi.soft(9000) { It.search("lofi", "song") }; L.add("✓ iTunes: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
+                    try { val r = OnlineApi.soft(9000) { It.search("lofi", "song") }; L.add("✓ Apple Music: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
+                    try { val r = OnlineApi.soft(14000) { Mb.search("lofi", "song") }; L.add("✓ MusicBrainz: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
+                    try { val r = OnlineApi.soft(11000) { Ia.search("lofi", "song") }; L.add("✓ Internet Archive: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
+                    try { val r = OnlineApi.soft(10000) { Opv.search("lofi", "song") }; L.add("✓ Openverse: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
                     try { val r = OnlineApi.soft(10000) { Au.search("lofi", "song") }; L.add("✓ Audius: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ " + (e.message ?: e.toString())) }
                     if (OnSet.spOk()) { try { OnlineApi.soft(10000) { Sp.token() }; val r = OnlineApi.soft(10000) { Sp.search("lofi", "song") }; L.add("✓ Spotify: ${r.items.size} hasil") } catch (e: CancellationException) { throw e } catch (e: Throwable) { L.add("✗ Spotify: " + (e.message ?: e.toString())) } }
                     else L.add("• Spotify: belum diisi")

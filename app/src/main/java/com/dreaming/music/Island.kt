@@ -215,6 +215,19 @@ object Island {
         return ((6 + IslCfg.y) * d).toInt() + (if (curMode() == 1) statusBarPx() else 0)
     }
 
+    /**
+     * Saat ukuran jendela berubah, posisi kirinya ikut bergeser (gravity tengah) dan WindowManager memutar "animasi pindah jendela":
+     * isi island tampak bergeser lalu kembali (bergetar). Flag privat NO_MOVE_ANIMATION mematikannya. false = hanya untuk uji pembanding.
+     */
+    var noMoveAnim = true
+    private fun noMove(lp: WindowManager.LayoutParams) {
+        if (!noMoveAnim) return
+        try {
+            val f = WindowManager.LayoutParams::class.java.getField("privateFlags")
+            f.setInt(lp, f.getInt(lp) or 0x00000040)   // PRIVATE_FLAG_NO_MOVE_ANIMATION
+        } catch (e: Throwable) { Log.w("DMISL", "privateFlags: $e") }
+    }
+
     /** Ukuran jendela (dp). Ditentukan UI: jendela dibuat sepas mungkin supaya area transparan tidak menahan sentuhan. */
     var winW = 0f
     var winH = 0f
@@ -257,6 +270,7 @@ object Island {
         lp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         lp.y = topPx()
         lp.title = "DreamingIsland"
+        noMove(lp)
         if (Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         try {
             man.addView(v, lp)

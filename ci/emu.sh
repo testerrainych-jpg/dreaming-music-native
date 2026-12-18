@@ -36,8 +36,12 @@ for s in $SCEN; do
     rec_*)
       # rekam video dengan animasi sistem menyala (Compose mengikuti skala animator)
       adb shell settings put global animator_duration_scale 1
+      adb shell settings put global window_animation_scale 1
+      adb shell settings put global transition_animation_scale 1
       adb shell am force-stop com.dreaming.music
-      nav="${s#rec_}"; navk="$nav"
+      nav="${s#rec_}"; navk="$nav"; XT=""
+      # akhiran "b" (mis. rec_islnotchrecb) = rekam perilaku lama: perbaikan animasi-pindah-jendela dimatikan
+      case "$nav" in *recb) XT="--ez nomove false"; nav="${nav%b}"; navk="$nav" ;; esac
       case "$nav" in isl*rec) navk="${nav%rec}" ;; esac
       case "$nav" in islnotchcloserec|islleaverec|islclosenrec) navk=islnotch ;; esac
       case "$nav" in
@@ -49,7 +53,7 @@ for s in $SCEN; do
       adb shell rm -f /sdcard/rec.mp4
       (adb shell screenrecord --time-limit "${RECSEC:-14}" --bit-rate 6000000 /sdcard/rec.mp4 &) 
       sleep 1
-      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$navk" > /dev/null
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$navk" $XT > /dev/null
       case "$nav" in
         islrec) sleep 5; adb shell input tap 360 195; sleep 3; adb shell input tap 360 120; sleep 2 ;;
         islnotchrec|islaxrec) sleep 5; adb shell input tap 360 50; sleep 3; adb shell input tap 360 40; sleep 2 ;;
@@ -59,6 +63,8 @@ for s in $SCEN; do
       sleep "${RECSEC:-14}"; sleep 3
       adb pull /sdcard/rec.mp4 "shots/$s.mp4" > /dev/null 2>&1
       adb shell settings put global animator_duration_scale 0
+      adb shell settings put global window_animation_scale 0
+      adb shell settings put global transition_animation_scale 0
       continue ;;
   esac
   echo "$(date +%T.%N) force-stop" >> shots/steps.txt

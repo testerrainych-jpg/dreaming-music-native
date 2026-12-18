@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
     private fun handleNav(i: Intent?) {
         if (!BuildConfig.DEBUG_NAV) return
         val raw0 = i?.getStringExtra("nav") ?: return
+        Island.noMoveAnim = i?.getBooleanExtra("nomove", true) ?: true
         val hm = Regex("_h(\\d+)$").find(raw0)            // "_h560" = gulir sheet 560 dp
         val raw = if (hm != null) raw0.removeSuffix(hm.value) else raw0
         val parts = raw.split("_s")
@@ -123,7 +124,7 @@ class MainActivity : ComponentActivity() {
                     for (k in 1..8) {
                         delay(4000)
                         val t = Lib.tr(Player.cur)
-                        Log.i("DMTEST", "t=${k * 4}s lagu=${t?.t} playing=${Player.playing} pos=${Player.pos} dur=${Player.dur} busy=${Player.busy} err=${t?.err} qi=${t?.qi} via=${t?.rs?.via} preview=${t?.rs?.preview} ly=${Lyr.tag(t ?: return@launch)}")
+                        Log.i("DMTEST", "t=${k * 4}s lagu=${t?.t} playing=${Player.playing} pos=${Player.pos} dur=${Player.dur} busy=${Player.busy} err=${t?.err} qi=${t?.qi} via=${t?.rs?.via} ly=${Lyr.tag(t ?: return@launch)}")
                     }
                     Np.ly = true; openNowPlaying()
                 }
