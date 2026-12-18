@@ -66,8 +66,9 @@ object Ov {
 
     fun ask(msg: String, yes: () -> Unit) {
         show {
-            SheetTitle(msg)
-            SheetRow {
+            val f = Flow()
+            SheetTitle(msg, f.m(0f, 12f))
+            SheetRow(f.m(14f, 0f)) {
                 Btn("Batal", ghost = true, k = BtnK.Sheet) { close() }
                 Btn("Ya", k = BtnK.Sheet) { close(); yes() }
             }
@@ -76,9 +77,10 @@ object Ov {
 
     fun info(title: String, body: String) {
         show {
-            SheetTitle(title)
-            T(body, 14f, alpha = .9f)
-            SheetRow { Btn("OK", k = BtnK.Sheet) { close() } }
+            val f = Flow()
+            SheetTitle(title, f.m(0f, 12f))
+            T(body, 14f, modifier = f.m(0f, 0f))
+            SheetRow(f.m(14f, 0f)) { Btn("OK", k = BtnK.Sheet) { close() } }
         }
     }
 }

@@ -413,7 +413,7 @@ fun T(
 private val HY_BREAK = Regex("(?<=\\p{L})-(?=\\p{L})")
 
 // ---------- tombol ----------
-enum class BtnK { Big, Sheet, Login, Dvc, Ah, Sm }
+enum class BtnK { Big, Sheet, Login, Dvc, Ah, Sm, Lyp, Lyc }
 
 @Composable
 fun Btn(
@@ -423,6 +423,9 @@ fun Btn(
     k: BtnK = BtnK.Big,
     icon: String? = null,
     danger: Boolean = false,
+    wrap: Boolean = false,
+    fw: Int = 600,
+    ls: Float? = null,
     onClick: () -> Unit
 ) {
     val pal = LocalPal.current
@@ -433,6 +436,8 @@ fun Btn(
         BtnK.Dvc -> listOf(52f, 20f, 18f, 26f)
         BtnK.Ah -> listOf(52f, 22f, 19f, 26f)
         BtnK.Sm -> listOf(40f, 16f, 14f, 22f)
+        BtnK.Lyp -> listOf(40f, 16f, 15f, 22f)
+        BtnK.Lyc -> listOf(56f, 12f, 17f, 22f)
     }
     val bg = if (ghost) pal.ch else pal.p
     val fg = if (danger) Color(0xFFDD3333) else if (ghost) pal.pd else Color.White
@@ -447,7 +452,10 @@ fun Btn(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) Ic(icon, fs, fg)
-        if (text.isNotEmpty()) T(text, fs, color = fg, weight = 600, maxLines = 1)
+        if (text.isNotEmpty()) {
+            if (wrap) T(text, fs, color = fg, weight = fw, ls = ls, align = TextAlign.Center)
+            else T(text, fs, color = fg, weight = fw, ls = ls, maxLines = 1)
+        }
     }
 }
 
@@ -506,11 +514,13 @@ fun Field(
     lh: Float? = null,
     fixedH: Boolean = false,
     focusEnd: Boolean = false,
+    onFocus: ((Boolean) -> Unit)? = null,
     trailing: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val pal = LocalPal.current
     val src = remember { MutableInteractionSource() }
     val foc by src.collectIsFocusedAsState()
+    if (onFocus != null) LaunchedEffect(foc) { onFocus(foc) }
     val shape = RoundedCornerShape(rd.dp)
     val tstyle = TextStyle(color = pal.tx, fontFamily = LocalFnt.current.fam, fontSize = fs.sp, fontWeight = FontWeight.Medium).fine().let {
         if (lh == null) it else it.copy(lineHeight = lh.sp, lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.None))

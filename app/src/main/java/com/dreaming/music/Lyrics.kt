@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -640,9 +641,9 @@ fun LyChip(t: Track) {
 }
 
 @Composable
-fun lyricsButton(t: Track, changed: () -> Boolean, saveFirst: () -> Unit) {
+fun lyricsButton(t: Track, modifier: Modifier, changed: () -> Boolean, saveFirst: () -> Unit) {
     val k = Lyr.kind(t)
-    Btn("Lirik & timing" + (if (k == "none") "" else if (k == "sync") " (tersinkron)" else " (belum ada waktu)"), ghost = true, k = BtnK.Sheet, icon = "lyr", modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+    Btn("Lirik & timing" + (if (k == "none") "" else if (k == "sync") " (tersinkron)" else " (belum ada waktu)"), ghost = true, k = BtnK.Sheet, icon = "lyr", modifier = modifier.fillMaxWidth()) {
         if (changed()) saveFirst()
         Ov.close()
         AppScope.launch { kotlinx.coroutines.delay(90); lyricsEditor(t, if (Lyr.kind(t) == "plain") "time" else "txt") }
@@ -655,6 +656,7 @@ class LyRow(t: Long, s: String) {
     var s by mutableStateOf(s)
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 fun lyricsEditor(t: Track, step: String) {
     Ov.show {
         val pal = LocalPal.current
@@ -680,17 +682,21 @@ fun lyricsEditor(t: Track, step: String) {
         }
         fun firstOpen(): Int { val i = rows.indexOfFirst { it.t < 0 && it.s.isNotEmpty() }; return if (i < 0) 0 else i }
 
-        Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Ic("lyr", 20f, pal.pd)
-            T("Lirik \u00b7 " + t.t, 19f, color = pal.pd, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val f = Flow()
+        Row(f.m(0f, 12f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Ic("lyr", 19f, pal.pd)
+            T("Lirik \u00b7 " + t.t, 19f, color = pal.pd, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
         }
         if (vw == "txt") {
-            T("Tempel lirik biasa (satu baris per kalimat) atau format LRC seperti [01:23.45] teks. Baris tanpa waktu bisa kamu beri timing lewat \u201cAtur waktu\u201d.", 12.5f, alpha = .7f, lh = 18f, modifier = Modifier.padding(bottom = 8.dp))
-            Field(text, { text = it }, placeholder = "Tulis / tempel lirik di sini...", multiline = true, minLines = 9, maxLines = 12, fs = 14f, h = 220f)
+            val ntA = "Tempel lirik biasa (satu baris per kalimat) atau format LRC seperti "
+            val ntB = "[01:23.45] teks"
+            val ntC = ". Baris tanpa waktu bisa kamu beri timing lewat \u201cAtur waktu\u201d."
+            T(ntA + ntB + ntC, 12f, alpha = .65f, lh = 16.8f, rich = knRich(ntA to false, ntB to true, ntC to false), modifier = f.m(-2f, 8f))
+            Field(text, { text = it }, f.m(0f, 6f), placeholder = "Tulis / tempel lirik di sini...", multiline = true, minLines = 1, maxLines = 400, fs = 14f, h = 230f, lh = 21.7f, fixedH = true)
             val p = remember(text) { Lyr.parse(text) }
             val n = p.count { it.s.isNotEmpty() || it.t >= 0 }; val d = p.count { it.t >= 0 }
-            T(if (n > 0) "$n baris \u00b7 $d sudah diberi waktu" else "Belum ada lirik", 12f, alpha = .7f, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            T(if (n > 0) "$n baris \u00b7 $d sudah diberi waktu" else "Belum ada lirik", 12f, alpha = .7f, modifier = f.m(2f, 4f))
+            FlowRow(f.m(4f, 2f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Btn("Impor .lrc / .txt", ghost = true, k = BtnK.Sheet, icon = "upload") {
                     Pick.file { uris ->
                         val u = uris.firstOrNull() ?: return@file
@@ -701,9 +707,9 @@ fun lyricsEditor(t: Track, step: String) {
                 }
                 Btn("Kosongkan", ghost = true, k = BtnK.Sheet, icon = "trash") { text = "" }
             }
-            SheetRow {
+            FlexEnd(f.m(14f, 0f)) {
                 Btn("Batal", ghost = true, k = BtnK.Sheet) { Ov.close() }
-                Btn("Atur waktu \u25b8", ghost = true, k = BtnK.Sheet) {
+                Btn("Atur waktu \u25b8", ghost = true, k = BtnK.Sheet, wrap = true) {
                     fromText()
                     if (rows.none { it.s.isNotEmpty() }) { Ov.toast("Tulis atau tempel liriknya dulu"); return@Btn }
                     vw = "time"; sel = firstOpen()
@@ -714,35 +720,37 @@ fun lyricsEditor(t: Track, step: String) {
             val on = Player.cur == t.id
             val tm = if (on) Player.pos else 0L
             val playing = on && Player.playing
-            Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Btn("", ghost = true, k = BtnK.Sheet, icon = if (playing) "pause" else "play") { if (Player.cur == t.id) Player.tg() else Player.play(t.id) }
-                Btn("\u22125s", ghost = true, k = BtnK.Sheet) { if (Player.cur == t.id) Player.seekMs(maxOf(0, Player.pos - 5000)) }
-                Btn("+5s", ghost = true, k = BtnK.Sheet) { if (Player.cur == t.id) Player.seekMs(Player.pos + 5000) }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { T(Lyr.fmt(tm).dropLast(1), 15f, color = pal.pd, weight = 700) }
+            Row(f.m(2f, 10f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Btn("", ghost = true, k = BtnK.Lyp, icon = if (playing) "pause" else "play") { if (Player.cur == t.id) Player.tg() else Player.play(t.id) }
+                Btn("\u22125s", ghost = true, k = BtnK.Lyp) { if (Player.cur == t.id) Player.seekMs(maxOf(0, Player.pos - 5000)) }
+                Btn("+5s", ghost = true, k = BtnK.Lyp) { if (Player.cur == t.id) Player.seekMs(Player.pos + 5000) }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { T(Lyr.fmt(tm).dropLast(1), 15f, color = pal.pd, weight = 700, feat = "tnum") }
             }
             val pi = if (on) { var b = -1; var best = -1L; rows.forEachIndexed { i, r -> if (r.t >= 0 && r.t <= tm && r.t >= best) { best = r.t; b = i } }; b } else -1
             val ls = rememberLazyListState()
             LaunchedEffect(sel) { if (sel in rows.indices) try { ls.animateScrollToItem(maxOf(0, sel - 2)) } catch (e: Throwable) { } }
             val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.34f).dp
-            Box(Modifier.fillMaxWidth().heightIn(max = maxH).clip(RoundedCornerShape(18.dp)).background(pal.bg).border(2.dp, pal.bd, RoundedCornerShape(18.dp))) {
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max = maxH), state = ls, contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp)) {
+            val bx = RoundedCornerShape(18.dp)
+            // .lyl{max-height:34vh;border:2px;border-radius:18px;padding:6px;background:var(--bg)} ; .dk .lyl{background:hsla(h,18%,28%,.35)}
+            Box(f.m(0f, 0f).fillMaxWidth().heightIn(max = maxH).clip(bx).background(if (pal.dk) hsl(pal.h, 18f, 28f, .35f) else pal.bg).border(2.dp, pal.bd, bx).padding(2.dp)) {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = maxH - 4.dp), state = ls, contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp)) {
                     itemsIndexed(rows) { i, r ->
                         val gap = r.s.isEmpty() && r.t < 0
-                        if (gap) Spacer(Modifier.height(12.dp)) else Row(
+                        if (gap) Spacer(Modifier.height(8.dp)) else Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (i == sel) pal.ch else Color.Transparent)
                                 .then(if (i == sel) Modifier.border(2.dp, pal.p, RoundedCornerShape(12.dp)) else Modifier)
                                 .plainClick { sel = i; if (r.t >= 0 && Player.cur == t.id) Player.seekMs(maxOf(0, r.t - 1000)) }
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top
                         ) {
-                            Box(Modifier.widthIn(min = 64.dp)) { T(if (r.t >= 0) Lyr.fmt(r.t) else "--:--.--", 12f, color = pal.pd, alpha = if (r.t >= 0) 1f else .5f, weight = if (r.t >= 0) 700 else 500) }
-                            T(if (r.s.isNotEmpty()) r.s else "\u266a (jeda)", 14f, color = if (i == pi) pal.pd else pal.tx, weight = if (i == pi) 700 else 500, lh = 19f, modifier = Modifier.weight(1f))
+                            T(if (r.t >= 0) Lyr.fmt(r.t) else "--:--.--", 12f, color = pal.pd, alpha = if (r.t >= 0) 1f else .5f, weight = if (r.t >= 0) 700 else 500, lh = 16.2f, feat = "tnum", modifier = Modifier.widthIn(min = 64.dp).alignByBaseline())
+                            T(if (r.s.isNotEmpty()) r.s else "\u266a (jeda)", 14f, color = if (i == pi) pal.pd else pal.tx, weight = if (i == pi) 700 else 500, lh = 18.9f, modifier = Modifier.weight(1f).alignByBaseline())
                         }
                     }
                 }
             }
             val n = rows.count { it.s.isNotEmpty() || it.t >= 0 }; val d = rows.count { it.t >= 0 }
-            T("$d dari $n baris sudah diberi waktu", 12f, alpha = .7f, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
+            T("$d dari $n baris sudah diberi waktu", 12f, alpha = .7f, modifier = f.m(2f, 4f))
             val cur = rows.getOrNull(sel)
             fun nud(dm: Long) {
                 val c = cur ?: return
@@ -750,21 +758,22 @@ fun lyricsEditor(t: Track, step: String) {
                 c.t = maxOf(0L, c.t + dm)
                 if (Player.cur == t.id) Player.seekMs(maxOf(0L, c.t - 400))
             }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            // .lyn{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+            FlowRow(f.m(10f, 0f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 NudBtn("\u22120.5") { nud(-500) }
                 NudBtn("\u22120.1") { nud(-100) }
-                Box(Modifier.widthIn(min = 86.dp), contentAlignment = Alignment.Center) { T(if (cur != null && cur.t >= 0) Lyr.fmt(cur.t) else "--:--.--", 14f, color = pal.pd, weight = 700) }
+                Box(Modifier.height(34.dp).widthIn(min = 86.dp), contentAlignment = Alignment.Center) { T(if (cur != null && cur.t >= 0) Lyr.fmt(cur.t) else "--:--.--", 14f, color = pal.pd, weight = 700, feat = "tnum") }
                 NudBtn("+0.1") { nud(100) }
                 NudBtn("+0.5") { nud(500) }
                 NudBtn("") { cur?.let { if (it.t >= 0) it.t = -1 } }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn("\u21b6 Ulangi", ghost = true, k = BtnK.Sheet, modifier = Modifier.weight(1f)) {
+            FlexGrow(listOf(1f, 2.3f), f.m(12f, 0f)) {
+                Btn("\u21b6 Ulangi", ghost = true, k = BtnK.Lyc) {
                     var i = if (cur != null && cur.t >= 0) sel else sel - 1
                     while (i >= 0 && rows[i].t < 0 && rows[i].s.isEmpty()) i--
                     if (i >= 0) { val old = rows[i].t; rows[i].t = -1; sel = i; if (old >= 0 && Player.cur == t.id) Player.seekMs(maxOf(0L, old - 1500)) }
                 }
-                Btn("TANDAI BARIS", k = BtnK.Sheet, modifier = Modifier.weight(2.3f)) {
+                Btn("TANDAI BARIS", k = BtnK.Lyc, fw = 800, ls = .6f) {
                     if (Player.cur != t.id || !Player.playing) { Ov.toast("Putar lagunya dulu \u25b6"); return@Btn }
                     val c = rows.getOrNull(sel) ?: return@Btn
                     if (c.s.isEmpty() && c.t < 0) return@Btn
@@ -774,8 +783,11 @@ fun lyricsEditor(t: Track, step: String) {
                     if (nx >= rows.size) Ov.toast("Semua baris sudah ditandai \u2713 Tekan Simpan") else sel = nx
                 }
             }
-            T("Putar lagunya, lalu ketuk TANDAI tepat saat baris yang disorot mulai dinyanyikan (otomatis dikurangi 0,1 dtk untuk waktu reaksi). Ketuk sebuah baris untuk memilih & melompat ke sana; \u00b10.1 untuk menggeser halus. Dynamic Island hanya menampilkan baris yang sudah diberi waktu.", 12.5f, alpha = .7f, lh = 18f, modifier = Modifier.padding(top = 10.dp))
-            SheetRow {
+            val nB1 = "Putar lagunya, lalu ketuk "
+            val nB2 = "TANDAI"
+            val nB3 = " tepat saat baris yang disorot mulai dinyanyikan (otomatis dikurangi 0,1 dtk untuk waktu reaksi). Ketuk sebuah baris untuk memilih & melompat ke sana; \u00b10.1 untuk menggeser halus. Dynamic Island hanya menampilkan baris yang sudah diberi waktu."
+            T(nB1 + nB2 + nB3, 12f, alpha = .65f, lh = 16.8f, rich = knRich(nB1 to false, nB2 to true, nB3 to false), modifier = f.m(8f, 8f))
+            SheetRow(f.m(14f, 0f)) {
                 Btn("\u25c2 Teks", ghost = true, k = BtnK.Sheet) { text = Lyr.ser(rows.map { LyLine(it.t, it.s) }); vw = "txt" }
                 Btn("Simpan", k = BtnK.Sheet) { save() }
             }
@@ -787,6 +799,6 @@ fun lyricsEditor(t: Track, step: String) {
 private fun NudBtn(label: String, onClick: () -> Unit) {
     val pal = LocalPal.current
     Box(Modifier.height(34.dp).clip(RoundedCornerShape(17.dp)).background(pal.ch).tap(onClick = onClick).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-        if (label.isEmpty()) Ic("trash", 16f, pal.pd) else T(label, 13f, color = pal.pd, weight = 700)
+        if (label.isEmpty()) Ic("trash", 13f, pal.pd) else T(label, 13f, color = pal.pd, weight = 700)
     }
 }
