@@ -65,9 +65,10 @@ fun onSessionStart() {
 fun openMessage() {
     Ov.show {
         var v by remember { mutableStateOf("") }
-        SheetTitle("Tulis catatan / pesan")
-        Field(v, { v = it }, placeholder = "Ketik pesan...")
-        SheetRow {
+        val f = Flow()
+        SheetTitle("Tulis catatan / pesan", f.m(0f, 12f))
+        Field(v, { v = it }, f.m(0f, 14f), placeholder = "Ketik pesan...")
+        SheetRow(f.m(14f, 0f)) {
             Btn("Batal", ghost = true, k = BtnK.Sheet) { Ov.close() }
             Btn("Simpan", k = BtnK.Sheet) {
                 val t = v.trim()
