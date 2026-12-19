@@ -74,7 +74,9 @@ for s in $SCEN; do
   case "$s" in
     isl*) adb shell appops set com.dreaming.music SYSTEM_ALERT_WINDOW allow ;;
   esac
+  XT2=""
   case "$s" in
+    islsplopen) nav="isl"; XT2="--ez forcesplit true" ;;
     islopen) nav="isl" ;;
     islnotchopen|islax|islaxopen) nav="islnotch" ;;
     isllyropen|isllyrfull) nav="isllyr" ;;
@@ -88,15 +90,17 @@ for s in $SCEN; do
       adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y
       adb shell settings put secure accessibility_enabled 1 ;;
   esac
-  adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$nav" > /dev/null
+  adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$nav" $XT2 > /dev/null
   echo "$(date +%T.%N) after start state=$(adb get-state 2>&1)" >> shots/steps.txt
   sleep "${WAIT:-6}"
   echo "$(date +%T.%N) after wait state=$(adb get-state 2>&1)" >> shots/steps.txt
   if [ "$s" = "notif" ]; then
     adb shell cmd statusbar expand-notifications; sleep 3
   fi
+  # bukti jendela island (frame & bendera) sebelum dan sesudah kartu dibuka
+  case "$s" in isl*) adb shell dumpsys window windows | grep -A28 "DreamingIsland" > "shots/win_${s}_sebelum.txt" 2>&1 ;; esac
   case "$s" in
-    islopen) adb shell input tap 360 195; sleep 3 ;;
+    islopen|islsplopen) adb shell input tap 360 195; sleep 3 ;;
     islnotchopen|islaxopen|isllyropen) adb shell input tap 360 50; sleep 3 ;;
     isllyrfull) adb shell input tap 360 50; sleep 2; adb shell input tap 626 375; sleep 3 ;;
     isl0line) adb shell input tap 360 195; sleep 3 ;;
@@ -104,6 +108,7 @@ for s in $SCEN; do
     isl1line) adb shell input tap 360 50; sleep 3 ;;
     isl1full|isl1info) adb shell input tap 360 50; sleep 3; adb shell input tap 626 375; sleep 3 ;;
   esac
+  case "$s" in isl*) adb shell dumpsys window windows | grep -A28 "DreamingIsland" > "shots/win_${s}_sesudah.txt" 2>&1 ;; esac
   timeout 40 adb exec-out screencap -p > "shots/$s.png"
   # dump hierarki aksesibilitas (batas semua teks, dalam piksel layar) untuk perbandingan posisi teks vs web
   timeout 40 adb shell uiautomator dump /sdcard/ui_$s.xml > shots/ui_dump_log_$s.txt 2>&1

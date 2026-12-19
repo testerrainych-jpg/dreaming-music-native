@@ -49,6 +49,7 @@ class MainActivity : ComponentActivity() {
         val raw0 = i?.getStringExtra("nav") ?: return
         Island.noMoveAnim = i?.getBooleanExtra("nomove", true) ?: true
         Island.splitWin = Island.noMoveAnim
+        Island.forceSplit = i?.getBooleanExtra("forcesplit", false) ?: false
         val hm = Regex("_h(\\d+)$").find(raw0)            // "_h560" = gulir sheet 560 dp
         val raw = if (hm != null) raw0.removeSuffix(hm.value) else raw0
         val parts = raw.split("_s")

@@ -246,12 +246,14 @@ object Island {
     }
 
     /**
-     * Mode aksesibilitas (jendela tepercaya): jendela VISUAL dibuat selebar layar dengan tinggi tetap & tidak bisa disentuh, jadi frame-nya
+     * Mode aksesibilitas (jendela tepercaya) dan mode izin biasa di Android 11 ke bawah: jendela VISUAL dibuat selebar layar dengan tinggi tetap & tidak bisa disentuh, jadi frame-nya
      * tidak pernah berubah saat island membesar/mengecil (tidak ada animasi pindah jendela = tidak bergetar). Sentuhan ditangkap jendela
      * kecil (ukuran = area island) yang meneruskannya ke jendela visual. Mode izin biasa tetap satu jendela (jendela yang menutupi layar
      * dan tak bisa disentuh akan memblokir sentuhan ke aplikasi di bawahnya pada Android 12+). false = hanya untuk uji pembanding.
      */
     var splitWin = true
+    /** Uji saja: paksa mode dua-jendela juga di mode izin biasa pada Android 12+ (di sana sentuhan ke aplikasi di bawah jadi terblokir). */
+    var forceSplit = false
     private const val VIS_H_DP = 410
 
     /** Penangkap sentuhan: meneruskan MotionEvent ke jendela visual (dengan koreksi posisi), dan menyalurkan ACTION_OUTSIDE. */
@@ -289,7 +291,7 @@ object Island {
         v.setOnTouchListener { _, ev -> if (ev.actionMasked == android.view.MotionEvent.ACTION_OUTSIDE) { onOutside?.invoke(); true } else false }
         winW = 0f; winH = 0f
         val dn = ctx.resources.displayMetrics.density
-        val split = mode == 2 && splitWin
+        val split = splitWin && (mode == 2 || (mode == 1 && (Build.VERSION.SDK_INT < 31 || forceSplit)))
         val base = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
