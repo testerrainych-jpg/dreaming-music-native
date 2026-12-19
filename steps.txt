@@ -1,0 +1,5 @@
+11:44:18.683496776 mulai isl1full state=device
+11:44:18.688407551 force-stop
+11:44:18.716326120 after force-stop state=device
+11:44:20.197970451 after start state=device
+11:45:05.219294257 after wait state=device
