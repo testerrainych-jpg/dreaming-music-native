@@ -144,6 +144,7 @@ class MainActivity : ComponentActivity() {
                         val q = if (s == "ia" || s == "wc") "piano" else "yoasobi"
                         songs[s] = tst(s, "song", q); albs[s] = tst(s, "album", q); arts[s] = tst(s, "artist", "yoasobi")
                     }
+                    for (g in listOf("piano filetype:audio", "filetype:audio piano", "piano", "beethoven filetype:audio", "sonata ogg")) Log.i("DMTEST", "wcprobe " + Wc.probe(g))
                     for (s in listOf("mb", "ia", "it")) {
                         val a = albs[s]?.firstOrNull() ?: continue
                         try { val d = OnlineApi.soft(30000) { OnlineApi.albumTracks(a) }; Log.i("DMTEST", "album src=$s ok n=${d.items.size} nama=${d.name} lagu1=${d.items.firstOrNull()?.let { x -> x.t + " / " + x.dur }} note=${d.note}") }

@@ -695,6 +695,13 @@ object Wc {
         return SearchRes(rows.sortedBy { it.first }.map { it.second }, null, "Wikimedia Commons")
     }
 
+    /** Uji (hanya dipakai navigasi debug): jumlah halaman & awal respons mentah untuk satu varian kueri. */
+    suspend fun probe(gs: String, ns: Int = 6, lim: Int = 10): String = try {
+        val j = get("&generator=search&gsrnamespace=$ns&gsrlimit=$lim&gsrsearch=${enc(gs)}&prop=imageinfo&iiprop=${enc("url|mime|size|extmetadata")}")
+        val pg = j.o("query")?.a("pages")
+        "[$gs] halaman=${pg?.length()} mime1=${pg?.optJSONObject(0)?.a("imageinfo")?.optJSONObject(0)?.s("mime")} judul1=${pg?.optJSONObject(0)?.s("title")} mentah=" + j.toString().take(260)
+    } catch (e: Throwable) { "[$gs] GAGAL ${e.message}" }
+
     suspend fun res(t: Track): Res {
         val j = get("&pageids=${enc(t.xid)}&prop=imageinfo&iiprop=${enc("url|mime")}")
         val ii = j.o("query")?.a("pages")?.optJSONObject(0)?.a("imageinfo")?.optJSONObject(0) ?: throw NetErr("Berkas tidak ditemukan di Wikimedia Commons")
