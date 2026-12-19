@@ -144,7 +144,11 @@ class MainActivity : ComponentActivity() {
                         val q = if (s == "ia" || s == "wc") "piano" else "yoasobi"
                         songs[s] = tst(s, "song", q); albs[s] = tst(s, "album", q); arts[s] = tst(s, "artist", "yoasobi")
                     }
-                    for (g in listOf("piano filetype:audio", "filetype:audio piano", "piano", "beethoven filetype:audio", "sonata ogg")) Log.i("DMTEST", "wcprobe " + Wc.probe(g))
+                    try { val outs = OnlineApi.all("beethoven", "song"); Log.i("DMTEST", "semua(beethoven): " + outs.joinToString(" | ") { o -> o.s + "=" + (o.r?.items?.size?.toString() ?: ("ERR " + o.err?.message)) }) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "semua GAGAL ${e.message}") }
+                    try { val r = OnlineApi.soft(30000) { Wc.search("beethoven", "song") }; val x = r.items.firstOrNull(); Log.i("DMTEST", "wc beethoven n=${r.items.size} first=${x?.t} / ${x?.a} / ${x?.dur}")
+                        if (x != null) { val rs = OnlineApi.soft(30000) { OnlineApi.resolve(Online.track(x)) }; Log.i("DMTEST", "resolve src=wc ok via=${rs.via} url=${rs.cands[0].url.take(120)}") } }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "wc GAGAL ${e.message}") }
                     for (s in listOf("mb", "ia", "it")) {
                         val a = albs[s]?.firstOrNull() ?: continue
                         try { val d = OnlineApi.soft(30000) { OnlineApi.albumTracks(a) }; Log.i("DMTEST", "album src=$s ok n=${d.items.size} nama=${d.name} lagu1=${d.items.firstOrNull()?.let { x -> x.t + " / " + x.dur }} note=${d.note}") }

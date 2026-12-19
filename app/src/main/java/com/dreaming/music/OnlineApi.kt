@@ -670,9 +670,19 @@ object Ia {
 // ---------------- Wikimedia Commons ----------------
 object Wc {
     private const val UA = "DreamingMusic/1.0 (https://github.com/testerrainych-jpg/dreaming-music-native)"
-    private suspend fun get(p: String): JSONObject = try {
-        Net.obj("https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2$p", 10000, headers = mapOf("User-Agent" to UA, "Accept" to "application/json"))
-    } catch (e: NetErr) { throw NetErr(if (e.status == 429) "Wikimedia Commons membatasi permintaan, coba lagi sebentar lagi" else "Wikimedia Commons tidak bisa dihubungi (${e.message})") }
+    /** Wikimedia kadang membalas 200 dengan {"error":{"code":"cirrussearch-too-busy-error"}} saat beban tinggi: coba ulang sekali. */
+    private suspend fun get(p: String): JSONObject {
+        for (i in 0..2) {
+            val j = try {
+                Net.obj("https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2$p", 10000, headers = mapOf("User-Agent" to UA, "Accept" to "application/json"))
+            } catch (e: NetErr) { throw NetErr(if (e.status == 429) "Wikimedia Commons membatasi permintaan, coba lagi sebentar lagi" else "Wikimedia Commons tidak bisa dihubungi (${e.message})") }
+            val er = j.o("error") ?: return j
+            val busy = er.s("code").contains("busy") || er.s("code").contains("ratelimit") || er.s("code").contains("maxlag")
+            if (busy && i < 2) { delay(1400L); continue }
+            throw NetErr(if (busy) "Pencarian Wikimedia Commons sedang sibuk, coba lagi sebentar lagi" else "Wikimedia Commons: " + er.s("info").take(80))
+        }
+        throw NetErr("Wikimedia Commons tidak merespons")
+    }
 
     private fun isAudio(m: String): Boolean { val x = m.lowercase(); return (x.startsWith("audio/") && !x.contains("midi")) || x == "application/ogg" }
     private fun plain(h: String): String = h.replace(Regex("<[^>]*>"), " ").replace("&amp;", "&").replace("&quot;", "\"").replace("&#039;", "'").replace(Regex("\\s+"), " ").trim()
