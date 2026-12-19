@@ -1,0 +1,5 @@
+11:44:45.222310436 mulai islaxopen state=device
+11:44:45.229337954 force-stop
+11:44:45.255668429 after force-stop state=device
+11:44:47.210442361 after start state=device
+11:45:32.236124736 after wait state=device
