@@ -164,7 +164,7 @@ class MainActivity : ComponentActivity() {
                         try { val r = OnlineApi.soft(40000) { OnlineApi.resolve(t) }; Log.i("DMTEST", "resolve src=$s ok via=${r.via} cands=${r.cands.size} url=${r.cands[0].url.take(110)}") }
                         catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "resolve src=$s GAGAL ${e.message}") }
                     }
-                    for (s in listOf("wc", "ia")) {
+                    for (s in listOf("it", "wc")) {
                         val l = songs[s] ?: continue
                         if (l.isEmpty()) continue
                         playItems(l, 0, "Uji")
