@@ -1,0 +1,5 @@
+05:29:28.357642365 mulai isllyrfull state=device
+05:29:28.364759006 force-stop
+05:29:28.395635711 after force-stop state=device
+05:29:30.056502973 after start state=device
+05:30:15.076880686 after wait state=device
