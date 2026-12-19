@@ -1,0 +1,5 @@
+11:44:10.106189322 mulai islsplopen state=device
+11:44:10.110448656 force-stop
+11:44:10.135943071 after force-stop state=device
+11:44:11.362660727 after start state=device
+11:44:56.377401023 after wait state=device
