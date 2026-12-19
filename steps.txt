@@ -1,0 +1,5 @@
+11:43:54.910980829 mulai islopen state=device
+11:43:54.915757087 force-stop
+11:43:54.939583548 after force-stop state=device
+11:43:56.199285087 after start state=device
+11:44:41.212824634 after wait state=device
