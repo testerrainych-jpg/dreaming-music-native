@@ -29,6 +29,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player as MPlayer
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaController
@@ -85,7 +86,12 @@ object Player {
         get() {
             eng?.let { return it }
             val ctx = Dm.app
-            val http = DefaultHttpDataSource.Factory().setUserAgent(Net.UA).setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(15000)
+            // UA dipasang per permintaan lewat ResolvingDataSource (UA pabrik DefaultHttpDataSource selalu menimpa header): Wikimedia butuh UA aplikasi, sisanya UA peramban
+            val http0 = DefaultHttpDataSource.Factory().setUserAgent(null).setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(15000)
+            val http = ResolvingDataSource.Factory(http0, ResolvingDataSource.Resolver { spec ->
+                val host = spec.uri.host ?: ""
+                spec.withAdditionalHeaders(mapOf("User-Agent" to (if (host.endsWith("wikimedia.org")) Net.APP_UA else Net.UA)))
+            })
             val p = ExoPlayer.Builder(ctx)
                 .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(ctx, http)))
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)

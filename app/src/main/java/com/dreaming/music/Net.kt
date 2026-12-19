@@ -30,6 +30,8 @@ fun enc(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
 object Net {
     private val pool = Executors.newCachedThreadPool()
+    /** Wikimedia (dan sebagian API terbuka) mewajibkan UA yang menyebut aplikasinya; UA mirip peramban dari IP pusat data kena 429. */
+    const val APP_UA = "DreamingMusic/1.0 (https://github.com/testerrainych-jpg/dreaming-music-native)"
     const val UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
 
     private fun raw(url: String, method: String, headers: Map<String, String>, body: String?, ms: Int): String {
