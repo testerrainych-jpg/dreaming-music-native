@@ -78,10 +78,10 @@ object Online {
         "ytm" -> if (t.vid.isNotEmpty()) "https://music.youtube.com/watch?v=" + t.vid else ""
         "ia" -> if (t.src == "ia" && t.xid.isNotEmpty()) "https://archive.org/details/" + t.xid.substringBefore('/') else ""
         "mb" -> if (t.src == "mb" && t.xid.isNotEmpty()) "https://musicbrainz.org/recording/" + t.xid else ""
-        "ov" -> if (t.src == "ov" && t.xid.isNotEmpty()) "https://openverse.org/audio/" + t.xid else ""
+        "wc" -> if (t.src == "wc" && t.xid.isNotEmpty()) "https://commons.wikimedia.org/?curid=" + t.xid else ""
         else -> ""
     }
-    fun anyLink(t: Track): String = if (t.vid.isNotEmpty()) link(t, "yt") else if (t.sp.isNotEmpty()) link(t, "sp") else link(t, "dz").ifEmpty { link(t, "ia") }.ifEmpty { link(t, "ov") }.ifEmpty { link(t, "mb") }
+    fun anyLink(t: Track): String = if (t.vid.isNotEmpty()) link(t, "yt") else if (t.sp.isNotEmpty()) link(t, "sp") else link(t, "dz").ifEmpty { link(t, "ia") }.ifEmpty { link(t, "wc") }.ifEmpty { link(t, "mb") }
 
     fun split(t: Track): Pair<String, String> = Lyr.split(t).let { Pair(it.first, it.second) }
 

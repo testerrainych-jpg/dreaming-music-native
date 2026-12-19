@@ -40,11 +40,11 @@ val KN_SRC = listOf(
     Triple("sp", "Spotify", "Perlu Client ID & Secret. Diputar dari YouTube"),
     Triple("mb", "MusicBrainz", "Basis data musik terbuka (jutaan rekaman). Diputar penuh dari YouTube"),
     Triple("ia", "Internet Archive", "Arsip audio publik (konser, rekaman langka), stream penuh"),
-    Triple("ov", "Openverse", "Musik berlisensi terbuka (Jamendo, Freesound, dll), stream penuh"),
-    Triple("all", "Semua digabung", "YouTube + Apple Music + Deezer + Audius + MusicBrainz + Internet Archive + Openverse + Spotify")
+    Triple("wc", "Wikimedia Commons", "Rekaman audio berlisensi terbuka (klasik, tradisional, dll), stream penuh"),
+    Triple("all", "Semua digabung", "YouTube + Apple Music + Deezer + Audius + MusicBrainz + Internet Archive + Wikimedia Commons + Spotify")
 )
-val KN_SN = mapOf("yt" to "YouTube", "sp" to "Spotify", "dz" to "Deezer", "it" to "Apple Music", "au" to "Audius", "mb" to "MusicBrainz", "ia" to "Internet Archive", "ov" to "Openverse")
-val KN_LAB = mapOf("yt" to "YT", "sp" to "SP", "dz" to "DZ", "it" to "AM", "au" to "AU", "mb" to "MB", "ia" to "IA", "ov" to "OV")
+val KN_SN = mapOf("yt" to "YouTube", "sp" to "Spotify", "dz" to "Deezer", "it" to "Apple Music", "au" to "Audius", "mb" to "MusicBrainz", "ia" to "Internet Archive", "wc" to "Wikimedia Commons")
+val KN_LAB = mapOf("yt" to "YT", "sp" to "SP", "dz" to "DZ", "it" to "AM", "au" to "AU", "mb" to "MB", "ia" to "IA", "wc" to "WC")
 
 /** Pengaturan online (KNS pada web). */
 object OnSet {
@@ -509,11 +509,22 @@ object Mb {
     private var lastReq = 0L
     /** MusicBrainz hanya mengizinkan ~1 permintaan per detik: antrekan semua permintaan. */
     private suspend fun get(p: String): JSONObject = gate.withLock {
-        val w = lastReq + 1100 - System.currentTimeMillis()
-        if (w > 0) delay(w)
-        try { Net.obj("https://musicbrainz.org/ws/2$p${if (p.contains("?")) "&" else "?"}fmt=json", 9000, headers = mapOf("User-Agent" to UA, "Accept" to "application/json")) }
-        catch (e: NetErr) { throw NetErr(if (e.status == 503 || e.status == 429) "MusicBrainz membatasi permintaan, coba lagi sebentar lagi" else "MusicBrainz tidak bisa dihubungi (${e.message})") }
-        finally { lastReq = System.currentTimeMillis() }
+        var err: NetErr? = null
+        for (i in 0..2) {
+            val w = lastReq + 1100 - System.currentTimeMillis()
+            if (w > 0) delay(w)
+            try {
+                val r = Net.obj("https://musicbrainz.org/ws/2$p${if (p.contains("?")) "&" else "?"}fmt=json", 9000, headers = mapOf("User-Agent" to UA, "Accept" to "application/json"))
+                lastReq = System.currentTimeMillis()
+                return@withLock r
+            } catch (e: NetErr) {
+                err = e
+                val busy = e.status == 503 || e.status == 429
+                lastReq = System.currentTimeMillis() + (if (busy) 1500 else 0)   // dibatasi: tunggu lebih lama, lalu coba lagi
+                if (!busy) break
+            }
+        }
+        throw NetErr(if (err?.status == 503 || err?.status == 429) "MusicBrainz membatasi permintaan, coba lagi sebentar lagi" else "MusicBrainz tidak bisa dihubungi (${err?.message})")
     }
     private fun name(a: JSONArray?): String = a?.mapObj { x -> (x.s("name").ifEmpty { x.o("artist")?.s("name") ?: "" }).ifEmpty { null } }?.joinToString(", ") ?: ""
     private fun cover(rid: String) = if (rid.isEmpty()) "" else "https://coverartarchive.org/release/$rid/front-250"
@@ -656,30 +667,44 @@ object Ia {
     }
 }
 
-// ---------------- Openverse ----------------
-object Opv {
-    private const val BASE = "https://api.openverse.org/v1"
-    private suspend fun get(p: String): JSONObject = try { Net.obj(BASE + p, 9000) }
-    catch (e: NetErr) { throw NetErr(if (e.status == 429) "Openverse membatasi permintaan, coba lagi sebentar lagi" else if (e.status == 401 || e.status == 403) "Openverse menolak akses" else "Openverse tidak bisa dihubungi (${e.message})") }
+// ---------------- Wikimedia Commons ----------------
+object Wc {
+    private const val UA = "DreamingMusic/1.0 (https://github.com/testerrainych-jpg/dreaming-music-native)"
+    private suspend fun get(p: String): JSONObject = try {
+        Net.obj("https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2$p", 10000, headers = mapOf("User-Agent" to UA, "Accept" to "application/json"))
+    } catch (e: NetErr) { throw NetErr(if (e.status == 429) "Wikimedia Commons membatasi permintaan, coba lagi sebentar lagi" else "Wikimedia Commons tidak bisa dihubungi (${e.message})") }
+
+    private fun isAudio(m: String): Boolean { val x = m.lowercase(); return (x.startsWith("audio/") && !x.contains("midi")) || x == "application/ogg" }
+    private fun plain(h: String): String = h.replace(Regex("<[^>]*>"), " ").replace("&amp;", "&").replace("&quot;", "\"").replace("&#039;", "'").replace(Regex("\\s+"), " ").trim()
+    private fun nm(t: String): String = t.removePrefix("File:").replace('_', ' ').replace(Regex("\\.[A-Za-z0-9]{2,5}$"), "").trim()
 
     suspend fun search(qs: String, kind: String): SearchRes {
-        if (kind != "song") return SearchRes(emptyList(), null, "Openverse")
-        val j = get("/audio/?q=${enc(qs)}&page_size=25")
-        val l = (j.a("results") ?: JSONArray()).mapObj { x ->
-            if (x.s("id").isEmpty()) null
-            else OItem("song", key = "ov:" + x.s("id"), src = "ov", xid = x.s("id"), t = x.s("title").trim().ifEmpty { "Tanpa judul" }, a = x.s("creator").ifEmpty { x.s("source").ifEmpty { "Unknown" } }, al = x.o("audio_set")?.s("title") ?: "", dur = knDur(x.n("duration") / 1000), img = x.s("thumbnail"))
+        if (kind != "song" || qs.isBlank()) return SearchRes(emptyList(), null, "Wikimedia Commons")
+        val j = get("&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=${enc("$qs filetype:audio")}&prop=imageinfo&iiprop=${enc("url|mime|size|extmetadata")}")
+        val pg = j.o("query")?.a("pages") ?: JSONArray()
+        val rows = ArrayList<Pair<Int, OItem>>()
+        for (i in 0 until pg.length()) {
+            val x = pg.optJSONObject(i) ?: continue
+            val ii = x.a("imageinfo")?.optJSONObject(0) ?: continue
+            if (!isAudio(ii.s("mime"))) continue
+            val id = x.n("pageid").toLong().toString()
+            if (id == "0") continue
+            val ar = plain(ii.o("extmetadata")?.o("Artist")?.s("value") ?: "")
+            rows.add(x.n("index").toInt() to OItem("song", key = "wc:$id", src = "wc", xid = id, t = nm(x.s("title")).ifEmpty { "Tanpa judul" }, a = ar.ifEmpty { "Wikimedia Commons" }.take(80), al = "", dur = knDur(ii.n("duration")), img = ""))
         }
-        return SearchRes(l, null, "Openverse")
+        return SearchRes(rows.sortedBy { it.first }.map { it.second }, null, "Wikimedia Commons")
     }
 
     suspend fun res(t: Track): Res {
-        val j = get("/audio/${enc(t.xid)}/")
-        val u = j.s("url")
-        if (!u.startsWith("http")) throw NetErr("Openverse tidak memberi alamat audio")
-        val ft = j.s("filetype").lowercase()
-        val mime = when { ft.contains("ogg") || ft.contains("oga") -> "audio/ogg"; ft.contains("wav") -> "audio/wav"; ft.contains("flac") -> "audio/flac"; ft.contains("m4a") || ft.contains("mp4") -> "audio/mp4"; else -> "audio/mpeg" }
-        val kb = Math.round(j.n("bit_rate") / 1000).toInt()
-        return Res("", "Openverse", listOf(Cand(u, mime, when (mime) { "audio/ogg" -> "Vorbis"; "audio/flac" -> "FLAC"; "audio/wav" -> "WAV"; "audio/mp4" -> "AAC"; else -> "MP3" }, kb)), emptyList(), emptyList(), t.t, t.a, t.durS.toInt())
+        val j = get("&pageids=${enc(t.xid)}&prop=imageinfo&iiprop=${enc("url|mime")}")
+        val ii = j.o("query")?.a("pages")?.optJSONObject(0)?.a("imageinfo")?.optJSONObject(0) ?: throw NetErr("Berkas tidak ditemukan di Wikimedia Commons")
+        val u = ii.s("url")
+        if (!u.startsWith("http")) throw NetErr("Wikimedia Commons tidak memberi alamat audio")
+        val m = ii.s("mime").lowercase()
+        val ogg = m.contains("ogg"); val flac = m.contains("flac"); val wav = m.contains("wav"); val webm = m.contains("webm")
+        val mime = if (ogg) "audio/ogg" else if (flac) "audio/flac" else if (wav) "audio/wav" else if (webm) "audio/webm" else "audio/mpeg"
+        val codec = if (ogg) "Vorbis" else if (flac) "FLAC" else if (wav) "WAV" else if (webm) "WebM" else "MP3"
+        return Res("", "Wikimedia Commons", listOf(Cand(u, mime, codec, 0)), emptyList(), emptyList(), t.t, t.a, t.durS.toInt())
     }
 }
 
@@ -687,7 +712,7 @@ object Opv {
 object OnlineApi {
     suspend fun run(s: String, qs: String, kind: String): SearchRes = when (s) {
         "yt" -> Yt.search(qs, kind); "sp" -> Sp.search(qs, kind); "dz" -> Dz.search(qs, kind); "it" -> It.search(qs, kind)
-        "mb" -> Mb.search(qs, kind); "ia" -> Ia.search(qs, kind); "ov" -> Opv.search(qs, kind); else -> Au.search(qs, kind)
+        "mb" -> Mb.search(qs, kind); "ia" -> Ia.search(qs, kind); "wc" -> Wc.search(qs, kind); else -> Au.search(qs, kind)
     }
 
     class Out(val s: String, val r: SearchRes? = null, val err: Throwable? = null)
@@ -715,7 +740,7 @@ object OnlineApi {
     }
 
     suspend fun all(qs: String, kind: String): List<Out> = supervisorScope {
-        val ss = listOf("yt", "it", "dz", "au", "mb", "ia", "ov") + (if (OnSet.spOk()) listOf("sp") else emptyList())
+        val ss = listOf("yt", "it", "dz", "au", "mb", "ia", "wc") + (if (OnSet.spOk()) listOf("sp") else emptyList())
         ss.map { s -> async { try { soft(if (s == "yt") 10000 else if (s == "mb") 12000 else 8000) { runSafe(s, qs, kind) } } catch (e: CancellationException) { throw e } catch (e: Throwable) { Out(s, err = NetErr((KN_SN[s] ?: s) + " tidak merespons")) } } }.map { it.await() }
     }
 
@@ -892,7 +917,7 @@ object OnlineApi {
     }
 
     suspend fun resolve(t: Track, ex: String? = null): Res {
-        if (t.xid.isNotEmpty()) when (t.src) { "au" -> return Au.res(t); "ia" -> return Ia.res(t); "ov" -> return Opv.res(t) }
+        if (t.xid.isNotEmpty()) when (t.src) { "au" -> return Au.res(t); "ia" -> return Ia.res(t); "wc" -> return Wc.res(t) }
         var ye: Throwable? = null
         if (Inst.alive()) {
             try { return soft(if (t.src == "dz" || t.src == "it" || t.src == "sp" || t.src == "mb") 14000 else 18000) { resolveYt(t, ex) } } catch (e: CancellationException) { throw e } catch (e: Throwable) { ye = e }

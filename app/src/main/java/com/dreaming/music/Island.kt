@@ -21,6 +21,8 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import androidx.compose.runtime.getValue
@@ -110,6 +112,7 @@ object Island {
     private var lastHidden = 0L
     private var inited = false
     private var view: ComposeView? = null
+    private var hitView: View? = null      // mode a11y: jendela kecil penangkap sentuhan (jendela visual berukuran tetap & tidak bisa disentuh)
     private var owner: IslOwner? = null
     private var wm: WindowManager? = null
     private var attachedMode = 0
@@ -233,13 +236,40 @@ object Island {
     var winH = 0f
     fun setWin(w: Float, h: Float) {
         winW = w; winH = h
-        val v = view ?: return
+        val v = hitView ?: view ?: return
         try {
             val d = Dm.app.resources.displayMetrics.density
             val lp = v.layoutParams as WindowManager.LayoutParams
             lp.width = (w * d).toInt(); lp.height = (h * d).toInt()
             wm?.updateViewLayout(v, lp)
         } catch (e: Throwable) { }
+    }
+
+    /**
+     * Mode aksesibilitas (jendela tepercaya): jendela VISUAL dibuat selebar layar dengan tinggi tetap & tidak bisa disentuh, jadi frame-nya
+     * tidak pernah berubah saat island membesar/mengecil (tidak ada animasi pindah jendela = tidak bergetar). Sentuhan ditangkap jendela
+     * kecil (ukuran = area island) yang meneruskannya ke jendela visual. Mode izin biasa tetap satu jendela (jendela yang menutupi layar
+     * dan tak bisa disentuh akan memblokir sentuhan ke aplikasi di bawahnya pada Android 12+). false = hanya untuk uji pembanding.
+     */
+    var splitWin = true
+    private const val VIS_H_DP = 410
+
+    /** Penangkap sentuhan: meneruskan MotionEvent ke jendela visual (dengan koreksi posisi), dan menyalurkan ACTION_OUTSIDE. */
+    private class HitView(ctx: Context, val target: () -> View?) : View(ctx) {
+        private val a = IntArray(2)
+        private val b = IntArray(2)
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+            if (ev.actionMasked == MotionEvent.ACTION_OUTSIDE) { Island.onOutside?.invoke(); return true }
+            val t = target() ?: return true
+            getLocationOnScreen(a); t.getLocationOnScreen(b)
+            val c = MotionEvent.obtain(ev)
+            try {
+                c.offsetLocation((a[0] - b[0]).toFloat(), (a[1] - b[1]).toFloat())
+                t.dispatchTouchEvent(c)
+            } catch (e: Throwable) { Log.w("DMISL", "teruskan sentuhan: $e") }
+            finally { c.recycle() }
+            return true
+        }
     }
 
     private fun ensureWindow() {
@@ -259,13 +289,16 @@ object Island {
         v.setOnTouchListener { _, ev -> if (ev.actionMasked == android.view.MotionEvent.ACTION_OUTSIDE) { onOutside?.invoke(); true } else false }
         winW = 0f; winH = 0f
         val dn = ctx.resources.displayMetrics.density
-        val lp = WindowManager.LayoutParams(
-            (240 * dn).toInt(), (90 * dn).toInt(), typeFor(mode),
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-            PixelFormat.TRANSLUCENT
+        val split = mode == 2 && splitWin
+        val base = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        val touch = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+        val lp = if (split) WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, (VIS_H_DP * dn).toInt(), typeFor(mode),
+            base or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT
+        ) else WindowManager.LayoutParams(
+            (240 * dn).toInt(), (90 * dn).toInt(), typeFor(mode), base or touch, PixelFormat.TRANSLUCENT
         )
         lp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         lp.y = topPx()
@@ -278,14 +311,41 @@ object Island {
         } catch (e: Throwable) {
             Log.w("DMISL", "addView gagal: " + e)
             o.destroy()
+            return
+        }
+        if (split) {
+            try {
+                val hv = HitView(ctx) { view }
+                val hl = WindowManager.LayoutParams(
+                    (240 * dn).toInt(), (90 * dn).toInt(), typeFor(mode), base or touch, PixelFormat.TRANSLUCENT
+                )
+                hl.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                hl.y = topPx()
+                hl.title = "DreamingIslandHit"
+                noMove(hl)
+                if (Build.VERSION.SDK_INT >= 28) hl.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                man.addView(hv, hl)
+                hitView = hv
+            } catch (e: Throwable) {
+                // gagal membuat penangkap sentuhan: kembali ke satu jendela yang bisa disentuh
+                Log.w("DMISL", "addView hit gagal: " + e)
+                try {
+                    val vl = v.layoutParams as WindowManager.LayoutParams
+                    vl.flags = (vl.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()) or touch
+                    vl.width = (240 * dn).toInt(); vl.height = (90 * dn).toInt()
+                    man.updateViewLayout(v, vl)
+                } catch (e2: Throwable) { Log.w("DMISL", "pemulihan gagal: " + e2) }
+            }
         }
     }
 
     private fun detach() {
         val v = view
+        val hv = hitView
+        if (hv != null) try { wm?.removeViewImmediate(hv) } catch (e: Throwable) { }
         if (v != null) try { wm?.removeViewImmediate(v) } catch (e: Throwable) { }
         owner?.destroy()
-        view = null; owner = null; attachedMode = 0; winW = 0f; winH = 0f
+        view = null; hitView = null; owner = null; attachedMode = 0; winW = 0f; winH = 0f
     }
 
     private fun remount() {
@@ -296,12 +356,13 @@ object Island {
     }
 
     private fun relayout() {
-        val v = view ?: return
-        try {
-            val lp = v.layoutParams as WindowManager.LayoutParams
-            lp.y = topPx()
-            wm?.updateViewLayout(v, lp)
-        } catch (e: Throwable) { }
+        for (v in listOfNotNull(view, hitView)) {
+            try {
+                val lp = v.layoutParams as WindowManager.LayoutParams
+                lp.y = topPx()
+                wm?.updateViewLayout(v, lp)
+            } catch (e: Throwable) { }
+        }
     }
 
     /** Layanan foreground: tidak boleh di-stop sebelum sempat memanggil startForeground() (kalau tidak, aplikasi crash). */

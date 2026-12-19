@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
         if (!BuildConfig.DEBUG_NAV) return
         val raw0 = i?.getStringExtra("nav") ?: return
         Island.noMoveAnim = i?.getBooleanExtra("nomove", true) ?: true
+        Island.splitWin = Island.noMoveAnim
         val hm = Regex("_h(\\d+)$").find(raw0)            // "_h560" = gulir sheet 560 dp
         val raw = if (hm != null) raw0.removeSuffix(hm.value) else raw0
         val parts = raw.split("_s")
@@ -139,8 +140,8 @@ class MainActivity : ComponentActivity() {
                         return o.r?.items ?: emptyList()
                     }
                     val songs = HashMap<String, List<OItem>>(); val albs = HashMap<String, List<OItem>>(); val arts = HashMap<String, List<OItem>>()
-                    for (s in listOf("it", "dz", "au", "mb", "ia", "ov", "yt")) {
-                        val q = if (s == "ia" || s == "ov") "piano" else "yoasobi"
+                    for (s in listOf("it", "dz", "au", "mb", "ia", "wc", "yt")) {
+                        val q = if (s == "ia" || s == "wc") "piano" else "yoasobi"
                         songs[s] = tst(s, "song", q); albs[s] = tst(s, "album", q); arts[s] = tst(s, "artist", "yoasobi")
                     }
                     for (s in listOf("mb", "ia", "it")) {
@@ -152,13 +153,13 @@ class MainActivity : ComponentActivity() {
                         try { val d = OnlineApi.soft(30000) { OnlineApi.artistTracks(a) }; Log.i("DMTEST", "artist src=mb ok n=${d.items.size} lagu1=${d.items.firstOrNull()?.t}") }
                         catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "artist src=mb GAGAL ${e.message}") }
                     }
-                    for (s in listOf("ia", "ov", "au", "mb", "it")) {
+                    for (s in listOf("ia", "wc", "au", "mb", "it")) {
                         val x = songs[s]?.firstOrNull() ?: continue
                         val t = Online.track(x)
                         try { val r = OnlineApi.soft(40000) { OnlineApi.resolve(t) }; Log.i("DMTEST", "resolve src=$s ok via=${r.via} cands=${r.cands.size} url=${r.cands[0].url.take(110)}") }
                         catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "resolve src=$s GAGAL ${e.message}") }
                     }
-                    for (s in listOf("ov", "ia")) {
+                    for (s in listOf("wc", "ia")) {
                         val l = songs[s] ?: continue
                         if (l.isEmpty()) continue
                         playItems(l, 0, "Uji")
