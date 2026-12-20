@@ -5,6 +5,8 @@ APK=app/build/outputs/apk/release/app-release.apk
 adb install -r "$APK" || exit 1
 adb shell wm size 720x1600
 adb shell wm density 320
+# konfirmasi "Viewing full screen" (muncul sekali per aplikasi saat layar penuh) disetujui dulu supaya tidak menutupi layar uji
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
