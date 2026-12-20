@@ -85,9 +85,9 @@ for s in $SCEN; do
       # mati-hidup lagi lewat tombol daya (KEYCODE_POWER) dua kali
       adb shell input keyevent 26; sleep 3; adb shell input keyevent 26; sleep 5
       timeout 40 adb exec-out screencap -p > "shots/${s}_4daya.png"; kgdump 4daya
-      # tap X (kiri atas)
-      adb shell input tap 72 68; sleep 2
-      adb shell input tap 72 68; sleep 3
+      # tap X (kiri atas; layar malam: ketuk dulu supaya tombol muncul)
+      adb shell input tap 360 800; sleep 1
+      adb shell input tap 72 159; sleep 4
       timeout 40 adb exec-out screencap -p > "shots/${s}_5setelahX.png"; kgdump 5setelahX
       adb shell locksettings clear --old 1234 >> "shots/kg_$s.txt" 2>&1
       continue ;;

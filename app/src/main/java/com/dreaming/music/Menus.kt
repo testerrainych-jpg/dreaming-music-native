@@ -174,7 +174,7 @@ fun outputSheet() {
         val pal = LocalPal.current
         Player.sleepTick
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).clip(RoundedCornerShape(18.dp)).background(pal.ch).padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).padding(horizontal = 10.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
         ) {
             KIc(if (Player.vol <= 0f) "vol0" else "vol1", 22f, pal.pd)

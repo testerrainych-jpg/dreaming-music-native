@@ -521,11 +521,19 @@ private fun AmbientScreen(act: AmbientActivity, t: Track?, big: ImageBitmap?, cl
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight
         if (land) AmbLand(t, big, clk) else AmbPort(t, big, clk)
-        // tombol atas
-        AmbBtn("x", { act.finish() }, Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp))
-        Row(Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // tombol atas: potret = X di kiri, putar/bulan di kanan; lanskap = semuanya di kiri atas (kanan dipakai ikon lagu)
+        val rotBtn: @Composable () -> Unit = {
             AmbBtn(if (AmbCfg.rotLock) "lock" else "rot", { AmbCfg.rotLock = !AmbCfg.rotLock; AmbCfg.save(); act.applyOrient(); Ov.toast(if (AmbCfg.rotLock) "Rotasi dikunci" else "Rotasi otomatis") })
+        }
+        val moonBtn: @Composable () -> Unit = {
             AmbBtn("moon", { Amb.mode = 1; AmbCfg.mode = 1; AmbCfg.save(); Amb.showCtl() })
+        }
+        Row(Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            AmbBtn("x", { act.finish() })
+            if (land) { rotBtn(); moonBtn() }
+        }
+        if (!land) Row(Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            rotBtn(); moonBtn()
         }
     }
 }

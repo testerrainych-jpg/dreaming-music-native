@@ -67,13 +67,22 @@ class MainActivity : ComponentActivity() {
             "imgs" -> { Dm.page = "home"; openImageManager() }
             "lightbox" -> { Dm.page = "home"; Ov.lb = 0 }
             "play" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()) }
-            "amb", "ambland", "amblyr", "amblyrland", "ambplay", "night", "nightland", "nightopen", "nightlandopen", "ambkg", "nightkg" -> {
+            "amb", "ambland", "amblyr", "amblyrland", "ambplay", "night", "nightland", "nightopen", "nightlandopen", "ambkg", "nightkg", "ambcover", "ambcoverland", "nightcover", "ambcoverlyr" -> {
                 // layar ambient / layar malam (ambkg & nightkg = skenario layar kunci di ci/emu.sh)
                 Dm.page = "playlist"; Lib.view = "all"
                 val sec = Lib.all().getOrNull(1) ?: 1L
                 Player.play(sec, Lib.all())
-                if (nav != "ambplay") Player.pause()
-                if (nav.startsWith("amblyr") || nav == "ambkg") Lib.tr(sec)?.let { Lyr.set(it, Lyr.parse("[00:00.50]Halo dunia kecil\n[00:05.00]Aku berjalan di bawah langit\n[00:09.00]Menunggu bintang pertama\n[00:14.00]Nyanyikan lagu ini bersamaku")) }
+                if (nav != "ambplay" && nav != "ambcoverlyr") Player.pause()
+                if (nav.contains("cover")) Lib.tr(sec)?.let { t ->
+                    val bm = android.graphics.Bitmap.createBitmap(480, 480, android.graphics.Bitmap.Config.ARGB_8888)
+                    val cv = android.graphics.Canvas(bm)
+                    val ps = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                    ps.shader = android.graphics.LinearGradient(0f, 0f, 480f, 480f, 0xFFA3A83A.toInt(), 0xFFD93A3A.toInt(), android.graphics.Shader.TileMode.CLAMP)
+                    cv.drawRect(0f, 0f, 480f, 480f, ps)
+                    ps.shader = null; ps.color = 0xFF4A1020.toInt(); cv.drawCircle(330f, 330f, 110f, ps)
+                    Covers.set("dbgcov", bm); t.cv = "dbgcov"; Covers.ver++
+                }
+                if (nav.startsWith("amblyr") || nav == "ambkg" || nav == "ambcoverlyr") Lib.tr(sec)?.let { Lyr.set(it, Lyr.parse("[00:00.00]Halo dunia kecil\n[00:05.00]Aku berjalan di bawah langit\n[00:09.00]Menunggu bintang pertama\n[00:14.00]Nyanyikan lagu ini bersamaku")) }
                 Amb.dbgOrient = if (nav.endsWith("land") || nav == "nightlandopen") android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 Amb.dbgOpen = nav.endsWith("open")
                 val m = if (nav.startsWith("night")) 1 else 0
