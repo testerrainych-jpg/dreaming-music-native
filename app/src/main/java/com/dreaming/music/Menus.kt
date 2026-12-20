@@ -242,6 +242,8 @@ fun trackMenuSheet(t: Track) {
                 if (t.al.isNotEmpty() && t.al != t.t) T(t.al, 12.5f, alpha = .6f, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+        Eq.load()
+        KnIt("Atur suara", if (Eq.active) "Diubah" else "Standar", icon = "eq") { eqSheet() }
         KnIt("Mode ambient", "Jam besar + pemutar layar penuh", icon = "full") { Amb.launch(0) }
         KnIt("Layar malam", "Jam gelap untuk tidur", icon = "moon") { Amb.launch(1) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -251,6 +253,7 @@ fun trackMenuSheet(t: Track) {
         }
         KnIt("Putar lagu serupa", "Campuran dari lagu ini", icon = "radio") { playSimilar(t) }
         KnIt("Masukkan ke playlist", icon = "pl") { playlistSheet(t) }
+        KnIt("Unduh", Dl.sub(t), icon = "dl", dim = !Dl.supported(t) && t.on) { Dl.start(t) }
         val fl = Flow()
         KnLabel("Ada di", fl.m(10f, 2f))
         KnIt("Lagu disukai", icon = "heart", ck = t.f) { toggleFav(t) }
@@ -259,6 +262,7 @@ fun trackMenuSheet(t: Track) {
             else { KnSh.close(); Online.save(t, !t.sv) }
         }
         KnIt("Bagikan", icon = "share") { shareSheet(t) }
+        KnIt("Buat poster", "Gambar lagu untuk dibagikan", icon = "image") { posterSheet(t) }
         KnLabel("Lainnya", fl.m(10f, 2f))
         KnIt("Cari artis", icon = "search") { KnSh.close(); openSearch(Online.split(t).second.ifEmpty { t.a }) }
         KnIt("Edit info lagu", icon = "edit") { KnSh.close(); editTrackSheet(t) }

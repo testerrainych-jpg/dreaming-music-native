@@ -109,6 +109,7 @@ object Player {
                     if (state == MPlayer.STATE_ENDED) onEnded()
                 }
                 override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { sync() }
+                override fun onAudioSessionIdChanged(audioSessionId: Int) { Eq.attach(audioSessionId) }
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     sync()
                     if (isPlaying) Lib.tr(cur)?.let {
@@ -125,6 +126,7 @@ object Player {
                 }
             })
             eng = p
+            try { Eq.attach(p.audioSessionId) } catch (e: Throwable) { }
             try { p.volume = vol * fadeMul } catch (e: Throwable) { }
             return p
         }

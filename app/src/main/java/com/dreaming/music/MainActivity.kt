@@ -119,6 +119,72 @@ class MainActivity : ComponentActivity() {
                 Player.play(Lib.all().getOrNull(1) ?: 1L, Lib.all()); Player.pause()
                 openNowPlaying(); outputSheet()
             }
+            "npeq", "npmenuend", "nppost" -> {
+                Dm.page = "playlist"; Lib.view = "all"
+                val sec = Lib.all().getOrNull(1) ?: 1L
+                Player.play(sec, Lib.all()); Player.pause()
+                if (nav == "nppost") Lib.tr(sec)?.let { t ->
+                    val bm = android.graphics.Bitmap.createBitmap(480, 480, android.graphics.Bitmap.Config.ARGB_8888)
+                    val cv = android.graphics.Canvas(bm)
+                    val ps = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                    ps.shader = android.graphics.LinearGradient(0f, 0f, 480f, 480f, 0xFF3A7BD9.toInt(), 0xFFD93AA8.toInt(), android.graphics.Shader.TileMode.CLAMP)
+                    cv.drawRect(0f, 0f, 480f, 480f, ps)
+                    ps.shader = null; ps.color = 0xFF10204A.toInt(); cv.drawCircle(330f, 330f, 110f, ps)
+                    Covers.set("dbgcov2", bm); t.cv = "dbgcov2"; Covers.ver++
+                }
+                openNowPlaying()
+                lifecycleScope.launch {
+                    delay(700)
+                    val t = Lib.tr(Player.cur) ?: return@launch
+                    when (nav) { "npeq" -> eqSheet(); "nppost" -> posterSheet(t); else -> trackMenuSheet(t) }
+                }
+            }
+            "eqtest" -> {
+                // uji Atur suara: dukungan equalizer, preset, pita, bass (hasil ke logcat: DMTEST)
+                Dm.page = "playlist"; Lib.view = "all"
+                Player.play(Lib.all().getOrNull(1) ?: 1L, Lib.all())
+                lifecycleScope.launch {
+                    delay(2500)
+                    Log.i("DMTEST", "eq supported=${Eq.supported} bands=${Eq.levels.size} freqs=${Eq.freqs} presets=${Eq.presets} range=${Eq.minL}..${Eq.maxL} on=${Eq.on} active=${Eq.active}")
+                    if (Eq.supported && Eq.presets.isNotEmpty()) {
+                        Eq.usePreset(minOf(2, Eq.presets.size - 1))
+                        Log.i("DMTEST", "eq setelah preset ${Eq.preset}: levels=${Eq.levels.toList()} on=${Eq.on} active=${Eq.active}")
+                        Eq.setLevel(0, 600); Eq.bass = 500; Eq.apply(); Eq.save()
+                        Log.i("DMTEST", "eq setelah ubah: levels=${Eq.levels.toList()} bass=${Eq.bass} preset=${Eq.preset} tersimpan=${Dm.str("kn_eq")}")
+                        Eq.reset()
+                        Log.i("DMTEST", "eq setelah reset: levels=${Eq.levels.toList()} bass=${Eq.bass} active=${Eq.active}")
+                    }
+                    Log.i("DMTEST", "eqtest selesai")
+                }
+            }
+            "dltest" -> {
+                // uji Unduh: cari lagu Internet Archive, unduh, putar berkas lokal (hasil ke logcat: DMTEST)
+                Dm.page = "playlist"; Lib.view = "all"
+                AppScope.launch {
+                    try {
+                        val o = OnlineApi.soft(30000) { OnlineApi.runSafe("ia", "piano", "song") }
+                        val x = o.r?.items?.firstOrNull { it.dur in 20..420 } ?: o.r?.items?.firstOrNull()
+                        Log.i("DMTEST", "dl cari ia n=${o.r?.items?.size} err=${o.err?.message} pilih=${x?.t} dur=${x?.dur}")
+                        if (x == null) return@launch
+                        val t = Online.track(x)
+                        Log.i("DMTEST", "dl supported=${Dl.supported(t)} sub=${Dl.sub(t)}")
+                        val n0 = Lib.tracks.size
+                        Dl.start(t)
+                        var k = 0
+                        while (Lib.tracks.size == n0 && k < 90) { delay(1000); k++ }
+                        val nt = Lib.tracks.lastOrNull()
+                        val f = nt?.let { java.io.File(it.path) }
+                        Log.i("DMTEST", "dl selesai detik=$k tracks=${Lib.tracks.size} (sebelum $n0) judul=${nt?.t} artis=${nt?.a} kind=${nt?.kind} ada=${f?.exists()} ukuran=${f?.length()} cover=${nt?.cv}")
+                        if (nt != null && nt.kind == K_FILE) {
+                            Player.play(nt.id, Lib.all())
+                            for (i in 1..4) { delay(2000); Log.i("DMTEST", "dl putar t=${i * 2}s playing=${Player.playing} pos=${Player.pos} dur=${Player.dur} err=${nt.err}") }
+                        }
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "dl GAGAL ${e.message}") }
+                    Log.i("DMTEST", "dltest selesai")
+                }
+                // lagu lokal & sumber non-bebas: pesan penolakan
+                lifecycleScope.launch { delay(500); Lib.tr(Lib.all().getOrNull(1) ?: 1L)?.let { Log.i("DMTEST", "dl lokal supported=${Dl.supported(it)} sub=${Dl.sub(it)}") } }
+            }
             "np", "npq", "npsleep", "npmenu", "nply" -> {
                 Dm.page = "playlist"; Lib.view = "all"
                 val sec = Lib.all().getOrNull(1) ?: 1L

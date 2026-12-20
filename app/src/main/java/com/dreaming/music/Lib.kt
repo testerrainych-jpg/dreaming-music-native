@@ -1,5 +1,6 @@
 package com.dreaming.music
 
+import androidx.compose.ui.graphics.asAndroidBitmap
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -401,6 +402,22 @@ object Lib {
                 else Ov.toast("Pilih file audio (mp3, m4a, wav, ogg)")
             }
         }.start()
+    }
+
+    /** Tambahkan berkas audio yang sudah ada di penyimpanan aplikasi (mis. hasil unduhan) sebagai lagu perangkat. */
+    fun addFile(f: File, title: String, artist: String, album: String, coverUrl: String = "") {
+        val id = synchronized(this) { idSeq++ }
+        val t = Track(id); t.kind = K_FILE; t.path = f.path
+        t.t = title.ifEmpty { "Lagu unduhan" }; t.a = artist.ifEmpty { "Musikku" }; t.al = album.ifEmpty { albIn() }
+        var cov: android.graphics.Bitmap? = null
+        if (coverUrl.startsWith("http")) {
+            try { cov = Covers.load("n:$coverUrl", 800)?.asAndroidBitmap() } catch (e: Throwable) { }
+        }
+        h.post {
+            if (cov != null) { val k = "dl$id"; Covers.set(k, cov); t.cv = k }
+            tracks.add(t); reindex(); save()
+            Ov.toast("“" + t.t + "” tersimpan di perangkat ✓")
+        }
     }
 
     fun delete(id: Long) {
