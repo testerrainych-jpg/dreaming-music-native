@@ -67,6 +67,43 @@ for s in $SCEN; do
       adb shell settings put global transition_animation_scale 0
       continue ;;
   esac
+  case "$s" in
+    ambkg|nightkg)
+      # layar kunci: layar ambient/malam harus tetap tampil setelah layar dimatikan lalu dinyalakan; X membuka layar kunci
+      adb shell am force-stop com.dreaming.music
+      adb shell locksettings set-pin 1234 > "shots/kg_$s.txt" 2>&1
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$s" > /dev/null
+      sleep 7
+      kgdump() { adb shell dumpsys window | grep -E "isKeyguardShowing|mOccluded|keyguardOccluded|mCurrentFocus|mFocusedApp|mShowingDream|KeyguardController|showing=" > "shots/kg_${s}_$1.txt" 2>&1; adb shell dumpsys power | grep -E "mWakefulness=|Display Power|mScreenBrightnessSetting|brightness" >> "shots/kg_${s}_$1.txt" 2>&1; adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity|ResumedActivity" >> "shots/kg_${s}_$1.txt" 2>&1; }
+      timeout 40 adb exec-out screencap -p > "shots/${s}_1awal.png"; kgdump 1awal
+      adb shell input keyevent 223; sleep 4
+      kgdump 2mati
+      adb shell input keyevent 224; sleep 5
+      timeout 40 adb exec-out screencap -p > "shots/${s}_3bangun.png"; kgdump 3bangun
+      # mati-hidup lagi lewat tombol daya (KEYCODE_POWER) dua kali
+      adb shell input keyevent 26; sleep 3; adb shell input keyevent 26; sleep 5
+      timeout 40 adb exec-out screencap -p > "shots/${s}_4daya.png"; kgdump 4daya
+      # tap X (kiri atas)
+      adb shell input tap 72 68; sleep 2
+      adb shell input tap 72 68; sleep 3
+      timeout 40 adb exec-out screencap -p > "shots/${s}_5setelahX.png"; kgdump 5setelahX
+      adb shell locksettings clear --old 1234 >> "shots/kg_$s.txt" 2>&1
+      continue ;;
+    ambrot)
+      # rotasi sensor sungguhan (konsol emulator): layar ambient harus ikut berputar tanpa dibuat ulang
+      adb shell am force-stop com.dreaming.music
+      adb shell settings put system accelerometer_rotation 1
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav ambrotnav > /dev/null
+      sleep 6
+      timeout 40 adb exec-out screencap -p > "shots/${s}_1port.png"
+      adb emu rotate > "shots/rot_$s.txt" 2>&1; sleep 4
+      timeout 40 adb exec-out screencap -p > "shots/${s}_2land.png"
+      adb emu rotate >> "shots/rot_$s.txt" 2>&1; sleep 4
+      timeout 40 adb exec-out screencap -p > "shots/${s}_3rot2.png"
+      adb emu rotate >> "shots/rot_$s.txt" 2>&1; sleep 4
+      timeout 40 adb exec-out screencap -p > "shots/${s}_4rot3.png"
+      continue ;;
+  esac
   echo "$(date +%T.%N) force-stop" >> shots/steps.txt
   adb shell am force-stop com.dreaming.music
   echo "$(date +%T.%N) after force-stop state=$(adb get-state 2>&1)" >> shots/steps.txt

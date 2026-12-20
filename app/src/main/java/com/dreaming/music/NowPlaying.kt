@@ -282,7 +282,7 @@ fun NowPlayingHost() {
                         T("Sedang diputar", 12f, color = Color.White, alpha = .75f, align = TextAlign.Center)
                         T(Player.from.ifEmpty { "Pustaka" }, 15f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis, align = TextAlign.Center)
                     }
-                    Spacer(Modifier.size(44.dp))
+                    KnIb("cast", { outputSheet() }, box = 44f, ic = 18f, sw = 2.2f, tint = Color.White)
                 }
                 // panggung (lirik)
                 Box(Modifier.weight(1f).heightIn(min = 8.dp).fillMaxWidth().then(if (Np.ly) Modifier else Modifier.swipeDown { closeNowPlaying() })) {
@@ -469,51 +469,6 @@ fun queueSheet() {
                 Ov.toast("Antrean dikosongkan")
             }, Modifier.weight(1f), ghost = true)
         }
-    }
-}
-
-// ---------- timer tidur ----------
-fun sleepSheet() {
-    KnSh.show("Waktu tidur", "sleep") {
-        val pal = LocalPal.current
-        Player.sleepTick
-        val on = Player.sleepEnd > 0 || Player.sleepEot
-        if (on) Row(
-            Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 8.dp).clip(RoundedCornerShape(14.dp)).background(hsl(pal.h, 60f, 60f, .16f)).padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
-        ) {
-            T(if (Player.sleepEot) "Berhenti di akhir lagu" else "Berhenti dalam " + fm(Player.sleepLeftMs()), 14f, weight = 700, modifier = Modifier.weight(1f))
-            // web: `#kn-sl button{font:inherit}` mengalahkan font-size 13px/600 -> 14px/500 putih
-            Box(Modifier.height(32.dp).tap { Player.clearSleep(); KnSh.close(); Ov.toast("Timer tidur dimatikan") }.clip(RoundedCornerShape(16.dp)).background(pal.p).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                T("Matikan", 14f, color = Color.White, weight = 500, maxLines = 1, softWrap = false)
-            }
-        }
-        for (m in listOf(5, 10, 15, 30, 45, 60)) KnIt("$m menit", icon = "clock") { Player.setSleep(m); KnSh.close(); Ov.toast("Timer tidur: $m menit 🌙") }
-        KnIt("Akhir lagu ini", "Berhenti setelah lagu selesai", icon = "music") { Player.setSleepEot(); KnSh.close(); Ov.toast("Musik berhenti setelah lagu ini 🌙") }
-        var cv by remember { mutableStateOf("") }
-        val fl = Flow()
-        KnLabel("Atur sendiri (menit)", fl.m(8f, 2f))
-        KnIn(cv, { cv = it.filter { c -> c.isDigit() }.take(3) }, fl.m(4f, 8f), placeholder = "mis. 20",
-            keyboard = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
-        KnRw {
-            KnBtn("Mulai timer", {
-                val v = cv.toIntOrNull() ?: 0
-                if (v in 1..720) { Player.setSleep(v); KnSh.close(); Ov.toast("Timer tidur: $v menit 🌙") } else Ov.toast("Isi 1–720 menit")
-            }, Modifier.weight(1f))
-        }
-    }
-}
-
-// ---------- menu lagu ----------
-fun trackMenuSheet(t: Track) {
-    KnSh.show(t.t, "tm") {
-        if (t.on) KnIt(if (t.sv) "Hapus dari pustaka" else "Simpan ke pustaka", icon = if (t.sv) "trash" else "heart") { KnSh.close(); Online.save(t, !t.sv) }
-        KnIt("Tambah ke playlist", icon = "pl") { playlistSheet(t) }
-        KnIt("Cari artis", icon = "search") { KnSh.close(); openSearch(Online.split(t).second.ifEmpty { t.a }) }
-        KnIt("Edit info lagu", icon = "edit") { KnSh.close(); editTrackSheet(t) }
-        KnIt("Sumber lirik", icon = "lyr") { lyricsSourceSheet() }
-        val lk = if (t.on) Online.anyLink(t) else ""
-        if (lk.isNotEmpty()) KnIt("Salin link", icon = "link") { Ov.toast(if (Online.copy(lk)) "Link disalin \u2713" else "Gagal menyalin link") }
     }
 }
 

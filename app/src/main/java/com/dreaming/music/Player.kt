@@ -54,6 +54,9 @@ class QueuePlayer(p: MPlayer) : ForwardingPlayer(p) {
 }
 
 /** Pemutar utama: antrean, mode, timer tidur. Setara A/play/step/tg/pv/nx pada web. */
+private const val SLEEP_FADE_MS = 15000L
+private const val EOT_FADE_MS = 8000L
+
 object Player {
     var cur by mutableLongStateOf(-1L)
     var playing by mutableStateOf(false)
@@ -67,6 +70,8 @@ object Player {
     var sleepEnd by mutableLongStateOf(0L)
     var sleepEot by mutableStateOf(false)
     var sleepTick by mutableIntStateOf(0)
+    var sleepFired by mutableIntStateOf(0)
+    private var fadeMul = 1f
     var ver by mutableIntStateOf(0)
     var q: MutableList<Long> = ArrayList()
         set(v) { field = v; qver++ }
@@ -120,7 +125,7 @@ object Player {
                 }
             })
             eng = p
-            try { p.volume = vol } catch (e: Throwable) { }
+            try { p.volume = vol * fadeMul } catch (e: Throwable) { }
             return p
         }
 
@@ -165,26 +170,43 @@ object Player {
             looping = false
             tick()
             if (sleepEnd > 0 && SystemClock.elapsedRealtime() >= sleepEnd) {
-                clearSleep(); pause(); Ov.toast("Timer tidur: musik dihentikan 🌙")
-            }
+                pause(); clearSleep(); sleepFired++; Ov.toast("Timer tidur: musik dihentikan 🌙")
+            } else fadeStep()
             schedule()
         }
     }
 
     private fun schedule() {
         if (looping) return
-        if (playing || sleepEnd > 0) { looping = true; h.postDelayed(loop, if (playing) 250 else 1000) }
+        if (playing || sleepEnd > 0) { looping = true; h.postDelayed(loop, if (fadeMul < 1f) 100 else if (playing) 250 else 1000) }
     }
+
+    /** Timer tidur "Meredup": volume turun perlahan di akhir waktu (15 dtk) / akhir lagu (8 dtk). */
+    private fun fadeStep() {
+        var m = 1f
+        if (AmbCfg.fade == 0 && playing) {
+            if (sleepEnd > 0) {
+                val left = sleepEnd - SystemClock.elapsedRealtime()
+                if (left < SLEEP_FADE_MS) m = (left.toFloat() / SLEEP_FADE_MS).coerceIn(0f, 1f)
+            } else if (sleepEot && dur > 0) {
+                val left = dur - pos
+                if (left < EOT_FADE_MS) m = (left.toFloat() / EOT_FADE_MS).coerceIn(0f, 1f)
+            }
+        }
+        if (m != fadeMul) { fadeMul = m; applyVol() }
+    }
+
+    private fun applyVol() { try { eng?.volume = vol * fadeMul } catch (e: Throwable) { } }
 
     // ---------- timer tidur ----------
     fun sleepLeftMs(): Long = if (sleepEnd > 0) maxOf(0, sleepEnd - SystemClock.elapsedRealtime()) else 0
-    fun clearSleep() { sleepEnd = 0; sleepEot = false; sleepTick++ }
-    fun setSleep(min: Int) { sleepEnd = SystemClock.elapsedRealtime() + min * 60000L; sleepEot = false; schedule() }
-    fun setSleepEot() { sleepEnd = 0; sleepEot = true }
+    fun clearSleep() { sleepEnd = 0; sleepEot = false; sleepTick++; if (fadeMul != 1f) { fadeMul = 1f; applyVol() } }
+    fun setSleep(min: Int) { sleepEnd = SystemClock.elapsedRealtime() + min * 60000L; sleepEot = false; if (fadeMul != 1f) { fadeMul = 1f; applyVol() }; schedule() }
+    fun setSleepEot() { sleepEnd = 0; sleepEot = true; if (fadeMul != 1f) { fadeMul = 1f; applyVol() }; schedule() }
 
     private fun eot(): Boolean {
         if (sleepEot) {
-            clearSleep(); pause(); Ov.toast("Timer tidur: musik dihentikan 🌙"); return true
+            pause(); clearSleep(); sleepFired++; Ov.toast("Timer tidur: musik dihentikan 🌙"); return true
         }
         return false
     }
@@ -377,6 +399,16 @@ object Player {
         Ov.toast("Diputar berikutnya \u2713")
     }
 
+    /** "Selipkan ke antrean": masuk setelah lagu berikutnya (posisi ke-2 di depan). */
+    fun queueSlip(t: Track) {
+        if (Lib.tr(cur) == null) { play(t.id, listOf(t.id)); return }
+        val nq = ArrayList(q); nq.remove(t.id)
+        var i = nq.indexOf(cur)
+        if (i < 0) { nq.add(0, cur); i = 0 }
+        nq.add(minOf(i + 2, nq.size), t.id); q = nq
+        Ov.toast("Diselipkan ke antrean \u2713")
+    }
+
     fun queueAdd(t: Track) {
         if (Lib.tr(cur) == null) { play(t.id, listOf(t.id)); return }
         val nq = ArrayList(q)
@@ -456,7 +488,7 @@ object Player {
 
     fun changeVol(v: Float) {
         vol = v.coerceIn(0f, 1f)
-        try { eng?.volume = vol } catch (e: Throwable) { }
+        applyVol()
     }
 
     fun saveVol() { Dm.putStr("kn_vol", vol.toString()) }

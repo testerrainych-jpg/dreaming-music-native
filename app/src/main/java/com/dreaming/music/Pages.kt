@@ -244,6 +244,14 @@ fun MorePage() {
                 }
             }
         }
+        FlCard(pop = 3) {
+            H3("Mode ambient & Layar malam")
+            T("Jam besar dengan pemutar lagu layar penuh. Tampil di atas layar kunci, jadi saat layar dimatikan lalu dinyalakan lagi tampilannya tetap ada.", 19f, alpha = .8f, modifier = Modifier.padding(bottom = 16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Btn("Mode ambient", icon = "play") { Amb.launch(0) }
+                Btn("Layar malam", ghost = true) { Amb.launch(1) }
+            }
+        }
     }
 }
 

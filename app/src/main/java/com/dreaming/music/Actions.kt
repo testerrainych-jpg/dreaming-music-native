@@ -52,7 +52,13 @@ fun <T : Any> bgWork(work: () -> T?, done: (T?) -> Unit) {
     }.start()
 }
 
+/** Sesi sudah dimuat di proses ini (agar layar ambient yang membuka proses baru tidak memuat ulang / menghentikan pemutar). */
+@Volatile var sessionStarted = false
+/** Layar ambient yang memuat sesi lebih dulu; MainActivity lalu tidak mereset pemutar. */
+@Volatile var ambStarted = false
+
 fun onSessionStart() {
+    sessionStarted = true
     Player.reset()
     Ai.reset()
     Lib.load(Dm.sess); Lyr.load(Dm.sess)
@@ -229,6 +235,7 @@ fun ColumnScope.SettingsSheet() {
     SheetLabel("Gambar panel, kartu tanggal & media", f.m(10f, 4f))
     Btn("Kelola gambar", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) { openImageManager() }
     IslandSection(f)
+    AmbientSection(f)
     SheetRow(f.m(14f, 0f)) { Btn("Selesai", k = BtnK.Sheet) { Ov.close() } }
 }
 
@@ -313,6 +320,20 @@ private fun IslandSection(f: Flow) {
     } else {
         Hint("Hanya tampil saat app di luar layar. Geser ke atas pada island/notch untuk menyembunyikan; ketuk garis kecilnya untuk memunculkan lagi. Notch menempel di tepi atas; dengan layanan Aksesibilitas aktif ia menutupi isi bar status (jam, sinyal, baterai) di belakangnya.", emptyList(), f.m(2f, 6f))
     }
+}
+
+// ---------- Mode ambient & Layar malam ----------
+@Composable
+private fun AmbientSection(f: Flow) {
+    SheetLabel("Mode ambient & Layar malam", f.m(10f, 4f))
+    CheckRow(AmbCfg.lock, "Gantikan layar kunci: layar dimatikan lalu dinyalakan lagi tetap menampilkan mode ambient / layar malam", f.m(12f, 4f)) { AmbCfg.lock = !AmbCfg.lock; AmbCfg.save() }
+    CheckRow(AmbCfg.keepOn, "Layar tetap menyala selama mode ambient / layar malam tampil", f.m(12f, 4f)) { AmbCfg.keepOn = !AmbCfg.keepOn; AmbCfg.save() }
+    CheckRow(AmbCfg.offAfterSleep, "Setelah timer tidur selesai, biarkan layar mati sendiri", f.m(12f, 4f)) { AmbCfg.offAfterSleep = !AmbCfg.offAfterSleep; AmbCfg.save() }
+    SheetLabel("Kecerahan layar malam", f.m(10f, 4f))
+    SliderRow(AmbCfg.dim.toFloat(), 1f, 60f, "%", f.m(0f, 10f), { AmbCfg.dim = it.toInt() }, { AmbCfg.save() })
+    Hint("Untuk keluar ketuk X (layar malam: ketuk layar dulu); layar kunci biasa muncul di baliknya. Ketuk bulan / ikon layar penuh untuk berpindah antara mode ambient dan layar malam.", emptyList(), f.m(-4f, 8f))
+    Btn("Buka mode ambient", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 8f).fillMaxWidth()) { Amb.launch(0) }
+    Btn("Buka layar malam", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) { Amb.launch(1) }
 }
 
 // ---------- Kelola gambar ----------

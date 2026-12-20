@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Dm.init(application)
         Island.init(application)
-        OnSet.load(); Lb.init(); Inst.kick()
+        OnSet.load(); Lb.init(); Inst.kick(); AmbCfg.load()
         Pick.multi = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { l: List<Uri> ->
             if (l.isNotEmpty()) Pick.cb?.invoke(l)
         }
@@ -26,7 +26,8 @@ class MainActivity : ComponentActivity() {
         }
         Dev.launcher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r: Map<String, Boolean> -> Dev.onPerm(r) }
         Player.init(application)
-        if (Dm.sess.isNotEmpty()) onSessionStart()
+        if (Dm.sess.isNotEmpty() && !ambStarted) onSessionStart()
+        ambStarted = false
         handleNav(intent)
         setContent { App() }
     }
@@ -66,6 +67,49 @@ class MainActivity : ComponentActivity() {
             "imgs" -> { Dm.page = "home"; openImageManager() }
             "lightbox" -> { Dm.page = "home"; Ov.lb = 0 }
             "play" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()) }
+            "amb", "ambland", "amblyr", "amblyrland", "ambplay", "night", "nightland", "nightopen", "nightlandopen", "ambkg", "nightkg" -> {
+                // layar ambient / layar malam (ambkg & nightkg = skenario layar kunci di ci/emu.sh)
+                Dm.page = "playlist"; Lib.view = "all"
+                val sec = Lib.all().getOrNull(1) ?: 1L
+                Player.play(sec, Lib.all())
+                if (nav != "ambplay") Player.pause()
+                if (nav.startsWith("amblyr") || nav == "ambkg") Lib.tr(sec)?.let { Lyr.set(it, Lyr.parse("[00:00.50]Halo dunia kecil\n[00:05.00]Aku berjalan di bawah langit\n[00:09.00]Menunggu bintang pertama\n[00:14.00]Nyanyikan lagu ini bersamaku")) }
+                Amb.dbgOrient = if (nav.endsWith("land") || nav == "nightlandopen") android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                Amb.dbgOpen = nav.endsWith("open")
+                val m = if (nav.startsWith("night")) 1 else 0
+                lifecycleScope.launch { delay(800); Amb.launch(m) }
+            }
+            "ambrotnav" -> {
+                Dm.page = "playlist"; Lib.view = "all"
+                val sec = Lib.all().getOrNull(1) ?: 1L
+                Player.play(sec, Lib.all()); Player.pause()
+                Amb.dbgOrient = -1; Amb.dbgOpen = false
+                lifecycleScope.launch { delay(800); Amb.launch(0) }
+            }
+            "ambempty" -> {
+                // tanpa lagu sama sekali
+                Dm.page = "home"; Player.reset()
+                Amb.dbgOrient = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT; Amb.dbgOpen = false
+                lifecycleScope.launch { delay(800); Amb.launch(0) }
+            }
+            "sleepfade" -> {
+                // uji timer tidur "Meredup": volume turun di 15 dtk terakhir lalu berhenti; hasil ke logcat (DMTEST)
+                Dm.page = "playlist"; Lib.view = "all"
+                Player.play(Lib.all().getOrNull(1) ?: 1L, Lib.all())
+                AmbCfg.fade = 0
+                lifecycleScope.launch {
+                    delay(2500)
+                    Player.setSleep(1); Player.sleepEnd = android.os.SystemClock.elapsedRealtime() + 24000
+                    for (k in 1..16) { delay(2000); Log.i("DMTEST", "sleepfade t=${k * 2}s playing=${Player.playing} vol=${Player.e.volume} left=${Player.sleepLeftMs()} fired=${Player.sleepFired}") }
+                    Player.setSleep(1); Player.sleepEnd = android.os.SystemClock.elapsedRealtime() + 20000; AmbCfg.fade = 1; Player.resume()
+                    for (k in 1..14) { delay(2000); Log.i("DMTEST", "sleepnow t=${k * 2}s playing=${Player.playing} vol=${Player.e.volume} left=${Player.sleepLeftMs()} fired=${Player.sleepFired}") }
+                }
+            }
+            "npout" -> {
+                Dm.page = "playlist"; Lib.view = "all"
+                Player.play(Lib.all().getOrNull(1) ?: 1L, Lib.all()); Player.pause()
+                openNowPlaying(); outputSheet()
+            }
             "np", "npq", "npsleep", "npmenu", "nply" -> {
                 Dm.page = "playlist"; Lib.view = "all"
                 val sec = Lib.all().getOrNull(1) ?: 1L
