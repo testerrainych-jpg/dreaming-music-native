@@ -490,8 +490,8 @@ private fun ambLyric(t: Track?): String? {
 }
 
 @Composable
-private fun AmbArtBox(big: ImageBitmap?, size: Dp, radius: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).clip(RoundedCornerShape(radius)).background(Color.White.copy(alpha = .12f))) {
+private fun AmbArtBox(big: ImageBitmap?, dim: Dp, radius: Dp, modifier: Modifier = Modifier) {
+    Box(modifier.size(dim).clip(RoundedCornerShape(radius)).background(Color.White.copy(alpha = .12f))) {
         Canvas(Modifier.fillMaxSize()) { if (big != null) drawCover(big, 0f, 0f, size.width, size.height) else drawDefaultCover() }
     }
 }
