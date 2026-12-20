@@ -139,6 +139,36 @@ class MainActivity : ComponentActivity() {
                     when (nav) { "npeq" -> eqSheet(); "nppost" -> posterSheet(t); else -> trackMenuSheet(t) }
                 }
             }
+            "hdcover" -> {
+                // uji cover HD: ukuran gambar asli dari tiap sumber online (hasil ke logcat: DMTEST)
+                Dm.page = "playlist"; Lib.view = "all"
+                AppScope.launch {
+                    suspend fun probe(nm: String, url: String) {
+                        if (url.isEmpty()) { Log.i("DMTEST", "hd $nm: tanpa url"); return }
+                        val t0 = System.currentTimeMillis()
+                        val bytes = kotlinx.coroutines.withContext(Covers.io) { Covers.netBytes(url) }
+                        val o = android.graphics.BitmapFactory.Options(); o.inJustDecodeBounds = true
+                        if (bytes != null) android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+                        val t1 = System.currentTimeMillis()
+                        val bm = kotlinx.coroutines.withContext(Covers.io) { Covers.load("n:$url", 1600) }
+                        val t2 = System.currentTimeMillis()
+                        val bm2 = kotlinx.coroutines.withContext(Covers.io) { Covers.netBytes(url) }
+                        val t3 = System.currentTimeMillis()
+                        Log.i("DMTEST", "hd $nm: sumber=${o.outWidth}x${o.outHeight} bytes=${bytes?.size} unduh=${t1 - t0}ms decode1600=${bm?.width}x${bm?.height} (${t2 - t1}ms) ulang-dari-cache=${t3 - t2}ms ok=${bm2 != null} url=$url")
+                    }
+                    probe("yt-hq", knImg("dQw4w9WgXcQ"))
+                    probe("yt-gagal", knImg("AAAAAAAAAAA"))
+                    for ((s, q) in listOf("it" to "yoasobi", "dz" to "yoasobi", "au" to "lofi", "mb" to "yoasobi", "ia" to "piano", "yt" to "yoasobi idol")) {
+                        try {
+                            val o = OnlineApi.soft(30000) { OnlineApi.runSafe(s, q, "song") }
+                            val x = o.r?.items?.firstOrNull { it.img.isNotEmpty() }
+                            Log.i("DMTEST", "hd cari $s n=${o.r?.items?.size} err=${o.err?.message}")
+                            if (x != null) probe(s, x.img)
+                        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.i("DMTEST", "hd $s GAGAL ${e.message}") }
+                    }
+                    Log.i("DMTEST", "hdcover selesai")
+                }
+            }
             "eqtest" -> {
                 // uji Atur suara: dukungan equalizer, preset, pita, bass (hasil ke logcat: DMTEST)
                 Dm.page = "playlist"; Lib.view = "all"

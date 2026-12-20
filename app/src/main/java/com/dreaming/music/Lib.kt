@@ -411,7 +411,7 @@ object Lib {
         t.t = title.ifEmpty { "Lagu unduhan" }; t.a = artist.ifEmpty { "Musikku" }; t.al = album.ifEmpty { albIn() }
         var cov: android.graphics.Bitmap? = null
         if (coverUrl.startsWith("http")) {
-            try { cov = Covers.load("n:$coverUrl", 800)?.asAndroidBitmap() } catch (e: Throwable) { }
+            try { cov = Covers.load("n:$coverUrl", 1600)?.asAndroidBitmap() } catch (e: Throwable) { }
         }
         h.post {
             if (cov != null) { val k = "dl$id"; Covers.set(k, cov); t.cv = k }

@@ -237,7 +237,7 @@ object Player {
         val cd = CanvasDrawScope()
         cd.draw(Density(1f), LayoutDirection.Ltr, GCanvas(ib), GSize(512f, 512f)) { drawDefaultCover() }
         val out = ByteArrayOutputStream()
-        ib.asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 88, out)
+        ib.asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, out)
         defArt = out.toByteArray()
         return defArt!!
     }
@@ -251,7 +251,7 @@ object Player {
             var bytes: ByteArray? = null
             try {
                 if (d.isNotEmpty()) {
-                    val b = Covers.load(d, 512)
+                    val b = Covers.load(d, 1024)
                     if (b != null) {
                         val out = ByteArrayOutputStream()
                         b.asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 88, out)

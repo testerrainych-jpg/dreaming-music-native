@@ -376,7 +376,7 @@ object Sp {
         }
     }
 
-    private fun img(a: JSONArray?): String = a?.let { (it.optJSONObject(1) ?: it.optJSONObject(0))?.s("url") } ?: ""
+    private fun img(a: JSONArray?): String = a?.let { (it.optJSONObject(0) ?: it.optJSONObject(1))?.s("url") } ?: "" // urutan pertama = terbesar (640 px)
     private fun names(a: JSONArray?): String = a?.mapObj { it.s("name") }?.joinToString(", ") ?: ""
 
     fun tracks(j: JSONObject?): List<OItem> = j?.o("tracks")?.a("items")?.mapObj { x ->
@@ -418,7 +418,7 @@ object Dz {
         if (er != null) throw NetErr(if (Regex("quota", RegexOption.IGNORE_CASE).containsMatchIn(er.s("message")) || er.n("code") == 4.0) "Deezer membatasi permintaan, coba lagi sebentar lagi" else "Deezer: " + er.s("message").ifEmpty { "galat" })
         return j
     }
-    private fun img(x: JSONObject?): String = x?.let { it.str2("cover_medium", "cover_big", "cover", "picture_medium", "picture_big", "picture") } ?: ""
+    private fun img(x: JSONObject?): String = x?.let { it.str2("cover_xl", "cover_big", "cover_medium", "cover", "picture_xl", "picture_big", "picture_medium", "picture") } ?: ""
     fun song(x: JSONObject): OItem = OItem("song", key = "dz:" + x.s("id"), src = "dz", xid = x.s("id"), pv = x.s("preview"), t = x.s("title").trim().ifEmpty { "Tanpa judul" }, a = x.o("artist")?.s("name")?.ifEmpty { "Unknown" } ?: "Unknown", al = x.o("album")?.s("title") ?: "", dur = knDur(x.n("duration")), img = img(x.o("album")))
     fun ok(x: JSONObject) = x.s("id").isNotEmpty() && x.opt("readable") != false
 
@@ -450,7 +450,7 @@ object Dz {
 
 // ---------------- iTunes ----------------
 object It {
-    private fun img(u: String?): String = (u ?: "").replace(Regex("/\\d+x\\d+(bb)?\\."), "/300x300bb.")
+    private fun img(u: String?): String = (u ?: "").replace(Regex("/\\d+x\\d+(bb)?\\."), "/1000x1000bb.")
     private suspend fun get(p: String): List<JSONObject> {
         val j = try { Net.obj("https://itunes.apple.com$p${if (p.contains("?")) "&" else "?"}country=ID", 8000) } catch (e: NetErr) { throw NetErr("iTunes tidak bisa dihubungi (${e.message})") }
         val a = j.a("results") ?: throw NetErr("iTunes: respons tidak dikenal")
@@ -489,7 +489,7 @@ object Au {
     fun q(): String = "app_name=DreamingMusic" + (if (OnSet.aukey.isNotEmpty()) "&api_key=" + enc(OnSet.aukey) else "")
     private suspend fun get(p: String): JSONObject = try { Net.obj(BASE + p + (if (p.contains("?")) "&" else "?") + q(), 9000) }
     catch (e: NetErr) { throw NetErr(if (e.status == 401 || e.status == 403) "Audius butuh API key (isi di Pengaturan online)" else if (e.status == 429) "Audius membatasi permintaan, coba lagi sebentar lagi" else "Audius tidak bisa dihubungi (${e.message})") }
-    private fun art(o: JSONObject?): String = o?.str2("480x480", "150x150", "1000x1000") ?: ""
+    private fun art(o: JSONObject?): String = o?.str2("1000x1000", "480x480", "150x150") ?: ""
     private fun song(x: JSONObject) = OItem("song", key = "au:" + x.s("id"), src = "au", xid = x.s("id"), t = x.s("title").trim().ifEmpty { "Tanpa judul" }, a = x.o("user")?.s("name")?.ifEmpty { "Unknown" } ?: "Unknown", dur = knDur(x.n("duration")), img = art(x.o("artwork")))
     private fun ok(x: JSONObject) = x.s("id").isNotEmpty() && x.opt("is_streamable") != false && x.o("access")?.opt("stream") != false
 
@@ -527,7 +527,7 @@ object Mb {
         throw NetErr(if (err?.status == 503 || err?.status == 429) "MusicBrainz membatasi permintaan, coba lagi sebentar lagi" else "MusicBrainz tidak bisa dihubungi (${err?.message})")
     }
     private fun name(a: JSONArray?): String = a?.mapObj { x -> (x.s("name").ifEmpty { x.o("artist")?.s("name") ?: "" }).ifEmpty { null } }?.joinToString(", ") ?: ""
-    private fun cover(rid: String) = if (rid.isEmpty()) "" else "https://coverartarchive.org/release/$rid/front-250"
+    private fun cover(rid: String) = if (rid.isEmpty()) "" else "https://coverartarchive.org/release/$rid/front-1200"
     private fun toks(qs: String): List<String> = qs.replace(Regex("[+\\-&|!(){}\\[\\]^\"~*?:\\\\/]"), " ").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(6)
 
     private fun song(x: JSONObject): OItem? {
