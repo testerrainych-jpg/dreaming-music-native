@@ -573,7 +573,7 @@ object PRender {
                 val gc = if (d.glowCol in GLOW_COLS.indices) GLOW_COLS[d.glowCol] else hsl(hs[0], max(.55f, hs[1]), .58f)
                 val gp = Paint(Paint.ANTI_ALIAS_FLAG)
                 val rr = max(bounds.width(), bounds.height()) * .85f
-                gp.shader = RadialGradient(bounds.centerX(), bounds.centerY(), rr, intArrayOf(ColorUtils.setAlphaComponent(gc, (d.glow / 100f * 150f).toInt().coerceIn(0, 255)), 0x00000000), floatArrayOf(.2f, 1f), Shader.TileMode.CLAMP)
+                gp.shader = RadialGradient(bounds.centerX(), bounds.centerY(), rr, intArrayOf(ColorUtils.setAlphaComponent(gc, (d.glow / 100f * 80f).toInt().coerceIn(0, 255)), 0x00000000), floatArrayOf(.2f, 1f), Shader.TileMode.CLAMP)
                 c.drawCircle(bounds.centerX(), bounds.centerY(), rr, gp)
             }
             // bayangan
