@@ -733,7 +733,8 @@ object PRender {
 
     private fun birdPath(w: Float, h: Float): Path {
         val sx = w / 100f; val sy = h / 62f
-        fun X(v: Float) = v * sx; fun Y(v: Float) = v * sy
+        fun X(v: Float): Float = v * sx
+        fun Y(v: Float): Float = v * sy
         val p = Path()
         p.moveTo(X(50f), Y(30f))
         p.cubicTo(X(38f), Y(21f), X(20f), Y(6f), X(0f), Y(12f))
