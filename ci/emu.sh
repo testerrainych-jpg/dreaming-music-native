@@ -129,6 +129,7 @@ for s in $SCEN; do
       adb shell settings put secure enabled_accessibility_services com.dreaming.music/com.dreaming.music.IslandA11y
       adb shell settings put secure accessibility_enabled 1 ;;
   esac
+  case "$s" in postexport*) adb shell "rm -rf /sdcard/Pictures/Dreaming*Music" ;; esac
   adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$nav" $XT2 > /dev/null
   echo "$(date +%T.%N) after start state=$(adb get-state 2>&1)" >> shots/steps.txt
   sleep "${WAIT:-6}"
@@ -162,6 +163,7 @@ for s in $SCEN; do
     timeout 20 adb shell top -n 1 -b >> shots/hang.txt 2>&1
     timeout 20 adb shell dumpsys activity processes | grep -i -E "anr|not responding" >> shots/hang.txt 2>&1
   fi
+  case "$s" in postexport*) timeout 60 adb pull "/sdcard/Pictures/Dreaming Music" "shots/export_$s" > shots/export_log_$s.txt 2>&1 ;; esac
   [ "$s" = "notif" ] && adb shell cmd statusbar collapse
 done
 timeout 60 adb logcat -d > shots/logcat_full.txt
