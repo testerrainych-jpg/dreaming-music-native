@@ -73,12 +73,12 @@ data class PDesign(
     val pq: Int = 0, val pScale: Float = 100f, val pX: Float = 0f, val pY: Float = 0f, val pRot: Int = 0,
     val pFlip: Boolean = false, val pFit: Boolean = false, val pMove: Int = 0, val useCut: Boolean = true,
     // latar bagian foto
-    val dim: Float = 17f, val blur: Float = 0f, val glow: Float = 35f, val glowCol: Int = -1,
+    val dim: Float = 17f, val blur: Float = 0f, val glow: Float = 35f, val glowCol: Int = 1,
     // kartu
     val layout: Int = 0, val cardSize: Float = 100f, val tilt: Float = 100f,
     val showTxt: Boolean = true, val showProg: Boolean = true, val showCtl: Boolean = true, val sparkle: Boolean = true,
     // gaya kartu
-    val glass: Int = 0, val persp: Float = 50f, val thick: Float = 40f, val frost: Float = 60f, val haze: Float = 82f,
+    val glass: Int = 0, val persp: Float = 50f, val thick: Float = 40f, val frost: Float = 10f, val haze: Float = 82f,
     val corner: Float = 50f, val refl: Float = 50f, val dof: Float = 30f,
     val shStr: Float = 50f, val shDist: Float = 50f, val shDir: Float = 115f, val shCol: Int = 0,
     // gaya latar
@@ -89,7 +89,7 @@ data class PDesign(
     val out: Int = 0
 ) {
     fun resetCards() = copy(
-        glass = 0, persp = 50f, thick = 40f, frost = 60f, haze = 82f, corner = 50f, refl = 50f, dof = 30f,
+        glass = 0, persp = 50f, thick = 40f, frost = 10f, haze = 82f, corner = 50f, refl = 50f, dof = 30f,
         shStr = 50f, shDist = 50f, shDir = 115f, shCol = 0
     )
 }
@@ -367,9 +367,12 @@ object PRender {
         // (cx, cy, w, rz, rx, ry) dalam pecahan kanvas; urutan = urutan gambar (belakang → depan)
         val a: List<FloatArray> = when (n) {
             1 -> listOf(floatArrayOf(.5f, .46f, .66f, -2f, -4f, -10f))
-            2 -> listOf(floatArrayOf(.40f, .30f, .46f, -6f, 6f, -12f), floatArrayOf(.62f, .66f, .46f, 5f, -6f, 12f))
-            3 -> listOf(floatArrayOf(.30f, .62f, .38f, 5f, -6f, -12f), floatArrayOf(.70f, .68f, .38f, -5f, -6f, 12f), floatArrayOf(.50f, .26f, .42f, -4f, 7f, -8f))
-            4 -> listOf(floatArrayOf(.30f, .24f, .35f, -6f, 7f, -14f), floatArrayOf(.70f, .22f, .35f, 5f, 6f, 14f), floatArrayOf(.32f, .68f, .35f, 4f, -7f, -12f), floatArrayOf(.70f, .70f, .35f, -5f, -6f, 12f))
+            2 -> listOf(floatArrayOf(.35f, .27f, .42f, -6f, 6f, -12f), floatArrayOf(.62f, .65f, .52f, 4f, -6f, 12f))
+            3 -> listOf(floatArrayOf(.30f, .24f, .38f, -6f, 7f, -12f), floatArrayOf(.70f, .77f, .38f, 5f, -6f, 12f), floatArrayOf(.50f, .50f, .46f, -2f, -4f, -6f))
+            4 -> listOf(
+                floatArrayOf(.28f, .22f, .34f, -6f, 7f, -14f), floatArrayOf(.72f, .20f, .34f, 5f, 6f, 14f),
+                floatArrayOf(.50f, .82f, .34f, -3f, -7f, -8f), floatArrayOf(.50f, .49f, .42f, -1f, -4f, -8f)
+            )
             else -> listOf(
                 floatArrayOf(.29f, .20f, .30f, -7f, 8f, -14f), floatArrayOf(.71f, .17f, .30f, 6f, 6f, 14f),
                 floatArrayOf(.29f, .73f, .30f, 4f, -8f, -12f), floatArrayOf(.72f, .76f, .30f, -4f, -6f, 12f),

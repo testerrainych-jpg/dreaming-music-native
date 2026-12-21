@@ -901,9 +901,9 @@ private fun PsGlowRow(st: PState) {
     PsLabel("Warna cahaya")
     PsRowScroll {
         Box(
-            Modifier.height(38.dp).clip(RoundedCornerShape(19.dp)).background(if (d.glowCol < 0) PsSel else PsCh).tap(scale = .94f) { st.upd { copy(glowCol = -1) } }.padding(horizontal = 16.dp),
+            Modifier.height(38.dp).clip(RoundedCornerShape(19.dp)).background(if (d.glowCol < 0) PsSel else Color.Transparent).tap(scale = .94f) { st.upd { copy(glowCol = -1) } }.padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center
-        ) { T("Otomatis", 13.5f, color = Color.White, weight = 600, maxLines = 1, softWrap = false) }
+        ) { T("Otomatis", 13.5f, color = if (d.glowCol < 0) Color.White else PsDim, weight = 600, maxLines = 1, softWrap = false) }
         for ((i, c) in GLOW_COLS.withIndex()) PsSwatch(Color(c), d.glowCol == i) { st.upd { copy(glowCol = i) } }
     }
 }
