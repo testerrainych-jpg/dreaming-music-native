@@ -196,9 +196,10 @@ class MainActivity : ComponentActivity() {
                 Dm.page = "playlist"; Lib.view = "all"
                 AppScope.launch {
                     try {
-                        val o = OnlineApi.soft(30000) { OnlineApi.runSafe("ia", "piano", "song") }
-                        val x = o.r?.items?.firstOrNull { it.dur in 20..420 } ?: o.r?.items?.firstOrNull()
-                        Log.i("DMTEST", "dl cari ia n=${o.r?.items?.size} err=${o.err?.message} pilih=${x?.t} dur=${x?.dur}")
+                        var o = OnlineApi.soft(30000) { OnlineApi.runSafe("wc", "piano", "song") }
+                        if (o.r?.items.isNullOrEmpty()) o = OnlineApi.soft(30000) { OnlineApi.runSafe("ia", "piano", "song") }
+                        val x = o.r?.items?.firstOrNull { it.dur in 5..300 } ?: o.r?.items?.firstOrNull()
+                        Log.i("DMTEST", "dl cari wc/ia n=${o.r?.items?.size} err=${o.err?.message} pilih=${x?.t} dur=${x?.dur}")
                         if (x == null) return@launch
                         val t = Online.track(x)
                         Log.i("DMTEST", "dl supported=${Dl.supported(t)} sub=${Dl.sub(t)}")

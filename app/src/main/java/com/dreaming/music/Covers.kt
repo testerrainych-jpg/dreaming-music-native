@@ -207,7 +207,7 @@ object Covers {
             if (o.outWidth < 200 || o.outHeight < 150) {
                 // gambar kecil (mis. sampul Internet Archive): simpan sebagai cadangan terbaik, jangan buang
                 val ar = o.outWidth * o.outHeight
-                if (o.outWidth >= 140 && o.outHeight >= 140 && ar > smallArea) { small = b; smallArea = ar }
+                if (o.outWidth >= 100 && o.outHeight >= 100 && ar > smallArea) { small = b; smallArea = ar }
                 continue
             }
             best = b; break
