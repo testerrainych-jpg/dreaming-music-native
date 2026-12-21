@@ -70,6 +70,44 @@ for s in $SCEN; do
       continue ;;
   esac
   case "$s" in
+    postflowpick)
+      # alur Pilih lagu: centang lagu, "Pilih 5 pertama", Lanjut → editor
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav postpick > /dev/null
+      sleep "${WAIT:-6}"
+      adb shell input tap 662 361; sleep 1; adb shell input tap 662 633; sleep 1
+      timeout 40 adb exec-out screencap -p > "shots/${s}_1centang.png"
+      adb shell input tap 570 247; sleep 1
+      timeout 40 adb exec-out screencap -p > "shots/${s}_2lima.png"
+      adb shell input tap 662 905; sleep 1
+      timeout 40 adb exec-out screencap -p > "shots/${s}_3penuh.png"
+      adb shell input tap 360 1428; sleep 6
+      timeout 40 adb exec-out screencap -p > "shots/${s}_4editor.png"
+      adb shell input tap 50 147; sleep 3
+      timeout 40 adb exec-out screencap -p > "shots/${s}_5kembali.png"
+      continue ;;
+    postflowtext)
+      # tab Teks: tambah teks lewat dialog, geser, skala/putar lewat gagang, lepas pilihan, ubah teks
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav post5 > /dev/null
+      sleep "${WAIT:-6}"
+      adb shell input tap 178 1100; sleep 2
+      adb shell input text "Hello"; sleep 1
+      timeout 40 adb exec-out screencap -p > "shots/${s}_1dialog.png"
+      adb shell input tap 536 650; sleep 2
+      timeout 40 adb exec-out screencap -p > "shots/${s}_2tambah.png"
+      adb shell input swipe 360 518 300 400 500; sleep 1
+      timeout 40 adb exec-out screencap -p > "shots/${s}_3geser.png"
+      adb shell input swipe 356 429 480 520 600; sleep 1
+      timeout 40 adb exec-out screencap -p > "shots/${s}_4skala.png"
+      adb shell input tap 215 740; sleep 1
+      timeout 40 adb exec-out screencap -p > "shots/${s}_5lepas.png"
+      adb shell input tap 300 400; sleep 1
+      adb shell input tap 300 400; sleep 2
+      timeout 40 adb exec-out screencap -p > "shots/${s}_6ubah.png"
+      continue ;;
+  esac
+  case "$s" in
     ambkg|nightkg)
       # layar kunci: layar ambient/malam harus tetap tampil setelah layar dimatikan lalu dinyalakan; X membuka layar kunci
       adb shell am force-stop com.dreaming.music

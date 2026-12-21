@@ -34,6 +34,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -463,7 +465,7 @@ private fun PsSeg(labels: List<String>, sel: Int, onSel: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(PsCh).padding(3.dp)) {
         for ((i, l) in labels.withIndex()) {
             Box(
-                Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(12.dp)).background(if (i == sel) PsSel else Color.Transparent)
+                Modifier.weight((l.length.coerceAtLeast(4) + 3).toFloat()).height(40.dp).clip(RoundedCornerShape(12.dp)).background(if (i == sel) PsSel else Color.Transparent)
                     .tap(scale = .96f) { onSel(i) },
                 contentAlignment = Alignment.Center
             ) { T(l, 13.5f, color = Color.White, weight = 600, maxLines = 1, softWrap = false) }
@@ -647,14 +649,14 @@ private fun PsEditor(st: PState) {
 @Composable
 private fun PsTopBar(st: PState) {
     Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 4.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        PsIb({ Pst.back() }) { KIc("back", 22f, Color.White) }
-        T("Poster lagu", 20f, color = Color.White, weight = 600, modifier = Modifier.weight(1f), maxLines = 1)
-        PsIb({ if (st.changed) { Pst.cutJob?.cancel(); st.cutting = false; st.reset() } }, alpha = if (st.changed) 1f else .35f, enabled = st.changed) { PsIc("hist", 24f) }
-        PsIb({ psExport(st, true) }) { KIc("share", 22f, Color.White) }
-        Spacer(Modifier.width(6.dp))
+        PsIb({ Pst.back() }, Modifier.size(40.dp)) { KIc("back", 22f, Color.White) }
+        T("Poster lagu", 18f, color = Color.White, weight = 600, modifier = Modifier.weight(1f).padding(start = 4.dp), maxLines = 1, softWrap = false)
+        PsIb({ if (st.changed) { Pst.cutJob?.cancel(); st.cutting = false; st.reset() } }, Modifier.size(40.dp), alpha = if (st.changed) 1f else .35f, enabled = st.changed) { PsIc("hist", 24f) }
+        PsIb({ psExport(st, true) }, Modifier.size(40.dp)) { KIc("share", 22f, Color.White) }
+        Spacer(Modifier.width(4.dp))
         Box(
             Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFFE3E3E8))
-                .tap(enabled = !st.saving, scale = .94f) { psExport(st, false) }.padding(horizontal = 22.dp),
+                .tap(enabled = !st.saving, scale = .94f) { psExport(st, false) }.padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center
         ) { T(if (st.saving) "Menyimpan…" else "Simpan", 15f, color = Color(0xFF1A1A1C), weight = 600, maxLines = 1, softWrap = false) }
     }
@@ -820,7 +822,7 @@ private fun PsChipRow(st: PState, fmt: PFmt) {
             if (Pst.fmtOpen) {
                 val dy = with(androidx.compose.ui.platform.LocalDensity.current) { 46.dp.roundToPx() }
                 Popup(alignment = Alignment.TopStart, offset = IntOffset(0, dy), onDismissRequest = { Pst.fmtOpen = false }, properties = PopupProperties(focusable = true)) {
-                    Column(Modifier.widthIn(min = 220.dp).clip(RoundedCornerShape(18.dp)).background(PsCh2).padding(vertical = 6.dp)) {
+                    Column(Modifier.width(240.dp).clip(RoundedCornerShape(18.dp)).background(PsCh2).padding(vertical = 6.dp)) {
                         for ((i, f) in PFMTS.withIndex()) {
                             Row(
                                 Modifier.fillMaxWidth().tap(scale = .98f) { st.upd { copy(fmt = i) }; Pst.fmtOpen = false }.padding(horizontal = 18.dp, vertical = 12.dp),
@@ -882,6 +884,12 @@ private fun PsPanel(st: PState) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PsFlow(content: @Composable () -> Unit) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+}
+
 @Composable
 private fun PsRowScroll(content: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { content() }
@@ -914,27 +922,27 @@ private fun PsBgSection(st: PState) {
 private fun PsTabFoto(st: PState) {
     val d = st.d
     if (st.photo == null) {
-        PsRowScroll {
+        PsFlow {
             PsBtn("Pilih foto", { psPickPhoto(st) }, icon = { KIc("image", 18f, Color.White) })
             PsBtn("Pilih video", { psPickVideo(st) }, icon = { PsIc("film", 18f) })
         }
     } else {
-        PsRowScroll {
+        PsFlow {
             PsBtn("Ganti foto", { psPickPhoto(st) })
             PsBtn("Pilih video", { psPickVideo(st) })
             PsBtn("Hapus foto", { Pst.cutJob?.cancel(); st.cutting = false; st.putPhoto(null) })
         }
         if (st.cut != null) {
-            PsRowScroll { PsBtn(if (d.useCut) "Kembalikan latar" else "Potong latar lagi", { st.upd { copy(useCut = !useCut) } }) }
+            PsFlow { PsBtn(if (d.useCut) "Kembalikan latar" else "Potong latar lagi", { st.upd { copy(useCut = !useCut) } }) }
         } else if (!st.cutting) {
-            PsRowScroll { PsBtn("Potong latar", { psStartCut(st) }) }
+            PsFlow { PsBtn("Potong latar", { psStartCut(st) }) }
         }
         PsLabel("Tingkatkan kualitas")
         PsSeg(listOf("Mati", "Tajam", "HD"), d.pq) { v -> st.upd { copy(pq = v) } }
         PsSl("Ukuran", d.pScale, 20f, 300f) { v -> st.upd { copy(pScale = v) } }
         PsSl("Geser kiri-kanan", d.pX, -100f, 100f) { v -> st.upd { copy(pX = v) } }
         PsSl("Geser atas-bawah", d.pY, -100f, 100f) { v -> st.upd { copy(pY = v) } }
-        PsRowScroll {
+        PsFlow {
             PsBtn("Isi layar", { st.upd { copy(pFit = false, pScale = 100f, pX = 0f, pY = 0f) } })
             PsBtn("Tampilkan utuh", { st.upd { copy(pFit = true, pScale = 100f, pX = 0f, pY = 0f) } })
             PsBtn("Putar", { st.upd { copy(pRot = (pRot + 1) % 4) } }, icon = { KIc("retry", 16f, Color.White) })
@@ -1007,7 +1015,7 @@ private fun PsTabTeks(st: PState) {
     PsBtn("Tambah teks", { Pst.openText(null) }, icon = { KIc("plus", 18f, Color.White) })
     val s = st.sel as? PText
     if (s != null && s in st.items) {
-        PsRowScroll {
+        PsFlow {
             PsBtn("Ubah teks", { Pst.openText(s) }, icon = { KIc("edit", 16f, Color.White) })
             PsBtn("Gandakan", { psDup(st, s) }, icon = { PsIc("copy", 18f) })
             PsBtn("Hapus", { st.items.remove(s); st.sel = null }, icon = { KIc("trash", 16f, Color.White) })
@@ -1026,14 +1034,14 @@ private fun PsTabTeks(st: PState) {
 private fun PsTabStiker(st: PState) {
     val n = st.items.count { it is PSticker }
     PsHint("$n dari 30")
-    PsRowScroll {
+    PsFlow {
         PsBtn("Burung", { psAddSticker(st, 1, null) })
         PsBtn("Kilau", { psAddSticker(st, 2, null) }, icon = { PsIc("spark", 18f) })
         PsBtn("Tambah stiker", { psPickSticker(st) }, icon = { KIc("plus", 18f, Color.White) })
     }
     val s = st.sel as? PSticker
     if (s != null && s in st.items) {
-        PsRowScroll {
+        PsFlow {
             PsBtn("Cermin", { s.flip = !s.flip }, icon = { PsIc("mirror", 18f) })
             PsBtn("Gandakan", { psDup(st, s) }, icon = { PsIc("copy", 18f) })
             PsBtn("Hapus", { st.items.remove(s); st.sel = null }, icon = { KIc("trash", 16f, Color.White) })
@@ -1137,7 +1145,8 @@ private fun PsTextDialog() {
 object PstDbg {
     val NAVS = listOf(
         "postpick", "post0", "post1", "post2", "post3", "post4", "post5", "post6", "post7", "post8",
-        "posttext", "poststk", "postphoto", "postexport", "postf2", "postf4", "postdlg", "postshuf", "postfmtmenu", "postexportjpg", "postlight"
+        "posttext", "poststk", "postphoto", "postexport", "postf2", "postf4", "postdlg", "postshuf", "postfmtmenu", "postexportjpg", "postlight",
+        "postphotohd", "postphotofit", "postphotobg"
     )
 
     private fun art(i: Int): Bitmap {
@@ -1194,7 +1203,7 @@ object PstDbg {
                 psAddSticker(st, 1, null); st.items.last().let { it.sc = 200f; it.x = .5f; it.y = .6f }
                 AppScope.launch { delay(2500); psExport(st, false) }
             }
-            "postphoto" -> {
+            "postphoto", "postphotohd", "postphotofit", "postphotobg" -> {
                 Pst.tab = 0
                 AppScope.launch {
                     val b = withContext(Dispatchers.IO) {
@@ -1207,6 +1216,13 @@ object PstDbg {
                     if (b != null) {
                         Log.i("DMTEST", "poster foto uji ${b.width}x${b.height}")
                         st.putPhoto(b); psResetPhoto(st); psStartCut(st)
+                        var n = 0
+                        while ((st.cutting || (st.cut == null && n < 4)) && n < 150) { delay(200); n++ }
+                        when (nav) {
+                            "postphotohd" -> st.upd { copy(pq = 2) }
+                            "postphotofit" -> st.upd { copy(pFit = true, pScale = 70f, pRot = 1, pFlip = true) }
+                            "postphotobg" -> st.upd { copy(useCut = false) }
+                        }
                     }
                 }
             }

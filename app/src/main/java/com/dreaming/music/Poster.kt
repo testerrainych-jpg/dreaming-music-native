@@ -731,19 +731,21 @@ object PRender {
         }
     }
 
+    /** Siluet burung camar terbang (sayap membentang), lebar w x tinggi h. */
     private fun birdPath(w: Float, h: Float): Path {
-        val sx = w / 100f; val sy = h / 62f
+        val sx = w / 100f
+        val sy = h / 62f
         fun X(v: Float): Float = v * sx
         fun Y(v: Float): Float = v * sy
         val p = Path()
-        p.moveTo(X(50f), Y(30f))
-        p.cubicTo(X(38f), Y(21f), X(20f), Y(6f), X(0f), Y(12f))
-        p.cubicTo(X(14f), Y(22f), X(28f), Y(34f), X(43f), Y(40f))
-        p.lineTo(X(45f), Y(60f)); p.lineTo(X(50f), Y(47f)); p.lineTo(X(55f), Y(60f)); p.lineTo(X(57f), Y(40f))
-        p.cubicTo(X(72f), Y(34f), X(86f), Y(22f), X(100f), Y(12f))
-        p.cubicTo(X(80f), Y(6f), X(62f), Y(21f), X(50f), Y(30f))
+        p.moveTo(X(0f), Y(30f))
+        p.cubicTo(X(14f), Y(6f), X(34f), Y(2f), X(50f), Y(26f))
+        p.cubicTo(X(66f), Y(2f), X(86f), Y(6f), X(100f), Y(30f))
+        p.cubicTo(X(86f), Y(20f), X(70f), Y(22f), X(58f), Y(36f))
+        p.cubicTo(X(56f), Y(46f), X(54f), Y(54f), X(50f), Y(62f))
+        p.cubicTo(X(46f), Y(54f), X(44f), Y(46f), X(42f), Y(36f))
+        p.cubicTo(X(30f), Y(22f), X(14f), Y(20f), X(0f), Y(30f))
         p.close()
-        p.addCircle(X(50f), Y(27f), min(X(5.5f), Y(5.5f)), Path.Direction.CW)
         return p
     }
 
