@@ -442,11 +442,11 @@ private fun PsIb(onClick: () -> Unit, modifier: Modifier = Modifier, alpha: Floa
 private fun PsBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: (@Composable () -> Unit)? = null) {
     Row(
         modifier.height(44.dp).alpha(if (enabled) 1f else .4f).clip(RoundedCornerShape(22.dp)).background(PsCh2)
-            .tap(enabled = enabled, scale = .94f, onClick = onClick).padding(horizontal = 18.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically
+            .tap(enabled = enabled, scale = .94f, onClick = onClick).padding(horizontal = 13.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) icon()
-        T(text, 14f, color = Color.White, weight = 600, maxLines = 1, softWrap = false)
+        T(text, 13.5f, color = Color.White, weight = 600, maxLines = 1, softWrap = false)
     }
 }
 
