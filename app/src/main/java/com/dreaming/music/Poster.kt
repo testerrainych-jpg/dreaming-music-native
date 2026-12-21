@@ -150,18 +150,18 @@ class PState(songIds: List<Long>) {
     fun upd(f: PDesign.() -> PDesign) { d = d.f() }
     val changed: Boolean get() = d != PDesign(fmt = d.fmt) || photo != null || items.isNotEmpty()
 
-    fun setPhoto(b: Bitmap?) {
+    fun putPhoto(b: Bitmap?) {
         photo = b; photoP = if (b == null) null else Imgs.scaleMax(b, 1280)
         cut = null; cutP = null
     }
 
-    fun setCut(b: Bitmap?) {
+    fun putCut(b: Bitmap?) {
         cut = b; cutP = if (b == null) null else Imgs.scaleMax(b, 1280)
     }
 
     fun reset() {
         val f = d.fmt
-        d = PDesign(fmt = f); setPhoto(null); items.clear(); sel = null
+        d = PDesign(fmt = f); putPhoto(null); items.clear(); sel = null
     }
 }
 

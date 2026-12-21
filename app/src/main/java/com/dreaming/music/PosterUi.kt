@@ -225,7 +225,7 @@ fun psStartCut(st: PState) {
             val r = Cutter.cut(src) { p -> st.cutPct = p }
             if (st.photo === src) {
                 if (r == null) { Ov.toast("Tidak menemukan orang di foto"); Log.i("DMTEST", "poster potong: tidak ada orang") }
-                else { st.setCut(r); st.upd { copy(useCut = true) }; Log.i("DMTEST", "poster potong: selesai ${r.width}x${r.height}") }
+                else { st.putCut(r); st.upd { copy(useCut = true) }; Log.i("DMTEST", "poster potong: selesai ${r.width}x${r.height}") }
             }
         } catch (e: CancellationException) { throw e } catch (e: Throwable) {
             Ov.toast("Gagal memotong latar"); Log.i("DMTEST", "poster potong GAGAL $e")
@@ -242,7 +242,7 @@ private fun psPickPhoto(st: PState) {
             val b = withContext(Dispatchers.IO) { psDecode(u, 2400) }
             if (b == null) { Ov.toast("Tidak bisa membuka foto itu"); return@launch }
             Pst.cutJob?.cancel()
-            st.setPhoto(b); psResetPhoto(st)
+            st.putPhoto(b); psResetPhoto(st)
             psStartCut(st)
         }
     }
@@ -255,7 +255,7 @@ private fun psPickVideo(st: PState) {
             val b = withContext(Dispatchers.IO) { psFrame(u) }
             if (b == null) { Ov.toast("Tidak bisa membuka video itu"); return@launch }
             Pst.cutJob?.cancel()
-            st.setPhoto(b); psResetPhoto(st)
+            st.putPhoto(b); psResetPhoto(st)
             Ov.toast("Poster memakai satu gambar dari video")
             psStartCut(st)
         }
@@ -922,7 +922,7 @@ private fun PsTabFoto(st: PState) {
         PsRowScroll {
             PsBtn("Ganti foto", { psPickPhoto(st) })
             PsBtn("Pilih video", { psPickVideo(st) })
-            PsBtn("Hapus foto", { Pst.cutJob?.cancel(); st.cutting = false; st.setPhoto(null) })
+            PsBtn("Hapus foto", { Pst.cutJob?.cancel(); st.cutting = false; st.putPhoto(null) })
         }
         if (st.cut != null) {
             PsRowScroll { PsBtn(if (d.useCut) "Kembalikan latar" else "Potong latar lagi", { st.upd { copy(useCut = !useCut) } }) }
@@ -1206,7 +1206,7 @@ object PstDbg {
                     }
                     if (b != null) {
                         Log.i("DMTEST", "poster foto uji ${b.width}x${b.height}")
-                        st.setPhoto(b); psResetPhoto(st); psStartCut(st)
+                        st.putPhoto(b); psResetPhoto(st); psStartCut(st)
                     }
                 }
             }
