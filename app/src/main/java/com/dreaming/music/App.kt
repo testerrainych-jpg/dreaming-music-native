@@ -69,11 +69,11 @@ fun App() {
         SideEffect {
             val w = (view.context as? Activity)?.window
             if (w != null) {
-                val bc = (Np.barColor ?: edge?.first ?: pal.bg).toArgb()
+                val bc = (if (Pst.screen != 0) androidx.compose.ui.graphics.Color(0xFF0A0A0B) else (Np.barColor ?: edge?.first ?: pal.bg)).toArgb()
                 w.statusBarColor = bc
                 w.navigationBarColor = bc
                 val c = WindowCompat.getInsetsController(w, view)
-                val light = if (Np.open) false else if (edge != null) !edge.second else !pal.dk
+                val light = if (Np.open || Pst.screen != 0) false else if (edge != null) !edge.second else !pal.dk
                 c.isAppearanceLightStatusBars = light
                 c.isAppearanceLightNavigationBars = light
             }
@@ -91,6 +91,7 @@ fun App() {
             AiHost()
             SearchHost()
             NowPlayingHost()
+            PosterHost()
             KnSheetHost()
             SheetHost()
             AiCropHost()

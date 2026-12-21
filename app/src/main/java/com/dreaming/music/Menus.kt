@@ -262,7 +262,7 @@ fun trackMenuSheet(t: Track) {
             else { KnSh.close(); Online.save(t, !t.sv) }
         }
         KnIt("Bagikan", icon = "share") { shareSheet(t) }
-        KnIt("Buat poster", "Gambar lagu untuk dibagikan", icon = "image") { posterSheet(t) }
+        KnIt("Buat poster", "Gambar lagu untuk dibagikan", icon = "image") { KnSh.close(); Pst.start(t) }
         KnLabel("Lainnya", fl.m(10f, 2f))
         KnIt("Cari artis", icon = "search") { KnSh.close(); openSearch(Online.split(t).second.ifEmpty { t.a }) }
         KnIt("Edit info lagu", icon = "edit") { KnSh.close(); editTrackSheet(t) }

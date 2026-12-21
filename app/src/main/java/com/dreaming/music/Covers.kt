@@ -199,13 +199,20 @@ object Covers {
         val key = File(netDir, sha(url))
         try { if (key.exists() && key.length() > 512) { key.setLastModified(System.currentTimeMillis()); return key.readBytes() } } catch (e: Throwable) { }
         var best: ByteArray? = null
+        var small: ByteArray? = null; var smallArea = 0
         for (u in hdUrls(url)) {
             val b = try { download(u) } catch (e: Throwable) { null } ?: continue
             val o = BitmapFactory.Options(); o.inJustDecodeBounds = true
             try { BitmapFactory.decodeByteArray(b, 0, b.size, o) } catch (e: Throwable) { }
-            if (o.outWidth < 200 || o.outHeight < 150) continue // placeholder / rusak
+            if (o.outWidth < 200 || o.outHeight < 150) {
+                // gambar kecil (mis. sampul Internet Archive): simpan sebagai cadangan terbaik, jangan buang
+                val ar = o.outWidth * o.outHeight
+                if (o.outWidth >= 140 && o.outHeight >= 140 && ar > smallArea) { small = b; smallArea = ar }
+                continue
+            }
             best = b; break
         }
+        if (best == null) best = small
         if (best != null) {
             try { key.writeBytes(best) } catch (e: Throwable) { }
             if (++netCount % 40 == 0) prune()

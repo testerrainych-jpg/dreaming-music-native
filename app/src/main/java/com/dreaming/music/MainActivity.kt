@@ -136,8 +136,12 @@ class MainActivity : ComponentActivity() {
                 lifecycleScope.launch {
                     delay(700)
                     val t = Lib.tr(Player.cur) ?: return@launch
-                    when (nav) { "npeq" -> eqSheet(); "nppost" -> posterSheet(t); else -> trackMenuSheet(t) }
+                    when (nav) { "npeq" -> eqSheet(); "nppost" -> Pst.start(t); else -> trackMenuSheet(t) }
                 }
+            }
+            in PstDbg.NAVS -> {
+                Dm.page = "playlist"; Lib.view = "all"
+                lifecycleScope.launch { delay(700); PstDbg.run(nav) }
             }
             "hdcover" -> {
                 // uji cover HD: ukuran gambar asli dari tiap sumber online (hasil ke logcat: DMTEST)

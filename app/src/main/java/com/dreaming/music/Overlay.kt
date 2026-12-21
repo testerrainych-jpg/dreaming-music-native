@@ -101,6 +101,11 @@ object Pick {
         try { single?.launch("*/*") } catch (e: Throwable) { Ov.toast("Tidak bisa membuka pemilih file") }
     }
 
+    fun video(onPicked: (List<Uri>) -> Unit) {
+        cb = onPicked
+        try { single?.launch("video/*") } catch (e: Throwable) { Ov.toast("Tidak bisa membuka pemilih video") }
+    }
+
     fun image(multiple: Boolean = false, onPicked: (List<Uri>) -> Unit) {
         cb = onPicked
         try {
