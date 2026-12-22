@@ -57,6 +57,11 @@ object Dm {
     var hideChar by mutableStateOf(false)
     var heroText by mutableStateOf("let’s\nbe\nfriends")
     var heroPill by mutableStateOf("onii-chan")
+    /** Activity utama (untuk Login Google / Credential Manager) */
+    var act: androidx.activity.ComponentActivity? = null
+    /** Outline putih teks besar di halaman utama: tampil/sembunyi + tebal (0 tipis, 1 sedang = bawaan web, 2 tebal). */
+    var heroOutline by mutableStateOf(true)
+    var heroOutW by mutableIntStateOf(1)
 
     // ---------- profil (PF) ----------
     var pfBd by mutableStateOf("2011-06-29")
@@ -120,6 +125,7 @@ object Dm {
         if (glassAlpha >= 0) o.put("gla", glassAlpha)
         o.put("hc", if (hideChar) 1 else 0)
         o.put("ht", heroText); o.put("hp", heroPill)
+        o.put("ho", if (heroOutline) 1 else 0); o.put("how", heroOutW)
         putStr("set", o.toString())
     }
 
@@ -138,6 +144,8 @@ object Dm {
             hideChar = o.optInt("hc", 0) != 0
             if (o.has("ht")) heroText = o.optString("ht")
             if (o.has("hp")) heroPill = o.optString("hp")
+            heroOutline = o.optInt("ho", 1) != 0
+            heroOutW = o.optInt("how", 1).coerceIn(0, 2)
             hasBg = o.optInt("bg", 0) != 0
             if (charFile.isNotEmpty()) charBmp = Imgs.decodeFile(File(globalDir, charFile), 1400)
         } catch (e: Throwable) {

@@ -96,6 +96,8 @@ object Sq {
     var hist by mutableStateOf<List<String>>(emptyList())
     var sugs by mutableStateOf<List<String>>(emptyList())
     var lbFrom by mutableStateOf(false)
+    /** layar tujuan saat tombol kembali ditekan di Leaderboard yang dibuka dari Beranda musik ("mhome") */
+    var backTo = ""
     var fieldFocus by mutableStateOf(false)
     var noFocus = false   // uji: jangan autofokus kolom cari
     var focusTick by mutableIntStateOf(0)
@@ -241,7 +243,8 @@ object Sq {
     /** Tombol kembali: tutup detail, atau keluar dari layar. */
     fun back() {
         if (det.isNotEmpty()) { det.removeAt(det.size - 1); return }
-        if (mode == "lbm" && !lbFrom) { mode = "home"; return }
+        if (mode == "lbm" && !lbFrom) { mode = backTo.ifEmpty { "home" }; backTo = ""; return }
+        if (mode == "mhome" && Mh.tab != "all") { Mh.tab = "all"; return }
         close()
     }
 
@@ -254,14 +257,14 @@ fun openSearch(q: String) {
     Ov.close()
     Sq.open = true
     if (q.isNotBlank()) { Sq.mode = "res"; Sq.submit(q) }
-    else { if (Sq.mode == "lbm") Sq.mode = "home"; Sq.focusTick++ }
+    else { if (Sq.mode == "lbm" || Sq.mode == "mhome") Sq.mode = "home"; Sq.focusTick++ }
 }
 
 fun openLeaderboard(fromHome: Boolean = true) {
     Sq.loadHist()
     closeNowPlaying()
     Ov.close()
-    Sq.open = true; Sq.mode = "lbm"; Sq.lbFrom = fromHome; Sq.det.clear()
+    Sq.open = true; Sq.mode = "lbm"; Sq.lbFrom = fromHome; Sq.backTo = ""; Sq.det.clear()
     Lb.load(Lb.cc)
 }
 
@@ -709,6 +712,7 @@ fun SearchHost() {
     val fman = LocalFocusManager.current
     BackHandler { kb?.hide(); fman.clearFocus(); Sq.back() }
     val lbm = Sq.mode == "lbm"
+    val mh = Sq.mode == "mhome"
     val det = Sq.det.isNotEmpty()
     val sheetOn = KnSh.content != null || Ov.sheet != null
     LaunchedEffect(sheetOn) { if (sheetOn) { fman.clearFocus(); kb?.hide() } }
@@ -722,7 +726,8 @@ fun SearchHost() {
             drawRect(if (pal.dk) Color(9 / 255f, 13 / 255f, 22 / 255f, .76f) else Color(1f, 1f, 1f, .74f))
         }
         Column(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
-            if (lbm) LbHeader()
+            if (mh) MhHeader()
+            else if (lbm) LbHeader()
             else {
                 SearchTop(kb) { fman.clearFocus() }
                 if (Sq.mode == "res" && !det) {
@@ -756,13 +761,14 @@ fun SearchHost() {
                 }
             }
             val st = rememberLazyListState()
-            LaunchedEffect(Sq.mode, Sq.kind, Sq.q, Sq.det.size) { try { st.scrollToItem(0) } catch (e: Throwable) { } }
+            LaunchedEffect(Sq.mode, Sq.kind, Sq.q, Sq.det.size, Mh.tab) { try { st.scrollToItem(0) } catch (e: Throwable) { } }
             LazyColumn(
                 Modifier.weight(1f).fillMaxWidth(), st,
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 170.dp)
             ) {
                 when {
                     det -> detBody()
+                    mh -> mhBody()
                     lbm -> lbBody()
                     Sq.mode == "sug" -> sugBody()
                     Sq.mode == "res" -> resBody()
@@ -773,12 +779,12 @@ fun SearchHost() {
       }
         Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.BottomCenter)) {
             KnMini(Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp, start = 12.dp, end = 12.dp), bd)
-            KnNav(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp, start = 12.dp, end = 12.dp), searchOn = !lbm, lbOn = lbm, backdrop = bd) { id ->
+            KnNav(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp, start = 12.dp, end = 12.dp), searchOn = !lbm && !mh, lbOn = lbm, homeOn = mh, backdrop = bd) { id ->
                 when (id) {
-                    "home" -> { kb?.hide(); fman.clearFocus(); Sq.close(); Dm.page = "home" }
-                    "search" -> { Sq.det.clear(); if (Sq.mode == "lbm") Sq.mode = "home"; Sq.focusTick++ }
+                    "home" -> { kb?.hide(); fman.clearFocus(); Sq.det.clear(); Sq.mode = "mhome"; Mh.pick("all") }
+                    "search" -> { Mh.toSearch() }
                     "lib" -> { kb?.hide(); fman.clearFocus(); Sq.close(); Lib.view = "all"; Dm.page = "playlist" }
-                    else -> { kb?.hide(); fman.clearFocus(); Sq.det.clear(); Sq.mode = "lbm"; Sq.lbFrom = false; Lb.load(Lb.cc) }
+                    else -> { kb?.hide(); fman.clearFocus(); Mh.toLeaderboard() }
                 }
             }
         }

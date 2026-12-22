@@ -157,7 +157,7 @@ object Player {
 
     private fun tick() {
         val p = eng ?: return
-        if (cur < 0) { pos = 0; dur = 0; progress = 0f; return }
+        if (cur < 0) { pos = 0; dur = 0; progress = 0f; Stats.tick(null, false); return }
         val d0 = p.duration
         val tt = Lib.tr(cur)
         val d = if (d0 != C.TIME_UNSET && d0 > 0) d0 else ((tt?.durS ?: 0f) * 1000).toLong()
@@ -165,6 +165,7 @@ object Player {
         pos = ps; dur = d
         progress = if (d > 0) (ps.toFloat() / d).coerceIn(0f, 1f) else 0f
         sleepTick++
+        Stats.tick(tt, p.isPlaying)
     }
 
     private val loop = object : Runnable {
@@ -426,6 +427,7 @@ object Player {
     }
 
     private fun onEnded() {
+        Stats.trackEnded()
         if (eot()) return
         step(1, true)
     }

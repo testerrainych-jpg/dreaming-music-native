@@ -598,15 +598,21 @@ fun HeroText(nowMs: Long) {
         }
         val body = fit.wrapped?.joinToString("\n") ?: txt
         val outline = Color.White
+        val showOut = Dm.heroOutline
         Box(Modifier.at(216, 308).then(if (fit.wrapped == null) Modifier.widthIn(max = maxW.dp) else Modifier).pop(3)) {
-            // outline putih: salinan teks putih digeser melingkar (radius 2 px desain), lalu teks berwarna di atasnya
-            val R = 2f
-            for (i in 0 until 16) {
-                val ang = i * Math.PI * 2 / 16
-                T(body, fit.fs.toFloat(), color = outline, weight = 700, lh = fit.lh, softWrap = fit.wrapped == null, shadow = if (i == 0) shadow else null,
-                    modifier = Modifier.offset((R * Math.cos(ang)).toFloat().dp, (R * Math.sin(ang)).toFloat().dp))
+            if (showOut) {
+                // outline putih: salinan teks putih digeser melingkar (radius 2 px desain = "Sedang"), lalu teks berwarna di atasnya
+                val R = when (Dm.heroOutW) { 0 -> 1f; 2 -> 3.5f; else -> 2f }
+                for (i in 0 until 16) {
+                    val ang = i * Math.PI * 2 / 16
+                    T(body, fit.fs.toFloat(), color = outline, weight = 700, lh = fit.lh, softWrap = fit.wrapped == null, shadow = if (i == 0) shadow else null,
+                        modifier = Modifier.offset((R * Math.cos(ang)).toFloat().dp, (R * Math.sin(ang)).toFloat().dp))
+                }
+                T(body, fit.fs.toFloat(), color = pal.p, weight = 700, lh = fit.lh, softWrap = fit.wrapped == null)
+            } else {
+                // tanpa outline: hanya teks berwarna (bayangan tetap ikut agar terbaca di atas gambar latar)
+                T(body, fit.fs.toFloat(), color = pal.p, weight = 700, lh = fit.lh, softWrap = fit.wrapped == null, shadow = shadow)
             }
-            T(body, fit.fs.toFloat(), color = pal.p, weight = 700, lh = fit.lh, softWrap = fit.wrapped == null)
         }
     }
     if (pill.isNotEmpty()) {

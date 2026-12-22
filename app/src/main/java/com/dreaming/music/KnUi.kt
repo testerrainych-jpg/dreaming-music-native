@@ -162,7 +162,7 @@ fun knRich(vararg parts: Pair<String, Boolean>): AnnotatedString = buildAnnotate
 
 /** Navigasi bawah overlay (`.kn-nav`): kaca di mode glass. */
 @Composable
-fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, backdrop: Backdrop? = null, onPick: (String) -> Unit) {
+fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean = false, backdrop: Backdrop? = null, onPick: (String) -> Unit) {
     val pal = LocalPal.current
     val gl = Dm.glass
     val bw = if (gl) 1 else 0
@@ -173,7 +173,7 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, backdrop: Backdr
         verticalAlignment = Alignment.CenterVertically
     ) {
         for ((id, ic, lab) in listOf(Triple("home", "home", "Beranda"), Triple("search", "search", "Cari"), Triple("lib", "music", "Pustaka"), Triple("lb", "trophy", "Leaderboard"))) {
-            val sel = if (id == "lb") lbOn else if (id == "search") searchOn else false
+            val sel = if (id == "lb") lbOn else if (id == "search") searchOn else if (id == "home") homeOn else false
             val lbl = id == "lb"
             Column(
                 Modifier.weight(1f).height(52.dp).tap { onPick(id) }.clip(RoundedCornerShape(26.dp)).background(if (sel) pal.ch else Color.Transparent),

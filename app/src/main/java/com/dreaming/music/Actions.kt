@@ -62,6 +62,8 @@ fun onSessionStart() {
     Player.reset()
     Ai.reset()
     Lib.load(Dm.sess); Lyr.load(Dm.sess)
+    Stats.load(Dm.sess)
+    Reminder.schedule(Dm.app)
     Covers.scan()
     Lib.devPerm = Dev.has()
     Thread { try { Lib.ensureBuiltinFiles() } catch (e: Throwable) { } }.start()
@@ -171,9 +173,15 @@ fun ColumnScope.SettingsSheet() {
     Field(ht, { ht = it.replace("\r", "").take(80); Dm.heroText = ht; Dm.saveSettings() }, f.m(0f, 14f), multiline = true, minLines = 3, maxLines = 20, h = 104f, lh = 22.4f, fixedH = true)
     SheetLabel("Teks tombol", f.m(10f, 4f))
     Field(hp, { hp = it.take(24); Dm.heroPill = hp; Dm.saveSettings() }, f.m(0f, 14f))
+    SheetLabel("Outline putih teks besar", f.m(10f, 4f))
+    Segmented(listOf("Tampil", "Sembunyi"), if (Dm.heroOutline) 0 else 1, { Dm.heroOutline = it == 0; Dm.saveSettings() }, f.m(0f, if (Dm.heroOutline) 8f else 14f))
+    if (Dm.heroOutline) {
+        SheetLabel("Tebal outline", f.m(2f, 4f))
+        Segmented(listOf("Tipis", "Sedang", "Tebal"), Dm.heroOutW, { Dm.heroOutW = it; Dm.saveSettings() }, f.m(0f, 14f))
+    }
     Btn("Kembalikan teks bawaan", ghost = true, k = BtnK.Sheet, modifier = f.fi(8f, 6f).fillMaxWidth()) {
         ht = "let’s\nbe\nfriends"; hp = "onii-chan"
-        Dm.heroText = ht; Dm.heroPill = hp; Dm.saveSettings()
+        Dm.heroText = ht; Dm.heroPill = hp; Dm.heroOutline = true; Dm.heroOutW = 1; Dm.saveSettings()
         Ov.toast("Teks dikembalikan ✓")
     }
     SheetLabel("Background aplikasi", f.m(10f, 4f))

@@ -16,6 +16,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Dm.init(application)
+        Dm.act = this
+        Cloud.init(application)
         Island.init(application)
         OnSet.load(); Lb.init(); Inst.kick(); AmbCfg.load()
         Pick.multi = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { l: List<Uri> ->
@@ -29,6 +31,7 @@ class MainActivity : ComponentActivity() {
         if (Dm.sess.isNotEmpty() && !ambStarted) onSessionStart()
         ambStarted = false
         handleNav(intent)
+        handleOpen(intent)
         setContent { App() }
     }
 
@@ -36,12 +39,33 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         Dev.onResume()
         Island.onAppResume()
+        Stats.dayTick++
+        if (Dm.sess.isNotEmpty()) { Reminder.schedule(Dm.app); Cloud.syncIfStale() }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Stats.flushNow()
+        Cloud.pushSoon()
+    }
+
+    override fun onDestroy() {
+        if (Dm.act === this) Dm.act = null
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         handleNav(intent)
+        handleOpen(intent)
+    }
+
+    /** Ketuk notifikasi pengingat streak: buka Beranda musik di tab Streak. */
+    private fun handleOpen(i: Intent?) {
+        if (i?.getStringExtra("open") != "streak") return
+        i.removeExtra("open")
+        if (Dm.sess.isNotEmpty()) Mh.open("streak")
     }
 
     /** Pintasan untuk pengujian otomatis: --es nav "home" / "profile" / "settings" ... (opsional "_s800" = gulir). */
@@ -462,6 +486,20 @@ class MainActivity : ComponentActivity() {
                     lyricsEditor(t, if (nav == "lyeditl") "time" else "txt")
                 }
             }
+            "mhome", "mhstreak", "mhmem", "mhcelebrate", "mhcelebauto", "remtest" -> {
+                // Beranda musik / Streak / Kenang-kenangan: --es fix <pola> --es today yyyy-MM-dd --ez data true
+                Dm.page = "home"
+                Sq.noFocus = true
+                Stats.dbgFixture(i?.getStringExtra("fix") ?: "none", i?.getStringExtra("today"), i?.getBooleanExtra("data", false) ?: false)
+                when (nav) {
+                    "mhome" -> Mh.open("all")
+                    "mhstreak" -> Mh.open("streak")
+                    "mhmem" -> Mh.open("mem")
+                    "mhcelebrate" -> Mh.celeb = true
+                    "remtest" -> lifecycleScope.launch { delay(500); val ok = Reminder.fire(this@MainActivity, true); Log.i("DMTEST", "remtest fire=$ok") }
+                }
+            }
+            "dbgsess" -> Log.i("DMTEST", "sess=${Dm.sess} cloud=${Cloud.enabled}/${Cloud.signedIn} stats=${Stats.loaded}")
             "light" -> { Dm.dark = false; Dm.page = "home" }
             "nogl" -> { Dm.glass = false; Dm.page = "home" }
             else -> Dm.page = "home"

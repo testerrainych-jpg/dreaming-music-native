@@ -95,6 +95,7 @@ fun App() {
             KnSheetHost()
             SheetHost()
             AiCropHost()
+            KenangHost()
             if (Dm.sess.isEmpty()) LoginScreen()
             ToastHost()
             SplashHost()

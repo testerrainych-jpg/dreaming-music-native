@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
+import kotlinx.coroutines.launch
 
 @Composable
 fun PageCol(content: @Composable ColumnScope.() -> Unit) {
@@ -233,15 +234,28 @@ fun MorePage() {
         }
         FlCard(pop = 2) {
             H3("Akun")
-            T("Masuk sebagai @" + Dm.sess, 21f, modifier = Modifier.padding(bottom = 16.dp), rich = androidx.compose.ui.text.buildAnnotatedString {
+            val who = Acct.display()
+            T("Masuk sebagai " + who, 21f, modifier = Modifier.padding(bottom = 6.dp), rich = androidx.compose.ui.text.buildAnnotatedString {
                 append("Masuk sebagai ")
-                withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append("@" + Dm.sess) }
+                withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append(who) }
             })
+            T(
+                if (Cloud.signedIn) "Streak & rekap tersimpan di cloud" + (if (Cloud.status.isNotEmpty()) " \u00b7 " + Cloud.status else "") else "Streak & rekap hanya tersimpan di HP ini",
+                17f, alpha = .7f, modifier = Modifier.padding(bottom = 16.dp)
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Btn("Pengaturan", ghost = true) { openSettings() }
                 Btn("Keluar", icon = "logout") {
                     Ov.ask("Keluar dari akun?") { logout() }
                 }
+            }
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Btn("Beranda musik", ghost = true) { Mh.open("all") }
+                Btn("Streak", ghost = true) { Mh.open("streak") }
+            }
+            if (!Acct.isGoogle() || (Cloud.enabled && !Cloud.signedIn)) Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!Acct.isGoogle()) Btn("Ganti password", ghost = true) { changePasswordSheet() }
+                if (Cloud.enabled && !Cloud.signedIn && !Acct.isGoogle()) Btn("Sambung cloud", ghost = true) { connectCloudSheet() }
             }
         }
         FlCard(pop = 3) {
@@ -256,6 +270,13 @@ fun MorePage() {
 }
 
 fun logout() {
+    // simpan statistik & tangkap data cloud yang belum terkirim SEBELUM data akun dikosongkan
+    Stats.flushNow()
+    val pend = Cloud.detachForLogout()
+    if (pend != null) AppScope.launch { Cloud.pushPending(pend) }
+    Stats.unload()
+    Reminder.cancel(Dm.app)
+    Mh.celeb = false; Mh.tab = "all"; Sq.close()
     Player.reset()
     Lib.resetState()
     Dm.sess = ""
