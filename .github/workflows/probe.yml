@@ -1,0 +1,22 @@
+name: probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe Firebase proyek asli (hanya baca, tidak membuat akun/data)
+        run: |
+          KEY=$(python3 -c "import json;print(json.load(open('app/src/main/assets/cloud.json'))['apiKey'])")
+          PID=$(python3 -c "import json;print(json.load(open('app/src/main/assets/cloud.json'))['projectId'])")
+          echo "== 1. Auth: signInWithPassword dengan email palsu (tidak membuat akun)"
+          curl -s -X POST "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$KEY" -H 'Content-Type: application/json' -d '{"email":"probe-tidak-ada@users.dreamingmusic.app","password":"x123456","returnSecureToken":true}'
+          echo; echo "== 2. Auth: konfigurasi proyek (penyedia login aktif, domain)"
+          curl -s "https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=$KEY"
+          echo; echo "== 3. Firestore: baca tanpa login (harus DITOLAK oleh aturan)"
+          curl -s -w "\nHTTP %{http_code}\n" "https://firestore.googleapis.com/v1/projects/$PID/databases/(default)/documents/users/probe"
+          echo "== 4. Firestore: tulis tanpa login (harus DITOLAK)"
+          curl -s -w "\nHTTP %{http_code}\n" -X PATCH "https://firestore.googleapis.com/v1/projects/$PID/databases/(default)/documents/users/probe?updateMask.fieldPaths=data" -H 'Content-Type: application/json' -d '{"fields":{"data":{"stringValue":"x"}}}'
