@@ -1,0 +1,1 @@
+12:53:59.424794883 mulai mhalarm2 state=device

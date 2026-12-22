@@ -1,0 +1,18 @@
+        com.android.soundpicker
+        com.dreaming.music
+        com.android.systemui.emulation.pixel_3a_xl
+        com.android.systemui.emulation.pixel_6_pro
+        com.android.systemui.emulation.pixel_7_pro
+        com.android.systemui.emulation.pixel_8_pro
+--
+      listener=android.app.AlarmManager$ListenerWrapper@8cc7f5d
+    RTC_WAKEUP #2: Alarm{ccec0d2 type 0 origWhen 1797944100000 whenElapsed 96761 com.dreaming.music}
+      tag=*walarm*:com.dreaming.music.REMIND
+      type=RTC_WAKEUP origWhen=2026-12-22 12:55:00.000 window=+45s294ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+51s401ms app_standby=-8s991ms device_idle=-- battery_saver=-8s991ms tare=-8s991ms
+      whenElapsed=+51s401ms maxWhenElapsed=+1m36s695ms
+      operation=PendingIntent{73445a3: PendingIntentRecord{d8b80a0 com.dreaming.music broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=-1, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=1, android:broadcast.flags=8}]
+    ELAPSED #3: Alarm{156b459 type 3 origWhen 96762 whenElapsed 96762 android}
+      tag=*alarm*:TIME_TICK
+      type=ELAPSED origWhen=+51s402ms window=0 exactAllowReason=allow-listed repeatInterval=0 count=0 flags=0x9
