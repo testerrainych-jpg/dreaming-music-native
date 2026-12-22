@@ -31,6 +31,24 @@ for f in /sdcard/Music/*.wav; do adb shell am broadcast -a android.intent.action
 sleep 3
 adb logcat -c
 (adb logcat -v threadtime > shots/logcat_live.txt 2>&1 &)
+# ketuk elemen berdasarkan teks (dump uiautomator). Awali dengan "=" untuk cocok persis.
+tap_text() {
+  adb shell uiautomator dump /sdcard/tt.xml > /dev/null 2>&1
+  adb pull /sdcard/tt.xml /tmp/tt.xml > /dev/null 2>&1
+  python3 - "$1" <<'PY' > /tmp/tt_xy.txt
+import sys, re, xml.etree.ElementTree as ET
+t = sys.argv[1]; exact = t.startswith("=")
+if exact: t = t[1:]
+for n in ET.parse('/tmp/tt.xml').getroot().iter('node'):
+    for v in (n.get('text') or '', n.get('content-desc') or ''):
+        if (v == t) if exact else (t in v):
+            a, b, c, d = map(int, re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds')).groups())
+            print((a + c) // 2, (b + d) // 2); sys.exit(0)
+PY
+  local xy; xy=$(cat /tmp/tt_xy.txt)
+  if [ -n "$xy" ]; then adb shell input tap $xy; echo "tap_text '$1' -> $xy" >> shots/steps.txt; else echo "tap_text: '$1' TIDAK ADA" >> shots/steps.txt; fi
+}
+shot() { timeout 40 adb exec-out screencap -p > "shots/$1.png"; timeout 40 adb shell uiautomator dump /sdcard/ui_$1.xml > /dev/null 2>&1; timeout 30 adb pull /sdcard/ui_$1.xml "shots/$1.xml" > /dev/null 2>&1; }
 SCEN="${SCENARIOS:-home}"
 for s in $SCEN; do
   echo "$(date +%T.%N) mulai $s state=$(adb get-state 2>&1)" >> shots/steps.txt
@@ -108,6 +126,75 @@ for s in $SCEN; do
       continue ;;
   esac
   case "$s" in
+    mhrecover)
+      # streak bolong 1 hari -> tekan "Pulihkan streak" -> streak bersambung
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhstreak --es fix gap1 --es today 2026-11-20 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_1sebelum"
+      tap_text "Pulihkan streak"; sleep 2
+      shot "${s}_2sesudah"
+      continue ;;
+    mhflow)
+      # pindah-pindah tab Beranda musik <-> Streak <-> Cari <-> Leaderboard
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s5 --es today 2026-11-20 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_1beranda"
+      tap_text "Streak 5"; sleep 2; shot "${s}_2streak"
+      adb shell input keyevent 4; sleep 2; shot "${s}_3backkesemua"
+      tap_text "=Cari"; sleep 2; shot "${s}_4cari"
+      tap_text "=Leaderboard"; sleep 3; shot "${s}_5lb"
+      adb shell input keyevent 4; sleep 2; shot "${s}_6backdarilb"
+      tap_text "=Beranda"; sleep 2; shot "${s}_7beranda"
+      continue ;;
+    mhplay)
+      # ketuk lagu di "Terakhir diputar" -> mini player & statistik jalan
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s5 --es today 2026-11-20 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_1awal"
+      adb shell input tap 100 1000; sleep 4
+      shot "${s}_2putar"
+      continue ;;
+    mhrem)
+      # notifikasi pengingat (dipicu langsung) lalu ketuk -> membuka tab Streak
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav remtest --es fix gap1 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      adb shell dumpsys notification --noredact > shots/rem_dump.txt 2>&1
+      grep -n -i -E "dm_streak|Streak bisa|dipulihkan" shots/rem_dump.txt | head -20 > shots/rem_grep.txt
+      adb shell cmd statusbar expand-notifications; sleep 2
+      shot "${s}_1shade"
+      tap_text "dipulihkan"; sleep 5
+      shot "${s}_2dibuka"
+      continue ;;
+    mhalarm|mhalarm2)
+      # alarm sungguhan (2 menit ke depan): mhalarm = belum mendengar -> notifikasi muncul; mhalarm2 = sudah mendengar hari ini -> TIDAK muncul
+      adb shell am force-stop com.dreaming.music
+      fx=none; [ "$s" = "mhalarm2" ] && fx=s1
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav remalarm --es fix $fx > /dev/null
+      sleep 8
+      adb shell dumpsys alarm | grep -B1 -A4 "com.dreaming.music" | head -30 > shots/${s}_alarm_awal.txt 2>&1
+      adb shell input keyevent 3   # HOME: aplikasi di latar
+      sleep 150
+      adb shell dumpsys notification --noredact > shots/${s}_dump.txt 2>&1
+      grep -n -i -E "dm_streak|Streak" shots/${s}_dump.txt | head -20 > shots/${s}_grep.txt
+      adb shell cmd statusbar expand-notifications; sleep 2
+      shot "${s}_shade"
+      continue ;;
+    mhcelaksi)
+      # perayaan otomatis lalu "Lihat kenang-kenangan"
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhcelebauto --es fix s45 --es today 2026-12-22 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_1perayaan"
+      tap_text "Lihat kenang"; sleep 4
+      shot "${s}_2kenang"
+      adb shell input keyevent 4; sleep 2; shot "${s}_3back"
+      continue ;;
+  esac
+  case "$s" in
     ambkg|nightkg)
       # layar kunci: layar ambient/malam harus tetap tampil setelah layar dimatikan lalu dinyalakan; X membuka layar kunci
       adb shell am force-stop com.dreaming.music
@@ -161,6 +248,21 @@ for s in $SCEN; do
     isl0info) nav="islc0n" ;;
     isl1line|isl1full) nav="islc1" ;;
     isl1info) nav="islc1n" ;;
+  esac
+  case "$s" in
+    mhall) nav=mhome; XT2="--es fix s5 --es today 2026-11-20 --ez data true" ;;
+    mhempty) nav=mhome; XT2="--es fix none --es today 2026-11-20" ;;
+    mhdec) nav=mhome; XT2="--es fix s5 --es today 2026-12-22 --ez data true" ;;
+    mhs_*) nav=mhstreak; XT2="--es fix ${s#mhs_} --es today 2026-11-20 --ez data true" ;;
+    mhmem) nav=mhmem; XT2="--es fix s45 --es today 2026-12-22 --ez data true" ;;
+    mhmemempty) nav=mhmem; XT2="--es fix none --es today 2026-12-22" ;;
+    mhnodec) nav=mhmem; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
+    mhcel) nav=mhcelebrate; XT2="--es fix s45 --es today 2026-12-22 --ez data true" ;;
+    mhcelauto) nav=mhcelebauto; XT2="--es fix s45 --es today 2026-12-22 --ez data true" ;;
+    mhcelnov) nav=mhcelebauto; XT2="--es fix s45 --es today 2026-11-30 --ez data true" ;;
+    heroout0) nav=heroout0 ;;
+    heroout1) nav=heroout1 ;;
+    heroout3) nav=heroout3 ;;
   esac
   case "$s" in
     islax|islaxopen|isllyr|isllyropen|isllyrfull|isl1line|isl1full|isl1info)

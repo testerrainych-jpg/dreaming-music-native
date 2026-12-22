@@ -499,6 +499,20 @@ class MainActivity : ComponentActivity() {
                     "remtest" -> lifecycleScope.launch { delay(500); val ok = Reminder.fire(this@MainActivity, true); Log.i("DMTEST", "remtest fire=$ok") }
                 }
             }
+            "heroout0", "heroout1", "heroout3" -> {
+                // outline putih teks hero: 0 = sembunyi, 1 = tipis, 3 = tebal
+                Dm.page = "home"
+                Dm.heroOutline = nav != "heroout0"
+                Dm.heroOutW = if (nav == "heroout3") 2 else if (nav == "heroout1") 0 else 1
+            }
+            "remalarm" -> {
+                // alarm pengingat 2 menit lagi (uji alarm sungguhan)
+                Dm.page = "home"
+                Stats.dbgFixture(i?.getStringExtra("fix") ?: "none", i?.getStringExtra("today"), false)
+                val c = java.util.Calendar.getInstance(); c.add(java.util.Calendar.MINUTE, 2)
+                Stats.setReminder(true, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))
+                Log.i("DMTEST", "remalarm diatur ${c.get(java.util.Calendar.HOUR_OF_DAY)}:${c.get(java.util.Calendar.MINUTE)} sekarang=${java.util.Calendar.getInstance().time}")
+            }
             "dbgsess" -> Log.i("DMTEST", "sess=${Dm.sess} cloud=${Cloud.enabled}/${Cloud.signedIn} stats=${Stats.loaded}")
             "light" -> { Dm.dark = false; Dm.page = "home" }
             "nogl" -> { Dm.glass = false; Dm.page = "home" }

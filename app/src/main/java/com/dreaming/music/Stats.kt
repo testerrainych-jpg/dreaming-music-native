@@ -292,7 +292,7 @@ object Stats {
     fun setReminder(on: Boolean, h: Int, m: Int) {
         remOn = on; remH = h.coerceIn(0, 23); remM = m.coerceIn(0, 59)
         updated = System.currentTimeMillis(); dirty = true; ver++; saveAsync()
-        Reminder.schedule(Dm.app)
+        Reminder.scheduleAt(Dm.app, remOn, remH, remM)
     }
 
     fun markCelebrated(year: Int) { celeb.add(year.toString()); dirty = true; ver++; saveAsync() }

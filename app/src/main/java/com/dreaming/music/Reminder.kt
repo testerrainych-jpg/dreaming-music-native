@@ -37,13 +37,19 @@ object Reminder {
 
     /** Pasang alarm berikutnya sesuai pengaturan akun yang sedang masuk (aman dipanggil berulang). */
     fun schedule(ctx: Context) {
+        val p = Stats.peek(ctx)
+        if (p == null) { cancel(ctx); return }
+        scheduleAt(ctx, p.remOn, p.remH, p.remM)
+    }
+
+    /** Pasang (atau batalkan) alarm dengan nilai yang diberikan langsung (tanpa membaca berkas, jadi tidak balapan dengan penyimpanan). */
+    fun scheduleAt(ctx: Context, on: Boolean, h: Int, m: Int) {
         try {
-            val p = Stats.peek(ctx)
-            if (p == null || !p.remOn) { cancel(ctx); return }
-            val at = nextAt(p.remH, p.remM)
+            if (!on) { cancel(ctx); return }
+            val at = nextAt(h, m)
             // setAndAllowWhileIdle: tidak butuh izin alarm tepat; boleh terlambat beberapa menit saat Doze
             (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi(ctx))
-            if (BuildConfig.DEBUG_NAV) android.util.Log.i("DMTEST", "pengingat dijadwalkan $at (${p.remH}:${p.remM})")
+            if (BuildConfig.DEBUG_NAV) android.util.Log.i("DMTEST", "pengingat dijadwalkan $at ($h:$m)")
         } catch (e: Throwable) { }
     }
 
