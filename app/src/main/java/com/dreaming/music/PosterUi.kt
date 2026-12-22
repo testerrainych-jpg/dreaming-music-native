@@ -996,7 +996,7 @@ private fun PsTabGaya(st: PState) {
 private fun PsTabLatar(st: PState) {
     val d = st.d
     PsSeg(listOf("Asli", "Sampul buram", "Gradasi", "Polos"), d.bg) { v -> st.upd { copy(bg = v) } }
-    if (st.cut != null && d.useCut) PsHint("Orang yang dipotong tampil di depan kartu; latar poster tetap.")
+    if (st.cut != null && d.useCut) PsHint(if (d.bg == 0) "Latar asli dari fotomu tampil di belakang kartu; orang yang dipotong tetap di depan kartu." else "Latar foto diganti; orang yang dipotong tetap di depan kartu.")
     else if (st.photo != null) PsHint("Foto dipakai sebagai latar poster, jadi pilihan latar tidak terlihat.")
     PsSl("Vinyet", d.vign, 0f, 100f) { v -> st.upd { copy(vign = v) } }
 }
@@ -1146,7 +1146,7 @@ object PstDbg {
     val NAVS = listOf(
         "postpick", "post0", "post1", "post2", "post3", "post4", "post5", "post6", "post7", "post8",
         "posttext", "poststk", "postphoto", "postexport", "postf2", "postf4", "postdlg", "postshuf", "postfmtmenu", "postexportjpg", "postlight",
-        "postphotohd", "postphotofit", "postphotobg"
+        "postphotohd", "postphotofit", "postphotobg", "postcutbg1", "postcutbg2", "postcutbg3", "postcutseam"
     )
 
     private fun art(i: Int): Bitmap {
@@ -1203,7 +1203,7 @@ object PstDbg {
                 psAddSticker(st, 1, null); st.items.last().let { it.sc = 200f; it.x = .5f; it.y = .6f }
                 AppScope.launch { delay(2500); psExport(st, false) }
             }
-            "postphoto", "postphotohd", "postphotofit", "postphotobg" -> {
+            "postphoto", "postphotohd", "postphotofit", "postphotobg", "postcutbg1", "postcutbg2", "postcutbg3", "postcutseam" -> {
                 Pst.tab = 0
                 AppScope.launch {
                     val b = withContext(Dispatchers.IO) {
@@ -1222,6 +1222,21 @@ object PstDbg {
                             "postphotohd" -> st.upd { copy(pq = 2) }
                             "postphotofit" -> st.upd { copy(pFit = true, pScale = 70f, pRot = 1, pFlip = true) }
                             "postphotobg" -> st.upd { copy(useCut = false) }
+                            "postcutbg1" -> { Pst.tab = 3; st.upd { copy(bg = 1) } }
+                            "postcutbg2" -> { Pst.tab = 3; st.upd { copy(bg = 2) } }
+                            "postcutbg3" -> { Pst.tab = 3; st.upd { copy(bg = 3) } }
+                            "postcutseam" -> {
+                                // uji sambungan: potongan = separuh kiri foto (tepi lurus), kartu dikecilkan -> garis sambung tidak boleh terlihat
+                                Pst.tab = 3
+                                val ph = st.photo
+                                if (ph != null) {
+                                    val half = android.graphics.Bitmap.createBitmap(ph.width, ph.height, android.graphics.Bitmap.Config.ARGB_8888)
+                                    val cc = android.graphics.Canvas(half)
+                                    cc.save(); cc.clipRect(0f, 0f, ph.width * .5f, ph.height.toFloat()); cc.drawBitmap(ph, 0f, 0f, null); cc.restore()
+                                    st.putCut(half)
+                                }
+                                st.upd { copy(cardSize = 1f, dim = 40f, vign = 80f) }
+                            }
                         }
                     }
                 }

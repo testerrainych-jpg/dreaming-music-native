@@ -322,7 +322,9 @@ object PRender {
             p.shader = RadialGradient(W / 2f, H * .42f, diag * .62f, intArrayOf(hsl(hs[0], sat, .22f), hsl(hs[0], sat, .15f), hsl(hs[0], sat * .9f, .07f)), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
             c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p); p.shader = null
         }
-        val photoBg = s.photo != null && !(s.cut != null && d.useCut)
+        val cutActive = s.cut != null && d.useCut
+        // foto asli (lengkap dengan latarnya) jadi latar bila: belum dipotong, atau sudah dipotong dan gaya latar = "Asli"
+        val photoBg = s.photo != null && (!cutActive || d.bg == 0)
         when {
             photoBg -> {
                 baseDefault()
@@ -348,7 +350,16 @@ object PRender {
         var res = out
         if (d.blur > 0f && (photoBg || d.bg == 1)) res = blurBy(out, d.blur / 100f * 0.05f * W)
         if (!res.isMutable) res = res.copy(Bitmap.Config.ARGB_8888, true)
-        val rc = Canvas(res)
+        shade(Canvas(res), d, W, H, false)
+        return res
+    }
+
+    /** Redup + vinyet. [atop] = true: hanya menggelapkan piksel yang sudah ada (dipakai untuk lapisan orang hasil potong,
+     *  supaya gelapnya persis sama dengan latar foto di belakangnya dan tepi potongan tidak terlihat). */
+    private fun shade(rc: Canvas, d: PDesign, W: Int, H: Int, atop: Boolean) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        if (atop) p.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
+        val diag = sqrt((W * W + H * H).toFloat())
         // redup
         if (d.dim > 0f) { p.color = 0xFF000000.toInt(); p.alpha = (d.dim / 100f * 255f).toInt().coerceIn(0, 255); rc.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p); p.alpha = 255 }
         // vinyet
@@ -357,7 +368,6 @@ object PRender {
             p.shader = RadialGradient(W / 2f, H / 2f, diag * .62f, intArrayOf(0x00000000, 0x00000000, ColorUtils.setAlphaComponent(0xFF000000.toInt(), (a * 255).toInt())), floatArrayOf(0f, .30f, 1f), Shader.TileMode.CLAMP)
             rc.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p); p.shader = null
         }
-        return res
     }
 
     // ---------------------------------------------------------------- tata letak kartu
@@ -635,10 +645,23 @@ object PRender {
         c.drawBitmap(bg, 0f, 0f, null)
         bg = out
         val cutB = if (s.cut != null && d.useCut) proc(s.cut, d.pq, 2) else null
-        if (cutB != null && !d.front) drawPhoto(c, cutB, d, W, H)
+        // latar = foto asli: orang hasil potong digelapkan sama persis dengan latarnya (Redup + Vinyet) agar menyatu tanpa garis tepi
+        val sameShade = cutB != null && s.photo != null && d.bg == 0 && (d.dim > 0f || d.vign > 0f)
+        fun drawCut() {
+            if (cutB == null) return
+            if (sameShade) {
+                val layer = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+                val lc = Canvas(layer)
+                drawPhoto(lc, cutB, d, W, H)
+                shade(lc, d, W, H, true)
+                c.drawBitmap(layer, 0f, 0f, null)
+                layer.recycle()
+            } else drawPhoto(c, cutB, d, W, H)
+        }
+        if (cutB != null && !d.front) drawCut()
         drawCards(c, s, W, H, bgBlur)
         if (!ok()) return null
-        if (cutB != null && d.front) drawPhoto(c, cutB, d, W, H)
+        if (cutB != null && d.front) drawCut()
         return effects(out, d, W, H)
     }
 
