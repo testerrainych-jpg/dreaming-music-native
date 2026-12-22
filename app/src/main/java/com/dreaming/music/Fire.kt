@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withInfiniteAnimationFrameNanos
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -62,7 +62,7 @@ fun FireView(tier: Int, modifier: Modifier = Modifier, lit: Boolean = true) {
     val clock = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         var t0 = -1L
-        while (true) withInfiniteAnimationFrameNanos { if (t0 < 0) t0 = it; clock.floatValue = (it - t0) / 1_000_000_000f }
+        while (true) withFrameNanos { if (t0 < 0) t0 = it; clock.floatValue = (it - t0) / 1_000_000_000f }
     }
     Canvas(modifier) {
         val t = clock.floatValue
