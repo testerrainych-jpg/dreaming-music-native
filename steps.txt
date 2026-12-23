@@ -1,0 +1,5 @@
+15:39:29.183162428 mulai tr_search state=device
+15:40:04.246152014 mulai tr_cap state=device
+tap_text '=moshi moshi' -> 160 1289
+15:40:47.599880269 mulai tr_btn state=device
+15:41:15.232534278 mulai friendsbtn state=device

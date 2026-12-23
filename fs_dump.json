@@ -1,0 +1,15 @@
+{
+  "documents": [{
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/NRbxQNoSx2rLT1qE7tZPwreyQ8CD",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1}"
+      },
+      "upd": {
+        "integerValue": "1"
+      }
+    },
+    "createTime": "2026-12-23T15:38:10.613677Z",
+    "updateTime": "2026-12-23T15:38:10.613677Z"
+  }]
+}
