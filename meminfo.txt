@@ -1,0 +1,40 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 62349 Realtime: 62349
+
+** MEMINFO in pid 2416 [com.dreaming.music] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    78241    78184        0        0    81392    91228    80497     6498
+  Dalvik Heap     7544     7380        0        0    15256    14720     7376     7344
+ Dalvik Other     5431     4268        0        0     7272                           
+        Stack     1024     1024        0        0     1028                           
+       Ashmem       18        0        0        0      564                           
+    Other dev       22        0       20        0      272                           
+     .so mmap     4317      284      592        0    44172                           
+    .jar mmap     2134        0       76        0    32668                           
+    .apk mmap      296        0        0        0     2056                           
+    .ttf mmap      786        0      492        0     1272                           
+    .dex mmap    23788        4    23772        0    24580                           
+    .oat mmap      727        0        0        0    14200                           
+    .art mmap     1189      604        0        0    27076                           
+   Other mmap      182        8       64        0     1848                           
+      Unknown      497      492        0        0     1072                           
+        TOTAL   126196    92248    25016        0   254728   105948    87873    13842
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     7984                          42332
+         Native Heap:    78184                          81392
+                Code:    25240                         121288
+               Stack:     1024                           1028
+            Graphics:        0                              0
+       Private Other:     4832
+              System:     8932
+             Unknown:                                    8688
+ 
+           TOTAL PSS:   126196            TOTAL RSS:   254728      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
