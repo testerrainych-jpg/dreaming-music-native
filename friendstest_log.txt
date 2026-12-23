@@ -1,0 +1,28 @@
+12-23 20:39:04.867  2456  2456 I DMTEST  : stats dimuat u=tester total=0s hari=0 lagu=0
+12-23 20:39:04.869  2456  2456 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)
+12-23 20:39:08.188  2456  2456 I DMTEST  : stats dimuat u=uji.alfa total=0s hari=0 lagu=0
+12-23 20:39:08.189  2456  2456 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)
+12-23 20:39:08.192  2456  2456 I DMTEST  : friendstest: PASS daftar uji.alfa
+12-23 20:39:08.915  2456  2456 I DMTEST  : cloud sync ok remote=false
+12-23 20:39:17.377  2456  2456 I DMTEST  : stats dimuat u=uji.echo total=0s hari=0 lagu=0
+12-23 20:39:17.377  2456  2456 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)
+12-23 20:39:17.378  2456  2456 I DMTEST  : friendstest: PASS daftar uji.echo
+12-23 20:39:17.489  2456  2456 I DMTEST  : cloud sync ok remote=false
+12-23 20:39:26.099  2456  2456 I DMTEST  : stats dimuat u=uji.gama total=0s hari=0 lagu=0
+12-23 20:39:26.100  2456  2456 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)
+12-23 20:39:26.101  2456  2456 I DMTEST  : friendstest: PASS daftar uji.gama
+12-23 20:39:26.201  2456  2456 I DMTEST  : cloud sync ok remote=false
+12-23 20:39:33.309  2456  2456 I DMTEST  : stats dimuat u=uji.delta total=0s hari=0 lagu=0
+12-23 20:39:33.310  2456  2456 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)
+12-23 20:39:33.311  2456  2456 I DMTEST  : friendstest: PASS daftar uji.delta
+12-23 20:39:33.507  2456  2456 I DMTEST  : cloud sync ok remote=false
+12-23 20:39:43.452  2456  2456 I DMTEST  : stats dimuat u=uji.eka total=0s hari=0 lagu=0
+12-23 20:39:43.453  2456  2456 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)
+12-23 20:39:43.454  2456  2456 I DMTEST  : friendstest: PASS daftar uji.eka
+12-23 20:39:43.586  2456  2456 I DMTEST  : cloud sync ok remote=false
+12-23 20:39:50.720  2456  2456 I DMTEST  : stats dimuat u=uji.beta total=0s hari=0 lagu=0
+12-23 20:39:50.720  2456  2456 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)
+12-23 20:39:50.721  2456  2456 I DMTEST  : friendstest: PASS daftar uji.beta
+12-23 20:39:50.819  2456  2456 I DMTEST  : cloud sync ok remote=false
+12-23 20:39:55.761  2456  2456 I DMTEST  : friendstest: UI READY
+12-23 20:40:37.131  2456  2456 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)

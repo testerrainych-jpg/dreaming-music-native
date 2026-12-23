@@ -1,0 +1,6 @@
+20:39:04.672121049 mulai friendsui state=device
+tap_text '=Alfa Satu' -> 184 644
+tap_text '=Tutup' -> 287 1411
+tap_text '=Cari teman' -> 635 250
+tap_text '=Tambah' -> 627 789
+20:40:46.408851504 mulai friendsbtn state=device
