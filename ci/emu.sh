@@ -60,7 +60,7 @@ for s in $SCEN; do
   case "$s" in
     tr_*)
       # rekam transisi (kapsul<->pemutar, lingkaran Cari<->musik, efek tekan) dengan animasi sistem menyala
-      adb shell settings put global animator_duration_scale 1
+      adb shell settings put global animator_duration_scale 8
       adb shell settings put global window_animation_scale 1
       adb shell settings put global transition_animation_scale 1
       adb shell am force-stop com.dreaming.music
@@ -68,23 +68,22 @@ for s in $SCEN; do
       case "$s" in
         tr_search)
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav home > /dev/null; sleep 7
-          (adb shell screenrecord --time-limit 14 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
-          adb shell input tap 568 1050; sleep 4.5
-          adb shell input tap 55 150; sleep 5 ;;
+          (adb shell screenrecord --time-limit 30 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
+          adb shell input tap 568 1050; sleep 9
+          adb shell input tap 55 150; sleep 9 ;;
         tr_cap)
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true > /dev/null; sleep 7
           tap_text "=moshi moshi" last; sleep 3
-          (adb shell screenrecord --time-limit 14 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
-          adb shell input tap 300 1272; sleep 4.5
-          adb shell input keyevent 4; sleep 5 ;;
+          (adb shell screenrecord --time-limit 30 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
+          adb shell input tap 300 1272; sleep 9
+          adb shell input keyevent 4; sleep 9 ;;
         tr_btn)
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true > /dev/null; sleep 7
-          (adb shell screenrecord --time-limit 10 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
-          adb shell input swipe 586 576 586 576 900; sleep 1.5
-          adb shell input swipe 246 704 246 704 900; sleep 1.5
-          adb shell input swipe 246 576 246 576 900; sleep 2 ;;
+          (adb shell screenrecord --time-limit 20 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
+          adb shell input swipe 586 576 586 576 3000; sleep 2
+          adb shell input swipe 246 704 246 704 3000; sleep 2 ;;
       esac
-      sleep 8
+      sleep 5
       adb pull /sdcard/rec.mp4 "shots/$s.mp4" > /dev/null 2>&1
       adb shell settings put global animator_duration_scale 0
       adb shell settings put global window_animation_scale 0
