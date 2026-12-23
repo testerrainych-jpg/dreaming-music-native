@@ -252,7 +252,8 @@ for s in $SCEN; do
       tap_text "=Ulangi password"; adb shell input text "rahasia12"; sleep 1
       adb shell input keyevent 4; sleep 1
       tap_text "=Daftar" last; sleep 4; shot "${s}_2beda_konfirmasi"
-      # ulang dari awal dengan konfirmasi benar
+      # ulang dari awal (aplikasi dimulai ulang agar isian formulir kosong) dengan konfirmasi benar
+      adb shell am force-stop com.dreaming.music
       adb shell am start -W -n com.dreaming.music/.MainActivity --es nav login > /dev/null
       sleep 3
       tap_text "=Daftar"; sleep 1
