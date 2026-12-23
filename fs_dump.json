@@ -1,0 +1,63 @@
+{
+  "documents": [{
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/Dv3voPydoIFdaWnXBhmbGn2JHwNn",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798058338585,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798058338656"
+      }
+    },
+    "createTime": "2026-12-23T20:38:58.887860Z",
+    "updateTime": "2026-12-23T20:38:58.887860Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/KFExeaPYneXLeHDbcn8g31DGqrDF",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798058345716,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798058345775"
+      }
+    },
+    "createTime": "2026-12-23T20:39:06.000305Z",
+    "updateTime": "2026-12-23T20:39:06.000305Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/MI0sPKDu1zZRcNH4odM0QOo9i8DR",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1}"
+      },
+      "upd": {
+        "integerValue": "1"
+      }
+    },
+    "createTime": "2026-12-23T20:37:23.294861Z",
+    "updateTime": "2026-12-23T20:37:23.294861Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/f9KR4dNGfFws6gnpYLJOOE5Cp7FG",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798058328710,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798058381056"
+      }
+    },
+    "createTime": "2026-12-23T20:38:49.572030Z",
+    "updateTime": "2026-12-23T20:39:41.278447Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/hefX5PPeCh2OwXqYNuoPd7IjXKGq",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798058355748,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798058392705"
+      }
+    },
+    "createTime": "2026-12-23T20:39:16.052603Z",
+    "updateTime": "2026-12-23T20:39:52.928931Z"
+  }]
+}
