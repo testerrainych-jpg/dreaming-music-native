@@ -1,0 +1,47 @@
+20:46:34.880641861 mulai home state=device
+20:46:34.886398601 force-stop
+20:46:34.908110726 after force-stop state=device
+20:46:36.032519886 after start state=device
+20:46:42.058010286 after wait state=device
+20:46:44.359062540 mulai profile state=device
+20:46:44.364450782 force-stop
+20:46:44.392564740 after force-stop state=device
+20:46:45.178769800 after start state=device
+20:46:51.205814015 after wait state=device
+20:46:53.414685476 mulai gallery state=device
+20:46:53.419975059 force-stop
+20:46:53.467970269 after force-stop state=device
+20:46:54.253041027 after start state=device
+20:47:00.272481515 after wait state=device
+20:47:02.584900085 mulai playlist state=device
+20:47:02.590241937 force-stop
+20:47:02.659352504 after force-stop state=device
+20:47:03.414500996 after start state=device
+20:47:09.426891956 after wait state=device
+20:47:11.689189078 mulai more state=device
+20:47:11.694844391 force-stop
+20:47:11.735142111 after force-stop state=device
+20:47:12.537261917 after start state=device
+20:47:18.560920026 after wait state=device
+20:47:20.747878646 mulai settings state=device
+20:47:20.753348511 force-stop
+20:47:20.818196698 after force-stop state=device
+20:47:22.168474555 after start state=device
+20:47:28.179229184 after wait state=device
+20:47:30.412648106 mulai postflowpick state=device
+20:47:51.172120037 mulai postflowtext state=device
+20:48:11.279641880 mulai isl0line state=device
+20:48:11.286001377 force-stop
+20:48:11.343817185 after force-stop state=device
+20:48:12.986586264 after start state=device
+20:48:19.016371912 after wait state=device
+20:48:26.017620817 mulai mhall state=device
+20:48:26.048975417 force-stop
+20:48:26.154874462 after force-stop state=device
+20:48:27.966995891 after start state=device
+20:48:33.982055601 after wait state=device
+20:48:39.225279662 mulai mhflow state=device
+tap_text 'Streak 5' -> 407 151
+tap_text '=Cari' -> 280 1440
+tap_text '=Leaderboard' -> 599 1439
+tap_text '=Beranda' -> 122 1440
