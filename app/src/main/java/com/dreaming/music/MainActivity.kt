@@ -513,6 +513,7 @@ class MainActivity : ComponentActivity() {
                 Stats.setReminder(true, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))
                 Log.i("DMTEST", "remalarm diatur ${c.get(java.util.Calendar.HOUR_OF_DAY)}:${c.get(java.util.Calendar.MINUTE)} sekarang=${java.util.Calendar.getInstance().time}")
             }
+            "cloudflow" -> { Dm.page = "home"; CloudTest.run() }
             "dbgsess" -> Log.i("DMTEST", "sess=${Dm.sess} cloud=${Cloud.enabled}/${Cloud.signedIn} stats=${Stats.loaded}")
             "light" -> { Dm.dark = false; Dm.page = "home" }
             "nogl" -> { Dm.glass = false; Dm.page = "home" }

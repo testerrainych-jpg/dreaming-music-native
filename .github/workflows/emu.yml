@@ -11,6 +11,9 @@ on:
       tag:
         description: 'akhiran nama cabang shots (untuk menjalankan beberapa uji paralel)'
         default: ''
+      cloudemu:
+        description: 'true = build memakai emulator Firebase (uji akun & cloud)'
+        default: 'false'
 permissions:
   contents: write
 jobs:
@@ -26,8 +29,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Konfigurasi emulator Firebase (uji cloud)
+        if: github.event.inputs.cloudemu == 'true'
+        run: echo '{"apiKey":"fake-api-key","projectId":"demo-dreaming","webClientId":"862273058761-fake.apps.googleusercontent.com","emulator":"10.0.2.2"}' > app/src/main/assets/cloud.json
       - name: Build APK
         run: gradle :app:assembleRelease -PdebugNav=true --no-daemon --stacktrace
+      - uses: actions/setup-java@v4
+        if: github.event.inputs.cloudemu == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        if: github.event.inputs.cloudemu == 'true'
+        with:
+          node-version: '20'
+      - name: Jalankan emulator Firebase (Auth + Firestore) & uji aturan
+        if: github.event.inputs.cloudemu == 'true'
+        run: |
+          mkdir -p shots
+          npm install -g firebase-tools@13.35.1 > shots/npm_log.txt 2>&1
+          (cd firebase && nohup firebase emulators:start --only auth,firestore --project demo-dreaming > ../shots/firebase_emulator.log 2>&1 &)
+          for i in $(seq 1 120); do
+            if curl -s -o /dev/null http://127.0.0.1:9099/ && curl -s -o /dev/null http://127.0.0.1:8080/; then echo "emulator siap setelah $((i*2)) dtk"; break; fi
+            sleep 2
+          done
+          bash ci/rules_test.sh
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -43,6 +69,13 @@ jobs:
           profile: pixel_5
           disable-animations: true
           script: bash ci/emu.sh
+      - name: Dump data emulator Firebase
+        if: always() && github.event.inputs.cloudemu == 'true'
+        run: |
+          mkdir -p shots
+          curl -s -H 'Authorization: Bearer owner' "http://127.0.0.1:8080/v1/projects/demo-dreaming/databases/(default)/documents/users" > shots/fs_dump.json || true
+          curl -s -X GET -H 'Authorization: Bearer owner' "http://127.0.0.1:9099/emulator/v1/projects/demo-dreaming/accounts" > shots/auth_dump.json || true
+          cp -f shots/firebase_emulator.log shots/firebase_emulator_akhir.log 2>/dev/null || true
       - name: Publish shots
         if: always()
         run: |

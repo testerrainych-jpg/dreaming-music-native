@@ -141,6 +141,15 @@ for s in $SCEN; do
       sleep "${WAIT:-6}"
       shot "${s}_3ulang"
       continue ;;
+    cloudflow)
+      # uji alur akun & cloud ke emulator Firebase (lihat CloudTest.kt); hasil: shots/cloudtest_log.txt
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav cloudflow > /dev/null
+      sleep 6; shot "${s}_0mulai"
+      for i in $(seq 1 120); do grep -q "cloudtest: SUMMARY" shots/logcat_live.txt && break; sleep 5; done
+      sleep 3; shot "${s}_1akhir"
+      grep -E "DMTEST" shots/logcat_live.txt > shots/cloudtest_log.txt
+      continue ;;
     mhscroll)
       # halaman Streak bagian bawah (legenda, menuju tingkat, statistik, pengingat, cloud)
       adb shell am force-stop com.dreaming.music

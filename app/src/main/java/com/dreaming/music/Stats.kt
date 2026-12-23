@@ -353,6 +353,16 @@ object Stats {
                 val an = tr.a.trim()
                 if (an.isNotEmpty()) { val a = artists.getOrPut(an) { ArtStat(an) }; a.n += ns[i]; a.s += ns[i] * 180 }
             }
+            if (songs.isEmpty()) {
+                // pustaka kosong (mis. akun baru di emulator): buat lagu contoh supaya top 3 lagu/artis bisa diuji
+                for (i in 0 until 5) {
+                    val tt = "Lagu Uji ${i + 1}"; val aa = "Artis ${"ABC"[i % 3]}"
+                    val key = "l:" + tt.lowercase() + "|" + aa.lowercase()
+                    val ss = SongStat(key); ss.t = tt; ss.a = aa; ss.n = ns[i]; ss.s = ns[i] * 180; ss.last = System.currentTimeMillis() - i * 3600000L
+                    songs[key] = ss; recent.add(key)
+                    val a = artists.getOrPut(aa) { ArtStat(aa) }; a.n += ns[i]; a.s += ns[i] * 180
+                }
+            }
             totalSec += songs.values.sumOf { it.s.toLong() } * 3
         }
         if (markCeleb) celeb.add(today().year.toString())

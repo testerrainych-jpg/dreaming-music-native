@@ -169,6 +169,8 @@ object Acct {
         return null
     }
 
+    fun dbgClearFails() { fails.clear() }
+
     /** Hanya uji: lupakan akun di HP ini (seolah HP baru) dan buang percobaan gagal. */
     fun dbgForget(u: String) {
         val a = all(); a.remove(u); saveAll(a)
