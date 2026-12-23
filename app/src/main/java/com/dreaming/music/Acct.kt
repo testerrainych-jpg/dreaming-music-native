@@ -153,6 +153,11 @@ object Acct {
                 else -> "Login Google gagal. ${e.message ?: e.code}"
             }
         }
+        return googleToken(tok)
+    }
+
+    /** Lanjutan login Google setelah mendapat token ID (dipisah supaya bisa diuji tanpa akun Google sungguhan). */
+    suspend fun googleToken(tok: String): String? {
         val s = try { Cloud.signInGoogle(tok) } catch (e: Cloud.CloudErr) {
             return if (e.code == "NETWORK") "Tidak ada koneksi internet." else "Login Google gagal (${e.code})"
         }
@@ -162,6 +167,13 @@ object Acct {
         saveAll(a)
         start(id)
         return null
+    }
+
+    /** Hanya uji: lupakan akun di HP ini (seolah HP baru) dan buang percobaan gagal. */
+    fun dbgForget(u: String) {
+        val a = all(); a.remove(u); saveAll(a)
+        java.io.File(Dm.app.filesDir, "u/$u").deleteRecursively()
+        fails.clear()
     }
 
     /** Mulai sesi untuk akun [id]: muat data akun lalu sinkron cloud di latar. */

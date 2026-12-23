@@ -51,6 +51,7 @@ PY
 shot() { timeout 40 adb exec-out screencap -p > "shots/$1.png"; timeout 40 adb shell uiautomator dump /sdcard/ui_$1.xml > /dev/null 2>&1; timeout 30 adb pull /sdcard/ui_$1.xml "shots/$1.xml" > /dev/null 2>&1; }
 SCEN="${SCENARIOS:-home}"
 for s in $SCEN; do
+  adb shell cmd statusbar collapse > /dev/null 2>&1
   echo "$(date +%T.%N) mulai $s state=$(adb get-state 2>&1)" >> shots/steps.txt
   case "$s" in
     rec_*)
@@ -132,8 +133,32 @@ for s in $SCEN; do
       adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhstreak --es fix gap1 --es today 2026-11-20 --ez data true > /dev/null
       sleep "${WAIT:-6}"
       shot "${s}_1sebelum"
-      tap_text "Pulihkan streak"; sleep 2
+      tap_text "=Pulihkan streak"; sleep 2
       shot "${s}_2sesudah"
+      # buka lagi dari awal: streak harus tetap pulih (tersimpan)
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhstreak > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_3ulang"
+      continue ;;
+    mhscroll)
+      # halaman Streak bagian bawah (legenda, menuju tingkat, statistik, pengingat, cloud)
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhstreak --es fix s45 --es today 2026-11-20 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_1atas"
+      adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_2tengah"
+      adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_3bawah"
+      adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_4dasar"
+      continue ;;
+    mhmemscroll)
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhmem --es fix s45 --es today 2026-12-22 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_1atas"
+      adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_2tengah"
+      adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_3bawah"
+      adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_4dasar"
       continue ;;
     mhflow)
       # pindah-pindah tab Beranda musik <-> Streak <-> Cari <-> Leaderboard
@@ -168,6 +193,7 @@ for s in $SCEN; do
       shot "${s}_1shade"
       tap_text "dipulihkan"; sleep 5
       shot "${s}_2dibuka"
+      adb shell cmd statusbar collapse > /dev/null 2>&1
       continue ;;
     mhalarm|mhalarm2)
       # alarm sungguhan (2 menit ke depan): mhalarm = belum mendengar -> notifikasi muncul; mhalarm2 = sudah mendengar hari ini -> TIDAK muncul

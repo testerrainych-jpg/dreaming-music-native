@@ -158,33 +158,46 @@ private fun hh(a: Int, b: Int = 0): Float {
     return (x and 0xFFFF) / 65535f
 }
 
+private val FW = listOf(Color(0xFFFFD54A), Color(0xFFFF4F8B), Color(0xFF45C4FF), Color(0xFFB36BFF), Color(0xFF5CFFA8), Color(0xFFFF8A3D))
+
 private fun DrawScope.fireworks(t: Float) {
     val w = size.width; val hgt = size.height
     val d = density
     for (b in 0 until 6) {
-        val period = 3.4f
-        val tt = t - b * .55f
+        val period = 3.2f
+        val tt = t - b * .5f
         if (tt < 0f) continue
         val cyc = (tt / period).toInt()
         val age = tt - cyc * period
-        val life = 2.1f
+        val life = 2.3f
         if (age > life) continue
         val seed = b * 101 + cyc * 7919
-        val cx = w * (.15f + .7f * hh(seed, 1))
-        val cy = hgt * (.1f + .36f * hh(seed, 2))
-        val hue = hh(seed, 3) * 360f
-        val a = 1f - age / life
-        val n = 30
-        for (i in 0 until n) {
-            val ang = (i / n.toFloat()) * 6.2831853f + hh(seed, 10 + i) * .3f
-            val sp = (70f + 100f * hh(seed, 40 + i)) * d
-            val dist = sp * (1f - exp(-2.2f * age)) / 2.2f
-            val x = cx + cos(ang) * dist
-            val y = cy + sin(ang) * dist + 40f * d * age * age
-            val col = Color.hsv((hue + hh(seed, 80 + i) * 40f) % 360f, .55f, 1f)
-            drawCircle(col.copy(alpha = a), (2.0f + 1.8f * a) * d, Offset(x, y))
+        val cx = w * (.14f + .72f * hh(seed, 1))
+        val cy = hgt * (.08f + .34f * hh(seed, 2))
+        val base = FW[(seed and 0x7fffffff) % FW.size]
+        val alt = FW[((seed ushr 3) and 0x7fffffff) % FW.size]
+        val a = (1f - age / life).coerceIn(0f, 1f)
+        val n = 44
+        // halo saat meledak
+        if (age < .5f) {
+            val k = age / .5f
+            drawCircle(Brush.radialGradient(listOf(base.copy(alpha = .55f * (1f - k)), Color.Transparent), Offset(cx, cy), 110f * d * (.4f + k)), 110f * d * (.4f + k), Offset(cx, cy))
         }
-        if (age < .18f) drawCircle(Color.White.copy(alpha = (1f - age / .18f) * .6f), 22f * d * (age / .18f + .3f), Offset(cx, cy))
+        for (i in 0 until n) {
+            val ang = (i / n.toFloat()) * 6.2831853f + hh(seed, 10 + i) * .25f
+            val sp = (90f + 120f * hh(seed, 40 + i)) * d
+            val col = if (i % 3 == 0) alt else base
+            // jejak (ekor) : titik-titik di posisi usia sebelumnya
+            for (k in 0..4) {
+                val ak = (age - k * .035f).coerceAtLeast(0f)
+                val dist = sp * (1f - exp(-2.2f * ak)) / 2.2f
+                val x = cx + cos(ang) * dist
+                val y = cy + sin(ang) * dist + 46f * d * ak * ak
+                val fade = (1f - k / 5f)
+                drawCircle(col.copy(alpha = (a * fade).coerceIn(0f, 1f)), (2.6f + 2.2f * a) * d * (1f - k * .12f), Offset(x, y))
+            }
+        }
+        if (age < .16f) drawCircle(Color.White.copy(alpha = (1f - age / .16f) * .8f), 26f * d * (age / .16f + .3f), Offset(cx, cy))
     }
 }
 

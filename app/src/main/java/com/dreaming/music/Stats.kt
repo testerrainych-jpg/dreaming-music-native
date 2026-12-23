@@ -265,7 +265,11 @@ object Stats {
     fun week(): List<Int> {
         val t = today()
         val off = (t.dayOfWeek.value - DayOfWeek.MONDAY.value)
-        return StreakCore.week(listenedSet(), recoveredSet(), t.toEpochDay(), off)
+        val w = StreakCore.week(listenedSet(), recoveredSet(), t.toEpochDay(), off)
+        // hari sebelum akun mulai memakai fitur ini bukan "terlewat"
+        val first = minOf(markedSet().minOrNull() ?: Long.MAX_VALUE, if (sinceMs > 0) java.time.Instant.ofEpochMilli(sinceMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay() else Long.MAX_VALUE)
+        val monday = t.toEpochDay() - off
+        return w.mapIndexed { i, st -> if (st == 2 && monday + i < first) 4 else st }
     }
     fun todaySec(): Int { val l = live; return if (l >= 0) (days[todayStr()] ?: 0) else 0 }
     fun daysListened(): Int = listenedSet().size
@@ -323,7 +327,7 @@ object Stats {
      * Isi data uji: [fix] = pola hari ("none", "s1", "s5", "s30"..., "risk", "gap1", "gap2"), [today] = tanggal "hari ini" buatan,
      * [data] = lagu/artis contoh dari pustaka. Hanya bekerja di build uji (DEBUG_NAV).
      */
-    fun dbgFixture(fix: String, todayStr: String?, data: Boolean) {
+    fun dbgFixture(fix: String, todayStr: String?, data: Boolean, markCeleb: Boolean = true) {
         if (!BuildConfig.DEBUG_NAV || user.isEmpty()) return
         if (!todayStr.isNullOrEmpty()) testToday = LocalDate.parse(todayStr)
         val u = user
@@ -351,7 +355,9 @@ object Stats {
             }
             totalSec += songs.values.sumOf { it.s.toLong() } * 3
         }
+        if (markCeleb) celeb.add(today().year.toString())
         invalidate(); dirty = true; ver++; dayTick++
+        flushNow()
         Log.i("DMTEST", "fixture $fix today=${today()} data=$data -> streak=${info().streak} rec=${info().recoverable} risk=${info().atRisk} lost=${info().lostStreak} best=${info().best}")
     }
 

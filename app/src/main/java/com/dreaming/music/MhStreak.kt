@@ -74,7 +74,7 @@ fun askNotifPerm() {
 fun StreakPage() {
     val pal = LocalPal.current
     val info = Stats.info()
-    val streak = info.streak
+    val streak = Mh.shown(info)
     val tier = StreakCore.tier(streak)
     val lit = streak > 0
     val fp = if (lit) FireTheme.of(tier) else FireTheme.off
@@ -83,16 +83,16 @@ fun StreakPage() {
         if (Stats.remOn && !Dev.hasNotif() && Dm.str("notif_asked", "") != "1") { delay(600); askNotifPerm() }
     }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(250.dp)) { FireView(tier, Modifier.fillMaxWidth().fillMaxHeight(), lit) }
-        T(streak.toString(), 76f, color = fp.icon, weight = 800, lh = 80f, align = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
-        T(if (lit) (if (streak == 1) "hari berturut-turut" else "hari berturut-turut") else "belum ada streak", 17f, weight = 700, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
+        Box(Modifier.fillMaxWidth().height(220.dp)) { FireView(tier, Modifier.fillMaxWidth().fillMaxHeight(), lit) }
+        T(streak.toString(), 72f, color = fp.icon, weight = 800, lh = 76f, align = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
+        T(if (lit) "hari berturut-turut" else "belum ada streak", 17f, weight = 700, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
         if (lit) Box(Modifier.padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).background(fp.icon.copy(alpha = .18f)).padding(horizontal = 12.dp, vertical = 4.dp)) {
             T("Api " + FireTheme.tierName(tier), 12.5f, color = fp.icon, weight = 700, maxLines = 1, softWrap = false)
         }
-        T(Mh.status(info), 13.5f, alpha = .82f, lh = 20f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp, start = 10.dp, end = 10.dp))
-        TodayBar(info)
-        Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!info.recoverable) T(Mh.status(info), 13.5f, alpha = .82f, lh = 20f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp, start = 10.dp, end = 10.dp))
+        Column(Modifier.fillMaxWidth().padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (info.recoverable) RecoverCard(info)
+            TodayBar(info)
             if (info.lostStreak > 0 && !info.recoverable) LostCard(info)
             MhBox { WeekStrip(tier) }
             MhBox { Legend(streak, tier) }
@@ -111,10 +111,10 @@ private fun TodayBar(info: StreakCore.Info) {
     val sec = Stats.todaySec()
     val q = StreakCore.QUALIFY_SEC
     if (info.doneToday) {
-        T("Hari ini: " + Stats.fmtDur(sec.toLong()) + " didengarkan \u2713", 12.5f, alpha = .7f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        T("Hari ini: " + Stats.fmtDur(sec.toLong()) + " didengarkan \u2713", 12.5f, alpha = .7f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         return
     }
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp, start = 24.dp, end = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         T("Hari ini: $sec dtk dari $q dtk", 12.5f, alpha = .75f)
         Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(pal.tx.copy(alpha = .14f))) {
             Box(Modifier.fillMaxHeight().fillMaxWidth((sec.toFloat() / q).coerceIn(0f, 1f)).clip(RoundedCornerShape(3.dp)).background(pal.p))
@@ -127,7 +127,7 @@ private fun RecoverCard(info: StreakCore.Info) {
     val bg = Color(0xFFFFB300).copy(alpha = .2f)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(bg).border(1.5.dp, Color(0xFFFFB300).copy(alpha = .7f), RoundedCornerShape(20.dp)).padding(14.dp)) {
         T("Streak ${info.prev} hari bisa dipulihkan", 16f, weight = 800)
-        T("Kemarin kamu tidak mendengarkan musik. Pulihkan sekarang supaya streak-mu lanjut jadi ${info.ifRecovered} hari. Kesempatan ini hanya berlaku hari ini.", 13f, alpha = .85f, lh = 18.5f, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
+        T("Kemarin terlewat. Pulihkan hari ini agar streak lanjut jadi ${info.ifRecovered} hari. Kesempatan ini hanya berlaku hari ini.", 12.5f, alpha = .85f, lh = 17.5f, modifier = Modifier.padding(top = 3.dp, bottom = 10.dp))
         KnBtn("Pulihkan streak", {
             val n = Stats.recover()
             if (n >= 0) Ov.toast("Streak dipulihkan! \uD83D\uDD25 $n hari") else Ov.toast("Streak sudah tidak bisa dipulihkan")

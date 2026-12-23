@@ -74,6 +74,9 @@ object Mh {
         return when (h) { in 4..10 -> "Selamat pagi"; in 11..14 -> "Selamat siang"; in 15..17 -> "Selamat sore"; else -> "Selamat malam" }
     }
 
+    /** Angka streak yang ditampilkan: bila kemarin bolong & belum didengar hari ini, tampilkan streak lama yang masih bisa dipulihkan. */
+    fun shown(i: StreakCore.Info): Int = if (i.recoverable && !i.doneToday) i.prev else i.streak
+
     fun status(i: StreakCore.Info): String = when {
         i.recoverable -> "Kemarin terlewat. Pulihkan streak ${i.prev} hari sekarang!"
         i.atRisk -> "Dengarkan musik hari ini agar streak tidak putus"
@@ -130,7 +133,8 @@ fun StatCover(s: SongStat, sz: Float, rad: Float = 10f, px: Int = 128, modifier:
 fun MhHeader() {
     val pal = LocalPal.current
     val info = Stats.info()
-    val tier = StreakCore.tier(info.streak)
+    val shown = Mh.shown(info)
+    val tier = StreakCore.tier(shown)
     val dec = Stats.isDecember()
     LaunchedEffect(dec, Mh.tab) { if (Mh.tab == "mem" && !dec) Mh.tab = "all" }
     Row(
@@ -140,7 +144,7 @@ fun MhHeader() {
         KnIb("back", { Sq.back() }, sw = 2.2f)
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             MhChip("Semua", Mh.tab == "all") { Mh.tab = "all" }
-            MhChip("Streak " + info.streak, Mh.tab == "streak", lead = { FlameIcon(tier, 17f, info.streak > 0) }) { Mh.tab = "streak" }
+            MhChip("Streak $shown", Mh.tab == "streak", lead = { FlameIcon(tier, 17f, shown > 0) }) { Mh.tab = "streak" }
             if (dec) MhChip("Kenang-kenangan", Mh.tab == "mem", lead = { KIc("gift", 16f, if (Mh.tab == "mem") Color.White else pal.pd) }) { Mh.tab = "mem" }
         }
         Box(Modifier.size(38.dp).tap { Sq.close(); Dm.page = "profile" }) { CharAvatar(Modifier.fillMaxSize()) }
@@ -193,17 +197,18 @@ private fun Greeting() {
 private fun StreakBanner() {
     val pal = LocalPal.current
     val info = Stats.info()
-    val tier = StreakCore.tier(info.streak)
-    val fp = if (info.streak > 0) FireTheme.of(tier) else FireTheme.off
+    val shown = Mh.shown(info)
+    val tier = StreakCore.tier(shown)
+    val fp = if (shown > 0) FireTheme.of(tier) else FireTheme.off
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp).tap(scale = .97f) { Mh.tab = "streak" }
             .clip(RoundedCornerShape(22.dp)).background(Brush.horizontalGradient(listOf(fp.glow.copy(alpha = .34f), pal.ch)))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { FlameIcon(tier, 40f, info.streak > 0) }
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { FlameIcon(tier, 40f, shown > 0) }
         Column(Modifier.weight(1f)) {
-            T(if (info.streak > 0) "Streak ${info.streak} hari" else "Streak belum menyala", 18f, weight = 800, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            T(if (shown > 0) "Streak $shown hari" else "Streak belum menyala", 18f, weight = 800, maxLines = 1, overflow = TextOverflow.Ellipsis)
             T(Mh.status(info), 12.5f, alpha = .8f, lh = 17f, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
         }
         KIc("chev", 18f, pal.tx.copy(alpha = .6f), sw = 2.4f)
@@ -233,13 +238,10 @@ private class MhT(val title: String, val onClick: () -> Unit, val lead: @Composa
 @Composable
 private fun QuickTiles() {
     val pal = LocalPal.current
-    val info = Stats.info()
-    val tier = StreakCore.tier(info.streak)
     val recents = Stats.recentSongs(8)
     val tiles = ArrayList<MhT>()
     val grad = Brush.linearGradient(listOf(hsl(pal.h, 75f, 64f), hsl(pal.h + 40f, 70f, 50f)))
     @Composable fun ic(name: String) { Box(Modifier.fillMaxSize().background(grad), contentAlignment = Alignment.Center) { KIc(name, 24f, Color.White) } }
-    tiles.add(MhT("Streak " + info.streak, { Mh.tab = "streak" }) { Box(Modifier.fillMaxSize().background(Color(0xFF1B1424)), contentAlignment = Alignment.Center) { FlameIcon(tier, 28f, info.streak > 0) } })
     tiles.add(MhT("Leaderboard", { Mh.toLeaderboard() }) { ic("trophy") })
     tiles.add(MhT("Pustaka", { Sq.close(); Lib.view = "all"; Dm.page = "playlist" }) { ic("music") })
     tiles.add(MhT("Favorit", { Sq.close(); Lib.view = "fav"; Dm.page = "playlist" }) { ic("heart") })
@@ -267,7 +269,7 @@ private fun MhTile(title: String, modifier: Modifier, onClick: () -> Unit, lead:
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(56.dp)) { lead() }
-        T(title, 13.5f, weight = 700, lh = 17f, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 10.dp))
+        T(title, 13f, weight = 700, lh = 16.5f, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
     }
 }
 

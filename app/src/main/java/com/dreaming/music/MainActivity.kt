@@ -490,7 +490,7 @@ class MainActivity : ComponentActivity() {
                 // Beranda musik / Streak / Kenang-kenangan: --es fix <pola> --es today yyyy-MM-dd --ez data true
                 Dm.page = "home"
                 Sq.noFocus = true
-                Stats.dbgFixture(i?.getStringExtra("fix") ?: "none", i?.getStringExtra("today"), i?.getBooleanExtra("data", false) ?: false)
+                Stats.dbgFixture(i?.getStringExtra("fix") ?: "none", i?.getStringExtra("today"), i?.getBooleanExtra("data", false) ?: false, markCeleb = nav != "mhcelebauto")
                 when (nav) {
                     "mhome" -> Mh.open("all")
                     "mhstreak" -> Mh.open("streak")
