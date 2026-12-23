@@ -83,7 +83,8 @@ for s in $SCEN; do
           adb shell input swipe 586 576 586 576 3000; sleep 2
           adb shell input swipe 246 704 246 704 3000; sleep 2 ;;
       esac
-      sleep 5
+      sleep 2
+      adb shell pkill -SIGINT screenrecord; sleep 4
       adb pull /sdcard/rec.mp4 "shots/$s.mp4" > /dev/null 2>&1
       adb shell settings put global animator_duration_scale 0
       adb shell settings put global window_animation_scale 0
@@ -184,6 +185,40 @@ for s in $SCEN; do
       for i in $(seq 1 120); do grep -q "cloudtest: SUMMARY" shots/logcat_live.txt && break; sleep 5; done
       sleep 3; shot "${s}_1akhir"
       grep -E "DMTEST" shots/logcat_live.txt > shots/cloudtest_log.txt
+      continue ;;
+    friendsflow)
+      # uji fitur Teman ke emulator Firebase (lihat FriendsTest.kt); hasil: shots/friendstest_log.txt
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav friendsflow > /dev/null
+      sleep 6; shot "${s}_0mulai"
+      for i in $(seq 1 150); do grep -q "friendstest: SUMMARY" shots/logcat_live.txt && break; sleep 5; done
+      sleep 3; shot "${s}_1akhir"
+      grep -E "DMTEST" shots/logcat_live.txt > shots/friendstest_log.txt
+      continue ;;
+    friendsbtn)
+      # tombol tambah teman di beranda -> halaman Teman (akun lokal belum tersambung cloud)
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav home > /dev/null
+      sleep "${WAIT:-6}"; shot "${s}_1beranda"
+      adb shell input tap 664 480; sleep 2; shot "${s}_2teman"
+      adb shell input keyevent 4; sleep 2; shot "${s}_3kembali"
+      continue ;;
+    friendsui)
+      # tangkapan layar halaman Teman / Cari teman / Profil dengan data nyata dari emulator Firebase
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav friendsui > /dev/null
+      for i in $(seq 1 100); do grep -q "friendstest: UI READY" shots/logcat_live.txt && break; sleep 5; done
+      sleep 4; shot "${s}_1daftar"
+      adb shell input swipe 360 1250 360 500 500; sleep 1; shot "${s}_2daftar_bawah"
+      adb shell input swipe 360 500 360 1300 500; sleep 1
+      tap_text "=Alfa Satu"; sleep 2; shot "${s}_3sheet"
+      tap_text "=Tutup"; sleep 1
+      tap_text "=Cari teman" last; sleep 4; shot "${s}_4cari"
+      tap_text "=Tambah"; sleep 3; shot "${s}_5ditambah"
+      adb shell input keyevent 4; sleep 2; shot "${s}_6kembali_teman"
+      adb shell am start -n com.dreaming.music/.MainActivity --es nav profile > /dev/null; sleep 3; shot "${s}_7profil"
+      adb shell input swipe 360 1250 360 400 500; sleep 1; shot "${s}_8profil_form"
+      grep -E "DMTEST" shots/logcat_live.txt > shots/friendstest_log.txt
       continue ;;
     mhmemflow)
       # Desember: ketuk banner/chip Kenang-kenangan -> halaman rekap -> kembali

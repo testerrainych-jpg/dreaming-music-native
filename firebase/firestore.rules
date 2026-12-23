@@ -1,9 +1,43 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Tiap akun hanya boleh membaca & menulis dokumen progres miliknya sendiri.
+
+    function signedIn() { return request.auth != null; }
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // Progres pribadi: tiap akun hanya boleh membaca & menulis dokumennya sendiri.
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if owner(uid);
+
+      // Daftar teman milik sendiri (privat). Dokumen teman hanya berisi waktu ditambahkan (t).
+      match /friends/{fid} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && fid != uid && request.resource.data.keys().hasOnly(['t']);
+      }
+    }
+
+    // Profil publik (nickname, foto kecil, status online & lagu yang didengar).
+    // Semua akun yang sudah masuk boleh membaca/mencari (maks 25 hasil sekali cari); hanya pemilik yang boleh menulis.
+    match /profiles/{uid} {
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 25;
+      allow create, update: if owner(uid) && validProfile(request.resource.data);
+      allow delete: if owner(uid);
+    }
+
+    function validProfile(d) {
+      return d.keys().hasOnly(['nick', 'nickL', 'h', 'bio', 'photo', 'show', 'pts', 'on', 'seen', 'np'])
+        && d.keys().hasAll(['nick', 'nickL'])
+        && d.nick is string && d.nick.size() >= 1 && d.nick.size() <= 40
+        && d.nickL is string && d.nickL.size() >= 1 && d.nickL.size() <= 40
+        && (!('h' in d) || (d.h is string && d.h.size() <= 40))
+        && (!('bio' in d) || (d.bio is string && d.bio.size() <= 200))
+        && (!('photo' in d) || (d.photo is string && d.photo.size() <= 30000))
+        && (!('show' in d) || d.show is bool)
+        && (!('pts' in d) || d.pts is int)
+        && (!('on' in d) || d.on is bool)
+        && (!('seen' in d) || d.seen is int)
+        && (!('np' in d) || (d.np is map && d.np.keys().hasOnly(['t', 'a', 'pl'])));
     }
   }
 }

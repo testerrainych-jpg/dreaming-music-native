@@ -97,7 +97,7 @@ object Prof {
         val big = Imgs.scaleMax(b, 320)
         Imgs.saveJpeg(big, pf(), 90)
         photo = Imgs.decodeFile(pf(), 640)
-        small = b64(Imgs.scaleMax(b, 192), 80)
+        small = smallB64(b)
         touch()
     }
 
@@ -122,6 +122,16 @@ object Prof {
         else { pf().delete(); photo = null; small = "" }
         pts = ts
         save()
+    }
+
+    /** salinan kecil untuk cloud; dikecilkan bertahap sampai <= 24000 karakter (batas aturan Firestore 30000) */
+    private fun smallB64(b: Bitmap): String {
+        var out = ""
+        for ((dim, q) in listOf(192 to 80, 192 to 62, 160 to 55, 128 to 50, 96 to 45)) {
+            out = b64(Imgs.scaleMax(b, dim), q)
+            if (out.length <= 24000) break
+        }
+        return out
     }
 
     fun b64(b: Bitmap, q: Int): String {
@@ -174,6 +184,8 @@ object Friends {
     var searched by mutableStateOf("")
     private var searchSeq = 0
 
+    /** uji UI: isi awal kolom pencarian */
+    var dbgQ = ""
     /** uji: jangan kirim status offline saat keluar akun (supaya teman masih terlihat online) */
     var dbgNoOffline = false
 
@@ -415,6 +427,8 @@ object Friends {
  */
 object Pres {
     var fg by mutableStateOf(false)
+    /** uji: paksa lagu yang "sedang diputar" (judul, artis, sedang play) tanpa pemutar sungguhan */
+    var dbgNp: Triple<String, String, Boolean>? = null
     private var started = false
     private var written = ""
 
@@ -439,9 +453,13 @@ object Pres {
     suspend fun beat() {
         if (!Cloud.enabled || !Cloud.signedIn) return
         val me = Cloud.uid()
+        val dn = dbgNp
         val active = fg || Player.playing
         val show = Prof.show
         val t = if (Player.cur >= 0) Lib.tr(Player.cur) else null
+        val npT = dn?.first ?: t?.t ?: ""
+        val npA = dn?.second ?: t?.a ?: ""
+        val npPl = dn?.third ?: Player.playing
         val f = JSONObject()
         val mask = StringBuilder("updateMask.fieldPaths=on&updateMask.fieldPaths=seen&updateMask.fieldPaths=np")
         val key: String
@@ -452,9 +470,9 @@ object Pres {
         } else {
             key = "$me|on"
             f.put("on", bv(true))
-            if (t != null && t.t.isNotEmpty()) {
+            if (npT.isNotEmpty()) {
                 f.put("np", JSONObject().put("mapValue", JSONObject().put("fields", JSONObject()
-                    .put("t", sv(t.t.take(80))).put("a", sv(t.a.take(80))).put("pl", bv(Player.playing)))))
+                    .put("t", sv(npT.take(80))).put("a", sv(npA.take(80))).put("pl", bv(npPl)))))
             }
         }
         f.put("seen", JSONObject().put("integerValue", System.currentTimeMillis().toString()))

@@ -521,6 +521,10 @@ class MainActivity : ComponentActivity() {
                 Log.i("DMTEST", "remalarm diatur ${c.get(java.util.Calendar.HOUR_OF_DAY)}:${c.get(java.util.Calendar.MINUTE)} sekarang=${java.util.Calendar.getInstance().time}")
             }
             "cloudflow" -> { Dm.page = "home"; CloudTest.run() }
+            "friendsflow" -> { Dm.page = "home"; FriendsTest.run() }
+            "friendsui" -> { Dm.page = "home"; FriendsTest.setupUi() }
+            "friends" -> Dm.page = "friends"
+            "fsearch" -> Dm.page = "fsearch"
             "dbgsess" -> Log.i("DMTEST", "sess=${Dm.sess} cloud=${Cloud.enabled}/${Cloud.signedIn} stats=${Stats.loaded}")
             "light" -> { Dm.dark = false; Dm.page = "home" }
             "nogl" -> { Dm.glass = false; Dm.page = "home" }

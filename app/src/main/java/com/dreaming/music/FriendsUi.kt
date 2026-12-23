@@ -252,7 +252,7 @@ fun FriendSearchPage() {
     val pal = LocalPal.current
     val sv = Dm.sess; val st = Cloud.status
     val canUse = Cloud.enabled && Cloud.signedIn
-    var q by remember { mutableStateOf("") }
+    var q by remember { mutableStateOf(Friends.dbgQ) }
     val busy = remember { mutableStateListOf<String>() }
     LaunchedEffect(canUse, sv) {
         Friends.clearSearch()
