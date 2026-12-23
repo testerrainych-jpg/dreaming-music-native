@@ -103,7 +103,7 @@ object FriendsTest {
         eq("A: profil dibuat otomatis (nick bawaan)", fs(f, "nick"), "uji.alfa")
         eq("A: nickL huruf kecil", fs(f, "nickL"), "uji.alfa")
         eq("A: handle = username", fs(f, "h"), "uji.alfa")
-        eq("A: awalnya on=false", fb(f, "on"), false)
+        eq("A: otomatis tercatat online (aplikasi terlihat)", fb(f, "on"), true)
         eq("A: show=true", fb(f, "show"), true)
         check("A: setNick(tidak valid) ditolak", Prof.setNick("a") != null)
         eq("A: setNick valid", Prof.setNick("  Alfa   Satu "), null)

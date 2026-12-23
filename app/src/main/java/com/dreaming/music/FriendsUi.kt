@@ -272,7 +272,7 @@ fun FriendSearchPage() {
         if (!canUse) { CloudNeeded(); return@PageCol }
         FlCard(pop = 1) {
             PgLabel("Nickname", first = true)
-            BigField(q, { q = it.take(24) }, placeholder = "Ketik nickname temanmu\u2026", trailing = { Ic("search", 22f, pal.tx.copy(alpha = .55f)) })
+            BigField(q, { q = it.take(24) }, placeholder = "Ketik nickname temanmu\u2026", trailing = { Box(Modifier.align(Alignment.CenterEnd)) { Ic("search", 22f, pal.tx.copy(alpha = .55f)) } })
             T("Pencarian memakai awalan nickname, tidak peka huruf besar/kecil. Contoh: ketik \u201Ckao\u201D untuk menemukan \u201CKaoruko\u201D.", 15f, alpha = .6f, lh = 21f)
         }
         val res = Friends.results

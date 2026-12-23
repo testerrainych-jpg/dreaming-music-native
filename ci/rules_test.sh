@@ -28,7 +28,7 @@ want "A daftar seluruh koleksi users ditolak" 403 "$(code "$F/users" -H "Authori
 want "B baca dokumen sendiri yang belum ada = 404 (bukan 403)" 404 "$(code "$F/users/$UB" -H "Authorization: Bearer $TB")"
 
 # ---------- profil publik & teman ----------
-PROF='{"fields":{"nick":{"stringValue":"Alfa"},"nickL":{"stringValue":"alfa"},"h":{"stringValue":"rule.a"},"show":{"booleanValue":true},"pts":{"integerValue":"1"}}}'
+PROF='{"fields":{"nick":{"stringValue":"RuleA"},"nickL":{"stringValue":"rulea"},"h":{"stringValue":"rule.a"},"show":{"booleanValue":true},"pts":{"integerValue":"1"}}}'
 PM="updateMask.fieldPaths=nick&updateMask.fieldPaths=nickL&updateMask.fieldPaths=h&updateMask.fieldPaths=show&updateMask.fieldPaths=pts"
 J='Content-Type: application/json'
 want "profil: A buat profil sendiri" 200 "$(code -X PATCH "$F/profiles/$UA?$PM" -H "Authorization: Bearer $TA" -H "$J" -d "$PROF")"

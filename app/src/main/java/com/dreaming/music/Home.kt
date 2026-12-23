@@ -92,8 +92,11 @@ fun CharAvatar(modifier: Modifier) {
     val pal = LocalPal.current
     val custom = Dm.charBmp
     val def = Dm.defChar
+    val photo = Prof.photo   // foto profil kustom (per akun) menggantikan gambar karakter di semua avatar
     Canvas(modifier.clip(CircleShape).background(pal.ch)) {
-        if (custom != null) {
+        if (photo != null) {
+            drawCover(photo, 0f, 0f, size.width, size.height, .5f, .5f)
+        } else if (custom != null) {
             drawCover(custom, 0f, 0f, size.width, size.height, .5f, 0f)
         } else {
             val w = size.width * 1.7f
