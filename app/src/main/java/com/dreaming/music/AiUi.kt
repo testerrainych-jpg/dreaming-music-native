@@ -713,10 +713,19 @@ private fun applyAi(n: String, u: String, p: String, g: String, k: String, m: St
 object AiCrop {
     var bmp by mutableStateOf<Bitmap?>(null)
     var cb: ((String) -> Unit)? = null
+    /** bila terisi: hasil pangkas (320x320) diserahkan sebagai Bitmap (mis. foto profil), bukan disimpan sebagai foto AI */
+    var bmpCb: ((Bitmap) -> Unit)? = null
+    var title = "Atur foto AI"
     fun start(u: Uri, done: (String) -> Unit) {
         AppScope.launch {
             val b = try { withContext(Dispatchers.IO) { Imgs.decodeUri(Dm.app, u, 1600) } } catch (e: Throwable) { null }
-            if (b == null) Ov.toast("Gambar tidak bisa dibaca") else { cb = done; bmp = b }
+            if (b == null) Ov.toast("Gambar tidak bisa dibaca") else { cb = done; bmpCb = null; title = "Atur foto AI"; bmp = b }
+        }
+    }
+    fun startBitmap(u: Uri, ttl: String, done: (Bitmap) -> Unit) {
+        AppScope.launch {
+            val b = try { withContext(Dispatchers.IO) { Imgs.decodeUri(Dm.app, u, 1600) } } catch (e: Throwable) { null }
+            if (b == null) Ov.toast("Gambar tidak bisa dibaca") else { cb = null; bmpCb = done; title = ttl; bmp = b }
         }
     }
 }
@@ -724,7 +733,7 @@ object AiCrop {
 @Composable
 fun AiCropHost() {
     if (AiCrop.bmp == null) return
-    CompositionLocalProvider(LocalFnt provides QsFnt) { AiCropInner() }
+    CompositionLocalProvider(LocalFnt provides (if (AiCrop.bmpCb != null) LocalFnt.current else QsFnt)) { AiCropInner() }
 }
 
 @Composable
@@ -745,7 +754,7 @@ private fun AiCropInner() {
     val img = remember(b) { b.asImageBitmap() }
     Box(Modifier.fillMaxSize().background(Color(0xBB000000)).plainClick { }.padding(16.dp), contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(max = 340.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(pal.wh).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            T("Atur foto AI", 18f, color = pal.pd, weight = 700)
+            T(AiCrop.title, 18f, color = pal.pd, weight = 700)
             T("Geser untuk memindah · cubit / slider untuk zoom", 12f, alpha = .65f, modifier = Modifier.padding(top = 2.dp))
             Canvas(
                 Modifier.padding(vertical = 12.dp).size(280.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black)
@@ -772,8 +781,14 @@ private fun AiCropInner() {
                     val k = 320f / S; val s = base * z * k
                     val m = Matrix(); m.postScale(s, s); m.postTranslate(160f + cx * k - iw * s / 2, 160f + cy * k - ih * s / 2)
                     c.drawBitmap(b, m, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-                    val id = "av" + Ai.newId()
-                    try { Ai.saveImg(id, out); AiCrop.cb?.invoke(id) } catch (e: Throwable) { Ov.toast("Foto tidak bisa disimpan") }
+                    val bcb = AiCrop.bmpCb
+                    if (bcb != null) {
+                        try { bcb(out) } catch (e: Throwable) { Ov.toast("Foto tidak bisa disimpan") }
+                        AiCrop.bmpCb = null
+                    } else {
+                        val id = "av" + Ai.newId()
+                        try { Ai.saveImg(id, out); AiCrop.cb?.invoke(id) } catch (e: Throwable) { Ov.toast("Foto tidak bisa disimpan") }
+                    }
                     AiCrop.bmp = null
                 }
             }

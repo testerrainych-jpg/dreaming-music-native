@@ -79,7 +79,7 @@ fun App() {
             }
         }
         LaunchedEffect(Unit) { delay(1300); Dm.splash = false; if (Dm.sess.isNotEmpty()) Dm.pageKick++ }
-        BackHandler(enabled = Dm.page != "home") { Dm.page = "home" }
+        BackHandler(enabled = Dm.page != "home") { Dm.page = if (Dm.page == "fsearch") "friends" else "home" }
         Box(
             Modifier.fillMaxSize()
                 .onSizeChanged { Dm.rootW = it.width.toFloat(); Dm.rootH = it.height.toFloat() }
@@ -164,6 +164,8 @@ fun MainContent() {
                             "gallery" -> GalleryPage()
                             "playlist" -> PlaylistPage()
                             "more" -> MorePage()
+                            "friends" -> FriendsPage()
+                            "fsearch" -> FriendSearchPage()
                             else -> HomePage()
                         }
                     }

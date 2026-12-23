@@ -35,6 +35,12 @@ class MainActivity : ComponentActivity() {
         setContent { App() }
     }
 
+    override fun onStart() {
+        super.onStart()
+        Pres.fg = true
+        Pres.start()
+    }
+
     override fun onResume() {
         super.onResume()
         Dev.onResume()
@@ -45,6 +51,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        Pres.fg = false
         Stats.flushNow()
         Cloud.pushSoon()
     }

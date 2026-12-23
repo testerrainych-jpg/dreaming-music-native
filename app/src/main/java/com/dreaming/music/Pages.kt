@@ -111,6 +111,7 @@ fun BoxScope.CalIcon() {
 fun ProfilePage() {
     val pal = LocalPal.current
     val ctx = LocalContext.current
+    var nickF by remember { mutableStateOf(Prof.nick) }
     var f0 by remember { mutableStateOf(Dm.name) }
     var f1 by remember { mutableStateOf(Dm.pfRole) }
     var f2 by remember { mutableStateOf(Dm.pfPer) }
@@ -126,10 +127,21 @@ fun ProfilePage() {
                 Spacer(Modifier.height(14.dp))
                 T(Dm.name, 34f, weight = 700, align = TextAlign.Center)
                 T("@" + Dm.sess, 20f, alpha = .8f, align = TextAlign.Center)
+                T("Nickname \u00b7 " + Prof.effective(), 18f, color = pal.p, weight = 600, align = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Btn("Ubah foto", icon = "image", k = BtnK.Sm) {
+                        Pick.image { us ->
+                            val u = us.firstOrNull()
+                            if (u != null) AiCrop.startBitmap(u, "Atur foto profil") { b -> Prof.setPhoto(b); Ov.toast("Foto profil diperbarui \u2713") }
+                        }
+                    }
+                    if (Prof.photo != null) Btn("Hapus foto", ghost = true, k = BtnK.Sm) { Prof.clearPhoto(); Ov.toast("Foto profil dihapus") }
+                }
             }
         }
         FlCard(pop = 2) {
-            PgLabel("Nama tampilan", first = true); BigField(f0, { f0 = it })
+            PgLabel("Nickname (nama yang dilihat teman)", first = true); BigField(nickF, { nickF = it.take(24) }, placeholder = Prof.defaultNick())
+            PgLabel("Nama tampilan"); BigField(f0, { f0 = it })
             PgLabel("Role"); BigField(f1, { f1 = it })
             PgLabel("Kepribadian"); BigField(f2, { f2 = it })
             PgLabel("Tanggal lahir")
@@ -145,6 +157,10 @@ fun ProfilePage() {
             PgLabel("Hobi (pisahkan koma)"); BigField(f6, { f6 = it })
             Box(Modifier.padding(top = 8.dp)) {
                 Btn("Simpan", icon = "check") {
+                    val er = Prof.check(nickF)
+                    if (er != null) { Ov.toast(er); return@Btn }
+                    Prof.setNick(nickF)
+                    nickF = Prof.nick
                     Dm.name = f0.trim().ifEmpty { Dm.name }
                     Dm.pfRole = f1.trim().ifEmpty { Dm.pfRole }
                     Dm.pfPer = f2.trim().ifEmpty { Dm.pfPer }
@@ -153,6 +169,7 @@ fun ProfilePage() {
                     Dm.pfAb = f5.trim().ifEmpty { Dm.pfAb }
                     Dm.pfHb = f6.trim().ifEmpty { Dm.pfHb }
                     Dm.saveSettings(); Dm.saveProfile()
+                    Friends.profileChanged()
                     Ov.toast("Profil disimpan ✓")
                 }
             }
@@ -277,6 +294,8 @@ fun logout() {
     Stats.unload()
     Reminder.cancel(Dm.app)
     Mh.celeb = false; Mh.tab = "all"; Sq.close()
+    Friends.reset()
+    if (Dm.page == "friends" || Dm.page == "fsearch") Dm.page = "home"
     Player.reset()
     Lib.resetState()
     Dm.sess = ""

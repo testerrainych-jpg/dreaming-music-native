@@ -3,6 +3,7 @@ package com.dreaming.music
 import android.app.Activity
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +11,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -25,16 +27,17 @@ import java.util.Locale
 object Cloud {
     class Cfg(val apiKey: String, val projectId: String, val webClientId: String, val auth: String, val token: String, val fs: String)
     class Sess(var idToken: String, var refresh: String, val uid: String, val email: String, val name: String, var exp: Long)
-    class CloudErr(val code: String, msg: String = code) : Exception(msg)
+    class CloudErr(val code: String, msg: String = code, val http: Int = 0) : Exception(msg)
 
     var cfg: Cfg? = null
     val enabled: Boolean get() = cfg != null
     val googleReady: Boolean get() = (cfg?.webClientId ?: "").isNotEmpty()
     private var sess: Sess? = null
+    private var sessVer by mutableIntStateOf(0)
     /** teks status sinkron untuk ditampilkan (Pengaturan/Profil) */
     var status by mutableStateOf("")
     var syncing by mutableStateOf(false)
-    val signedIn: Boolean get() = sess != null
+    val signedIn: Boolean get() { sessVer; return sess != null }
 
     private lateinit var app: Context
     private var dirty = false
@@ -61,7 +64,7 @@ object Cloud {
     }
 
     // ---------------- HTTP ----------------
-    private fun call(url: String, method: String, body: String?, headers: Map<String, String> = emptyMap(), form: Boolean = false): JSONObject {
+    private fun callText(url: String, method: String, body: String?, headers: Map<String, String> = emptyMap(), form: Boolean = false): String {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 12000; c.readTimeout = 15000
@@ -73,14 +76,21 @@ object Cloud {
             val code = c.responseCode
             val txt = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
             if (code !in 200..299) {
-                val m = try { JSONObject(txt).optJSONObject("error")?.optString("message") ?: "" } catch (e: Throwable) { "" }
-                val st = try { JSONObject(txt).optJSONObject("error")?.optString("status") ?: "" } catch (e: Throwable) { "" }
-                throw CloudErr(m.ifEmpty { st.ifEmpty { "HTTP $code" } }.substringBefore(" :").trim(), "HTTP $code $m")
+                // galat Firestore berbentuk objek, galat runQuery/batchGet bisa dibungkus dalam larik
+                val er = try { val t = txt.trim(); if (t.startsWith("[")) JSONArray(t).optJSONObject(0)?.optJSONObject("error") else JSONObject(t).optJSONObject("error") } catch (e: Throwable) { null }
+                val m = er?.optString("message") ?: ""
+                val st = er?.optString("status") ?: ""
+                throw CloudErr(m.ifEmpty { st.ifEmpty { "HTTP $code" } }.substringBefore(" :").trim(), "HTTP $code $m", code)
             }
-            return if (txt.isBlank()) JSONObject() else JSONObject(txt)
+            return txt
         } catch (e: CloudErr) { throw e }
         catch (e: Throwable) { throw CloudErr("NETWORK", "Jaringan gagal") }
         finally { try { c.disconnect() } catch (e: Throwable) { } }
+    }
+
+    private fun call(url: String, method: String, body: String?, headers: Map<String, String> = emptyMap(), form: Boolean = false): JSONObject {
+        val txt = callText(url, method, body, headers, form)
+        return if (txt.isBlank()) JSONObject() else JSONObject(txt)
     }
 
     private fun authUrl(path: String): String { val c = cfg ?: throw CloudErr("DISABLED"); return "${c.auth}/v1/accounts:$path?key=${enc(c.apiKey)}" }
@@ -91,7 +101,7 @@ object Cloud {
     }
 
     private fun keep(s: Sess?) {
-        sess = s
+        sess = s; sessVer++
         Dm.putStr("cloud_sess", if (s == null) "{}" else JSONObject().put("id", s.idToken).put("refresh", s.refresh).put("uid", s.uid).put("email", s.email).put("name", s.name).put("exp", s.exp).toString())
     }
 
@@ -136,17 +146,21 @@ object Cloud {
     fun signOut() { pushJob?.cancel(); keep(null); dirty = false; status = "" }
 
     /** Data yang belum terkirim saat keluar akun (ditangkap sebelum sesi dihapus & data lokal dikosongkan). */
-    class Pending(val s: Sess, val data: JSONObject)
+    class Pending(val s: Sess, val data: JSONObject?)
 
     /** Panggil di utas utama SAAT keluar akun, sebelum Stats dikosongkan: tangkap data, lalu hapus sesi cloud. */
     fun detachForLogout(): Pending? {
         val s = sess ?: return null
         val data = if (enabled && dirty) { Stats.flushNow(); Stats.export() } else null
         signOut()
-        return if (data != null) Pending(s, data) else null
+        return Pending(s, data)
     }
 
-    suspend fun pushPending(p: Pending) { try { push(p.data, p.s) } catch (e: Throwable) { } }
+    suspend fun pushPending(p: Pending) {
+        val d = p.data
+        if (d != null) { try { push(d, p.s) } catch (e: Throwable) { } }
+        try { Friends.pushOffline(p.s) } catch (e: Throwable) { }
+    }
 
     /** uid cloud akun yang sedang masuk (atau "") */
     fun uid(): String = sess?.uid ?: ""
@@ -199,6 +213,22 @@ object Cloud {
         call(docUrl(s.uid, true), "PATCH", body.toString(), mapOf("Authorization" to "Bearer " + s.idToken))
     }
 
+    // ---------------- Firestore umum (profil publik, teman) ----------------
+    private fun fsBase(): String {
+        val c = cfg ?: throw CloudErr("DISABLED")
+        return "${c.fs}/v1/projects/${enc(c.projectId)}/databases/(default)/documents"
+    }
+    fun fsName(path: String): String { val c = cfg ?: throw CloudErr("DISABLED"); return "projects/${c.projectId}/databases/(default)/documents/$path" }
+
+    /** Panggil Firestore REST dengan token pengguna. Hasil: JSONObject atau JSONArray (runQuery/batchGet). */
+    suspend fun fs(method: String, path: String, body: JSONObject? = null, s0: Sess? = sess): Any = withContext(Dispatchers.IO) {
+        val s = fresh(s0)
+        val url = if (path.startsWith(":")) fsBase() + path else "${fsBase()}/$path"
+        val txt = callText(url, method, body?.toString(), mapOf("Authorization" to "Bearer " + s.idToken))
+        val t = txt.trim()
+        if (t.isEmpty()) JSONObject() else if (t.startsWith("[")) JSONArray(t) else JSONObject(t)
+    }
+
     private fun stamp(): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
 
     /** Tarik, gabungkan dengan data lokal, lalu kirim hasil gabungan. Dipanggil setelah masuk dan saat aplikasi dibuka. */
@@ -220,6 +250,8 @@ object Cloud {
             dirty = false; lastPush = System.currentTimeMillis(); lastSync = lastPush
             status = "Tersinkron ${stamp()}"
             if (BuildConfig.DEBUG_NAV) android.util.Log.i("DMTEST", "cloud sync ok remote=${remote != null}")
+            // profil publik (nickname, foto, status teman): kegagalan di sini tidak boleh menggagalkan sinkron progres
+            try { Friends.syncProfile() } catch (e: Throwable) { if (BuildConfig.DEBUG_NAV) android.util.Log.i("DMTEST", "profil sync gagal ${e.message}") }
             true
         } catch (e: CloudErr) {
             status = if (e.code == "NETWORK") "Offline \u00b7 akan disinkronkan nanti" else "Gagal sinkron (${e.code})"

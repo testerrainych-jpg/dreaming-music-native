@@ -236,7 +236,7 @@ fun HomePage() {
         }
 
         // ----- tombol kanan -----
-        RightBtn(467f, "userplus", 6) { Ov.toast("Permintaan pertemanan terkirim ♡") }
+        RightBtn(467f, "userplus", 6) { Dm.page = "friends" }
         Box(Modifier.at(657, 530).sz(43, 45).pop(7)) {
             Box(
                 Modifier.fillMaxSize().tap { openAiChat() }.clip(RoundedCornerShape(16.dp)).background(pal.rb),

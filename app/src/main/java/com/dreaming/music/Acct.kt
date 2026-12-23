@@ -180,6 +180,7 @@ object Acct {
 
     /** Mulai sesi untuk akun [id]: muat data akun lalu sinkron cloud di latar. */
     private fun start(id: String) {
+        Friends.reset()
         Dm.setSession(id)
         onSessionStart()
         Dm.page = "home"

@@ -234,6 +234,7 @@ object Dm {
         } catch (e: Throwable) {
         }
         refreshUserImgs()
+        Prof.load()
     }
 
     fun refreshUserImgs() {
