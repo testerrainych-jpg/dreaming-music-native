@@ -110,7 +110,7 @@ fun MemPage() {
         val diffArts = Stats.artists.values.count { it.n > 0 }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MemStat("Hari mendengar", Stats.daysListened().toString(), Modifier.weight(1f))
+                MemStat("Hari mendengar", Stats.daysListened().toString() + " hari", Modifier.weight(1f))
                 MemStat("Streak terpanjang", info.best.toString() + " hari", Modifier.weight(1f))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -192,9 +192,9 @@ private fun DrawScope.fireworks(t: Float) {
                 val ak = (age - k * .035f).coerceAtLeast(0f)
                 val dist = sp * (1f - exp(-2.2f * ak)) / 2.2f
                 val x = cx + cos(ang) * dist
-                val y = cy + sin(ang) * dist + 46f * d * ak * ak
+                val y = cy + sin(ang) * dist + 34f * d * ak * ak
                 val fade = (1f - k / 5f)
-                drawCircle(col.copy(alpha = (a * fade).coerceIn(0f, 1f)), (2.6f + 2.2f * a) * d * (1f - k * .12f), Offset(x, y))
+                drawCircle(col.copy(alpha = (a * a * fade).coerceIn(0f, 1f)), (2.4f + 2.4f * a) * d * (1f - k * .12f), Offset(x, y))
             }
         }
         if (age < .16f) drawCircle(Color.White.copy(alpha = (1f - age / .16f) * .8f), 26f * d * (age / .16f + .3f), Offset(cx, cy))

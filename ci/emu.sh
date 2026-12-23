@@ -35,15 +35,19 @@ adb logcat -c
 tap_text() {
   adb shell uiautomator dump /sdcard/tt.xml > /dev/null 2>&1
   adb pull /sdcard/tt.xml /tmp/tt.xml > /dev/null 2>&1
-  python3 - "$1" <<'PY' > /tmp/tt_xy.txt
+  python3 - "$1" "$2" <<'PY' > /tmp/tt_xy.txt
 import sys, re, xml.etree.ElementTree as ET
 t = sys.argv[1]; exact = t.startswith("=")
+last = len(sys.argv) > 2 and sys.argv[2] == "last"
 if exact: t = t[1:]
+hit = None
 for n in ET.parse('/tmp/tt.xml').getroot().iter('node'):
     for v in (n.get('text') or '', n.get('content-desc') or ''):
         if (v == t) if exact else (t in v):
             a, b, c, d = map(int, re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds')).groups())
-            print((a + c) // 2, (b + d) // 2); sys.exit(0)
+            hit = ((a + c) // 2, (b + d) // 2)
+            if not last: print(*hit); sys.exit(0)
+if hit: print(*hit)
 PY
   local xy; xy=$(cat /tmp/tt_xy.txt)
   if [ -n "$xy" ]; then adb shell input tap $xy; echo "tap_text '$1' -> $xy" >> shots/steps.txt; else echo "tap_text: '$1' TIDAK ADA" >> shots/steps.txt; fi
@@ -137,7 +141,7 @@ for s in $SCEN; do
       shot "${s}_2sesudah"
       # buka lagi dari awal: streak harus tetap pulih (tersimpan)
       adb shell am force-stop com.dreaming.music
-      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhstreak > /dev/null
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhstreak --es fix keep --es today 2026-11-20 > /dev/null
       sleep "${WAIT:-6}"
       shot "${s}_3ulang"
       continue ;;
@@ -149,6 +153,63 @@ for s in $SCEN; do
       for i in $(seq 1 120); do grep -q "cloudtest: SUMMARY" shots/logcat_live.txt && break; sleep 5; done
       sleep 3; shot "${s}_1akhir"
       grep -E "DMTEST" shots/logcat_live.txt > shots/cloudtest_log.txt
+      continue ;;
+    mhmemflow)
+      # Desember: ketuk banner/chip Kenang-kenangan -> halaman rekap -> kembali
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-12-22 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_1beranda"
+      tap_text "=Kenang-kenangan"; sleep 2; shot "${s}_2rekap"
+      adb shell input keyevent 4; sleep 2; shot "${s}_3back"
+      continue ;;
+    mhcelrepeat)
+      # perayaan hanya sekali per tahun: tutup lalu buka ulang aplikasi -> tidak muncul lagi
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhcelebauto --es fix s45 --es today 2026-12-22 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_1perayaan"
+      tap_text "Nanti saja"; sleep 2; shot "${s}_2tutup"
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix keep --es today 2026-12-22 > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_3buka_ulang"
+      continue ;;
+    loginui)
+      # layar masuk/daftar lewat UI sungguhan ke emulator Firebase
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav login > /dev/null
+      sleep "${WAIT:-6}"; shot "${s}_1masuk"
+      tap_text "=Daftar"; sleep 1
+      tap_text "=Username"; adb shell input text "Uji.UI"; sleep 1
+      tap_text "=Password"; adb shell input text "rahasia123"; sleep 1
+      tap_text "=Ulangi password"; adb shell input text "rahasia12"; sleep 1
+      adb shell input keyevent 4; sleep 1
+      tap_text "=Daftar" last; sleep 4; shot "${s}_2beda_konfirmasi"
+      # ulang dari awal dengan konfirmasi benar
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav login > /dev/null
+      sleep 3
+      tap_text "=Daftar"; sleep 1
+      tap_text "=Username"; adb shell input text "Uji.UI"; sleep 1
+      tap_text "=Password"; adb shell input text "rahasia123"; sleep 1
+      tap_text "=Ulangi password"; adb shell input text "rahasia123"; sleep 1
+      adb shell input keyevent 4; sleep 1
+      tap_text "=Daftar" last; sleep 6; shot "${s}_3daftar_ok"
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav dbgsess > /dev/null; sleep 2
+      # keluar lalu masuk dengan password salah, lalu benar
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav login > /dev/null
+      sleep 3
+      tap_text "=Username"; adb shell input text "uji.ui"; sleep 1
+      tap_text "=Password"; adb shell input text "salahsalah"; sleep 1
+      adb shell input keyevent 4; sleep 1
+      tap_text "=Masuk" last; sleep 4; shot "${s}_4pw_salah"
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav login > /dev/null
+      sleep 3
+      tap_text "=Username"; adb shell input text "uji.ui"; sleep 1
+      tap_text "=Password"; adb shell input text "rahasia123"; sleep 1
+      adb shell input keyevent 4; sleep 1
+      tap_text "=Masuk" last; sleep 6; shot "${s}_5masuk_ok"
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav dbgsess > /dev/null; sleep 2
       continue ;;
     mhscroll)
       # halaman Streak bagian bawah (legenda, menuju tingkat, statistik, pengingat, cloud)

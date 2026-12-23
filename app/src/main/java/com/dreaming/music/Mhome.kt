@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 // ============ Beranda musik (ala Spotify) di dalam overlay "kn" ============
@@ -145,7 +147,7 @@ fun MhHeader() {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             MhChip("Semua", Mh.tab == "all") { Mh.tab = "all" }
             MhChip("Streak $shown", Mh.tab == "streak", lead = { FlameIcon(tier, 17f, shown > 0) }) { Mh.tab = "streak" }
-            if (dec) MhChip("Kenang-kenangan", Mh.tab == "mem", lead = { KIc("gift", 16f, if (Mh.tab == "mem") Color.White else pal.pd) }) { Mh.tab = "mem" }
+            if (dec) MhIconChip(Mh.tab == "mem", "Kenang-kenangan") { Mh.tab = "mem" }
         }
         Box(Modifier.size(38.dp).tap { Sq.close(); Dm.page = "profile" }) { CharAvatar(Modifier.fillMaxSize()) }
     }
@@ -161,6 +163,17 @@ private fun MhChip(label: String, on: Boolean, lead: (@Composable () -> Unit)? =
         if (lead != null) lead()
         T(label, 14f, color = if (on) Color.White else pal.tx, softWrap = false, maxLines = 1)
     }
+}
+
+/** Chip bulat berisi ikon hadiah (muat di sebelah avatar); teks aksesibilitas "Kenang-kenangan". */
+@Composable
+private fun MhIconChip(on: Boolean, desc: String, onClick: () -> Unit) {
+    val pal = LocalPal.current
+    Box(
+        Modifier.size(36.dp).tap { onClick() }.clip(CircleShape).background(if (on) pal.p else pal.ch)
+            .semantics { contentDescription = desc },
+        contentAlignment = Alignment.Center
+    ) { KIc("gift", 18f, if (on) Color.White else pal.pd) }
 }
 
 // ---------------- isi ----------------
@@ -226,8 +239,8 @@ private fun MemBanner() {
     ) {
         Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = .2f)), contentAlignment = Alignment.Center) { KIc("gift", 26f, Color.White) }
         Column(Modifier.weight(1f)) {
-            T("Kenang-kenangan ${Stats.today().year}", 18f, weight = 800, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            T("Rekap musikmu sudah siap. Lihat sekarang!", 12.5f, color = Color.White, alpha = .9f, lh = 17f, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
+            T("Kenang-kenangan", 19f, weight = 800, color = Color.White, maxLines = 1, softWrap = false)
+            T("Rekap musik ${Stats.today().year} sudah siap. Lihat sekarang!", 12.5f, color = Color.White, alpha = .9f, lh = 17f, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
         }
         KIc("chev", 18f, Color.White.copy(alpha = .85f), sw = 2.4f)
     }

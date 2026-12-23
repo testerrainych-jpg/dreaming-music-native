@@ -263,6 +263,7 @@ object Stats {
         return StreakCore.info(markedSet(), today().toEpochDay() + (sub * 0))
     }
     fun week(): List<Int> {
+        @Suppress("UNUSED_VARIABLE") val sub = ver + dayTick   // berlangganan perubahan supaya Compose menyegarkan
         val t = today()
         val off = (t.dayOfWeek.value - DayOfWeek.MONDAY.value)
         val w = StreakCore.week(listenedSet(), recoveredSet(), t.toEpochDay(), off)
@@ -272,7 +273,7 @@ object Stats {
         return w.mapIndexed { i, st -> if (st == 2 && monday + i < first) 4 else st }
     }
     fun todaySec(): Int { val l = live; return if (l >= 0) (days[todayStr()] ?: 0) else 0 }
-    fun daysListened(): Int = listenedSet().size
+    fun daysListened(): Int { @Suppress("UNUSED_VARIABLE") val sub = ver; return listenedSet().size }
     fun recoveredCount(): Int = rec.size
 
     /** Pulihkan hari kemarin yang bolong. Mengembalikan streak baru, atau -1 bila tidak bisa dipulihkan. */
@@ -330,6 +331,7 @@ object Stats {
     fun dbgFixture(fix: String, todayStr: String?, data: Boolean, markCeleb: Boolean = true) {
         if (!BuildConfig.DEBUG_NAV || user.isEmpty()) return
         if (!todayStr.isNullOrEmpty()) testToday = LocalDate.parse(todayStr)
+        if (fix == "keep") { invalidate(); ver++; dayTick++; Log.i("DMTEST", "fixture keep today=${today()} -> streak=${info().streak} rec=${info().recoverable}"); return }
         val u = user
         reset(); user = u
         val t = today()

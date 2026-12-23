@@ -111,7 +111,7 @@ private fun TodayBar(info: StreakCore.Info) {
     val sec = Stats.todaySec()
     val q = StreakCore.QUALIFY_SEC
     if (info.doneToday) {
-        T("Hari ini: " + Stats.fmtDur(sec.toLong()) + " didengarkan \u2713", 12.5f, alpha = .7f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        T("Total hari ini: " + Stats.fmtDur(sec.toLong()), 12.5f, alpha = .7f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         return
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -219,7 +219,7 @@ private fun StatsRow() {
     val pal = LocalPal.current
     val info = Stats.info()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for ((v, lab) in listOf(info.best.toString() to "Streak terpanjang", Stats.daysListened().toString() to "Total hari", Stats.fmtDurShort(Stats.totalSec) to "Total dengar")) {
+        for ((v, lab) in listOf(info.best.toString() to "Terpanjang", Stats.daysListened().toString() to "Total hari", Stats.fmtDurShort(Stats.totalSec) to "Total dengar")) {
             Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(pal.ch).padding(horizontal = 8.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -276,13 +276,15 @@ private fun CloudCard() {
             Column(Modifier.weight(1f)) {
                 T(if (signed) "Progress tersimpan di cloud" else "Progress tersimpan di perangkat ini", 15f, weight = 700)
                 val sub = if (signed) "Akun " + Acct.display() + (if (Cloud.status.isNotEmpty()) " \u00b7 " + Cloud.status else "")
-                else if (Cloud.enabled) "Sambungkan akun ke cloud lewat Lainnya \u203a Akun agar streak dan rekapmu aman selamanya."
+                else if (Cloud.enabled) "Sambungkan akun ke cloud agar streak dan rekapmu aman selamanya, juga di HP lain."
                 else "Penyimpanan cloud belum aktif di versi ini."
                 T(sub, 12f, alpha = .7f, lh = 16.5f, modifier = Modifier.padding(top = 1.dp))
             }
         }
         if (signed) Box(Modifier.padding(top = 10.dp)) {
             KnBtn(if (busy) "Menyinkronkan\u2026" else "Sinkronkan sekarang", { if (!busy) AppScope.launch { Cloud.syncNow() } }, ghost = true, icon = "refresh", fs = 14f)
+        } else if (Cloud.enabled && Dm.sess.isNotEmpty() && !Acct.isGoogle()) Box(Modifier.padding(top = 10.dp)) {
+            KnBtn("Sambungkan ke cloud", { connectCloudSheet() }, icon = "cloud", fs = 14f)
         }
     }
 }
