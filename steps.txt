@@ -1,0 +1,12 @@
+00:13:50.367797318 mulai mhcelaksi state=device
+tap_text 'Lihat kenang' -> 360 1098
+00:14:20.066491862 mulai mhcelauto state=device
+00:14:20.077439551 force-stop
+00:14:20.200728650 after force-stop state=device
+00:14:21.965915968 after start state=device
+00:14:27.987687764 after wait state=device
+00:14:31.469532726 mulai mhcelnov state=device
+00:14:31.479739825 force-stop
+00:14:31.531975293 after force-stop state=device
+00:14:33.181324102 after start state=device
+00:14:39.195036296 after wait state=device
