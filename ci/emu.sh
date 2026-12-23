@@ -68,25 +68,21 @@ for s in $SCEN; do
       case "$s" in
         tr_search)
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav home > /dev/null; sleep 7
-          (adb shell screenrecord --time-limit 12 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
-          adb shell input tap 568 1050; sleep 3.5
-          shot "${s}_a_terbuka"
-          adb shell input tap 55 150; sleep 3 ;;
+          (adb shell screenrecord --time-limit 14 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
+          adb shell input tap 568 1050; sleep 4.5
+          adb shell input tap 55 150; sleep 5 ;;
         tr_cap)
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true > /dev/null; sleep 7
-          tap_text "=moshi moshi"; sleep 3
-          shot "${s}_a_putar"
-          (adb shell screenrecord --time-limit 12 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
-          adb shell input tap 300 1374; sleep 3.5
-          shot "${s}_b_pemutar"
-          adb shell input keyevent 4; sleep 3
-          shot "${s}_c_kembali" ;;
+          tap_text "=moshi moshi" last; sleep 3
+          (adb shell screenrecord --time-limit 14 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
+          adb shell input tap 300 1272; sleep 4.5
+          adb shell input keyevent 4; sleep 5 ;;
         tr_btn)
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true > /dev/null; sleep 7
           (adb shell screenrecord --time-limit 10 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
-          adb shell input swipe 500 770 500 770 700; sleep 1.2
-          adb shell input swipe 120 1440 120 1440 700; sleep 1.2
-          adb shell input swipe 400 150 400 150 700; sleep 1.5 ;;
+          adb shell input swipe 586 576 586 576 900; sleep 1.5
+          adb shell input swipe 246 704 246 704 900; sleep 1.5
+          adb shell input swipe 246 576 246 576 900; sleep 2 ;;
       esac
       sleep 8
       adb pull /sdcard/rec.mp4 "shots/$s.mp4" > /dev/null 2>&1
