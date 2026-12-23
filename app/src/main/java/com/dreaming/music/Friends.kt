@@ -91,7 +91,7 @@ object Prof {
         return null
     }
 
-    fun setShow(v: Boolean) { if (show == v) return; show = v; touch() }
+    fun toggleShow(v: Boolean) { if (show == v) return; show = v; touch() }
 
     fun setPhoto(b: Bitmap) {
         val big = Imgs.scaleMax(b, 320)

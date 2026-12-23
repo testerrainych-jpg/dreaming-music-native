@@ -155,7 +155,7 @@ fun FriendsPage() {
                     T(if (Prof.show) "Temanmu bisa melihat status & lagumu" else "Status & lagumu disembunyikan", 14f, alpha = .6f, modifier = Modifier.padding(top = 2.dp))
                 }
             }
-            CheckRow(Prof.show, "Tampilkan status online & lagu yang sedang kudengar ke teman", Modifier.padding(top = 16.dp, bottom = 2.dp)) { Prof.setShow(!Prof.show) }
+            CheckRow(Prof.show, "Tampilkan status online & lagu yang sedang kudengar ke teman", Modifier.padding(top = 16.dp, bottom = 2.dp)) { Prof.toggleShow(!Prof.show) }
             Box(Modifier.padding(top = 14.dp)) { Btn("Ubah foto & nickname", ghost = true, icon = "edit", k = BtnK.Sm) { Dm.page = "profile" } }
         }
 
