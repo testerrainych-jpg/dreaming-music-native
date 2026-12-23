@@ -1,0 +1,27 @@
+{
+  "documents": [{
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/WeO1POBI1kqUKOtDjiZdJ2xCRhZ4",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1}"
+      },
+      "upd": {
+        "integerValue": "1"
+      }
+    },
+    "createTime": "2026-12-23T20:46:07.382559Z",
+    "updateTime": "2026-12-23T20:46:07.382559Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/m8FgaqasuUmZZBrYYE4SuELkhC9d",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798058907624,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798058908218"
+      }
+    },
+    "createTime": "2026-12-23T20:48:28.409276Z",
+    "updateTime": "2026-12-23T20:48:28.409276Z"
+  }]
+}

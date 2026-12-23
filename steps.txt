@@ -1,0 +1,17 @@
+20:47:29.660593285 mulai loginui state=device
+tap_text '=Daftar' -> 492 484
+tap_text '=Username' -> 207 533
+tap_text '=Password' -> 202 657
+tap_text '=Ulangi password' -> 259 781
+tap_text '=Daftar' -> 360 1005
+tap_text '=Daftar' -> 492 484
+tap_text '=Username' -> 207 533
+tap_text '=Password' -> 202 657
+tap_text '=Ulangi password' -> 259 781
+tap_text '=Daftar' -> 360 1005
+tap_text '=Username' -> 207 610
+tap_text '=Password' -> 202 657
+tap_text '=Masuk' -> 360 958
+tap_text: '=Username' TIDAK ADA
+tap_text: '=Password' TIDAK ADA
+tap_text '=Masuk' -> 360 958
