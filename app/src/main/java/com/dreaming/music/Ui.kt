@@ -103,42 +103,34 @@ val CssEase = CubicBezierEasing(.25f, .1f, .25f, 1f)
 val CssEaseInOut = CubicBezierEasing(.42f, 0f, .58f, 1f)
 
 /**
- * Efek tekan tombol seperti web:
- *  - button:active{transform:scale(.86)} (transisi .2s)
- *  - pointerdown pada button memicu `.tap{animation:tap .45s}` -> 1 -> .84 (40%) -> 1.1 (70%) -> 1 (memantul)
- * Untuk scale selain bawaan (.86) dipakai efek tekan biasa (tanpa pantulan) dengan transisi .2s.
+ * Efek tekan tombol: mengecil halus saat disentuh lalu kembali mulus saat dilepas (tanpa memantul melebihi ukuran asli).
+ * Kedalaman bawaan 5%; elemen lebar (baris menu, kartu) otomatis lebih tipis supaya tidak "berlebihan".
+ * Parameter [scale] eksplisit tetap dihormati, tetapi tidak pernah lebih dalam dari 6%.
  */
 fun Modifier.tap(enabled: Boolean = true, scale: Float = .86f, onHold: ((Boolean) -> Unit)? = null, onClick: () -> Unit): Modifier = composed {
-    val sc = remember { Animatable(1f) }
-    val held = remember { booleanArrayOf(false) }
+    val pr = remember { Animatable(0f) }   // 0 = lepas, 1 = tertekan penuh
     val scope = rememberCoroutineScope()
     val job = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
-    val bounce = scale == .86f
+    val dflt = scale == .86f
+    val depth = if (dflt) .05f else (1f - scale).coerceIn(0f, .06f)
     this
-        .graphicsLayer { scaleX = sc.value; scaleY = sc.value }
+        .graphicsLayer {
+            val wdp = size.width / density
+            val att = if (dflt) 1f - .75f * ((wdp - 90f) / 210f).coerceIn(0f, 1f) else 1f
+            val s = 1f - pr.value * depth * att
+            scaleX = s; scaleY = s
+        }
         .pointerInput(enabled, scale) {
             if (!enabled) return@pointerInput
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)
-                held[0] = true
                 onHold?.invoke(true)
                 job[0]?.cancel()
-                job[0] = scope.launch {
-                    if (bounce) {
-                        sc.snapTo(1f)
-                        sc.animateTo(.84f, tween(180, easing = CssEase))
-                        sc.animateTo(1.1f, tween(135, easing = CssEase))
-                        sc.animateTo(1f, tween(135, easing = CssEase))
-                        if (held[0]) sc.snapTo(scale)
-                    } else {
-                        sc.animateTo(scale, tween(200, easing = CssEase))
-                    }
-                }
+                job[0] = scope.launch { pr.animateTo(1f, tween(110, easing = CssEase)) }
                 waitForUpOrCancellation()
-                held[0] = false
                 onHold?.invoke(false)
-                if (!bounce) { job[0]?.cancel(); job[0] = scope.launch { sc.animateTo(1f, tween(200, easing = CssEase)) } }
-                else if (job[0]?.isActive != true) { job[0] = scope.launch { sc.animateTo(1f, tween(200, easing = CssEase)) } }
+                job[0]?.cancel()
+                job[0] = scope.launch { pr.animateTo(0f, tween(190, easing = CssEase)) }
             }
         }
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, enabled = enabled, onClick = onClick)

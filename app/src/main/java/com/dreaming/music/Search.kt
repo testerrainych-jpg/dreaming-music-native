@@ -41,6 +41,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -98,6 +100,20 @@ object Sq {
     var lbFrom by mutableStateOf(false)
     /** layar tujuan saat tombol kembali ditekan di Leaderboard yang dibuka dari Beranda musik ("mhome") */
     var backTo = ""
+    /** asal lingkaran pembuka (koordinat akar px); < 0 = belum diketahui */
+    var ox = -1f
+    var oy = -1f
+    /** pusat tombol Cari di Beranda utama (diisi oleh Home.kt) */
+    var btnX = -1f
+    var btnY = -1f
+
+    /** Menetapkan titik asal animasi sebelum overlay dibuka (diabaikan bila overlay sudah terbuka). */
+    fun markOrigin(x: Float = -1f, y: Float = -1f) {
+        if (open) return
+        if (x >= 0f && y >= 0f) { ox = x; oy = y; return }
+        val t = Tr.recent()
+        if (t != null) { ox = t.x; oy = t.y } else { ox = -1f; oy = -1f }
+    }
     var fieldFocus by mutableStateOf(false)
     var noFocus = false   // uji: jangan autofokus kolom cari
     var focusTick by mutableIntStateOf(0)
@@ -251,10 +267,11 @@ object Sq {
     fun close() { open = false; fieldFocus = false }
 }
 
-fun openSearch(q: String) {
+fun openSearch(q: String, ox: Float = -1f, oy: Float = -1f) {
     Sq.loadHist()
     closeNowPlaying()
     Ov.close()
+    Sq.markOrigin(ox, oy)
     Sq.open = true
     if (q.isNotBlank()) { Sq.mode = "res"; Sq.submit(q) }
     else { if (Sq.mode == "lbm" || Sq.mode == "mhome") Sq.mode = "home"; Sq.focusTick++ }
@@ -264,6 +281,7 @@ fun openLeaderboard(fromHome: Boolean = true) {
     Sq.loadHist()
     closeNowPlaying()
     Ov.close()
+    Sq.markOrigin()
     Sq.open = true; Sq.mode = "lbm"; Sq.lbFrom = fromHome; Sq.backTo = ""; Sq.det.clear()
     Lb.load(Lb.cc)
 }
@@ -706,11 +724,27 @@ fun onlineSettingsSheet() {
 // ---------------- layar utama ----------------
 @Composable
 fun SearchHost() {
-    if (!Sq.open) return
+    // lingkaran dari tombol Cari membesar menjadi halaman musik; saat ditutup mengecil kembali ke tombol
+    // (bila tujuan penutupan bukan Beranda, halaman memudar saja)
+    val prog = remember { androidx.compose.animation.core.Animatable(0f) }
+    val fade = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(Sq.open) {
+        if (Sq.open) {
+            fade.snapTo(1f)
+            prog.animateTo(1f, androidx.compose.animation.core.tween(460, easing = androidx.compose.animation.core.CubicBezierEasing(.22f, .72f, .2f, 1f)))
+        } else if (Dm.page == "home") {
+            fade.snapTo(1f)
+            prog.animateTo(0f, androidx.compose.animation.core.tween(340, easing = androidx.compose.animation.core.CubicBezierEasing(.5f, 0f, .25f, 1f)))
+        } else {
+            fade.animateTo(0f, androidx.compose.animation.core.tween(200))
+            prog.snapTo(0f)
+        }
+    }
+    if (!Sq.open && (prog.value <= 0.002f || fade.value <= 0.002f)) return
     val pal = LocalPal.current
     val kb = LocalSoftwareKeyboardController.current
     val fman = LocalFocusManager.current
-    BackHandler { kb?.hide(); fman.clearFocus(); Sq.back() }
+    BackHandler(enabled = Sq.open) { kb?.hide(); fman.clearFocus(); Sq.back() }
     val lbm = Sq.mode == "lbm"
     val mh = Sq.mode == "mhome"
     val det = Sq.det.isNotEmpty()
@@ -718,7 +752,17 @@ fun SearchHost() {
     LaunchedEffect(sheetOn) { if (sheetOn) { fman.clearFocus(); kb?.hide() } }
     val bgb = Dm.bgBmp
     val bd = rememberBackdrop()
-    Box(Modifier.fillMaxSize().plainClick { }) {
+    Box(
+        Modifier.fillMaxSize().plainClick { }.graphicsLayer {
+            val o = if (Sq.ox >= 0f) Offset(Sq.ox, Sq.oy) else Offset(size.width / 2f, size.height - 90f * density)
+            val r0 = 20f * density
+            val rMax = kotlin.math.hypot(maxOf(o.x, size.width - o.x), maxOf(o.y, size.height - o.y)) + 2f
+            val r = r0 + (rMax - r0) * prog.value
+            shape = RevealShape(o.x, o.y, r)
+            clip = true
+            alpha = fade.value
+        }
+    ) {
       Box(Modifier.fillMaxSize().backdropSource(bd).background(pal.bg)) {
         // html.hasbg #kns: gradien --ovl di atas gambar latar
         if (Dm.hasBg && bgb != null) Canvas(Modifier.fillMaxSize()) {
@@ -788,6 +832,11 @@ fun SearchHost() {
                 }
             }
         }
+        // cakram warna tombol yang memudar saat lingkaran membesar (lingkaran -> halaman)
+        Box(Modifier.fillMaxSize().drawBehind {
+            val a = 1f - ((prog.value - .06f) / .42f).coerceIn(0f, 1f)
+            if (a > 0.004f) drawRect(pal.p, alpha = a)
+        })
     }
 }
 

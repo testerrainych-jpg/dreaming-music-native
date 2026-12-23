@@ -47,6 +47,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
@@ -456,10 +457,13 @@ fun BottomBar(nowMs: Long, tw: Float) {
                 textStyle = TextStyle(color = pal.tx, fontFamily = DmFont, fontSize = 12.sp, fontWeight = FontWeight.Medium).fine(),
                 cursorBrush = SolidColor(pal.p), singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { val v = q.trim(); q = ""; openSearch(v) })
+                keyboardActions = KeyboardActions(onSearch = { val v = q.trim(); q = ""; openSearch(v, Sq.btnX, Sq.btnY) })
             )
         }
-        RoundBtn(Modifier.at(536, 24).sz(36, 36), "search", 16f, pal.p, Color.White) { val v = q.trim(); q = ""; openSearch(v) }
+        RoundBtn(
+            Modifier.at(536, 24).sz(36, 36).onGloballyPositioned { Sq.btnX = it.localToRoot(Offset(it.size.width / 2f, it.size.height / 2f)).x; Sq.btnY = it.localToRoot(Offset(it.size.width / 2f, it.size.height / 2f)).y },
+            "search", 16f, pal.p, Color.White
+        ) { val v = q.trim(); q = ""; openSearch(v, Sq.btnX, Sq.btnY) }
         RoundBtn(Modifier.at(610, 16).sz(52, 52), "mail", 22f, pal.p, Color.White) { openMessage() }
     }
 }

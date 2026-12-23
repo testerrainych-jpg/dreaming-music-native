@@ -83,6 +83,7 @@ fun App() {
         Box(
             Modifier.fillMaxSize()
                 .onSizeChanged { Dm.rootW = it.width.toFloat(); Dm.rootH = it.height.toFloat() }
+                .trackTaps()
                 .background(pal.bg)
         ) {
             AppBackdrop()

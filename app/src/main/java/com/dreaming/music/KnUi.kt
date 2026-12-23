@@ -23,6 +23,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -198,7 +200,8 @@ fun KnMini(modifier: Modifier, backdrop: Backdrop? = null) {
     Box(
         modifier.fillMaxWidth().height(58.dp)
             .panel(29f, pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, clip = true, backdrop = backdrop)
-            .plainClick { openNowPlaying() }
+            .capturePos()
+            .plainClick { openNowPlaying(Np.cap) }
     ) {
         Row(
             Modifier.fillMaxSize().padding(start = (6 + bw).dp, end = (8 + bw).dp),
@@ -300,4 +303,11 @@ fun KnLk(text: String, busy: Boolean, modifier: Modifier = Modifier) {
         // word-break:break-all -> boleh putus di huruf mana pun (U+200B = peluang putus tanpa lebar)
         else T(text.toCharArray().joinToString("\u200B"), 12.5f)
     }
+}
+
+/** Mencatat batas kapsul lagu supaya pemutar utama bisa tumbuh/menciut tepat dari/ke kapsul itu. */
+@Composable
+private fun Modifier.capturePos(): Modifier {
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { Np.cap = null } }
+    return this.onGloballyPositioned { Np.cap = it.boundsInRoot() }
 }

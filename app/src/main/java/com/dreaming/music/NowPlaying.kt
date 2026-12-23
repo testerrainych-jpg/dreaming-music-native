@@ -83,9 +83,22 @@ object Np {
     var toneH by mutableIntStateOf(-1)
     var toneS by mutableIntStateOf(38)
     val barColor: Color? get() = if (open) hsl((if (toneH >= 0) toneH else Dm.hue).toFloat(), toneS.toFloat(), 24f) else null
+    /** batas kapsul lagu yang sedang tampil di layar (koordinat akar px), null bila tidak ada */
+    var cap: androidx.compose.ui.geometry.Rect? = null
+    /** asal animasi pembukaan terakhir (null = kapsul bawaan di dasar layar) */
+    var src: androidx.compose.ui.geometry.Rect? = null
 }
 
-fun openNowPlaying() { if (Lib.tr(Player.cur) != null) Np.open = true }
+/** Membuka pemutar. [from] = batas kapsul/elemen asal agar pemutar "tumbuh" darinya; tanpa itu dipakai titik sentuh terakhir. */
+fun openNowPlaying(from: androidx.compose.ui.geometry.Rect? = null) {
+    if (Lib.tr(Player.cur) == null) return
+    if (!Np.open) {
+        val tap = Tr.recent()
+        val dn = Dm.app.resources.displayMetrics.density
+        Np.src = from ?: if (tap != null) androidx.compose.ui.geometry.Rect(tap.x - 28f * dn, tap.y - 28f * dn, tap.x + 28f * dn, tap.y + 28f * dn) else null
+    }
+    Np.open = true
+}
 fun closeNowPlaying() { Np.open = false; KnSh.close() }
 
 // ---------- warna dominan cover (knTone) ----------
@@ -236,11 +249,18 @@ private val HI = 72f
 
 @Composable
 fun NowPlayingHost() {
-    if (!Np.open) return
+    // kapsul <-> pemutar: persegi bundar tumbuh dari batas kapsul sampai memenuhi layar, dan sebaliknya saat ditutup
+    val prog = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Np.open) {
+        if (Np.open) prog.animateTo(1f, tween(480, easing = androidx.compose.animation.core.CubicBezierEasing(.22f, .8f, .24f, 1f)))
+        else prog.animateTo(0f, tween(380, easing = androidx.compose.animation.core.CubicBezierEasing(.42f, 0f, .2f, 1f)))
+    }
+    if (!Np.open && prog.value <= 0.002f) return
     val t = Lib.tr(Player.cur)
     if (t == null) { Np.open = false; return }
     val pal = LocalPal.current
-    BackHandler { closeNowPlaying() }
+    BackHandler(enabled = Np.open) { closeNowPlaying() }
+    val from = remember(Np.open) { if (Np.open) Np.src else (Np.cap ?: Np.src) }
     val d = Covers.desc(t)
     val big = rememberCover(d, 640)
     LaunchedEffect(d, big, Dm.hue) {
@@ -254,12 +274,15 @@ fun NowPlayingHost() {
     val k2 = if (Np.toneH >= 0) hsl(hh, maxOf(18f, ss - 10f), 8f) else hsl(Dm.hue.toFloat(), 40f, 9f)
     val accent = hsl(Dm.hue.toFloat(), 90f, 72f)
     val lyA by animateFloatAsState(if (Np.ly) .14f else 1f, tween(400), label = "ly")
-    // #knp.pop { animation: knup .38s cubic-bezier(.2,.9,.3,1) } dari translateY(100%); menutup tanpa animasi
-    val popY = remember { androidx.compose.animation.core.Animatable(1f) }
-    LaunchedEffect(Unit) { popY.animateTo(0f, tween(380, easing = androidx.compose.animation.core.CubicBezierEasing(.2f, .9f, .3f, 1f))) }
-    Box(Modifier.fillMaxSize().graphicsLayer { translationY = popY.value * size.height }.background(pal.bg)) {
+    Box(Modifier.fillMaxSize().graphicsLayer {
+        val p = prog.value
+        shape = MorphShape(from, p)
+        clip = true
+        alpha = smooth01(p / .45f)
+    }.background(pal.bg)) {
         BoxWithConstraints(
             Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)
+                .graphicsLayer { translationY = (1f - smooth01(prog.value)) * 56f * density; alpha = smooth01((prog.value - .18f) / .5f) }
                 .background(Brush.verticalGradient(0f to k1, .78f to k2, 1f to k2))
                 .plainClick { }
         ) {
