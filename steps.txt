@@ -1,0 +1,6 @@
+00:13:41.572938998 mulai mhflow state=device
+tap_text 'Streak 5' -> 407 151
+tap_text '=Cari' -> 280 1440
+tap_text '=Leaderboard' -> 599 1439
+tap_text '=Beranda' -> 122 1440
+00:14:54.457023285 mulai mhplay state=device
