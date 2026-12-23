@@ -200,7 +200,7 @@ for s in $SCEN; do
       adb shell am force-stop com.dreaming.music
       adb shell am start -W -n com.dreaming.music/.MainActivity --es nav home > /dev/null
       sleep "${WAIT:-6}"; shot "${s}_1beranda"
-      adb shell input tap 664 480; sleep 2; shot "${s}_2teman"
+      adb shell input tap 664 570; sleep 2; shot "${s}_2teman"
       adb shell input keyevent 4; sleep 2; shot "${s}_3kembali"
       continue ;;
     friendsui)

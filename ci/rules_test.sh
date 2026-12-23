@@ -50,7 +50,7 @@ want "kehadiran: B tanpa profil tidak bisa buat dokumen hanya status" 403 "$(cod
 want "kehadiran: np dengan bidang asing ditolak" 403 "$(code -X PATCH "$F/profiles/$UA?updateMask.fieldPaths=np" -H "Authorization: Bearer $TA" -H "$J" -d '{"fields":{"np":{"mapValue":{"fields":{"zzz":{"stringValue":"x"}}}}}}')"
 want "profil: B baca profil A" 200 "$(code "$F/profiles/$UA" -H "Authorization: Bearer $TB")"
 want "profil: tanpa login baca ditolak" 403 "$(code "$F/profiles/$UA")"
-Q='{"structuredQuery":{"from":[{"collectionId":"profiles"}],"where":{"compositeFilter":{"op":"AND","filters":[{"fieldFilter":{"field":{"fieldPath":"nickL"},"op":"GREATER_THAN_OR_EQUAL","value":{"stringValue":"al"}}},{"fieldFilter":{"field":{"fieldPath":"nickL"},"op":"LESS_THAN","value":{"stringValue":"al\uf8ff"}}}]}},"orderBy":[{"field":{"fieldPath":"nickL"}}],"limit":25}}'
+Q='{"structuredQuery":{"from":[{"collectionId":"profiles"}],"where":{"compositeFilter":{"op":"AND","filters":[{"fieldFilter":{"field":{"fieldPath":"nickL"},"op":"GREATER_THAN_OR_EQUAL","value":{"stringValue":"ru"}}},{"fieldFilter":{"field":{"fieldPath":"nickL"},"op":"LESS_THAN","value":{"stringValue":"ru\uf8ff"}}}]}},"orderBy":[{"field":{"fieldPath":"nickL"}}],"limit":25}}'
 want "cari: B cari awalan nick (limit 25)" 200 "$(code -X POST "$F:runQuery" -H "Authorization: Bearer $TB" -H "$J" -d "$Q")"
 grep -q "$UA" /tmp/body.txt && { P=$((P+1)); echo "PASS cari: hasil memuat A" >> $OUT; } || { X=$((X+1)); echo "FAIL cari: hasil tidak memuat A" >> $OUT; }
 Q26=$(echo "$Q" | sed 's/"limit":25/"limit":26/')
