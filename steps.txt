@@ -1,0 +1,20 @@
+00:13:41.942243183 mulai mhdec state=device
+00:13:41.948097254 force-stop
+00:13:41.969250180 after force-stop state=device
+00:13:43.636614443 after start state=device
+00:13:49.652859646 after wait state=device
+00:13:56.747179299 mulai mhempty state=device
+00:13:56.767395005 force-stop
+00:13:56.866950063 after force-stop state=device
+00:13:58.623853833 after start state=device
+00:14:04.642343075 after wait state=device
+00:14:12.235509830 mulai mhnodec state=device
+00:14:12.249313811 force-stop
+00:14:12.327494407 after force-stop state=device
+00:14:14.358851379 after start state=device
+00:14:20.390653751 after wait state=device
+00:14:25.703955033 mulai mhcel state=device
+00:14:25.712459398 force-stop
+00:14:25.826539727 after force-stop state=device
+00:14:27.266449015 after start state=device
+00:14:33.285096581 after wait state=device
