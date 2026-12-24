@@ -1,0 +1,766 @@
+--------- beginning of system
+12-24 17:50:12.761   504   779 D CompatibilityChangeReporter: Compat change id reported: 173031413; UID 2000; state: ENABLED
+--------- beginning of kernel
+12-24 17:50:12.937     0     0 I logd    : logdr: UID=2000 GID=2000 PID=2396 b tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 17:50:12.819   504   779 I ActivityManager: Force stopping com.dreaming.music appid=10141 user=0: from pid 2423
+--------- beginning of main
+12-24 17:50:12.820   504   779 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10141/cgroup.freeze
+12-24 17:50:12.820   504   779 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-24 17:50:12.820   504   779 D OomAdjuster: Not killing cached processes
+12-24 17:50:12.821   504   779 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10141/cgroup.freeze
+12-24 17:50:12.821   504   779 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-24 17:50:12.822   990   990 D CarrierSvcBindHelper: onHandleForceStop: [com.dreaming.music]
+12-24 17:50:12.822   990   990 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 17:50:12.848   504   779 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10141; state: DISABLED
+12-24 17:50:12.848   504   779 W ActivityTaskManager: callingPackage for (uid=2000, pid=2430) has no WPC
+12-24 17:50:12.848   504   779 D CompatibilityChangeReporter: Compat change id reported: 244637991; UID 2000; state: ENABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10141; state: DISABLED
+12-24 17:50:12.849   504   779 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10141; state: DISABLED
+12-24 17:50:12.850   504   779 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10141; state: ENABLED
+12-24 17:50:12.852   504   779 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10141; state: DISABLED
+12-24 17:50:12.852   504   779 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10141; state: DISABLED
+12-24 17:50:12.853   504   779 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10141; state: ENABLED
+12-24 17:50:12.853   504   779 V SplashScreenExceptionList: SplashScreen checking exception for package com.dreaming.music (target sdk:34) -> false
+12-24 17:50:12.853   504   779 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10141; state: ENABLED
+12-24 17:50:12.855   504   779 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.dreaming.music/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 17:50:12.855   504   526 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10141; state: DISABLED
+12-24 17:50:12.856   504   534 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10141; state: ENABLED
+12-24 17:50:12.859   793   825 V WindowManagerShell: Transition requested: android.os.BinderProxy@5055e01 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.dreaming.music/.MainActivity } baseActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} topActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} origActivity=null realActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} numActivities=1 lastActiveTime=36726 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@bb384a6} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 91 - 0, 0) topActivityInfo=ActivityInfo{c3e3ee7 com.dreaming.music.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 17:50:12.863   327   327 D Zygote  : Forked child process 2433
+12-24 17:50:12.868   504   534 I ActivityManager: Start proc 2433:com.dreaming.music/u0a141 for next-top-activity {com.dreaming.music/com.dreaming.music.MainActivity}
+12-24 17:50:12.870   504   579 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10141; state: ENABLED
+12-24 17:50:12.872   793   850 D SplashScreenView: Build android.window.SplashScreenView{325e283 V.E...... ......ID 0,0-0,0}
+12-24 17:50:12.872   793   850 D SplashScreenView: Icon: view: android.widget.ImageView{6778c00 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@58ecc39 size: 320
+12-24 17:50:12.872   793   850 D SplashScreenView: Branding: view: android.view.View{d1c827e G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-24 17:50:12.876   389   389 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-24 17:50:12.880   504  1940 D CoreBackPreview: Window{9e69b92 u0 Splash Screen com.dreaming.music}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@74edede, mPriority=0, mIsAnimationCallback=false}
+12-24 17:50:12.940  2433  2433 I .dreaming.music: Using CollectorTypeCC GC.
+12-24 17:50:12.940  2433  2433 W .dreaming.music: Unexpected CPU variant for x86: x86_64.
+12-24 17:50:12.940  2433  2433 W .dreaming.music: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 17:50:12.942  2433  2433 E .dreaming.music: Not starting debugger since process cannot load the jdwp agent.
+12-24 17:50:12.953  2433  2433 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-24 17:50:12.953  2433  2433 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-24 17:50:12.959  1053  1494 D EGL_emulation: app_time_stats: avg=787.30ms min=16.29ms max=5561.25ms count=8
+12-24 17:50:12.965   793   825 V WindowManagerShell: onTransitionReady android.os.BinderProxy@5055e01: {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@67eafd7} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x17adb18 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@4ce90c4} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xca0c971 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-24 17:50:12.965   793   825 V WindowManagerShell: Playing animation for (#9)android.os.BinderProxy@5055e01@0
+12-24 17:50:12.966   793   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3d69b2a
+12-24 17:50:12.966   793   825 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@2230d1b
+12-24 17:50:12.966   793   825 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@4ccfeb8
+12-24 17:50:12.966   793   825 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@b34b491
+12-24 17:50:12.966   793   825 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-24 17:50:12.966   793   825 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@d9b3ff6
+12-24 17:50:12.966   793   825 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@6db5ff7
+12-24 17:50:12.966   793   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@2af4e64
+12-24 17:50:12.966   793   825 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@67eafd7} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x17adb18 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@4ce90c4} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xca0c971 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-24 17:50:12.966   793   825 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@7a78bad, appThread = android.app.IApplicationThread$Stub$Proxy@3b35ee2, debugName = QuickstepLaunchHome }}
+12-24 17:50:12.966   793   825 V WindowManagerShell:  Delegate animation for #9 to null
+12-24 17:50:12.966   793   825 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@15c0493
+12-24 17:50:12.966   793   825 V WindowManagerShell: start default transition animation, info = {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@67eafd7} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x17adb18 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@4ce90c4} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xca0c971 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-24 17:50:12.966   793   825 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@e85f530 animAttr=0x13 type=OPEN isEntrance=false
+12-24 17:50:12.967   793   825 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@10d345c animAttr=0x12 type=OPEN isEntrance=true
+12-24 17:50:12.967   793   825 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@15c0493
+12-24 17:50:12.970   504   523 V WindowManager: Sent Transition #9 createdAt=12-24 17:50:12.850 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.dreaming.music/.MainActivity } baseActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} topActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} origActivity=null realActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} numActivities=1 lastActiveTime=36726 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a11ebb6 Task{4e72c71 #8 type=standard A=10141:com.dreaming.music}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 91 - 0, 0) topActivityInfo=ActivityInfo{43700b7 com.dreaming.music.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 17:50:12.970   504   523 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-24 17:50:12.970   504   523 V WindowManager:     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a11ebb6 Task{4e72c71 #8 type=standard A=10141:com.dreaming.music}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xfd8c2d5 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{d2ed7dd Task{89bea78 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xaaac057 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-24 17:50:12.972  1459  1459 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-24 17:50:12.972   504  2153 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10141; state: ENABLED
+12-24 17:50:12.973  1459  1459 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-24 17:50:12.979  2433  2433 D nativeloader: Configuring clns-6 for other apk /data/app/~~kdIYhBuhupZ4Yodrc9tK3Q==/com.dreaming.music-BqYPQOfPAb9xoOJ13yA8IQ==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~kdIYhBuhupZ4Yodrc9tK3Q==/com.dreaming.music-BqYPQOfPAb9xoOJ13yA8IQ==/lib/x86_64:/data/app/~~kdIYhBuhupZ4Yodrc9tK3Q==/com.dreaming.music-BqYPQOfPAb9xoOJ13yA8IQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.dreaming.music
+12-24 17:50:12.986  2433  2433 V GraphicsEnvironment: Currently set values for:
+12-24 17:50:12.986  2433  2433 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-24 17:50:12.986  2433  2433 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-24 17:50:12.989  2433  2433 V GraphicsEnvironment: ANGLE GameManagerService for com.dreaming.music: false
+12-24 17:50:12.989  2433  2433 V GraphicsEnvironment: com.dreaming.music is not listed in per-application setting
+12-24 17:50:12.989  2433  2433 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-24 17:50:13.018   504  1022 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 2433
+12-24 17:50:13.025  2433  2456 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 17:50:13.026  2433  2456 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 17:50:13.027  2433  2456 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 17:50:13.109   504   588 D ActivityManager: freezing 1342 com.android.carrierconfig
+12-24 17:50:13.132  2433  2433 I ExoPlayerImpl: Init 4b150ad [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-24 17:50:13.133   326  2461 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-24 17:50:13.134   326  2462 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:50:13.135   326  2463 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 17:50:13.136   504  1022 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10141; state: ENABLED
+12-24 17:50:13.187   332   332 I EffectsFactory: EffectCreate() create_effect
+12-24 17:50:13.188  2433  2433 D CompatibilityChangeReporter: Compat change id reported: 263076149; UID 10141; state: ENABLED
+12-24 17:50:13.198   332   332 I EffectsFactory: EffectCreate() create_effect
+12-24 17:50:13.202  2433  2433 I DMTEST  : stats dimuat u=tester total=0s hari=0 lagu=0
+12-24 17:50:13.203  2433  2433 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10141; state: ENABLED
+12-24 17:50:13.204   504   711 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 10141; state: ENABLED
+12-24 17:50:13.204  2433  2433 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)
+12-24 17:50:13.206  2433  2433 I DMTEST  : fixture s45 today=2026-11-20 data=true -> streak=45 rec=false risk=false lost=0 best=45
+12-24 17:50:13.213  2433  2433 I DMTEST  : pengingat dijadwalkan 1798138800000 (19:0)
+12-24 17:50:13.214  2433  2433 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-24 17:50:13.215  2433  2433 W OpenGLRenderer: Unknown dataspace 0
+12-24 17:50:13.225   504   711 D AutofillManagerServiceImpl: Reset component for user 0:null
+12-24 17:50:13.237   504   524 D AutofillUI: destroySaveUiUiThread(): already destroyed
+12-24 17:50:13.267  2433  2433 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-24 17:50:13.267  2433  2433 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-24 17:50:13.268   504  1022 D CoreBackPreview: Window{56054a2 u0 com.dreaming.music/com.dreaming.music.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@61bd5fa, mPriority=0, mIsAnimationCallback=false}
+12-24 17:50:13.303   504   588 D ActivityManager: freezing 1219 com.android.cellbroadcastreceiver
+12-24 17:50:13.311   793   825 W Looper  : Slow delivery took 53ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda7@665f0e1 m=0
+12-24 17:50:13.312   793   825 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#9)android.os.BinderProxy@5055e01@0
+12-24 17:50:13.319   504   523 V WindowManager: Finish Transition #9: created at 12-24 17:50:12.850 collect-started=0.022ms request-sent=4.198ms started=15.892ms ready=101.129ms sent=114.177ms finished=468.633ms
+12-24 17:50:13.322   793   825 V WindowManagerShell: Track 0 became idle
+12-24 17:50:13.322   793   825 V WindowManagerShell: All active transition animations finished
+12-24 17:50:13.322   793   825 W Looper  : Drained
+12-24 17:50:13.336   326  2463 I resolv  : res_nsend: used send_dg 88 terrno: 0
+12-24 17:50:13.336   326  2463 I resolv  : doQuery: rcode=0, ancount=1, return value=88
+12-24 17:50:13.338  2433  2433 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10141; state: ENABLED
+12-24 17:50:13.402   504  2153 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 10141; state: ENABLED
+12-24 17:50:13.418   326  2462 I resolv  : res_nsend: used send_dg 100 terrno: 0
+12-24 17:50:13.418   326  2462 I resolv  : doQuery: rcode=0, ancount=1, return value=100
+12-24 17:50:13.420  2433  2459 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:13.421  2433  2469 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10141; state: ENABLED
+12-24 17:50:13.454   793   793 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 17:50:13.569  1459  1459 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-24 17:50:13.595   389   403 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
+12-24 17:50:13.595   389   403 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (114 us)
+12-24 17:50:13.595   389   403 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
+12-24 17:50:13.595   389   403 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (78 us)
+12-24 17:50:13.596   389   403 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
+12-24 17:50:13.596   389   403 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (87 us)
+12-24 17:50:13.600  2433  2454 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 17:50:13.616   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:50:13.616  2433  2454 I Gralloc4: mapper 4.x is not supported
+12-24 17:50:13.786     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:50:13.658   946  1181 D DhcpClient: Received packet: 02:15:b2:00:00:00 OFFER, ip /10.0.2.16, mask /255.255.255.0, DNS servers: /10.0.2.3 /10.0.2.4 /10.0.2.5 , gateways [/10.0.2.2], lease time 86400, domain null
+12-24 17:50:13.664   946  1181 D DhcpClient: Received packet: 02:15:b2:00:00:00 ACK: your new IP /10.0.2.16, netmask /255.255.255.0, gateways [/10.0.2.2] DNS servers: /10.0.2.3 /10.0.2.4 /10.0.2.5 , lease time 86400
+12-24 17:50:14.360   504   588 D ActivityManager: freezing 1568 com.android.printspooler
+12-24 17:50:14.554   793   793 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:50:14.682  2433  2478 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+12-24 17:50:14.683   504  1684 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
+12-24 17:50:14.683   504  1684 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (98 us)
+12-24 17:50:14.683   504  1684 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
+12-24 17:50:14.683   504  1684 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (14 us)
+12-24 17:50:14.683   504  1684 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
+12-24 17:50:14.683   504  1684 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (11 us)
+12-24 17:50:14.685  2433  2478 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready
+12-24 17:50:14.688   504   523 I ActivityTaskManager: Displayed com.dreaming.music/.MainActivity for user 0: +1s838ms
+12-24 17:50:15.409   504   588 D ActivityManager: freezing 1957 com.android.carrierdefaultapp
+12-24 17:50:15.813  2433  2433 I Choreographer: Skipped 155 frames!  The application may be doing too much work on its main thread.
+12-24 17:50:15.841  2433  2476 I OpenGLRenderer: Davey! duration=2812ms; Flags=1, FrameTimelineVsyncId=3772, IntendedVsync=36897058840, Vsync=37080392166, InputEventId=0, HandleInputStart=37089329856, AnimationStart=37089330277, PerformTraversalsStart=37089359320, DrawStart=37553198598, FrameDeadline=36913725506, FrameInterval=37089287363, FrameStartTime=16666666, SyncQueued=37650666976, SyncStart=37650861565, IssueDrawCommandsStart=37657907381, SwapBuffers=39554999526, FrameCompleted=39710189525, DequeueBufferDuration=3636, QueueBufferDuration=308408, GpuCompleted=39710189525, SwapBuffersCompleted=39679640520, DisplayPresentTime=0, CommandSubmissionCompleted=39554999526, 
+12-24 17:50:15.862   326  2483 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-24 17:50:15.862   793   862 D EGL_emulation: app_time_stats: avg=146.26ms min=2.55ms max=1892.52ms count=18
+12-24 17:50:15.865   326  2485 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 17:50:15.868   326  2484 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:50:15.870   504   779 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10141; state: ENABLED
+12-24 17:50:15.870   504   779 I ImeTracker: com.dreaming.music:8100a0fc: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 17:50:15.870   504   779 I ImeTracker: com.dreaming.music:8100a0fc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 17:50:15.872   504   779 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-24 17:50:15.872   504   779 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-24 17:50:15.904   326  2485 I resolv  : res_nsend: used send_dg 296 terrno: 0
+12-24 17:50:15.905   326  2485 I resolv  : doQuery: rcode=0, ancount=4, return value=296
+12-24 17:50:15.905   326  2484 I resolv  : res_nsend: used send_dg 304 terrno: 0
+12-24 17:50:15.905   326  2484 I resolv  : doQuery: rcode=0, ancount=8, return value=304
+12-24 17:50:15.907  2433  2482 D TrafficStats: tagSocket(101) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:16.000   504  1770 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-24 17:50:16.006   388   394 W GpuWork : Failed to attach bpf program to power/gpu_work_period tracepoint [2(No such file or directory)]
+12-24 17:50:16.324     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 439) process group...
+12-24 17:50:16.177   504   779 W OverlayManager: service 'idmap' died
+12-24 17:50:16.352     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 439 in 26ms
+12-24 17:50:16.356     0     0 I init    : Control message: Processed ctl.stop for 'idmap2d' from pid: 504 (system_server)
+12-24 17:50:16.358     0     0 I init    : Service 'idmap2d' (pid 439) received signal 9
+12-24 17:50:16.388   504   588 D ActivityManager: freezing 1671 com.android.quicksearchbox
+12-24 17:50:16.402   504   525 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-24 17:50:16.418  2433  2433 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-24 17:50:16.889   157   904 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-24 17:50:16.921   793   862 D EGL_emulation: app_time_stats: avg=46.41ms min=10.77ms max=128.22ms count=16
+12-24 17:50:17.315  1459  1459 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-24 17:50:17.637   793   849 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@5a23df
+12-24 17:50:17.637   504  1541 D CoreBackPreview: Window{9e69b92 u0 Splash Screen com.dreaming.music EXITING}: Setting back callback null
+12-24 17:50:17.638   504  1685 W InputManager-JNI: Input channel object '9e69b92 Splash Screen com.dreaming.music (client)' was disposed without first being removed with the input manager!
+12-24 17:50:17.694  1053  1078 I ImeTracker: com.android.launcher3:5a706c27: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-24 17:50:17.695  1053  1078 I ImeTracker: com.android.launcher3:5a706c27: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-24 17:50:17.908  2433  2476 I OpenGLRenderer: Davey! duration=3118ms; Flags=0, FrameTimelineVsyncId=3877, IntendedVsync=37097058832, Vsync=39680392062, InputEventId=0, HandleInputStart=39710042532, AnimationStart=39710043523, PerformTraversalsStart=39717027702, DrawStart=39717063035, FrameDeadline=39730392060, FrameInterval=39685234015, FrameStartTime=16666666, SyncQueued=39724801333, SyncStart=39724837627, IssueDrawCommandsStart=39738226394, SwapBuffers=40178322833, FrameCompleted=40215102046, DequeueBufferDuration=2804, QueueBufferDuration=462116, GpuCompleted=40215044190, SwapBuffersCompleted=40215102046, DisplayPresentTime=0, CommandSubmissionCompleted=40178322833, 
+12-24 17:50:17.940  2433  2454 D EGL_emulation: app_time_stats: avg=1066.35ms min=535.44ms max=1597.26ms count=2
+12-24 17:50:17.951  2433  2444 I OpenGLRenderer: Davey! duration=1644ms; Flags=0, FrameTimelineVsyncId=4202, IntendedVsync=39713725394, Vsync=39747058726, InputEventId=0, HandleInputStart=39748587076, AnimationStart=39748587316, PerformTraversalsStart=39754537019, DrawStart=39754558120, FrameDeadline=40247058706, FrameInterval=39748581087, FrameStartTime=16666666, SyncQueued=39759254553, SyncStart=40215145410, IssueDrawCommandsStart=40224125482, SwapBuffers=41777233740, FrameCompleted=41813977671, DequeueBufferDuration=2593, QueueBufferDuration=139767, GpuCompleted=41813977671, SwapBuffersCompleted=41812397255, DisplayPresentTime=72057628414509145, CommandSubmissionCompleted=41777233740, 
+12-24 17:50:17.962  2433  2433 I Choreographer: Skipped 92 frames!  The application may be doing too much work on its main thread.
+12-24 17:50:18.093   998  1006 W ndroid.settings: Cleared Reference was only reachable from finalizer (only reported once)
+12-24 17:50:18.144  2433  2444 I OpenGLRenderer: Davey! duration=746ms; Flags=0, FrameTimelineVsyncId=4239, IntendedVsync=39763725392, Vsync=40280392038, InputEventId=0, HandleInputStart=40291159201, AnimationStart=40291159482, PerformTraversalsStart=40298473320, DrawStart=40298499549, FrameDeadline=41847058642, FrameInterval=40290703805, FrameStartTime=16666666, SyncQueued=40308258677, SyncStart=41812434189, IssueDrawCommandsStart=41828953134, SwapBuffers=41968749047, FrameCompleted=42013936533, DequeueBufferDuration=2894, QueueBufferDuration=330570, GpuCompleted=42013936533, SwapBuffersCompleted=42005132232, DisplayPresentTime=0, CommandSubmissionCompleted=41968749047, 
+12-24 17:50:18.185  1459  1459 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-24 17:50:18.469   504   588 D ActivityManager: freezing 1806 com.android.externalstorage
+12-24 17:50:18.517   326  2502 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-24 17:50:18.517   326  2504 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-24 17:50:18.517   326  2503 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-24 17:50:18.518  2433  2444 I OpenGLRenderer: Davey! duration=2002ms; Flags=0, FrameTimelineVsyncId=4347, IntendedVsync=40297058704, Vsync=41830391976, InputEventId=0, HandleInputStart=41835091327, AnimationStart=41835091837, PerformTraversalsStart=41846054152, DrawStart=41846088924, FrameDeadline=42047058634, FrameInterval=41834908735, FrameStartTime=16666666, SyncQueued=41971975457, SyncStart=42005166713, IssueDrawCommandsStart=42033985438, SwapBuffers=42280953831, FrameCompleted=42333058246, DequeueBufferDuration=3105, QueueBufferDuration=404511, GpuCompleted=42333008392, SwapBuffersCompleted=42333058246, DisplayPresentTime=72904454231359540, CommandSubmissionCompleted=42280953831, 
+12-24 17:50:18.521   326  2508 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 17:50:18.521   326  2506 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 17:50:18.522   326  2507 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:50:18.522   326  2506 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-24 17:50:18.522   326  2505 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:50:18.537   326  2505 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-24 17:50:18.542   326  2510 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 17:50:18.542   326  2510 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-24 17:50:18.542   326  2509 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:50:18.542   326  2509 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-24 17:50:18.544   326  2507 I resolv  : res_nsend: used send_dg 275 terrno: 0
+12-24 17:50:18.544   326  2507 I resolv  : doQuery: rcode=0, ancount=7, return value=275
+12-24 17:50:18.544   326  2509 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72c192e9c550
+12-24 17:50:18.544   326  2509 I resolv  : doQuery: rcode=0, ancount=7, return value=275
+12-24 17:50:18.544   326  2505 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72c192e9c550
+12-24 17:50:18.544   326  2505 I resolv  : doQuery: rcode=0, ancount=7, return value=275
+12-24 17:50:18.556   326  2508 I resolv  : res_nsend: used send_dg 474 terrno: 0
+12-24 17:50:18.556   326  2508 I resolv  : doQuery: rcode=0, ancount=7, return value=474
+12-24 17:50:18.556   326  2510 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72c252e94b70
+12-24 17:50:18.556   326  2510 I resolv  : doQuery: rcode=0, ancount=7, return value=474
+12-24 17:50:18.556   326  2506 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72c252e94b70
+12-24 17:50:18.556   326  2506 I resolv  : doQuery: rcode=0, ancount=7, return value=474
+12-24 17:50:18.558  2433  2500 D TrafficStats: tagSocket(115) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:18.558  2433  2501 D TrafficStats: tagSocket(120) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:18.559  2433  2499 D TrafficStats: tagSocket(119) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:18.565  2433  2511 D ProfileInstaller: Installing profile for com.dreaming.music
+12-24 17:50:18.630  1404  1416 W putmethod.latin: Cleared Reference was only reachable from finalizer (only reported once)
+12-24 17:50:18.865   504   579 D OomAdjuster: Not killing cached processes
+12-24 17:50:18.865   504   579 D ActivityManager: sync unfroze 1806 com.android.externalstorage for 10
+12-24 17:50:18.894  1459  1459 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-24 17:50:18.916   504  1685 D WifiNl80211Manager: Scan result ready event
+12-24 17:50:18.916   504  1685 D WifiNative: Scan result ready event
+12-24 17:50:19.122  2433  2454 D EGL_emulation: app_time_stats: avg=195.86ms min=50.11ms max=328.03ms count=6
+12-24 17:50:19.154   504   766 I SdkSandboxManager: Reconciling sdk data package directories for 0
+12-24 17:50:19.424  2433  2459 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:19.718  2433  2433 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-24 17:50:19.765  2433  2476 I OpenGLRenderer: Davey! duration=856ms; Flags=0, FrameTimelineVsyncId=4720, IntendedVsync=42547058614, Vsync=42780391938, InputEventId=0, HandleInputStart=42788172285, AnimationStart=42788172656, PerformTraversalsStart=42792478869, DrawStart=42792506520, FrameDeadline=43030391928, FrameInterval=42788103323, FrameStartTime=16666666, SyncQueued=42799214609, SyncStart=42994767379, IssueDrawCommandsStart=42997026754, SwapBuffers=43532027423, FrameCompleted=43598986812, DequeueBufferDuration=2764, QueueBufferDuration=529255, GpuCompleted=43598986812, SwapBuffersCompleted=43586669335, DisplayPresentTime=72904454231491268, CommandSubmissionCompleted=43532027423, 
+12-24 17:50:20.035  2433  2445 I OpenGLRenderer: Davey! duration=705ms; Flags=0, FrameTimelineVsyncId=4751, IntendedVsync=43013730807, Vsync=43580397417, InputEventId=0, HandleInputStart=43591615354, AnimationStart=43591615925, PerformTraversalsStart=43595470298, DrawStart=43595505610, FrameDeadline=43747058566, FrameInterval=43590982785, FrameStartTime=16666665, SyncQueued=43603516062, SyncStart=43698603555, IssueDrawCommandsStart=43700053899, SwapBuffers=43746486733, FrameCompleted=43813909370, DequeueBufferDuration=2526381, QueueBufferDuration=275829, GpuCompleted=43813909370, SwapBuffersCompleted=43802792255, DisplayPresentTime=0, CommandSubmissionCompleted=43746486733, 
+12-24 17:50:20.045   326  2518 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-24 17:50:20.046   326  2520 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 17:50:20.050   326  2519 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:50:20.143  2433  2454 D EGL_emulation: app_time_stats: avg=203.76ms min=102.45ms max=591.95ms count=5
+12-24 17:50:20.276   326  2519 I resolv  : res_nsend: used send_dg 124 terrno: 0
+12-24 17:50:20.276   326  2519 I resolv  : doQuery: rcode=0, ancount=2, return value=124
+12-24 17:50:20.301   326  2520 I resolv  : res_nsend: used send_dg 112 terrno: 0
+12-24 17:50:20.301   326  2520 I resolv  : doQuery: rcode=0, ancount=2, return value=112
+12-24 17:50:20.303  2433  2459 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:20.315  1374  1383 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
+12-24 17:50:20.315  1374  1383 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
+12-24 17:50:20.315  1374  1383 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
+12-24 17:50:20.315  1374  1383 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-24 17:50:20.315  1374  1383 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-24 17:50:20.315  1374  1383 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-24 17:50:20.315  1374  1383 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-24 17:50:20.315  1374  1383 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 17:50:20.316  1374  1383 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 17:50:20.316  1374  1383 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-24 17:50:20.316  1374  1383 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-24 17:50:21.238  2433  2454 D EGL_emulation: app_time_stats: avg=121.53ms min=109.93ms max=131.66ms count=9
+12-24 17:50:21.809  2524  2524 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 17:50:21.813  2524  2524 I AndroidRuntime: Using default boot image
+12-24 17:50:21.813  2524  2524 I AndroidRuntime: Leaving lock profiling enabled
+12-24 17:50:21.815  2524  2524 I app_process: Core platform API reporting enabled, enforcing=false
+12-24 17:50:21.815  2524  2524 I app_process: Using CollectorTypeCC GC.
+12-24 17:50:21.867  2524  2524 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-24 17:50:21.878  2524  2524 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-24 17:50:21.878  2524  2524 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-24 17:50:21.885  2524  2524 W app_process: Unexpected CPU variant for x86: x86_64.
+12-24 17:50:21.885  2524  2524 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 17:50:21.888  2524  2524 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-24 17:50:21.895  2524  2524 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-24 17:50:21.909  2524  2524 W main    : type=1400 audit(0.0:21): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-24 17:50:21.917  2524  2524 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-24 17:50:21.923  2524  2524 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-24 17:50:21.923  2524  2524 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-24 17:50:21.924  2524  2524 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 17:50:21.917  2524  2524 W main    : type=1400 audit(0.0:22): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-24 17:50:21.938  2524  2524 D UiAutomationConnection: Created on user UserHandle{0}
+12-24 17:50:21.938  2524  2524 I UiAutomation: Initialized for user 0 on display 0
+12-24 17:50:21.938  2524  2524 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-24 17:50:21.921  2524  2524 W main    : type=1400 audit(0.0:23): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-24 17:50:21.942   504  1685 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-24 17:50:21.942   504  1685 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-24 17:50:21.944   504  1685 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 17:50:21.945   504   504 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-24 17:50:21.946   504  1685 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 17:50:21.947  2524  2539 V UiAutomation: Init UiAutomation@c260dc5[id=1, displayId=0, flags=0]
+12-24 17:50:21.950   504  1458 D SafetySourceDataValidator: No cert check requested for package com.android.permissioncontroller
+12-24 17:50:22.239  2433  2454 D EGL_emulation: app_time_stats: avg=125.12ms min=108.82ms max=142.18ms count=8
+12-24 17:50:22.858   504   526 W ActivityTaskManager: Launch timeout has expired, giving up wake lock!
+12-24 17:50:23.446  2433  2454 D EGL_emulation: app_time_stats: avg=200.99ms min=101.27ms max=395.18ms count=6
+12-24 17:50:23.547  1465  2355 W MediaProvider: isAppCloneUserPair for user 0: false
+12-24 17:50:23.873   504   579 D OomAdjuster: Not killing cached processes
+12-24 17:50:24.452  2433  2454 D EGL_emulation: app_time_stats: avg=90.51ms min=79.86ms max=103.84ms count=11
+12-24 17:50:24.551   793   793 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:50:25.288   326   360 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.07ms>
+12-24 17:50:25.288   326   360 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.01ms>
+12-24 17:50:25.288   326   360 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.01ms>
+12-24 17:50:25.288   326   360 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.01ms>
+12-24 17:50:25.468  2433  2454 D EGL_emulation: app_time_stats: avg=90.04ms min=76.97ms max=98.40ms count=11
+12-24 17:50:26.542  2433  2454 D EGL_emulation: app_time_stats: avg=87.02ms min=77.02ms max=96.28ms count=12
+12-24 17:50:27.560  2433  2454 D EGL_emulation: app_time_stats: avg=89.12ms min=79.54ms max=99.26ms count=11
+12-24 17:50:28.475   793   793 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 17:50:28.572  2433  2454 D EGL_emulation: app_time_stats: avg=90.21ms min=80.38ms max=105.95ms count=11
+12-24 17:50:28.928  2524  2524 W AccessibilityNodeInfoDumper: Fetch time: 5382ms
+12-24 17:50:28.935   504  2322 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 17:50:28.935   504  2322 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-24 17:50:28.939  2524  2524 D AndroidRuntime: Shutting down VM
+12-24 17:50:29.033   504   504 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-24 17:50:29.034   504   588 D ActivityManager: freezing 1806 com.android.externalstorage
+12-24 17:50:29.395   504   588 D ActivityManager: freezing 1459 com.android.documentsui
+12-24 17:50:29.407   504  2322 D OomAdjuster: Not killing cached processes
+12-24 17:50:29.616  2433  2454 D EGL_emulation: app_time_stats: avg=94.38ms min=78.99ms max=110.32ms count=11
+12-24 17:50:30.071  2433  2433 I MediaController: Init efa56af [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-24 17:50:30.072   504  2322 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10141; state: ENABLED
+12-24 17:50:30.074   504  2322 I MediaFocusControl: requestAudioFocus() from uid/pid 10141/2433 AA=USAGE_MEDIA/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@ae6d166P1.b@2f86ca7 callingPack=com.dreaming.music req=1 flags=0x0 sdk=34
+12-24 17:50:30.104   386   386 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-24 17:50:30.104   386   386 D AudioFlinger: Client defaulted notificationFrames to 2928 for frameCount 5856
+12-24 17:50:30.104   386   386 D AF::TrackHandle: OpPlayAudio: track:55 usage:1 not muted
+12-24 17:50:30.132   504  2322 I AudioService.FadeOutManager: unfadeOutUid() uid:10141
+12-24 17:50:30.139   504   573 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-24 17:50:30.139   504   573 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-24 17:50:30.163   504   737 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 1000; state: ENABLED
+12-24 17:50:30.163   504   737 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 1000; state: ENABLED
+12-24 17:50:30.164   386   386 D audioserver: FGS Logger Transaction failed
+12-24 17:50:30.164   386   386 D audioserver: -129
+12-24 17:50:30.173  2433  2433 I MediaSessionImpl: Init 781a6ae [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-24 17:50:30.174  2433  2433 W MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+12-24 17:50:30.175  2433  2466 D AudioTrack: getTimestamp_l(15): device stall time corrected using current time 54047296534
+12-24 17:50:30.176   504   573 I MediaSessionStack: addSession to bottom of stack | record: com.dreaming.music/androidx.media3.session.id. (userId=0)
+12-24 17:50:30.176   504   573 D MediaSessionService: Media button session is changed to com.dreaming.music/androidx.media3.session.id. (userId=0)
+12-24 17:50:30.176   963   963 W MediaPlayerList: onMediaKeyEventSessionChanged(Token): Addressed Player changed to a player we didn't have a session for
+12-24 17:50:30.177   963   963 I MediaPlayerList: Adding wrapped media player: com.dreaming.music at key: 1
+12-24 17:50:30.177   963   963 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.dreaming.music
+12-24 17:50:30.177   963   963 D MediaPlayerList: setActivePlayer(): setting player to com.dreaming.music
+12-24 17:50:30.177   963   963 I MediaPlayerList: sendMediaUpdate: Creating a one item queue for a player with no queue
+12-24 17:50:30.177   963   963 D MediaPlayerList: sendMediaUpdate state=null
+12-24 17:50:30.177   963   963 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-24 17:50:30.177   963   963 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-24 17:50:30.177   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.177   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature PLAYER_NAME_NOTIFY support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature PLAYER_ICON_URL(BIT 3) support: false
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-24 17:50:30.178   963   963 W MediaControlGattService: Feature TRACK_TITLE_NOTIFY support: true
+12-24 17:50:30.179   963   963 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:50:30.179   963   963 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:50:30.179   963   963 W MediaControlGattService: Feature TRACK_DURATION_NOTIFY support: true
+12-24 17:50:30.179   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.182   963   963 W MediaControlGattService: Feature TRACK_CHANGED(BIT 4) support: true
+12-24 17:50:30.183   963   963 W MediaControlGattService: Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-24 17:50:30.183   963   963 W MediaControlGattService: Feature PLAYING_ORDER(BIT 15) support: true
+12-24 17:50:30.183   963   963 W MediaControlGattService: Feature PLAYING_ORDER_NOTIFY support: true
+12-24 17:50:30.183   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.184   963   963 W MediaPlayerList: onMediaKeyEventSessionChanged(Token): Addressed Player changed to a player we didn't have a session for
+12-24 17:50:30.184   963   963 I MediaPlayerList: Adding wrapped media player: com.dreaming.music at key: 1
+12-24 17:50:30.184   963   963 I MediaPlayerList: onMediaKeyEventSessionChanged: token=com.dreaming.music
+12-24 17:50:30.184   963   963 D MediaPlayerList: setActivePlayer(): setting player to com.dreaming.music
+12-24 17:50:30.185   504   573 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.bluetooth targetPackage:com.dreaming.music reason:MediaSessionRecord:android.support.v4.media.session.command.GET_EXTRA_BINDER [WIU] [FGS]
+12-24 17:50:30.196   963   963 I MediaPlayerList: sendMediaUpdate: Creating a one item queue for a player with no queue
+12-24 17:50:30.197   963   963 D MediaPlayerList: sendMediaUpdate state=null
+12-24 17:50:30.197   963   963 D AvrcpTargetJni: sendMediaUpdateNative
+12-24 17:50:30.197   963   963 I bt_stack: [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=1 :  play_state=0 :  queue=1
+12-24 17:50:30.197   963   963 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-24 17:50:30.197   963   963 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-24 17:50:30.198   963   963 D AvrcpTargetJni: sendPlayerSettingsNative
+12-24 17:50:30.198   963   963 I bt_stack: [INFO:avrcp_service.cc(551)] virtual void bluetooth::avrcp::AvrcpService::SendPlayerSettingsChanged(std::vector<PlayerAttribute>, std::vector<uint8_t>)
+12-24 17:50:30.198   963   963 I bt_stack: [INFO:avrcp_service.cc(565)] attribute=PlayerAttribute::REPEAT : value=PlayerRepeatValue::OFF
+12-24 17:50:30.198   963   963 I bt_stack: attribute=PlayerAttribute::SHUFFLE : value=PlayerShuffleValue::OFF
+12-24 17:50:30.198   963   963 I bt_stack: 
+12-24 17:50:30.198   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(11)
+12-24 17:50:30.205   963   963 V AudioMediaPlayerWrapper: onQueueChanged(): com.dreaming.music tried to update with no queue
+12-24 17:50:30.206   963   963 V AudioMediaPlayerWrapper: onQueueChanged(): com.dreaming.music tried to update with no queue
+12-24 17:50:30.206   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:30.207   963   963 W MediaPlayerList: mediaUpdatedCallback(): Tried to update with null state
+12-24 17:50:30.207   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:30.207   963   963 W MediaPlayerList: mediaUpdatedCallback(): Tried to update with null state
+12-24 17:50:30.209   504   573 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: com.dreaming.music/androidx.media3.session.id. (userId=0)
+12-24 17:50:30.210   963   963 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 1
+12-24 17:50:30.211   963   963 D MediaPlayerList: onActiveSessionsChanged: controller: com.dreaming.music
+12-24 17:50:30.211   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=54081, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.212   963   963 D MediaControlGattService: updatePlayerState: playbackState= PAUSED
+12-24 17:50:30.212   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:30.212   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:30.212   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:30.212   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED_NOTIFY support: true
+12-24 17:50:30.212   963   963 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-24 17:50:30.212   963   963 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-24 17:50:30.212   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.212   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.213   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:30.213   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:30.213   963   963 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:50:30.213   963   963 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_NOTIFY support: true
+12-24 17:50:30.213   963   963 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-24 17:50:30.213   963   963 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-24 17:50:30.214   963   963 W MediaControlGattService: Feature TRACK_TITLE_NOTIFY support: true
+12-24 17:50:30.214   963   963 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:50:30.215   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.215   963   963 D MediaControlGattService: updateMediaStateChar
+12-24 17:50:30.216   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.216   963   963 D MediaControlGattService: updateMediaStateChar setting to state= 2
+12-24 17:50:30.216   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.216   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:30.216   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:30.216   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:30.216   963   963 W MediaControlGattService: Feature TRACK_CHANGED(BIT 4) support: true
+12-24 17:50:30.217   963   963 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 1
+12-24 17:50:30.217   963   963 D MediaPlayerList: onActiveSessionsChanged: controller: com.dreaming.music
+12-24 17:50:30.218   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=54086, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.219   504  1541 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-24 17:50:30.219   504  1541 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-24 17:50:30.222   963   963 D AvrcpTargetJni: sendMediaUpdateNative
+12-24 17:50:30.222   963   963 I bt_stack: [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=1 :  play_state=1 :  queue=1
+12-24 17:50:30.222   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=54086, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.222   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.222   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=54086, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.223   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.239   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(16)
+12-24 17:50:30.297   963   963 V AudioMediaPlayerWrapper: onQueueChanged(): com.dreaming.music
+12-24 17:50:30.297   963   963 W AudioMediaPlayerWrapper: onQueueChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.298   963   963 D AudioMediaPlayerWrapper: com.dreaming.music Only Title and Artist info sync for metadata
+12-24 17:50:30.298   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:30.298   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=1, buffered position=17400, speed=1.0, updated=54170, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.298   963   963 D AvrcpTargetJni: sendMediaUpdateNative
+12-24 17:50:30.298   963   963 I bt_stack: [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=1 :  play_state=1 :  queue=0
+12-24 17:50:30.298   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=0, buffered position=17400, speed=1.0, updated=54169, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.298   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.298   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=0, buffered position=17400, speed=1.0, updated=54169, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.298   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.298   963   963 V AudioMediaPlayerWrapper: onQueueChanged(): com.dreaming.music
+12-24 17:50:30.298   963   963 W AudioMediaPlayerWrapper: onQueueChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.299   963   963 D AudioMediaPlayerWrapper: com.dreaming.music Only Title and Artist info sync for metadata
+12-24 17:50:30.299   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:30.300   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=2, buffered position=17400, speed=1.0, updated=54171, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.300   963   963 D MediaControlGattService: updatePlayerState: playbackState= PLAYING
+12-24 17:50:30.300   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:30.300   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:30.300   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:30.300   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED_NOTIFY support: true
+12-24 17:50:30.301   963   963 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-24 17:50:30.301   963   963 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-24 17:50:30.301   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.301   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:30.301   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:30.301   963   963 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:50:30.301   963   963 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED_NOTIFY support: true
+12-24 17:50:30.301   963   963 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-24 17:50:30.302   963   963 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:50:30.302   963   963 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:50:30.302   963   963 W MediaControlGattService: Feature TRACK_DURATION_NOTIFY support: true
+12-24 17:50:30.302   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.302   963   963 D MediaControlGattService: updateMediaStateChar
+12-24 17:50:30.302   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.302   963   963 D MediaControlGattService: updateMediaStateChar setting to state= 1
+12-24 17:50:30.302   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.302   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:30.302   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:30.303   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:30.303   963   963 W MediaControlGattService: Feature TRACK_CHANGED(BIT 4) support: true
+12-24 17:50:30.303   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=0, buffered position=17400, speed=1.0, updated=54169, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.303   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.303   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=0, buffered position=17400, speed=1.0, updated=54169, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.303   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.303   504   573 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-24 17:50:30.304   504   573 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-24 17:50:30.304   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=0, buffered position=17400, speed=1.0, updated=54175, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.305   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.305   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=0, buffered position=17400, speed=1.0, updated=54175, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 17:50:30.305   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.307   963   963 W AudioMediaPlayerWrapper: onMetadataChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.307   963   963 W AudioMediaPlayerWrapper: onMetadataChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.392  2433  2433 I MediaController: Init 9460e61 [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-24 17:50:30.398   504   573 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10141; state: ENABLED
+12-24 17:50:30.403   504   573 I ActivityManager: Background started FGS: Allowed [callingPackage: com.dreaming.music; callingUid: 10141; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=androidx.media3.session.MediaSessionService cmp=com.dreaming.music/.PlaybackService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:true]
+12-24 17:50:30.405   504   573 D CompatibilityChangeReporter: Compat change id reported: 170668199; UID 10141; state: ENABLED
+12-24 17:50:30.413   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=191, buffered position=19200, speed=1.0, updated=54265, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:30.416   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.417   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=191, buffered position=19200, speed=1.0, updated=54265, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:30.417   963   963 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.500   963   963 V AudioMediaPlayerWrapper: onQueueChanged(): com.dreaming.music
+12-24 17:50:30.501   963   963 D AudioMediaPlayerWrapper: com.dreaming.music Only Title and Artist info sync for metadata
+12-24 17:50:30.503   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:30.503   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=301, buffered position=19200, speed=1.0, updated=54375, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:30.503   963   963 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-24 17:50:30.504   963   963 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-24 17:50:30.510   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.513   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.514   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:30.514   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:30.514   963   963 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-24 17:50:30.514   963   963 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-24 17:50:30.514   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:30.515   963   963 V AudioMediaPlayerWrapper: onQueueChanged(): com.dreaming.music
+12-24 17:50:30.515   963   963 D AudioMediaPlayerWrapper: com.dreaming.music Only Title and Artist info sync for metadata
+12-24 17:50:30.516   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:30.516   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=314, buffered position=19200, speed=1.0, updated=54388, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:30.516   963   963 D AvrcpTargetJni: sendMediaUpdateNative
+12-24 17:50:30.516   963   963 I bt_stack: [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=1 :  play_state=0 :  queue=1
+12-24 17:50:30.516   963   963 W AudioMediaPlayerWrapper: onMetadataChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.521   963   963 W AudioMediaPlayerWrapper: onMetadataChanged(): com.dreaming.music tried to update with no new data
+12-24 17:50:30.579   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(20)
+12-24 17:50:30.634   504   504 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-24 17:50:30.692   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(18)
+12-24 17:50:30.708  2433  2454 D EGL_emulation: app_time_stats: avg=98.09ms min=75.63ms max=125.13ms count=11
+12-24 17:50:30.716   793   862 D EGL_emulation: app_time_stats: avg=3978.13ms min=24.14ms max=23302.46ms count=6
+12-24 17:50:30.762   504  1685 D CompatibilityChangeReporter: Compat change id reported: 203800354; UID 10141; state: ENABLED
+12-24 17:50:30.793   793   793 D MediaResumeListener: Checking for service component for com.dreaming.music
+12-24 17:50:30.808   504  1685 I MR2ServiceImpl: startScan | manager: 1
+12-24 17:50:30.822   793   860 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-24 17:50:30.827   793   860 D MediaDeviceManager: Can not get LocalBluetoothLeBroadcast
+12-24 17:50:30.850   793   860 D MediaDeviceManager: Can not get LocalBluetoothLeBroadcast
+12-24 17:50:30.873   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(43)
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown center_vertical_guideline
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown action_button_guideline
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown icon
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown media_seamless
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown media_action_barrier_start
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown media_action_barrier_end
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown media_action_barrier_top
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown remove_text
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown settings
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown dismiss
+12-24 17:50:30.882   793   793 W ConstraintSet: id unknown cancel
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown center_vertical_guideline
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown action_button_guideline
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown icon
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown media_seamless
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown media_action_barrier_start
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown media_action_barrier_end
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown media_action_barrier_top
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown remove_text
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown settings
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown dismiss
+12-24 17:50:30.892   793   793 W ConstraintSet: id unknown cancel
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown center_vertical_guideline
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown action_button_guideline
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown icon
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown media_seamless
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown media_action_barrier_start
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown media_action_barrier_end
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown media_action_barrier_top
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown remove_text
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown settings
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown dismiss
+12-24 17:50:30.900   793   793 W ConstraintSet: id unknown cancel
+12-24 17:50:30.936   793   793 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-24 17:50:31.102   326  2558 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-24 17:50:31.102   326  2560 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 17:50:31.103   326  2559 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:50:31.110   326  2559 I resolv  : res_nsend: used send_dg 104 terrno: 0
+12-24 17:50:31.110   326  2559 I resolv  : doQuery: rcode=0, ancount=2, return value=104
+12-24 17:50:31.184   326  2560 I resolv  : res_nsend: used send_dg 80 terrno: 0
+12-24 17:50:31.184   326  2560 I resolv  : doQuery: rcode=0, ancount=2, return value=80
+12-24 17:50:31.186  2433  2459 D TrafficStats: tagSocket(102) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:31.350   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(43)
+12-24 17:50:31.475   793   793 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 17:50:31.579   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(53)
+12-24 17:50:31.613   504   588 D ActivityManager: freezing 1775 com.android.traceur
+12-24 17:50:31.736   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(47)
+12-24 17:50:31.779  2433  2454 D EGL_emulation: app_time_stats: avg=104.98ms min=88.90ms max=140.49ms count=10
+12-24 17:50:31.940   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(44)
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown center_vertical_guideline
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown action_button_guideline
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown icon
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown media_seamless
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown media_action_barrier_start
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown media_action_barrier_end
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown media_action_barrier_top
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown remove_text
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown settings
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown dismiss
+12-24 17:50:32.225   793   793 W ConstraintSet: id unknown cancel
+12-24 17:50:32.421   504   588 D ActivityManager: freezing 1179 com.android.cellbroadcastreceiver.module
+12-24 17:50:32.661   504   588 D ActivityManager: freezing 1886 com.android.camera2
+12-24 17:50:32.800  2433  2454 D EGL_emulation: app_time_stats: avg=145.72ms min=95.09ms max=411.88ms count=7
+12-24 17:50:32.808   326  2565 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-24 17:50:32.809   326  2567 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 17:50:32.812   326  2566 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:50:32.874   504   588 D ActivityManager: freezing 1910 com.android.contacts
+12-24 17:50:32.900   504   588 D ActivityManager: freezing 1840 com.android.calendar
+12-24 17:50:32.911   504   588 D ActivityManager: freezing 1701 com.android.providers.calendar
+12-24 17:50:32.924   326  2567 I resolv  : res_nsend: used send_dg 110 terrno: 0
+12-24 17:50:32.924   326  2567 I resolv  : doQuery: rcode=0, ancount=2, return value=110
+12-24 17:50:32.942   326  2566 I resolv  : res_nsend: used send_dg 134 terrno: 0
+12-24 17:50:32.942   326  2566 I resolv  : doQuery: rcode=0, ancount=2, return value=134
+12-24 17:50:32.943  2433  2459 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:33.078   504   588 D ActivityManager: freezing 1972 com.android.dynsystem:dynsystem
+12-24 17:50:33.078   504   588 D ActivityManager: freezing 1934 com.android.dynsystem
+12-24 17:50:33.078   504   588 D ActivityManager: freezing 998 com.android.settings
+12-24 17:50:33.079   504   588 D ActivityManager: freezing 1838 com.android.localtransport
+12-24 17:50:33.079   504   588 D ActivityManager: freezing 1620 com.android.keychain
+12-24 17:50:33.201   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(36)
+12-24 17:50:33.317  2575  2575 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 17:50:33.318  2575  2575 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 17:50:33.344   389   597 W ServiceManagerCppClient: Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=2575
+12-24 17:50:33.344   389   597 D PermissionCache: checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (2848 us)
+12-24 17:50:33.366   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:50:33.366  2575  2576 I Gralloc4: mapper 4.x is not supported
+12-24 17:50:33.539     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:50:33.573   504   588 D ActivityManager: freezing 2020 com.android.messaging
+12-24 17:50:33.663   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=3483, buffered position=19200, speed=1.0, updated=57534, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:33.667   963   963 D AudioMediaPlayerWrapper: com.dreaming.music Only Title and Artist info sync for metadata
+12-24 17:50:33.667   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:33.667   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=3488, buffered position=19200, speed=1.0, updated=57539, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:33.667   963   963 D MediaControlGattService: updatePlayerState: playbackState= PLAYING
+12-24 17:50:33.668   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:33.668   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:33.668   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:33.668   963   963 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-24 17:50:33.668   963   963 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-24 17:50:33.668   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:33.668   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:33.669   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:33.669   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:33.669   963   963 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:50:33.669   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:33.669   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:33.669   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:33.669   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:33.669   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:33.669   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=3483, buffered position=19200, speed=1.0, updated=57534, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:33.670   963   963 D AudioMediaPlayerWrapper: com.dreaming.music Only Title and Artist info sync for metadata
+12-24 17:50:33.671   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:33.671   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=3492, buffered position=19200, speed=1.0, updated=57543, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:33.671   963   963 D AvrcpTargetJni: sendMediaUpdateNative
+12-24 17:50:33.671   963   963 I bt_stack: [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=1 :  queue=0
+12-24 17:50:33.717   504   588 D ActivityManager: freezing 2076 com.android.rkpdapp
+12-24 17:50:33.817   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(50)
+12-24 17:50:33.875   504   588 D ActivityManager: freezing 2106 com.android.statementservice
+12-24 17:50:33.948   504   588 D ActivityManager: freezing 1988 com.android.imsserviceentitlement
+12-24 17:50:34.011  2579  2579 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 17:50:34.012  2579  2579 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 17:50:34.049   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:50:34.049  2579  2580 I Gralloc4: mapper 4.x is not supported
+12-24 17:50:34.222     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:50:34.514  2433  2454 D EGL_emulation: app_time_stats: avg=212.03ms min=89.54ms max=742.15ms count=8
+12-24 17:50:34.521  2433  2433 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-24 17:50:34.528   326  2581 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-24 17:50:34.530   326  2582 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 17:50:34.532   326  2583 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 17:50:34.546  2433  2445 I OpenGLRenderer: Davey! duration=1124ms; Flags=0, FrameTimelineVsyncId=7021, IntendedVsync=57230391360, Vsync=57530391348, InputEventId=0, HandleInputStart=57537364212, AnimationStart=57537364442, PerformTraversalsStart=57539243382, DrawStart=57539258805, FrameDeadline=57663724676, FrameInterval=57537239537, FrameStartTime=16666666, SyncQueued=57602420384, SyncStart=57644354390, IssueDrawCommandsStart=57650763896, SwapBuffers=58277587218, FrameCompleted=58397258164, DequeueBufferDuration=3185, QueueBufferDuration=156352, GpuCompleted=58397258164, SwapBuffersCompleted=58386772146, DisplayPresentTime=0, CommandSubmissionCompleted=58277587218, 
+12-24 17:50:34.551   793   793 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 17:50:34.700  2586  2586 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 17:50:34.701  2586  2586 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 17:50:34.748   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:50:34.748  2586  2587 I Gralloc4: mapper 4.x is not supported
+12-24 17:50:34.925     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:50:34.753   326  2583 I resolv  : res_nsend: used send_dg 250 terrno: 0
+12-24 17:50:34.753   326  2583 I resolv  : doQuery: rcode=0, ancount=10, return value=250
+12-24 17:50:34.880   326  2582 I resolv  : res_nsend: used send_dg 257 terrno: 0
+12-24 17:50:34.880   326  2582 I resolv  : doQuery: rcode=0, ancount=2, return value=257
+12-24 17:50:34.881  2433  2459 D TrafficStats: tagSocket(114) with statsTag=0xffffffff, statsUid=-1
+12-24 17:50:35.221   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(12)
+12-24 17:50:35.318  2433  2445 I OpenGLRenderer: Davey! duration=1209ms; Flags=0, FrameTimelineVsyncId=7220, IntendedVsync=57663724676, Vsync=58380391314, InputEventId=0, HandleInputStart=58393674133, AnimationStart=58393674413, PerformTraversalsStart=58396365709, DrawStart=58396390706, FrameDeadline=58513724642, FrameInterval=58393284504, FrameStartTime=16666666, SyncQueued=58400917316, SyncStart=58491764188, IssueDrawCommandsStart=58494204667, SwapBuffers=58919011766, FrameCompleted=58963847430, DequeueBufferDuration=2573, QueueBufferDuration=348557, GpuCompleted=58963847430, SwapBuffersCompleted=58957187072, DisplayPresentTime=0, CommandSubmissionCompleted=58919011766, 
+12-24 17:50:35.465  2590  2590 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 17:50:35.465  2590  2590 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 17:50:35.534   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:50:35.534  2590  2591 I Gralloc4: mapper 4.x is not supported
+12-24 17:50:35.711     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:50:35.594  2433  2454 D EGL_emulation: app_time_stats: avg=270.07ms min=104.94ms max=465.45ms count=4
+12-24 17:50:36.038   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(50)
+12-24 17:50:36.129   504   533 D ActivityManager: sync unfroze 998 com.android.settings for 3
+12-24 17:50:36.129   504   533 D OomAdjuster: Not killing cached processes
+12-24 17:50:36.132   998   998 D BatteryUsageBroadcastReceiver: onReceive:android.intent.action.BATTERY_LEVEL_CHANGED
+12-24 17:50:36.132   998   998 D BatteryUsageBroadcastReceiver: fetch data because of event: ACTION_BATTERY_LEVEL_CHANGED
+12-24 17:50:36.133   504  2561 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 1000; state: ENABLED
+12-24 17:50:36.134   998   998 D BatteryUsageBroadcastReceiver: cancel sendBroadcastToFetchUsageData when broadcastDelay is 2339994ms.
+12-24 17:50:36.177  2594  2594 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 17:50:36.177  2594  2594 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 17:50:36.419     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:50:36.242   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:50:36.242  2594  2597 I Gralloc4: mapper 4.x is not supported
+12-24 17:50:36.633  2433  2454 D EGL_emulation: app_time_stats: avg=259.45ms min=116.68ms max=491.44ms count=4
+12-24 17:50:36.900   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=6717, buffered position=19200, speed=1.0, updated=60767, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:36.900   963   963 D AudioMediaPlayerWrapper: com.dreaming.music Only Title and Artist info sync for metadata
+12-24 17:50:36.900   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:36.900   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=6722, buffered position=19200, speed=1.0, updated=60772, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:36.900   963   963 D MediaControlGattService: updatePlayerState: playbackState= PLAYING
+12-24 17:50:36.900   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:36.900   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:36.900   963   963 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:36.901   963   963 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-24 17:50:36.901   963   963 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.dreaming.music : PlaybackState {state=PLAYING(3), position=6717, buffered position=19200, speed=1.0, updated=60767, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:36.903   963   963 D AudioMediaPlayerWrapper: com.dreaming.music Only Title and Artist info sync for metadata
+12-24 17:50:36.904   963   963 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.dreaming.music
+12-24 17:50:36.904   963   963 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=6726, buffered position=19200, speed=1.0, updated=60776, actions=7340031, custom actions=[Action:mName='Mundur 10 detik, mIcon=2131230917, mExtras=Bundle[EMPTY_PARCEL], Action:mName='Tutup, mIcon=2131230924, mExtras=Bundle[EMPTY_PARCEL]], active item id=0, error=null}
+12-24 17:50:36.904   963   963 D AvrcpTargetJni: sendMediaUpdateNative
+12-24 17:50:36.904   963   963 I bt_stack: [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=1 :  queue=0
+12-24 17:50:36.981  2600  2600 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 17:50:36.982  2600  2600 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 17:50:37.010  2433  2440 I .dreaming.music: NativeAlloc concurrent copying GC freed 133403(4441KB) AllocSpace objects, 6(120KB) LOS objects, 49% free, 8880KB/17MB, paused 28us,9us total 111.199ms
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown center_vertical_guideline
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown action_button_guideline
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown icon
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown media_seamless
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown media_action_barrier_start
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown media_action_barrier_end
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown media_action_barrier_top
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown remove_text
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown settings
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown dismiss
+12-24 17:50:37.049   793   793 W ConstraintSet: id unknown cancel
+12-24 17:50:37.055   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:50:37.055  2600  2601 I Gralloc4: mapper 4.x is not supported
+12-24 17:50:37.224     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:50:37.715   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(26)
+12-24 17:50:37.751  2604  2604 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 17:50:37.751  2604  2604 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 17:50:37.851   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 17:50:37.851  2604  2605 I Gralloc4: mapper 4.x is not supported
+12-24 17:50:38.027     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 17:50:37.897   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(25)
+12-24 17:50:37.934  2433  2454 D EGL_emulation: app_time_stats: avg=185.38ms min=124.57ms max=352.94ms count=7
+12-24 17:50:38.532   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(51)
+12-24 17:50:38.714   386   485 D AudioFlinger: mixer(0x7af38d774930) throttle end: throttle time(11)
