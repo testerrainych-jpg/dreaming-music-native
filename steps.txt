@@ -1,0 +1,2 @@
+22:45:24.666553023 mulai tr_nrec1 state=device
+tap_text '=moshi moshi' -> 160 1289
