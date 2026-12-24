@@ -1,0 +1,8 @@
+12:47:19.956875499 mulai tr_sheet state=device
+12:47:52.910984264 mulai tr_page state=device
+tap_text '=Profile' -> 178 116
+tap_text '=Gallery' -> 251 116
+tap_text '=Playlist' -> 327 116
+tap_text '=Home' -> 110 116
+12:48:51.534933442 mulai tr_cap state=device
+tap_text '=moshi moshi' -> 160 1246
