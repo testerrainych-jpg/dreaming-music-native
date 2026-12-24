@@ -71,8 +71,9 @@ for s in $SCEN; do
           (adb shell screenrecord --time-limit 30 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
           adb shell input tap 568 1050; sleep 9
           adb shell input tap 55 150; sleep 9 ;;
-        tr_cap)
-          adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true > /dev/null; sleep 7
+        tr_cap*)
+          WX=""; [ "$s" != "tr_cap" ] && WX="--es warm ${s#tr_cap}"
+          adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true $WX > /dev/null; sleep 7
           tap_text "=moshi moshi" last; sleep 3
           (adb shell screenrecord --time-limit 30 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
           adb shell input tap 300 1272; sleep 9

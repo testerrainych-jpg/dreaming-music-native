@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
     private fun handleNav(i: Intent?) {
         if (!BuildConfig.DEBUG_NAV) return
         val raw0 = i?.getStringExtra("nav") ?: return
+        i.getStringExtra("warm")?.toIntOrNull()?.let { Np.warmMode = it }
         Island.noMoveAnim = i?.getBooleanExtra("nomove", true) ?: true
         Island.splitWin = Island.noMoveAnim
         Island.forceSplit = i?.getBooleanExtra("forcesplit", false) ?: false

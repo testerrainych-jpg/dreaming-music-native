@@ -110,6 +110,8 @@ object Np {
     /** pemutar sudah dirakit diam-diam di latar sehingga membuka tanpa kedip */
     var warm by mutableStateOf(false)
     var warming by mutableStateOf(false)
+    /** hanya untuk uji: 0 = tanpa pemanasan, 1 = rakit saja (tanpa gambar), 2 = bawaan, 3 = seperti 2 tapi akar tetap berukuran penuh */
+    @JvmField var warmMode = 2
 
     fun fromRect(w: Float, h: Float, d: Float): androidx.compose.ui.geometry.Rect =
         from ?: androidx.compose.ui.geometry.Rect(12f * d, h - 142f * d, w - 12f * d, h - 84f * d)
@@ -356,11 +358,14 @@ fun NowPlayingHost() {
     }
     // pemanasan: rakit pemutar diam-diam setelah ada lagu & gambar sekali (hampir transparan) supaya pembukaan pertama tidak tersendat
     LaunchedEffect(t != null) {
-        if (t != null && !Np.warm) {
+        if (t != null && !Np.warm && Np.warmMode != 0) {
             delay(1600)
-            Np.warm = true; Np.warming = true
-            repeat(4) { withFrameNanos { } }
-            Np.warming = false
+            Np.warm = true
+            if (Np.warmMode >= 2) {
+                Np.warming = true
+                repeat(4) { withFrameNanos { } }
+                Np.warming = false
+            }
         }
     }
     if (t == null) { if (Np.open) Np.open = false; return }
@@ -385,7 +390,7 @@ fun NowPlayingHost() {
     val geoB = remember { FloatArray(8) }
     val geoC = remember { FloatArray(8) }
     BoxWithConstraints(
-        Modifier.fillMaxSize().zeroWhen { !Np.liveState.value }.npDismiss(scope)
+        Modifier.fillMaxSize().then(if (Np.warmMode == 3) Modifier else Modifier.zeroWhen { !Np.liveState.value }).npDismiss(scope)
     ) {
         val dn = androidx.compose.ui.platform.LocalDensity.current.density
         val wPx = constraints.maxWidth.toFloat()
