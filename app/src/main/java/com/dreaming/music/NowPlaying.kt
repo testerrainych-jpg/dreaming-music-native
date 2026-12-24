@@ -404,6 +404,18 @@ fun NowPlayingHost() {
         val colWpx = colW * dn
         val bgHpx = bgH * dn
         val oxPx = (wPx - colWpx) / 2f
+        val topScrim = remember { Brush.verticalGradient(0f to Color.Black.copy(alpha = .38f), .3f to Color.Transparent, 1f to Color.Transparent) }
+        val fadeBrush = remember(k1, k2, bgHpx, hPx) {
+            val fs = floatArrayOf(.52f, .68f, .84f, 1f)
+            Brush.verticalGradient(
+                0f to mixC(k1, k2, 0f).copy(alpha = 0f),
+                *Array(fs.size) { i ->
+                    val f = fs[i]
+                    f to mixC(k1, k2, ((f * bgHpx) / (.78f * hPx)).coerceIn(0f, 1f)).copy(alpha = (f - .52f) / .48f)
+                }
+            )
+        }
+        val bgBrush = remember(k1, k2, colWpx) { Brush.verticalGradient(0f to k1, .78f to k2, 1f to k2) }
         // peredupan halaman di belakang (kedalaman): ikut kemajuan wadah, memudar saat ditarik turun
         Box(Modifier.fillMaxSize().drawBehind {
             val a = .34f * win(g.value, 0f, .85f) * (1f - (Np.dragPx / (.55f * size.height)).coerceIn(0f, 1f))
@@ -433,7 +445,7 @@ fun NowPlayingHost() {
                 val a = win(g.value, 0f, .32f)
                 if (a > .003f && Np.fx and 16 == 0) {
                     drawRect(pal.bg, alpha = a)
-                    drawRect(Brush.verticalGradient(0f to k1, .78f to k2, 1f to k2), topLeft = Offset(oxPx, 0f), size = GSize(colWpx, size.height), alpha = a)
+                    drawRect(bgBrush, topLeft = Offset(oxPx, 0f), size = GSize(colWpx, size.height), alpha = a)
                 }
             })
             // sampul: dipotong ke kotak (cakram -> persegi penuh) yang ikut tumbuh; kanvas sampul berukuran akhir diskalakan seragam
@@ -463,18 +475,10 @@ fun NowPlayingHost() {
                     } else drawDefaultCover()
                     val ov = win(k, .2f, .9f)
                     if (ov > .003f && Np.fx and 8 == 0) {
-                        // peredam atas + pudar bawah ke warna latar (setara topeng DstIn lama, tanpa lapisan luar layar)
-                        drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = .38f * ov * lyA), .3f to Color.Transparent, 1f to Color.Transparent))
-                        val n = 6
-                        val stops = Array(n + 2) { i ->
-                            if (i == 0) 0f to mixC(k1, k2, 0f).copy(alpha = 0f)
-                            else {
-                                val f = .52f + .48f * (i - 1) / n
-                                val bgc = mixC(k1, k2, ((ty + s * f * size.height) / (.78f * hPx)).coerceIn(0f, 1f))
-                                f to bgc.copy(alpha = ((f - .52f) / .48f) * ov)
-                            }
-                        }
-                        drawRect(Brush.verticalGradient(*stops))
+                        // peredam atas + pudar bawah ke warna latar. Kuas statis (dibuat sekali); hanya alpha yang berubah per bingkai,
+                        // sehingga bayangan gradien di GPU dipakai ulang (gradien baru tiap bingkai membuat tekstur baru -> patah-patah)
+                        drawRect(topScrim, alpha = ov * lyA)
+                        drawRect(fadeBrush, alpha = ov)
                     }
                 }
             }
