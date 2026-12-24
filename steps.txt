@@ -1,0 +1,2 @@
+12:48:21.406574276 mulai tr_search state=device
+12:48:56.985784455 mulai tr_btn state=device
