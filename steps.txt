@@ -1,0 +1,2 @@
+13:01:15.575587510 mulai tr_np state=device
+tap_text '=moshi moshi' -> 160 1289
