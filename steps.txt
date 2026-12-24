@@ -1,0 +1,2 @@
+13:01:02.057153867 mulai tr_cap state=device
+tap_text '=moshi moshi' -> 160 1289
