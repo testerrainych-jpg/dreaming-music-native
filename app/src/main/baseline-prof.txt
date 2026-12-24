@@ -1,0 +1,3 @@
+# Baseline profile: seluruh kode aplikasi dikompilasi lebih awal oleh ART (Compose sudah membawa profil sendiri)
+HSPLcom/dreaming/music/**;->**(**)**
+Lcom/dreaming/music/**;
