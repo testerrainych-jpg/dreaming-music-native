@@ -1,0 +1,63 @@
+{
+  "documents": [{
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/VutPrOGJgWTNahQdzSZ0CQOxF7ZK",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798098673795,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798098673892"
+      }
+    },
+    "createTime": "2026-12-24T07:51:14.088786Z",
+    "updateTime": "2026-12-24T07:51:14.088786Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/hYp5s6QZ5Z1TuVQnTOrKOILQRrIG",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1794642672478,\"total\":480,\"upd\":0,\"days\":{\"2026-12-23\":240,\"2026-12-24\":240},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[\"2026\"],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798098672491"
+      }
+    },
+    "createTime": "2026-12-24T07:51:12.466287Z",
+    "updateTime": "2026-12-24T07:51:12.684704Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/lCo9HEd4EvcP3Zm7NBDWLUKJysCw",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1}"
+      },
+      "upd": {
+        "integerValue": "1"
+      }
+    },
+    "createTime": "2026-12-24T07:49:18.452824Z",
+    "updateTime": "2026-12-24T07:49:18.452824Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/npaYH1RpQFfK3MSMfCMVJnZlAG0D",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1794642665908,\"total\":59940,\"upd\":0,\"days\":{\"2026-12-20\":240,\"2026-12-18\":240,\"2026-12-19\":240,\"2026-12-16\":240,\"2026-12-17\":240,\"2026-12-21\":240,\"2026-12-22\":240,\"2026-12-23\":240,\"2026-12-24\":240},\"rec\":[],\"songs\":{\"l:moshi moshi|sasane\":{\"t\":\"moshi moshi\",\"a\":\"sasane\",\"al\":\"Dreaming Music\",\"cv\":\"\",\"img\":\"\",\"n\":40,\"s\":7200,\"l\":1798098665908,\"on\":0,\"lid\":1,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0},\"l:lagu uji dua|unknown\":{\"t\":\"Lagu Uji Dua\",\"a\":\"Unknown\",\"al\":\"Music\",\"cv\":\"\",\"img\":\"\",\"n\":9,\"s\":1620,\"l\":1798087865908,\"on\":0,\"lid\":11000000015,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0},\"l:lagu uji satu|unknown\":{\"t\":\"Lagu Uji Satu\",\"a\":\"Unknown\",\"al\":\"Music\",\"cv\":\"\",\"img\":\"\",\"n\":4,\"s\":720,\"l\":1798084265908,\"on\":0,\"lid\":11000000016,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0},\"l:kawaii kaiwai|piki\":{\"t\":\"kawaii kaiwai\",\"a\":\"piki\",\"al\":\"Dreaming Music\",\"cv\":\"\",\"img\":\"\",\"n\":33,\"s\":5940,\"l\":1798095065908,\"on\":0,\"lid\":2,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0},\"l:sakura breeze|waguri\":{\"t\":\"sakura breeze\",\"a\":\"waguri\",\"al\":\"Dreaming Music\",\"cv\":\"\",\"img\":\"\",\"n\":21,\"s\":3780,\"l\":1798091465908,\"on\":0,\"lid\":3,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0}},\"arts\":{\"piki\":{\"n\":33,\"s\":5940},\"Unknown\":{\"n\":13,\"s\":2340},\"waguri\":{\"n\":21,\"s\":3780},\"sasane\":{\"n\":40,\"s\":7200}},\"recent\":[\"l:moshi moshi|sasane\",\"l:kawaii kaiwai|piki\",\"l:sakura breeze|waguri\",\"l:lagu uji dua|unknown\",\"l:lagu uji satu|unknown\"],\"celeb\":[\"2026\"],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798098674548"
+      }
+    },
+    "createTime": "2026-12-24T07:50:32.070135Z",
+    "updateTime": "2026-12-24T07:51:14.760681Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/vBLdNeXkcwE36IYR5w5d4Py52gZy",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1794642673379,\"total\":58500,\"upd\":0,\"days\":{\"2026-12-22\":240,\"2026-12-23\":240,\"2026-12-24\":240},\"rec\":[],\"songs\":{\"l:moshi moshi|sasane\":{\"t\":\"moshi moshi\",\"a\":\"sasane\",\"al\":\"Dreaming Music\",\"cv\":\"\",\"img\":\"\",\"n\":40,\"s\":7200,\"l\":1798098673379,\"on\":0,\"lid\":1,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0},\"l:lagu uji dua|unknown\":{\"t\":\"Lagu Uji Dua\",\"a\":\"Unknown\",\"al\":\"Music\",\"cv\":\"\",\"img\":\"\",\"n\":9,\"s\":1620,\"l\":1798087873379,\"on\":0,\"lid\":11000000015,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0},\"l:lagu uji satu|unknown\":{\"t\":\"Lagu Uji Satu\",\"a\":\"Unknown\",\"al\":\"Music\",\"cv\":\"\",\"img\":\"\",\"n\":4,\"s\":720,\"l\":1798084273379,\"on\":0,\"lid\":11000000016,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0},\"l:kawaii kaiwai|piki\":{\"t\":\"kawaii kaiwai\",\"a\":\"piki\",\"al\":\"Dreaming Music\",\"cv\":\"\",\"img\":\"\",\"n\":33,\"s\":5940,\"l\":1798095073379,\"on\":0,\"lid\":2,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0},\"l:sakura breeze|waguri\":{\"t\":\"sakura breeze\",\"a\":\"waguri\",\"al\":\"Dreaming Music\",\"cv\":\"\",\"img\":\"\",\"n\":21,\"s\":3780,\"l\":1798091473379,\"on\":0,\"lid\":3,\"src\":\"\",\"vid\":\"\",\"sp\":\"\",\"xid\":\"\",\"pv\":\"\",\"dur\":0}},\"arts\":{\"piki\":{\"n\":33,\"s\":5940},\"Unknown\":{\"n\":13,\"s\":2340},\"waguri\":{\"n\":21,\"s\":3780},\"sasane\":{\"n\":40,\"s\":7200}},\"recent\":[\"l:moshi moshi|sasane\",\"l:kawaii kaiwai|piki\",\"l:sakura breeze|waguri\",\"l:lagu uji dua|unknown\",\"l:lagu uji satu|unknown\"],\"celeb\":[\"2026\"],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798098673592"
+      }
+    },
+    "createTime": "2026-12-24T07:51:13.418998Z",
+    "updateTime": "2026-12-24T07:51:13.793901Z"
+  }]
+}
