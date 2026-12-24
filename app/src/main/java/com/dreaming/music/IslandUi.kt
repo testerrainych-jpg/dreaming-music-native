@@ -57,7 +57,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-private fun lerpF(a: Float, b: Float, t: Float) = a + (b - a) * t
 private fun Color.mulA(f: Float) = copy(alpha = alpha * f)
 
 @Composable
