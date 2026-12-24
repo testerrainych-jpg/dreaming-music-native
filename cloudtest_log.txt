@@ -1,0 +1,152 @@
+12-24 23:04:29.665  2387  2387 I DMTEST  : stats dimuat u=tester total=0s hari=0 lagu=0
+12-24 23:04:29.667  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:04:29.668  2387  2387 I DMTEST  : cloudtest: mulai cloud=true google=true sess='tester'
+12-24 23:04:29.668  2387  2387 I DMTEST  : cloudtest: PASS cloud aktif (emulator)
+12-24 23:04:29.670  2387  2387 I DMTEST  : cloudtest: PASS awal: belum ada sesi  [dapat= harap=]
+12-24 23:04:29.671  2387  2387 I DMTEST  : cloudtest: PASS daftar: nama terlalu pendek  [dapat=Username minimal 3 karakter harap=Username minimal 3 karakter]
+12-24 23:04:29.671  2387  2387 I DMTEST  : cloudtest: PASS daftar: nama terlalu panjang  [dapat=Username maksimal 20 karakter harap=Username maksimal 20 karakter]
+12-24 23:04:29.671  2387  2387 I DMTEST  : cloudtest: PASS daftar: spasi  [dapat=Username hanya boleh huruf, angka, titik, garis bawah, atau strip harap=Username hanya boleh huruf, angka, titik, garis bawah, atau strip]
+12-24 23:04:29.671  2387  2387 I DMTEST  : cloudtest: PASS daftar: diawali titik  [dapat=Username tidak boleh diawali titik atau strip harap=Username tidak boleh diawali titik atau strip]
+12-24 23:04:29.671  2387  2387 I DMTEST  : cloudtest: PASS daftar: diawali g_  [dapat=Username tidak boleh diawali g_ harap=Username tidak boleh diawali g_]
+12-24 23:04:29.671  2387  2387 I DMTEST  : cloudtest: PASS daftar: diakhiri titik  [dapat=Username tidak boleh diakhiri titik/strip atau memuat dua titik berurutan harap=Username tidak boleh diakhiri titik/strip atau memuat dua titik berurutan]
+12-24 23:04:29.672  2387  2387 I DMTEST  : cloudtest: PASS daftar: dua titik  [dapat=Username tidak boleh diakhiri titik/strip atau memuat dua titik berurutan harap=Username tidak boleh diakhiri titik/strip atau memuat dua titik berurutan]
+12-24 23:04:29.672  2387  2387 I DMTEST  : cloudtest: PASS daftar: password pendek  [dapat=Password minimal 6 karakter harap=Password minimal 6 karakter]
+12-24 23:04:29.672  2387  2387 I DMTEST  : cloudtest: PASS daftar: konfirmasi beda  [dapat=Konfirmasi password tidak sama harap=Konfirmasi password tidak sama]
+12-24 23:04:29.672  2387  2387 I DMTEST  : cloudtest: PASS login: nama pendek  [dapat=Username minimal 3 karakter harap=Username minimal 3 karakter]
+12-24 23:04:29.672  2387  2387 I DMTEST  : cloudtest: PASS login: password kosong  [dapat=Isi password harap=Isi password]
+12-24 23:04:30.462  2387  2387 I DMTEST  : cloudtest: PASS login: akun tidak ada  [dapat=Username atau password salah harap=Username atau password salah]
+12-24 23:04:30.462  2387  2387 I DMTEST  : cloudtest: PASS semua validasi: tetap belum masuk  [dapat= harap=]
+12-24 23:04:31.691  2387  2387 I DMTEST  : stats dimuat u=uji.satu total=0s hari=0 lagu=0
+12-24 23:04:31.692  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:04:31.693  2387  2387 I DMTEST  : cloudtest: PASS daftar berhasil  [dapat=null harap=null]
+12-24 23:04:31.694  2387  2387 I DMTEST  : cloudtest: PASS sesi = username kecil  [dapat=uji.satu harap=uji.satu]
+12-24 23:04:31.694  2387  2387 I DMTEST  : cloudtest: PASS tersambung cloud setelah daftar
+12-24 23:04:31.694  2387  2387 I DMTEST  : cloudtest: PASS akun tercatat lokal
+12-24 23:04:31.694  2387  2387 I DMTEST  : cloudtest: PASS nama tampilan  [dapat=@uji.satu harap=@uji.satu]
+12-24 23:04:31.694  2387  2387 I DMTEST  : cloudtest: PASS statistik dimuat
+12-24 23:04:31.694  2387  2387 I DMTEST  : cloudtest: PASS sesi tersimpan di prefs
+12-24 23:04:32.342  2387  2387 I DMTEST  : cloud sync ok remote=false
+12-24 23:04:32.506  2387  2387 I DMTEST  : cloudtest: PASS sinkron awal selesai
+12-24 23:04:32.507  2387  2387 I DMTEST  : fixture s7 today=2026-12-24 data=true -> streak=7 rec=false risk=false lost=0 best=7
+12-24 23:04:32.509  2387  2387 I DMTEST  : pengingat dijadwalkan 1798187400000 (8:30)
+12-24 23:04:32.509  2387  2387 I DMTEST  : cloudtest: PASS fixture: streak 7  [dapat=7 harap=7]
+12-24 23:04:32.509  2387  2387 I DMTEST  : cloudtest: PASS fixture: ada top lagu & artis  [lagu=[moshi moshi/40, kawaii kaiwai/33, sakura breeze/21] artis=[sasane/40, piki/33, waguri/21] total=59460]
+12-24 23:04:32.544  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:04:32.552  2387  2387 I DMTEST  : cloudtest: PASS syncNow berhasil
+12-24 23:04:32.570  2387  2387 I DMTEST  : cloudtest: PASS dokumen ada di cloud
+12-24 23:04:32.570  2387  2387 I DMTEST  : cloudtest: PASS cloud: 7 hari  [dapat=7 harap=7]
+12-24 23:04:32.570  2387  2387 I DMTEST  : cloudtest: PASS cloud: total detik  [dapat=59460 harap=59460]
+12-24 23:04:32.571  2387  2387 I DMTEST  : cloudtest: PASS cloud: jam pengingat  [dapat=8 harap=8]
+12-24 23:04:32.573  2387  2387 I DMTEST  : cloudtest: PASS keluar: sesi kosong  [dapat= harap=]
+12-24 23:04:32.573  2387  2387 I DMTEST  : cloudtest: PASS keluar: cloud terputus
+12-24 23:04:32.573  2387  2387 I DMTEST  : cloudtest: PASS keluar: statistik dibongkar
+12-24 23:04:32.573  2387  2387 I DMTEST  : cloudtest: PASS keluar: daftar duplikat (lokal)  [dapat=Username sudah dipakai harap=Username sudah dipakai]
+12-24 23:04:32.902  2387  2387 I DMTEST  : cloudtest: PASS password salah ke-1  [dapat=Password salah harap=Password salah]
+12-24 23:04:32.966  2387  2387 I DMTEST  : cloudtest: PASS password salah ke-2  [dapat=Password salah harap=Password salah]
+12-24 23:04:32.974  2387  2387 I DMTEST  : cloudtest: PASS password salah ke-3  [dapat=Password salah harap=Password salah]
+12-24 23:04:32.987  2387  2387 I DMTEST  : cloudtest: PASS password salah ke-4  [dapat=Password salah harap=Password salah]
+12-24 23:04:32.992  2387  2387 I DMTEST  : cloudtest: PASS password salah ke-5  [dapat=Password salah harap=Password salah]
+12-24 23:04:32.992  2387  2387 I DMTEST  : cloudtest: PASS percobaan ke-6 terkunci  [dapat=Terlalu banyak percobaan. Coba lagi dalam 30 detik]
+12-24 23:04:32.992  2387  2387 I DMTEST  : cloudtest: PASS password benar tetap ditolak saat terkunci  [dapat=Terlalu banyak percobaan. Coba lagi dalam 30 detik]
+12-24 23:04:32.993  2387  2387 I DMTEST  : cloudtest: menunggu kunci 30 detik habis...
+12-24 23:05:05.220  2387  2387 I DMTEST  : stats dimuat u=uji.satu total=59460s hari=7 lagu=5
+12-24 23:05:05.221  2387  2387 I DMTEST  : pengingat dijadwalkan 1798187400000 (8:30)
+12-24 23:05:05.222  2387  2387 I DMTEST  : cloudtest: PASS setelah kunci habis, login benar  [dapat=null harap=null]
+12-24 23:05:05.222  2387  2387 I DMTEST  : cloudtest: PASS login: sesi = username  [dapat=uji.satu harap=uji.satu]
+12-24 23:05:05.222  2387  2387 I DMTEST  : cloudtest: PASS login (data lokal masih ada): streak 7  [dapat=7 harap=7]
+12-24 23:05:05.317  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:05.488  2387  2387 I DMTEST  : cloudtest: PASS login: sinkron selesai
+12-24 23:05:05.509  2387  2387 I DMTEST  : cloudtest: PASS HP baru: akun lokal hilang
+12-24 23:05:05.599  2387  2387 I DMTEST  : cloudtest: PASS HP baru: daftar nama sama ditolak cloud  [dapat=Username sudah dipakai harap=Username sudah dipakai]
+12-24 23:05:05.659  2387  2387 I DMTEST  : cloudtest: PASS HP baru: password salah  [dapat=Password salah harap=[Username atau password salah, Password salah]]
+12-24 23:05:05.975  2387  2387 I DMTEST  : stats dimuat u=uji.satu total=0s hari=0 lagu=0
+12-24 23:05:05.976  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:05.977  2387  2387 I DMTEST  : cloudtest: PASS HP baru: login benar  [dapat=null harap=null]
+12-24 23:05:06.111  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:06.307  2387  2387 I DMTEST  : cloudtest: PASS HP baru: sinkron selesai
+12-24 23:05:06.308  2387  2387 I DMTEST  : cloudtest: PASS HP baru: streak 7 kembali dari cloud  [dapat=7 harap=7]
+12-24 23:05:06.308  2387  2387 I DMTEST  : cloudtest: PASS HP baru: total detik kembali  [dapat=59460 harap=59460]
+12-24 23:05:06.308  2387  2387 I DMTEST  : cloudtest: PASS HP baru: top lagu sama  [dapat=[moshi moshi/40, kawaii kaiwai/33, sakura breeze/21] harap=[moshi moshi/40, kawaii kaiwai/33, sakura breeze/21]]
+12-24 23:05:06.308  2387  2387 I DMTEST  : cloudtest: PASS HP baru: top artis sama  [dapat=[sasane/40, piki/33, waguri/21] harap=[sasane/40, piki/33, waguri/21]]
+12-24 23:05:06.308  2387  2387 I DMTEST  : cloudtest: PASS HP baru: jam pengingat dari cloud  [dapat=8 harap=8]
+12-24 23:05:06.308  2387  2387 I DMTEST  : cloudtest: PASS HP baru: uid cloud sama  [dapat=IaNcODzYDE0KoFoX8NaN7SWyAkOh harap=IaNcODzYDE0KoFoX8NaN7SWyAkOh]
+12-24 23:05:06.309  2387  2387 I DMTEST  : fixture s9 today=2026-12-24 data=true -> streak=9 rec=false risk=false lost=0 best=9
+12-24 23:05:06.309  2387  2387 I DMTEST  : cloudtest: PASS fixture s9  [dapat=9 harap=9]
+12-24 23:05:10.516  2387  2387 I DMTEST  : stats dimuat u=uji.satu total=0s hari=0 lagu=0
+12-24 23:05:10.517  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:10.518  2387  2387 I DMTEST  : cloudtest: PASS pending: login lagi  [dapat=null harap=null]
+12-24 23:05:10.600  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:10.777  2387  2387 I DMTEST  : cloudtest: PASS pending: sinkron selesai
+12-24 23:05:10.778  2387  2387 I DMTEST  : cloudtest: PASS pending: streak 9 sampai di cloud  [dapat=9 harap=9]
+12-24 23:05:11.007  2387  2387 I DMTEST  : cloudtest: PASS ganti pw: lama salah  [dapat=Password lama salah harap=Password lama salah]
+12-24 23:05:11.193  2387  2387 I DMTEST  : cloudtest: PASS ganti pw: baru pendek  [dapat=Password minimal 6 karakter harap=Password minimal 6 karakter]
+12-24 23:05:11.378  2387  2387 I DMTEST  : cloudtest: PASS ganti pw: konfirmasi beda  [dapat=Konfirmasi password tidak sama harap=Konfirmasi password tidak sama]
+12-24 23:05:11.752  2387  2387 I DMTEST  : cloudtest: PASS ganti pw: berhasil  [dapat=null harap=null]
+12-24 23:05:11.828  2387  2387 I DMTEST  : cloudtest: PASS pw lama ditolak  [dapat=Password salah harap=Password salah]
+12-24 23:05:12.060  2387  2387 I DMTEST  : stats dimuat u=uji.satu total=59940s hari=9 lagu=5
+12-24 23:05:12.061  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:12.062  2387  2387 I DMTEST  : cloudtest: PASS pw baru diterima  [dapat=null harap=null]
+12-24 23:05:12.163  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:12.315  2387  2387 I DMTEST  : cloudtest: PASS setelah ganti pw: sinkron selesai
+12-24 23:05:12.316  2387  2387 I DMTEST  : cloudtest: PASS setelah ganti pw: streak 9  [dapat=9 harap=9]
+12-24 23:05:12.423  2387  2387 I DMTEST  : cloudtest: PASS HP baru: pw lama ditolak  [dapat=Password salah harap=[Username atau password salah, Password salah]]
+12-24 23:05:12.703  2387  2387 I DMTEST  : stats dimuat u=uji.satu total=0s hari=0 lagu=0
+12-24 23:05:12.704  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:12.705  2387  2387 I DMTEST  : cloudtest: PASS HP baru: pw baru diterima  [dapat=null harap=null]
+12-24 23:05:12.819  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:12.956  2387  2387 I DMTEST  : cloudtest: PASS HP baru setelah ganti pw: sinkron selesai
+12-24 23:05:12.957  2387  2387 I DMTEST  : cloudtest: PASS HP baru setelah ganti pw: streak 9  [dapat=9 harap=9]
+12-24 23:05:13.259  2387  2387 I DMTEST  : stats dimuat u=uji.dua total=0s hari=0 lagu=0
+12-24 23:05:13.260  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:13.261  2387  2387 I DMTEST  : cloudtest: PASS akun 2: daftar  [dapat=null harap=null]
+12-24 23:05:13.379  2387  2387 I DMTEST  : cloud sync ok remote=false
+12-24 23:05:13.511  2387  2387 I DMTEST  : cloudtest: PASS akun 2: sinkron selesai
+12-24 23:05:13.512  2387  2387 I DMTEST  : cloudtest: PASS akun 2: streak 0 (tidak bocor dari akun 1)  [dapat=0 harap=0]
+12-24 23:05:13.513  2387  2387 I DMTEST  : cloudtest: PASS akun 2: total 0  [dapat=0 harap=0]
+12-24 23:05:13.515  2387  2387 I DMTEST  : cloudtest: PASS akun 2: uid beda
+12-24 23:05:13.516  2387  2387 I DMTEST  : fixture s2 today=2026-12-24 data=false -> streak=2 rec=false risk=false lost=0 best=2
+12-24 23:05:13.553  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:13.571  2387  2387 I DMTEST  : cloudtest: PASS akun 2: sync
+12-24 23:05:13.825  2387  2387 I DMTEST  : stats dimuat u=uji.satu total=59940s hari=9 lagu=5
+12-24 23:05:13.826  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:13.828  2387  2387 I DMTEST  : cloudtest: PASS akun 1 lagi: login  [dapat=null harap=null]
+12-24 23:05:13.938  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:14.078  2387  2387 I DMTEST  : cloudtest: PASS akun 1 lagi: sinkron selesai
+12-24 23:05:14.079  2387  2387 I DMTEST  : cloudtest: PASS akun 1 lagi: streak tetap 9 (bukan 2)  [dapat=9 harap=9]
+12-24 23:05:14.187  2387  2387 I DMTEST  : stats dimuat u=g_Rn14vSc3wL2jZBmAgpwftBc524If total=0s hari=0 lagu=0
+12-24 23:05:14.188  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:14.190  2387  2387 I DMTEST  : cloudtest: PASS google: masuk pertama  [dapat=null harap=null]
+12-24 23:05:14.190  2387  2387 I DMTEST  : cloudtest: PASS google: id akun g_  [g_Rn14vSc3wL2jZBmAgpwftBc524If]
+12-24 23:05:14.212  2387  2387 I DMTEST  : cloudtest: PASS google: ditandai akun Google
+12-24 23:05:14.212  2387  2387 I DMTEST  : cloudtest: PASS google: nama tampilan terisi  [Uji Google]
+12-24 23:05:14.383  2387  2387 I DMTEST  : cloud sync ok remote=false
+12-24 23:05:14.775  2387  2387 I DMTEST  : cloudtest: PASS google: sinkron selesai
+12-24 23:05:14.778  2387  2387 I DMTEST  : fixture s3 today=2026-12-24 data=true -> streak=3 rec=false risk=false lost=0 best=3
+12-24 23:05:14.814  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:14.826  2387  2387 I DMTEST  : cloudtest: PASS google: sync
+12-24 23:05:14.827  2387  2387 I DMTEST  : cloudtest: PASS google: ganti password ditolak  [dapat=Akun Google tidak memakai password. harap=Akun Google tidak memakai password.]
+12-24 23:05:14.879  2387  2387 I DMTEST  : stats dimuat u=g_Rn14vSc3wL2jZBmAgpwftBc524If total=0s hari=0 lagu=0
+12-24 23:05:14.880  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:14.881  2387  2387 I DMTEST  : cloudtest: PASS google: HP baru, token sama  [dapat=null harap=null]
+12-24 23:05:14.881  2387  2387 I DMTEST  : cloudtest: PASS google: id akun sama  [dapat=g_Rn14vSc3wL2jZBmAgpwftBc524If harap=g_Rn14vSc3wL2jZBmAgpwftBc524If]
+12-24 23:05:15.059  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:15.173  2387  2387 I DMTEST  : cloudtest: PASS google: sinkron selesai (HP baru)
+12-24 23:05:15.203  2387  2387 I DMTEST  : cloudtest: PASS google: streak 3 kembali  [dapat=3 harap=3]
+12-24 23:05:15.203  2387  2387 I DMTEST  : cloudtest: PASS google: total kembali  [dapat=58500 harap=58500]
+12-24 23:05:15.299  2387  2387 I DMTEST  : stats dimuat u=g_fy3cF1pjwpydLMR0sJ82iEYypNCA total=0s hari=0 lagu=0
+12-24 23:05:15.300  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:15.301  2387  2387 I DMTEST  : cloudtest: PASS google: akun kedua  [dapat=null harap=null]
+12-24 23:05:15.301  2387  2387 I DMTEST  : cloudtest: PASS google 2: id beda  [g_fy3cF1pjwpydLMR0sJ82iEYypNCA]
+12-24 23:05:15.529  2387  2387 I DMTEST  : cloud sync ok remote=false
+12-24 23:05:15.946  2387  2387 I DMTEST  : cloudtest: PASS google 2: sinkron selesai
+12-24 23:05:15.947  2387  2387 I DMTEST  : cloudtest: PASS google 2: streak 0 (terpisah)  [dapat=0 harap=0]
+12-24 23:05:15.989  2387  2387 I DMTEST  : cloudtest: PASS google: token rusak ditolak  [dapat=Login Google gagal (INVALID_IDP_RESPONSE)]
+12-24 23:05:15.990  2387  2387 I DMTEST  : cloudtest: PASS google: token rusak -> tidak masuk  [dapat= harap=]
+12-24 23:05:16.257  2387  2387 I DMTEST  : stats dimuat u=uji.satu total=59940s hari=9 lagu=5
+12-24 23:05:16.258  2387  2387 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:16.259  2387  2387 I DMTEST  : cloudtest: PASS akhir: akun 1 masuk lagi  [dapat=null harap=null]
+12-24 23:05:16.369  2387  2387 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:16.548  2387  2387 I DMTEST  : cloudtest: PASS akhir: sinkron selesai
+12-24 23:05:16.548  2387  2387 I DMTEST  : cloudtest: PASS akhir: streak 9  [dapat=9 harap=9]
+12-24 23:05:16.548  2387  2387 I DMTEST  : cloudtest: selesai; sesi=uji.satu status=Tersinkron 23:05
+12-24 23:05:16.548  2387  2387 I DMTEST  : cloudtest: SUMMARY pass=102 fail=0
