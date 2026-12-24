@@ -1,0 +1,66 @@
+layar nply: screencap kosong (macet?) state=error: device offline
+total 24
+drwxr--r--  4 runner runner  4096 Dec 24 12:47 .
+drwxrwxrwt 15 root   root   12288 Dec 24 12:49 ..
+drwx------  6 runner runner  4096 Dec 24 12:47 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 24 12:49 netsimd
+/tmp/adb.1001.log
+/tmp/kotlin-daemon.2026-12-24.12-43-20-597.00.log
+/tmp/kotlin-daemon.2026-12-24.12-43-23-607.00.log
+adb: device offline
+adb: device 'emulator-5554' not found
+layar profile: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 24 12:47 .
+drwxrwxrwt 14 root   root   12288 Dec 24 12:49 ..
+drwx------  6 runner runner  4096 Dec 24 12:47 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 24 12:49 netsimd
+/tmp/adb.1001.log
+/tmp/kotlin-daemon.2026-12-24.12-43-20-597.00.log
+/tmp/kotlin-daemon.2026-12-24.12-43-23-607.00.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+layar gallery: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 24 12:47 .
+drwxrwxrwt 14 root   root   12288 Dec 24 12:49 ..
+drwx------  6 runner runner  4096 Dec 24 12:47 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 24 12:49 netsimd
+/tmp/adb.1001.log
+/tmp/kotlin-daemon.2026-12-24.12-43-20-597.00.log
+/tmp/kotlin-daemon.2026-12-24.12-43-23-607.00.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+layar playlist: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 24 12:47 .
+drwxrwxrwt 14 root   root   12288 Dec 24 12:49 ..
+drwx------  6 runner runner  4096 Dec 24 12:47 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 24 12:49 netsimd
+/tmp/adb.1001.log
+/tmp/kotlin-daemon.2026-12-24.12-43-20-597.00.log
+/tmp/kotlin-daemon.2026-12-24.12-43-23-607.00.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+layar more: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 24 12:47 .
+drwxrwxrwt 14 root   root   12288 Dec 24 12:49 ..
+drwx------  6 runner runner  4096 Dec 24 12:47 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 24 12:49 netsimd
+/tmp/adb.1001.log
+/tmp/kotlin-daemon.2026-12-24.12-43-20-597.00.log
+/tmp/kotlin-daemon.2026-12-24.12-43-23-607.00.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+layar settings: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 24 12:47 .
+drwxrwxrwt 14 root   root   12288 Dec 24 12:49 ..
+drwx------  6 runner runner  4096 Dec 24 12:47 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 24 12:49 netsimd
+/tmp/adb.1001.log
+/tmp/kotlin-daemon.2026-12-24.12-43-20-597.00.log
+/tmp/kotlin-daemon.2026-12-24.12-43-23-607.00.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found

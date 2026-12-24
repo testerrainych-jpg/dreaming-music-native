@@ -1,0 +1,127 @@
+netsim I 12-24 12:47:49.468 netsimd.rs:634 - netsim artifacts path: "/tmp/android-runner/netsimd"
+netsim I 12-24 12:47:49.468 netsimd.rs:635 - Args {
+    fd_startup_str: None,
+    connector_instance: None,
+    instance: None,
+    logtostderr: false,
+    dev: false,
+    no_cli_ui: true,
+    no_web_ui: false,
+    http_proxy: None,
+    no_shutdown: false,
+    idle_shutdown_timeout: None,
+    startup_timeout: None,
+    pcap: false,
+    disable_address_reuse: false,
+    verbose: false,
+    version: false,
+    grpc_port: None,
+    grpc_uds_path: None,
+    http_port: None,
+    hci_port: None,
+    tcp_port: None,
+    ws_port: None,
+    host_dns: Some(
+        "127.0.0.53",
+    ),
+    forward_host_mdns: false,
+    test_beacons: false,
+    no_test_beacons: false,
+    slirp_native: false,
+    no_slirp_native: false,
+    wifi: WifiConfig {
+        wifi_ssid: None,
+        wifi_password: None,
+        wifi_channel: None,
+        wifi_beacon_interval: None,
+        wifi_mode: None,
+        wifi_tap: None,
+        wifi_cvd_tap: false,
+    },
+}
+netsim I 12-24 12:47:49.468 netsimd.rs:647 - Acquired lock (Owner)
+netsim I 12-24 12:47:49.469 netsimd.rs:648 - INI file path: /run/user/1001/netsim.ini
+netsim I 12-24 12:47:49.469 nfc_actor.rs:151 - In-process Casimir scene started
+netsim I 12-24 12:47:49.473 server.rs:134 - Rust gRPC listening on localhost:0
+netsim I 12-24 12:47:49.473 streams.rs:137 - Adding netsim_grpc listener on GRPC:127.0.0.1:45919
+netsim I 12-24 12:47:49.473 netsimd.rs:397 - gRPC port: 45919
+netsim I 12-24 12:47:49.476 server.rs:40 - Hci socket server is listening on: 6402
+netsim I 12-24 12:47:49.476 lifecycle.rs:34 - WifiActor started
+netsim I 12-24 12:47:49.476 lifecycle.rs:23 - EthernetActor starting
+netsim I 12-24 12:47:49.476 lifecycle.rs:25 - ApActor started
+netsim I 12-24 12:47:49.476 service.rs:71 - Created AP with ID: 0
+netsim I 12-24 12:47:49.476 lifecycle.rs:28 - UwbActor starting Pica run loop
+netsim I 12-24 12:47:49.476 service.rs:192 - Registering AP singleton stream/sink with interval: 100ms
+netsim I 12-24 12:47:49.476 lifecycle.rs:31 - NfcActor started
+netsim I 12-24 12:47:49.476 lifecycle.rs:22 - SlirpActor starting
+netsim I 12-24 12:47:49.476 lifecycle.rs:45 - DeviceActor: Scheduling startup timeout for 15s
+netsim I 12-24 12:47:49.476 service.rs:264 - SlirpActor: Registering client 4294967294
+netsim I 12-24 12:47:49.476 libslirp.rs:955 - libslirp: initialization completed.
+netsim I 12-24 12:47:49.476 netsimd.rs:1024 - Wrote to INI file /run/user/1001/netsim.ini
+netsim I 12-24 12:47:49.476 netsimd.rs:1175 - Netsimd started 
+netsim I 12-24 12:47:49.477 server.rs:56 - REST API server is listening on: 127.0.0.1:39401
+netsim I 12-24 12:47:50.472 netsimd.rs:1186 - Accepted connection on netsim_grpc:
+netsim I 12-24 12:47:50.472 netsimd.rs:1186 - Accepted connection on netsim_grpc:
+netsim I 12-24 12:47:50.472 netsimd.rs:127 - Handling new connection for WIFI on device test
+netsim I 12-24 12:47:50.472 service.rs:661 - DeviceActor: Create device test
+netsim I 12-24 12:47:50.472 service.rs:610 - DeviceActor: AddChip 0 (kind WIFI) to device 1 (test)
+netsim I 12-24 12:47:50.472 netsimd.rs:127 - Handling new connection for BLUETOOTH on device test
+netsim I 12-24 12:47:50.473 core.rs:80 - Insert client 0
+netsim I 12-24 12:47:50.473 avd_config.rs:218 - Generated and assigned new MAC BB:BB:BB:00:00:01 to AVD /home/runner/.android/avd/test.ini
+netsim I 12-24 12:47:50.473 avd_config.rs:257 - Assigned persistent MAC BB:BB:BB:00:00:01 to AVD /home/runner/.android/avd/test.ini
+netsim I 12-24 12:47:50.473 service.rs:610 - DeviceActor: AddChip 1 (kind BLUETOOTH) to device 1 (test)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - DELETE_STORED_LINK_KEY command validation failed (c121,excluded)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_ISO_READ_TEST_COUNTERS command validation failed (excluded,c46)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_ISO_RECEIVE_TEST command validation failed (excluded,c46)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_ISO_TEST_END command validation failed (excluded,c47)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_ISO_TRANSMIT_TEST command validation failed (excluded,c45)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_READ_ISO_LINK_QUALITY command validation failed (excluded,c50)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_READ_ISO_TX_SYNC command validation failed (excluded,c45)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_RECEIVER_TEST_V2 command validation failed (excluded,c13)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_REQUEST_PEER_SCA command validation failed (excluded,c44)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_SET_DATA_RELATED_ADDRESS_CHANGES command validation failed (excluded,c10)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_SET_PERIODIC_ADVERTISING_RECEIVE_ENABLE command validation failed (excluded,c32)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - LE_TRANSMITTER_TEST_V2 command validation failed (excluded,c12)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - REMOTE_NAME_REQUEST_CANCEL command validation failed (c106,excluded)
+netsim I 12-24 12:47:50.473 rootcanal.rs:129 - WRITE_DEFAULT_ERRONEOUS_DATA_REPORTING command validation failed (c135,excluded)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - DELETE_STORED_LINK_KEY command validation failed (c121,excluded)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_ISO_READ_TEST_COUNTERS command validation failed (excluded,c46)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_ISO_RECEIVE_TEST command validation failed (excluded,c46)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_ISO_TEST_END command validation failed (excluded,c47)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_ISO_TRANSMIT_TEST command validation failed (excluded,c45)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_READ_ISO_LINK_QUALITY command validation failed (excluded,c50)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_READ_ISO_TX_SYNC command validation failed (excluded,c45)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_RECEIVER_TEST_V2 command validation failed (excluded,c13)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_REQUEST_PEER_SCA command validation failed (excluded,c44)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_SET_DATA_RELATED_ADDRESS_CHANGES command validation failed (excluded,c10)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_SET_PERIODIC_ADVERTISING_RECEIVE_ENABLE command validation failed (excluded,c32)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - LE_TRANSMITTER_TEST_V2 command validation failed (excluded,c12)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - REMOTE_NAME_REQUEST_CANCEL command validation failed (c106,excluded)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - WRITE_DEFAULT_ERRONEOUS_DATA_REPORTING command validation failed (c135,excluded)
+netsim I 12-24 12:47:50.474 rootcanal.rs:129 - [0] updating the invalid packet handler
+netsim I 12-24 12:48:18.411 core.rs:131 - Insert station with client id 0, hwsimaddr: 02:15:B2:00:00:00, Ieee80211 addr: FE:D5:38:A2:0F:A0
+netsim I 12-24 12:48:20.034 core.rs:131 - Insert station with client id 0, hwsimaddr: 02:15:B2:00:00:00, Ieee80211 addr: 02:15:B2:00:00:00
+netsim I 12-24 12:48:20.034 ieee802_11.rs:294 - ApActor: Received Auth from 02:15:B2:00:00:00 Alg=0 Seq=1 Status=0
+netsim I 12-24 12:48:20.041 ieee802_11.rs:495 - ApActor: Received Assoc Req from 02:15:B2:00:00:00
+netsim I 12-24 12:48:20.041 ieee802_11.rs:556 - ApActor: Associated 02:15:B2:00:00:00
+netsim I 12-24 12:49:45.940 lifecycle.rs:99 - Stream closed for chip 0
+netsim I 12-24 12:49:45.940 lifecycle.rs:56 - Stream closed for chip 1
+netsim I 12-24 12:49:45.940 actor_service.rs:233 - Deleting chip 1
+netsim E 12-24 12:49:45.940 actor.rs:242 - Monitored task failed error=task 26 was cancelled
+netsim I 12-24 12:49:45.940 service.rs:482 - DeviceActor: Removed chip 0 (kind WIFI) from device 1
+netsim E 12-24 12:49:45.940 actor.rs:242 - Monitored task failed error=task 29 was cancelled
+netsim I 12-24 12:49:45.940 service.rs:503 - DeviceActor: Device 1 is NOT empty after chip removal
+netsim I 12-24 12:49:45.940 service.rs:482 - DeviceActor: Removed chip 1 (kind BLUETOOTH) from device 1
+netsim I 12-24 12:49:45.940 service.rs:498 - DeviceActor: Device 1 is empty, auto-deleting
+netsim I 12-24 12:49:45.941 service.rs:91 - DeviceActor: Scheduling idle shutdown in 0ns
+netsim I 12-24 12:49:45.941 service.rs:782 - DeviceActor: Idle timeout reached, initiating shutdown
+netsim I 12-24 12:49:45.942 lifecycle.rs:60 - DeviceActor: Awaiting final stats write
+netsim I 12-24 12:49:45.942 netsimd.rs:1121 - DeviceActor exited. Shutting down daemon.
+netsim I 12-24 12:49:45.942 netsimd.rs:1085 - Graceful shutdown requested for all actors
+netsim I 12-24 12:49:45.943 slirp_actor.rs:422 - Shutting down Slirp backend instance
+netsim I 12-24 12:49:45.943 lifecycle.rs:37 - Shutting down Casimir scene task
+netsim I 12-24 12:49:45.943 lifecycle.rs:75 - WifiActor stopped
+netsim I 12-24 12:49:45.943 lifecycle.rs:169 - WIFI_STREAM_ID closed, stopping ApActor
+netsim W 12-24 12:49:45.943 netsimd.rs:1103 - ChipActor shutdown error error=Failed to send command: Actor dropped response channel
+netsim W 12-24 12:49:45.944 libslirp.rs:804 - Failed to send slirp PollResult cmd error=sending on a closed channel
+netsim I 12-24 12:49:45.944 netsimd.rs:1276 - NetsimDaemon main loop exited.
