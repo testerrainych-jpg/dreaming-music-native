@@ -78,9 +78,10 @@ for s in $SCEN; do
           (adb shell screenrecord --time-limit 30 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
           adb shell input tap 300 1272; sleep 9
           adb shell input keyevent 4; sleep 9 ;;
-        tr_nrec)
-          # diagnosa: buka pemutar gerak lambat TANPA screenrecord, ambil screencap berurutan
-          adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true > /dev/null; sleep 7
+        tr_nrec*)
+          # diagnosa: buka pemutar gerak lambat TANPA screenrecord, ambil screencap berurutan (akhiran angka = bitmask fx)
+          FX=""; [ "$s" != "tr_nrec" ] && FX="--es fx ${s#tr_nrec}"
+          adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true $FX > /dev/null; sleep 7
           tap_text "=moshi moshi" last; sleep 3
           adb shell input tap 300 1272
           for i in 1 2 3 4 5 6 7 8; do timeout 40 adb exec-out screencap -p > "shots/${s}_$i.png"; sleep 0.3; done

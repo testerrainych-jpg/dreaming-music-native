@@ -52,6 +52,7 @@ fun lerpF(a: Float, b: Float, t: Float): Float = a + (b - a) * t
  * Hanya mengubah lapisan gambar (tidak menyentuh tata letak) dan memodulasi alpha per elemen tanpa lapisan luar layar.
  */
 fun Modifier.stage(g: () -> Float, a: Float, b: Float, rise: Float = 0f): Modifier = this.graphicsLayer {
+    if (Np.fx and 32 != 0) return@graphicsLayer
     val v = win(g(), a, b)
     alpha = v
     if (rise != 0f) translationY = (1f - v) * rise * density

@@ -87,7 +87,7 @@ fun App() {
             }
         }
         SideEffect { applyBars() }
-        LaunchedEffect(applyBars) { androidx.compose.runtime.snapshotFlow { Triple(Np.g.value, Np.dragPx, Np.barTone) }.collect { applyBars() } }
+        LaunchedEffect(applyBars) { androidx.compose.runtime.snapshotFlow { Triple(Np.g.value, Np.dragPx, Np.barTone) }.collect { if (Np.fx and 1 == 0) applyBars() } }
         LaunchedEffect(Unit) { delay(1300); Dm.splash = false; if (Dm.sess.isNotEmpty()) Dm.pageKick++ }
         BackHandler(enabled = Dm.page != "home") { Dm.page = if (Dm.page == "fsearch") "friends" else "home" }
         Box(

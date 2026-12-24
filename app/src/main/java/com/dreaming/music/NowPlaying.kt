@@ -112,6 +112,8 @@ object Np {
     var warming by mutableStateOf(false)
     /** hanya untuk uji: 0 = tanpa pemanasan, 1 = rakit saja (tanpa gambar), 2 = bawaan, 3 = seperti 2 tapi akar tetap berukuran penuh */
     @JvmField var warmMode = 2
+    /** hanya untuk uji (bitmask): 1 bar sistem, 2 klip wadah, 4 klip sampul, 8 gradien sampul, 16 latar, 32 tahap konten */
+    @JvmField var fx = 0
 
     fun fromRect(w: Float, h: Float, d: Float): androidx.compose.ui.geometry.Rect =
         from ?: androidx.compose.ui.geometry.Rect(12f * d, h - 142f * d, w - 12f * d, h - 84f * d)
@@ -417,7 +419,7 @@ fun NowPlayingHost() {
                 val r = f.right + (size.width - f.right) * k; val b = f.bottom + (size.height - f.bottom) * k
                 val dk = (Np.dragPx / (.55f * size.height)).coerceIn(0f, 1f)
                 val rad = (f.height / 2f) * (1f - smooth01(k)) + 30f * density * minOf(1f, dk * 3f)
-                shape = RRectShape(l, tp, r, b, rad); clip = true
+                if (Np.fx and 2 == 0) { shape = RRectShape(l, tp, r, b, rad); clip = true }
                 if (dk > 0f) {
                     transformOrigin = TransformOrigin(.5f, 0f)
                     translationY = Np.dragPx
@@ -429,7 +431,7 @@ fun NowPlayingHost() {
             // latar: warna dasar + gradien nada sampul; memudar masuk selagi wadah tumbuh
             Box(Modifier.fillMaxSize().drawBehind {
                 val a = win(g.value, 0f, .32f)
-                if (a > .003f) {
+                if (a > .003f && Np.fx and 16 == 0) {
                     drawRect(pal.bg, alpha = a)
                     drawRect(Brush.verticalGradient(0f to k1, .78f to k2, 1f to k2), topLeft = Offset(oxPx, 0f), size = GSize(colWpx, size.height), alpha = a)
                 }
@@ -437,7 +439,7 @@ fun NowPlayingHost() {
             // sampul: dipotong ke kotak (cakram -> persegi penuh) yang ikut tumbuh; kanvas sampul berukuran akhir diskalakan seragam
             Box(Modifier.fillMaxSize().graphicsLayer {
                 coverGeo(g.value, wPx, hPx, dn, oxPx, colWpx, bgHpx, geoA)
-                shape = RRectShape(geoA[0], geoA[1], geoA[2], geoA[3], geoA[4]); clip = true
+                if (Np.fx and 4 == 0) { shape = RRectShape(geoA[0], geoA[1], geoA[2], geoA[3], geoA[4]); clip = true }
             }) {
                 Canvas(
                     Modifier.offset { IntOffset(oxPx.toInt(), 0) }.size(colW.dp, bgH.dp).graphicsLayer {
@@ -460,7 +462,7 @@ fun NowPlayingHost() {
                         drawContext.canvas.restore()
                     } else drawDefaultCover()
                     val ov = win(k, .2f, .9f)
-                    if (ov > .003f) {
+                    if (ov > .003f && Np.fx and 8 == 0) {
                         // peredam atas + pudar bawah ke warna latar (setara topeng DstIn lama, tanpa lapisan luar layar)
                         drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = .38f * ov * lyA), .3f to Color.Transparent, 1f to Color.Transparent))
                         val n = 6
