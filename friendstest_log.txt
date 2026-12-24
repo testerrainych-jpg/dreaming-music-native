@@ -1,0 +1,139 @@
+12-24 23:04:41.559  2418  2418 I DMTEST  : stats dimuat u=tester total=0s hari=0 lagu=0
+12-24 23:04:41.560  2418  2418 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:04:41.561  2418  2418 I DMTEST  : friendstest: PASS cloud aktif (emulator)
+12-24 23:04:42.431  2418  2418 I DMTEST  : friendstest: PASS nick kosong = valid (pakai bawaan)  [dapat=null harap=null]
+12-24 23:04:42.431  2418  2418 I DMTEST  : friendstest: PASS nick 1 huruf ditolak  [dapat=Nickname minimal 2 karakter harap=Nickname minimal 2 karakter]
+12-24 23:04:42.432  2418  2418 I DMTEST  : friendstest: PASS nick 25 huruf ditolak  [dapat=Nickname maksimal 24 karakter harap=Nickname maksimal 24 karakter]
+12-24 23:04:42.432  2418  2418 I DMTEST  : friendstest: PASS nick 24 huruf diterima  [dapat=null harap=null]
+12-24 23:04:42.433  2418  2418 I DMTEST  : friendstest: PASS nick karakter kontrol ditolak  [dapat=Nickname memuat karakter yang tidak valid harap=Nickname memuat karakter yang tidak valid]
+12-24 23:04:42.434  2418  2418 I DMTEST  : friendstest: PASS nick tanpa huruf/angka ditolak  [dapat=Nickname harus memuat huruf atau angka harap=Nickname harus memuat huruf atau angka]
+12-24 23:04:42.435  2418  2418 I DMTEST  : friendstest: PASS nick spasi diratakan  [dapat=Alfa Satu harap=Alfa Satu]
+12-24 23:04:42.436  2418  2418 I DMTEST  : friendstest: PASS nick emoji + huruf diterima  [dapat=null harap=null]
+12-24 23:04:44.159  2418  2418 I DMTEST  : stats dimuat u=uji.alfa total=0s hari=0 lagu=0
+12-24 23:04:44.160  2418  2418 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:04:44.161  2418  2418 I DMTEST  : friendstest: PASS daftar uji.alfa
+12-24 23:04:44.576  2418  2418 I DMTEST  : cloud sync ok remote=false
+12-24 23:04:46.571  2418  2418 I DMTEST  : friendstest: PASS A: uid cloud ada
+12-24 23:04:46.571  2418  2418 I DMTEST  : friendstest: PASS A: nick bawaan = username  [dapat=uji.alfa harap=uji.alfa]
+12-24 23:04:46.580  2418  2418 I DMTEST  : friendstest: PASS A: profil dibuat otomatis (nick bawaan)  [dapat=uji.alfa harap=uji.alfa]
+12-24 23:04:46.580  2418  2418 I DMTEST  : friendstest: PASS A: nickL huruf kecil  [dapat=uji.alfa harap=uji.alfa]
+12-24 23:04:46.580  2418  2418 I DMTEST  : friendstest: PASS A: handle = username  [dapat=uji.alfa harap=uji.alfa]
+12-24 23:04:46.580  2418  2418 I DMTEST  : friendstest: PASS A: otomatis tercatat online (aplikasi terlihat)  [dapat=true harap=true]
+12-24 23:04:46.580  2418  2418 I DMTEST  : friendstest: PASS A: show=true  [dapat=true harap=true]
+12-24 23:04:46.580  2418  2418 I DMTEST  : friendstest: PASS A: setNick(tidak valid) ditolak
+12-24 23:04:46.581  2418  2418 I DMTEST  : friendstest: PASS A: setNick valid  [dapat=null harap=null]
+12-24 23:04:46.581  2418  2418 I DMTEST  : friendstest: PASS A: nick rapi  [dapat=Alfa Satu harap=Alfa Satu]
+12-24 23:04:46.586  2418  2418 I DMTEST  : friendstest: PASS A: foto tersimpan lokal
+12-24 23:04:46.586  2418  2418 I DMTEST  : friendstest: PASS A: salinan kecil <= 24000  [len=2072]
+12-24 23:04:49.639  2418  2418 I DMTEST  : friendstest: PASS A: nick di cloud  [dapat=Alfa Satu harap=Alfa Satu]
+12-24 23:04:49.639  2418  2418 I DMTEST  : friendstest: PASS A: nickL di cloud  [dapat=alfa satu harap=alfa satu]
+12-24 23:04:49.639  2418  2418 I DMTEST  : friendstest: PASS A: foto di cloud  [dapat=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 harap=/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCADAAMADASIAAhEBAxEB/8QAGAABAQEBAQAAAAAAAAAAAAAAAAECBQb/xAAVEAEBAAAAAAAAAAAAAAAAAAAAAf/EABcBAQEBAQAAAAAAAAAAAAAAAAMCBgf/xAAVEQEBAAAAAAAAAAAAAAAAAAABAP/aAAwDAQACEQMRAD8A9UzSpThdIWVKVKsI1lSlZpAiWVKVKsI1lQSkCJZUpWasIllSlSkCNZUGaQIllSlRYRrEEpAiWVmlSkCNZUpUqwiW7SUqVmwtcsqUrNIESypSpVhGsqCUgRLKlKzVhEsqUqUgRrKgzSBEsqUqLCNZUEpAiWVmlSkCNZUpUqwiWVmlQgRLdupSs1mwtcsqUqVYRrKglIESypSs1YRLKlKlIEayoM0gRLKlKlWEaxBKQIllZpUpAjWVKVKsIllZpUIESxKVFhGt2qlKlZsLXLKglIESypSs1YRLKlKlIEayoM0gRLKlKiwjWIJSBEsrNKlIEaypSpVhEsrNKhAiWJSosI1iUqUgRLdqoJWbC1yypSs1YRLKlKlIEayoM0gRLKlKiwjWVBKQIllZpUpAjWVKVKsIllZpUIESxKVFhGsSlSkCJZWaVKsIlu3UpWazYWuWVKVKQI1lQZpAiWVKVKsI1iCUgRLKzSpSBGsqUqVYRLKzSoQIliUqLCNYlKlIESys0qVYRLKlKlIEa3aqUqVmwtcsqDNIESypSosI1iCUgRLKzSpSBGsqUqVYRLKzSoQIliUqLCNYlKlIESys0qVYRLKlKlIEaypSs1YRLduoM1nAtcsqUqLCNZUEpAiWVmlSkCNZUpUqwiWVmlQgRLEpUWEaxKVKQIllZpUqwiWVKVKQI1lSlZqwiWVBCBEt2qlKlZsLXrEEpAiWVmlSkCNZUpUqwiWVmlQgRLEpUWEaxKVKQIllZKlWESypSpSBGsqUrNWESyoJSBEsqUrNIEa3bQSs2FrllZpUpAjWVKVKsIllZpUIESxKVFhGsSlSkCJZWaVKsIllSlQgRrKlKzVhEsqCUgRLEKzSBGsqUqVYRLdus0qVnAtesqUqVYRLKzSoQIliUqLCNYlKlIESys0qVYRLK
+12-24 23:04:49.682  2418  2418 I DMTEST  : friendstest: PASS A: on=true  [dapat=true harap=true]
+12-24 23:04:49.682  2418  2418 I DMTEST  : friendstest: PASS A: np judul  [dapat=Lagu Uji harap=Lagu Uji]
+12-24 23:04:49.682  2418  2418 I DMTEST  : friendstest: PASS A: np artis  [dapat=Artis Uji harap=Artis Uji]
+12-24 23:04:49.682  2418  2418 I DMTEST  : friendstest: PASS A: np play  [dapat=true harap=true]
+12-24 23:04:49.706  2418  2418 I DMTEST  : friendstest: PASS A: np jeda  [dapat=false harap=false]
+12-24 23:04:53.456  2418  2418 I DMTEST  : stats dimuat u=uji.gama total=0s hari=0 lagu=0
+12-24 23:04:53.457  2418  2418 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:04:53.458  2418  2418 I DMTEST  : friendstest: PASS daftar uji.gama
+12-24 23:04:53.577  2418  2418 I DMTEST  : cloud sync ok remote=false
+12-24 23:05:00.571  2418  2418 I DMTEST  : stats dimuat u=uji.delta total=0s hari=0 lagu=0
+12-24 23:05:00.572  2418  2418 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:00.572  2418  2418 I DMTEST  : friendstest: PASS daftar uji.delta
+12-24 23:05:00.647  2418  2418 I DMTEST  : cloud sync ok remote=false
+12-24 23:05:10.608  2418  2418 I DMTEST  : stats dimuat u=uji.beta total=0s hari=0 lagu=0
+12-24 23:05:10.609  2418  2418 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:10.609  2418  2418 I DMTEST  : friendstest: PASS daftar uji.beta
+12-24 23:05:10.698  2418  2418 I DMTEST  : cloud sync ok remote=false
+12-24 23:05:15.541  2418  2418 I DMTEST  : friendstest: PASS B cari 'alfa': 1 hasil  [dapat=1 harap=1]
+12-24 23:05:15.541  2418  2418 I DMTEST  : friendstest: PASS hasil: uid A  [dapat=b7Y2gK8V4pCcrVhQLIiNKI9Sajfv harap=b7Y2gK8V4pCcrVhQLIiNKI9Sajfv]
+12-24 23:05:15.541  2418  2418 I DMTEST  : friendstest: PASS hasil: nick  [dapat=Alfa Satu harap=Alfa Satu]
+12-24 23:05:15.541  2418  2418 I DMTEST  : friendstest: PASS hasil: handle  [dapat=uji.alfa harap=uji.alfa]
+12-24 23:05:15.541  2418  2418 I DMTEST  : friendstest: PASS hasil: foto ada
+12-24 23:05:15.541  2418  2418 I DMTEST  : friendstest: PASS hasil: online  [dapat=true harap=true]
+12-24 23:05:15.541  2418  2418 I DMTEST  : friendstest: PASS hasil: sedang mendengarkan  [dapat=true harap=true]
+12-24 23:05:15.541  2418  2418 I DMTEST  : friendstest: PASS hasil: judul  [dapat=Lagu Uji harap=Lagu Uji]
+12-24 23:05:15.541  2418  2418 I DMTEST  : friendstest: PASS hasil: artis  [dapat=Artis Uji harap=Artis Uji]
+12-24 23:05:15.550  2418  2418 I DMTEST  : friendstest: PASS cari 'ALF' (tidak peka huruf)  [dapat=[b7Y2gK8V4pCcrVhQLIiNKI9Sajfv] harap=[b7Y2gK8V4pCcrVhQLIiNKI9Sajfv]]
+12-24 23:05:15.558  2418  2418 I DMTEST  : friendstest: PASS cari 'alfa s' (spasi & awalan)  [dapat=[b7Y2gK8V4pCcrVhQLIiNKI9Sajfv] harap=[b7Y2gK8V4pCcrVhQLIiNKI9Sajfv]]
+12-24 23:05:15.565  2418  2418 I DMTEST  : friendstest: PASS cari 'zzzz': kosong  [dapat=0 harap=0]
+12-24 23:05:15.565  2418  2418 I DMTEST  : friendstest: PASS cari 'zzzz': tercatat  [dapat=zzzz harap=zzzz]
+12-24 23:05:15.574  2418  2418 I DMTEST  : friendstest: PASS cari nick sendiri: tidak muncul  [dapat=0 harap=0]
+12-24 23:05:15.582  2418  2418 I DMTEST  : friendstest: PASS cari 'ga': Gama  [dapat=[Gama] harap=[Gama]]
+12-24 23:05:15.582  2418  2418 I DMTEST  : friendstest: PASS Gama offline  [dapat=false harap=false]
+12-24 23:05:15.582  2418  2418 I DMTEST  : friendstest: PASS cari kosong: kosong  [dapat=0 harap=0]
+12-24 23:05:15.591  2418  2418 I DMTEST  : friendstest: PASS cari karakter aneh: tanpa galat  [dapat= harap=]
+12-24 23:05:15.596  2418  2418 I DMTEST  : friendstest: PASS awal: 0 teman  [dapat=0 harap=0]
+12-24 23:05:15.617  2418  2418 I DMTEST  : friendstest: PASS tambah A  [dapat=null harap=null]
+12-24 23:05:15.617  2418  2418 I DMTEST  : friendstest: PASS tambah A lagi (idempoten)  [dapat=null harap=null]
+12-24 23:05:15.617  2418  2418 I DMTEST  : friendstest: PASS tambah diri sendiri ditolak  [dapat=Tidak bisa menambahkan diri sendiri harap=Tidak bisa menambahkan diri sendiri]
+12-24 23:05:15.645  2418  2418 I DMTEST  : friendstest: PASS tambah C  [dapat=null harap=null]
+12-24 23:05:15.680  2418  2418 I DMTEST  : friendstest: PASS tambah D  [dapat=null harap=null]
+12-24 23:05:15.779  2418  2418 I DMTEST  : friendstest: PASS 3 teman  [dapat=3 harap=3]
+12-24 23:05:15.779  2418  2418 I DMTEST  : friendstest: PASS urutan: A (mendengarkan) paling atas  [dapat=b7Y2gK8V4pCcrVhQLIiNKI9Sajfv harap=b7Y2gK8V4pCcrVhQLIiNKI9Sajfv]
+12-24 23:05:15.779  2418  2418 I DMTEST  : friendstest: PASS A online & mendengarkan
+12-24 23:05:15.780  2418  2418 I DMTEST  : friendstest: PASS C offline  [age=17]
+12-24 23:05:15.780  2418  2418 I DMTEST  : friendstest: PASS D disembunyikan
+12-24 23:05:15.780  2418  2418 I DMTEST  : friendstest: PASS friendIds berisi 3
+12-24 23:05:23.802  2418  2418 I DMTEST  : friendstest: PASS A jadi offline setelah > batas (jam server)  [age=34]
+12-24 23:05:23.817  2418  2418 I DMTEST  : friendstest: PASS A online lagi dengan batas longgar
+12-24 23:05:23.824  2418  2418 I DMTEST  : friendstest: PASS hapus C  [dapat=null harap=null]
+12-24 23:05:23.829  2418  2418 I DMTEST  : friendstest: PASS hapus C lagi (idempoten)  [dapat=null harap=null]
+12-24 23:05:23.843  2418  2418 I DMTEST  : friendstest: PASS 2 teman setelah hapus  [dapat=[b7Y2gK8V4pCcrVhQLIiNKI9Sajfv, AMF4NsitOGIk2zFg6Ruwuo9drhm8] harap=[b7Y2gK8V4pCcrVhQLIiNKI9Sajfv, AMF4NsitOGIk2zFg6Ruwuo9drhm8]]
+12-24 23:05:24.787  2418  2418 I DMTEST  : friendstest: PASS 100 teman (98 profil palsu + 2)  [dapat=100 harap=100]
+12-24 23:05:24.787  2418  2418 I DMTEST  : friendstest: PASS 100 entri di daftar (termasuk profil tak tersedia)  [dapat=100 harap=100]
+12-24 23:05:24.787  2418  2418 I DMTEST  : friendstest: PASS profil palsu ditandai tidak tersedia
+12-24 23:05:24.787  2418  2418 I DMTEST  : friendstest: PASS tambah teman ke-101 ditolak  [dapat=Maksimal 100 teman harap=Maksimal 100 teman]
+12-24 23:05:24.797  2418  2418 I DMTEST  : friendstest: PASS hapus satu palsu  [dapat=null harap=null]
+12-24 23:05:24.897  2418  2418 I DMTEST  : friendstest: PASS setelah ada ruang: tambah C berhasil  [dapat=null harap=null]
+12-24 23:05:25.375  2418  2418 I DMTEST  : friendstest: PASS kembali 3 teman  [dapat=[b7Y2gK8V4pCcrVhQLIiNKI9Sajfv, AMF4NsitOGIk2zFg6Ruwuo9drhm8, 0kKHPTqAqrZNerlMiN2mEMgY5P1u] harap=[b7Y2gK8V4pCcrVhQLIiNKI9Sajfv, AMF4NsitOGIk2zFg6Ruwuo9drhm8, 0kKHPTqAqrZNerlMiN2mEMgY5P1u]]
+12-24 23:05:25.375  2418  2418 I DMTEST  : friendstest: PASS B: nick sendiri  [dapat=Beta harap=Beta]
+12-24 23:05:25.375  2418  2418 I DMTEST  : friendstest: PASS B: tanpa foto
+12-24 23:05:26.876  2418  2418 I DMTEST  : friendstest: PASS setelah keluar: daftar teman dikosongkan  [dapat=0 harap=0]
+12-24 23:05:27.589  2418  2418 I DMTEST  : stats dimuat u=uji.alfa total=0s hari=0 lagu=0
+12-24 23:05:27.589  2418  2418 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:27.590  2418  2418 I DMTEST  : friendstest: PASS masuk uji.alfa
+12-24 23:05:27.658  2418  2418 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:30.521  2418  2418 I DMTEST  : friendstest: PASS A: nick pulih  [dapat=Alfa Satu harap=Alfa Satu]
+12-24 23:05:30.521  2418  2418 I DMTEST  : friendstest: PASS A: foto pulih
+12-24 23:05:30.527  2418  2418 I DMTEST  : friendstest: PASS A: belum punya teman  [dapat=0 harap=0]
+12-24 23:05:30.534  2418  2418 I DMTEST  : friendstest: PASS A cari 'beta': Beta  [dapat=[uji.beta] harap=[uji.beta]]
+12-24 23:05:30.534  2418  2418 I DMTEST  : friendstest: PASS B (keluar normal) offline di mata A
+12-24 23:05:35.246  2418  2418 I DMTEST  : stats dimuat u=uji.alfa total=0s hari=0 lagu=0
+12-24 23:05:35.247  2418  2418 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:35.248  2418  2418 I DMTEST  : friendstest: PASS masuk uji.alfa
+12-24 23:05:35.315  2418  2418 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:38.150  2418  2418 I DMTEST  : friendstest: PASS HP baru: nick dari cloud  [dapat=Alfa Dua harap=Alfa Dua]
+12-24 23:05:38.150  2418  2418 I DMTEST  : friendstest: PASS HP baru: foto dari cloud
+12-24 23:05:41.363  2418  2418 I DMTEST  : friendstest: PASS privasi: show=false di cloud  [dapat=false harap=false]
+12-24 23:05:41.379  2418  2418 I DMTEST  : friendstest: PASS privasi: on=false di cloud  [dapat=false harap=false]
+12-24 23:05:41.389  2418  2418 I DMTEST  : friendstest: PASS privasi: np dihapus
+12-24 23:05:44.995  2418  2418 I DMTEST  : friendstest: PASS privasi: show=true lagi  [dapat=true harap=true]
+12-24 23:05:44.998  2418  2418 I DMTEST  : friendstest: PASS privasi: on=true lagi  [dapat=true harap=true]
+12-24 23:05:45.001  2418  2418 I DMTEST  : friendstest: PASS privasi: np kembali  [dapat=Lagu Dua harap=Lagu Dua]
+12-24 23:05:46.960  2418  2418 I DMTEST  : stats dimuat u=uji.beta total=0s hari=0 lagu=0
+12-24 23:05:46.961  2418  2418 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:46.962  2418  2418 I DMTEST  : friendstest: PASS masuk uji.beta
+12-24 23:05:47.031  2418  2418 I DMTEST  : cloud sync ok remote=true
+12-24 23:05:49.875  2418  2418 I DMTEST  : friendstest: PASS B melihat A: nick baru  [nick=Alfa Dua]
+12-24 23:05:49.875  2418  2418 I DMTEST  : friendstest: PASS B melihat A: offline setelah keluar normal  [online=false]
+12-24 23:05:49.875  2418  2418 I DMTEST  : friendstest: PASS B: teman D tetap disembunyikan
+12-24 23:05:49.877  2418  2418 I DMTEST  : friendstest: SUMMARY pass=97 fail=0
+12-24 23:05:56.749  2568  2568 I DMTEST  : stats dimuat u=tester total=0s hari=0 lagu=0
+12-24 23:05:56.750  2568  2568 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:05:57.547  2568  2568 I DMTEST  : friendstest: FAIL daftar uji.alfa  [Username sudah dipakai]
+12-24 23:06:30.783  2568  2568 I DMTEST  : stats dimuat u=uji.echo total=0s hari=0 lagu=0
+12-24 23:06:30.784  2568  2568 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:06:30.785  2568  2568 I DMTEST  : friendstest: PASS daftar uji.echo
+12-24 23:06:31.338  2568  2568 I DMTEST  : cloud sync ok remote=false
+12-24 23:06:38.701  2568  2568 I DMTEST  : friendstest: FAIL daftar uji.gama  [Username sudah dipakai]
+12-24 23:07:08.784  2568  2568 I DMTEST  : friendstest: FAIL daftar uji.delta  [Username sudah dipakai]
+12-24 23:07:42.417  2568  2568 I DMTEST  : stats dimuat u=uji.eka total=0s hari=0 lagu=0
+12-24 23:07:42.418  2568  2568 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:07:42.419  2568  2568 I DMTEST  : friendstest: PASS daftar uji.eka
+12-24 23:07:42.491  2568  2568 I DMTEST  : cloud sync ok remote=false
+12-24 23:07:48.825  2568  2568 I DMTEST  : friendstest: FAIL daftar uji.beta  [Username sudah dipakai]
+12-24 23:08:17.285  2568  2568 I DMTEST  : friendstest: UI READY
+12-24 23:08:57.468  2568  2568 I DMTEST  : stats dimuat u=tester total=0s hari=0 lagu=0
+12-24 23:08:57.469  2568  2568 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)
+12-24 23:08:57.470  2568  2568 I DMTEST  : pengingat dijadwalkan 1798225200000 (19:0)

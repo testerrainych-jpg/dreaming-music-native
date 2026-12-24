@@ -1,0 +1,6 @@
+23:04:41.329242287 mulai friendsflow state=device
+23:05:56.212339255 mulai friendsui state=device
+tap_text: '=Alfa Satu' TIDAK ADA
+tap_text: '=Tutup' TIDAK ADA
+tap_text: '=Cari teman' TIDAK ADA
+tap_text: '=Tambah' TIDAK ADA

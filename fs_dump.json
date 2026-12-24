@@ -1,0 +1,87 @@
+{
+  "documents": [{
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/0kKHPTqAqrZNerlMiN2mEMgY5P1u",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798153493456,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798153493511"
+      }
+    },
+    "createTime": "2026-12-24T23:04:53.724619Z",
+    "updateTime": "2026-12-24T23:04:53.724619Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/5Mru4heigTyshxDBxO8KZQ7X9diG",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798153662417,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798153662467"
+      }
+    },
+    "createTime": "2026-12-24T23:07:42.675879Z",
+    "updateTime": "2026-12-24T23:07:42.675879Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/AMF4NsitOGIk2zFg6Ruwuo9drhm8",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798153500571,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798153500618"
+      }
+    },
+    "createTime": "2026-12-24T23:05:00.833007Z",
+    "updateTime": "2026-12-24T23:05:00.833007Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/Hedsh32xY4uGhH0cGJRdJQ3heBHo",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798153510608,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798153547005"
+      }
+    },
+    "createTime": "2026-12-24T23:05:10.884977Z",
+    "updateTime": "2026-12-24T23:05:47.220223Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/LjWUOSRlAJUT8F09k3MT7f26x8sr",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798153590783,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798153591324"
+      }
+    },
+    "createTime": "2026-12-24T23:06:31.526232Z",
+    "updateTime": "2026-12-24T23:06:31.526232Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/O5q8sENFgpg2i1xNcoMYNm34ZE84",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1}"
+      },
+      "upd": {
+        "integerValue": "1"
+      }
+    },
+    "createTime": "2026-12-24T23:03:23.505598Z",
+    "updateTime": "2026-12-24T23:03:23.505598Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/b7Y2gK8V4pCcrVhQLIiNKI9Sajfv",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798153484159,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798153535294"
+      }
+    },
+    "createTime": "2026-12-24T23:04:44.681389Z",
+    "updateTime": "2026-12-24T23:05:35.504054Z"
+  }]
+}
