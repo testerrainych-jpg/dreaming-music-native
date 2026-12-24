@@ -202,6 +202,30 @@ fun Modifier.softShadow(radius: Dp, color: Color, blur: Dp, dy: Dp): Modifier = 
     }
 }
 
+/** Jalur kontur panel disimpan per ukuran: tidak membuat Path baru (dan Path.combine) di setiap penggambaran ulang. */
+class PanelPaths {
+    private var ow = -1f; private var oh = -1f; private var orr = -1f
+    private val o = Path()
+    private var hw = -1f; private var hh = -1f; private var hr = -1f; private var hb = -1f; private var hs = -1f
+    private var h = Path()
+    fun outline(w: Float, hgt: Float, r: Float): Path {
+        if (w != ow || hgt != oh || r != orr) {
+            o.rewind(); o.addRoundRect(RoundRect(0f, 0f, w, hgt, CornerRadius(r, r))); ow = w; oh = hgt; orr = r
+        }
+        return o
+    }
+    fun highlight(w: Float, hgt: Float, r: Float, bw: Float, dy: Float): Path {
+        if (w != hw || hgt != hh || r != hr || bw != hb || dy != hs) {
+            val ir = maxOf(0f, r - bw)
+            val inner = Path().apply { addRoundRect(RoundRect(bw, bw, w - bw, hgt - bw, CornerRadius(ir, ir))) }
+            val shifted = Path().apply { addRoundRect(RoundRect(bw, bw + dy, w - bw, hgt - bw + dy, CornerRadius(ir, ir))) }
+            h = Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, inner, shifted)
+            hw = w; hh = hgt; hr = r; hb = bw; hs = dy
+        }
+        return h
+    }
+}
+
 /** Latar panel: bayangan, kaca blur (opsional), warna, border. Isi tidak terpotong kecuali [clip]. */
 @Composable
 fun Modifier.panel(
@@ -229,12 +253,13 @@ fun Modifier.panel(
     val blur = Dm.bgBlur
     val bdl = if (backdrop != null) androidx.compose.ui.graphics.rememberGraphicsLayer() else null
     val dens = androidx.compose.ui.platform.LocalDensity.current.density
+    val pc = remember { PanelPaths() }
     return this
         .then(if (noShadow) Modifier else Modifier.softShadow(radius.dp, sh, (shBlur ?: if (gl) (if (pal.dk) 34f else 30f) else 28f).dp, (shDy ?: if (gl) (if (pal.dk) 10f else 8f) else 8f).dp))
         .onGloballyPositioned { pos = it.positionInRoot() }
         .drawBehind {
             val r = radius.dp.toPx()
-            val path = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
+            val path = pc.outline(size.width, size.height, r)
             clipPath(path) {
                 if (gl && backdrop != null) {
                     if (bdl != null) drawBackdrop(backdrop, bdl, pos, Dm.glassBlur * dens)
@@ -255,11 +280,7 @@ fun Modifier.panel(
             if (gl && !noShadow) {
                 // html.gl .cd,#nv,#bar,.tabv: box-shadow inset 0 1px 0 rgba(255,255,255,.2) (kilau 1 px di dalam tepi atas)
                 val bw = borderW.dp.toPx()
-                val ir = maxOf(0f, r - bw)
-                val inner = Path().apply { addRoundRect(RoundRect(bw, bw, size.width - bw, size.height - bw, CornerRadius(ir, ir))) }
-                val shifted = Path().apply { addRoundRect(RoundRect(bw, bw + 1.dp.toPx(), size.width - bw, size.height - bw + 1.dp.toPx(), CornerRadius(ir, ir))) }
-                val hl = Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, inner, shifted)
-                drawPath(hl, Color(1f, 1f, 1f, .2f))
+                drawPath(pc.highlight(size.width, size.height, r, bw, 1.dp.toPx()), Color(1f, 1f, 1f, .2f))
             }
         }
         .then(if (clip) Modifier.clip(shape) else Modifier)

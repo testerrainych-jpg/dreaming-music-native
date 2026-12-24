@@ -223,11 +223,14 @@ fun NavBar() {
         Row(Modifier.at(66, 14)) {
             for ((lab, id) in listOf("Home" to "home", "Profile" to "profile", "Gallery" to "gallery", "Playlist" to "playlist", "More" to "more")) {
                 val on = Dm.page == id
+                // pil tab aktif memudar masuk/keluar (bukan berganti seketika); diam = persis seperti semula
+                val v = androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0f, tween(260, easing = Motion.Standard), label = "nbt")
                 Box(
-                    Modifier.height(40.dp).tap { Dm.page = id }.clip(RoundedCornerShape(20.dp))
-                        .background(if (on) pal.ch else Color.Transparent).padding(horizontal = 12.dp),
+                    Modifier.height(40.dp).tap { Dm.page = id }
+                        .drawBehind { if (v.value > .002f) drawRoundRect(pal.ch, cornerRadius = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx()), alpha = v.value) }
+                        .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center
-                ) { T(lab, 15f, color = if (on) pal.pd else pal.tx, softWrap = false) }
+                ) { T(lab, 15f, color = if (v.value <= .002f) pal.tx else if (v.value >= .998f) pal.pd else mixC(pal.tx, pal.pd, v.value), softWrap = false) }
             }
         }
         CharAvatar(Modifier.at(445, 8).sz(52, 52).tap { Dm.page = "profile" }.border(3.dp, pal.ch, CircleShape))

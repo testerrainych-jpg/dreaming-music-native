@@ -440,6 +440,7 @@ fun NowPlayingHost() {
                         transformOrigin = TransformOrigin(0f, 0f)
                         scaleX = geoB[5]; scaleY = geoB[5]
                         translationX = geoB[6]; translationY = geoB[7]
+                        clip = true   // potong tepat di batas kanvas: pembulatan Int pada drawCover tidak boleh menyisakan garis 1 px
                     }
                 ) {
                     val k = g.value
