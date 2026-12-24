@@ -74,6 +74,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.draw.drawBehind
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -82,11 +89,60 @@ object Np {
     var ly by mutableStateOf(false)
     var toneH by mutableIntStateOf(-1)
     var toneS by mutableIntStateOf(38)
-    val barColor: Color? get() = if (open) hsl((if (toneH >= 0) toneH else Dm.hue).toFloat(), toneS.toFloat(), 24f) else null
-    /** batas kapsul lagu yang sedang tampil di layar (koordinat akar px), null bila tidak ada */
+    /** warna bilah sistem saat pemutar penuh terbuka */
+    val barTone: Color get() = hsl((if (toneH >= 0) toneH else Dm.hue).toFloat(), toneS.toFloat(), 24f)
+    /** kemajuan morph: 0 = kapsul, 1 = layar penuh. Dibaca hanya di fase gambar/tata letak (tanpa recomposition). */
+    val g = androidx.compose.animation.core.Animatable(0f)
+    /** pemutar terlihat (terbuka atau sedang bergerak) */
+    val liveState = androidx.compose.runtime.derivedStateOf { open || g.value > .002f }
+    /** kecepatan g (per detik) saat tarikan jari dilepas -> pegas penutupan melanjutkan gerak jari */
+    var relVel = 0f
+    var dragging by mutableStateOf(false)
+    /** batas kapsul lagu & cakram sampulnya yang sedang tampil di layar (koordinat akar px), null bila tidak ada */
     var cap: androidx.compose.ui.geometry.Rect? = null
+    var capThumb: androidx.compose.ui.geometry.Rect? = null
     /** asal animasi pembukaan terakhir (null = kapsul bawaan di dasar layar) */
     var src: androidx.compose.ui.geometry.Rect? = null
+    var srcThumb: androidx.compose.ui.geometry.Rect? = null
+    /** tujuan morph yang sedang berjalan (asal saat membuka, kapsul saat menutup) */
+    var from: androidx.compose.ui.geometry.Rect? = null
+    var fromThumb: androidx.compose.ui.geometry.Rect? = null
+    /** pemutar sudah dirakit diam-diam di latar sehingga membuka tanpa kedip */
+    var warm by mutableStateOf(false)
+    var warming by mutableStateOf(false)
+
+    fun fromRect(w: Float, h: Float, d: Float): androidx.compose.ui.geometry.Rect =
+        from ?: androidx.compose.ui.geometry.Rect(12f * d, h - 142f * d, w - 12f * d, h - 84f * d)
+
+    /** cakram sampul pada asal: yang dicatat kapsul, atau cakram kiri kapsul bawaan, atau seluruh elemen asal bila kecil/persegi */
+    fun thumbRect(w: Float, h: Float, d: Float): androidx.compose.ui.geometry.Rect {
+        val f = fromRect(w, h, d)
+        fromThumb?.let { return it }
+        if (f.width > f.height * 1.8f) {
+            val s = 46f * d
+            return androidx.compose.ui.geometry.Rect(f.left + 7f * d, f.center.y - s / 2f, f.left + 7f * d + s, f.center.y + s / 2f)
+        }
+        return f
+    }
+
+    /** geseran wadah (px) saat ditarik jari; 0 bila diam */
+    var dragPx by mutableFloatStateOf(0f)
+    var dragJob: kotlinx.coroutines.Job? = null
+
+    /** Tarikan jari dilepas: tutup bila cukup jauh/cepat (lanjut mengecil ke kapsul), jika tidak kembali ke tempat dengan pegas. */
+    fun release(scope: kotlinx.coroutines.CoroutineScope, vyPx: Float, density: Float) {
+        dragging = false
+        val dy = dragPx
+        val h = Dm.rootH.coerceAtLeast(1f)
+        val close = (dy > .16f * h || (vyPx > 900f * density && dy > 24f * density)) && !(vyPx < -700f * density)
+        dragJob?.cancel()
+        if (close) {
+            closeNowPlaying()
+            dragJob = scope.launch { androidx.compose.animation.core.animate(dy, 0f, vyPx, Motion.close()) { v, _ -> dragPx = v } }
+        } else {
+            dragJob = scope.launch { androidx.compose.animation.core.animate(dy, 0f, vyPx, Motion.settle()) { v, _ -> dragPx = v } }
+        }
+    }
 }
 
 /** Membuka pemutar. [from] = batas kapsul/elemen asal agar pemutar "tumbuh" darinya; tanpa itu dipakai titik sentuh terakhir. */
@@ -96,10 +152,17 @@ fun openNowPlaying(from: androidx.compose.ui.geometry.Rect? = null) {
         val tap = Tr.recent()
         val dn = Dm.app.resources.displayMetrics.density
         Np.src = from ?: if (tap != null) androidx.compose.ui.geometry.Rect(tap.x - 28f * dn, tap.y - 28f * dn, tap.x + 28f * dn, tap.y + 28f * dn) else null
+        Np.srcThumb = if (from != null && from == Np.cap) Np.capThumb else null
+        Np.from = Np.src; Np.fromThumb = Np.srcThumb
     }
     Np.open = true
 }
-fun closeNowPlaying() { Np.open = false; KnSh.close() }
+fun closeNowPlaying() {
+    if (Np.open) {
+        if (Np.cap != null) { Np.from = Np.cap; Np.fromThumb = Np.capThumb } else { Np.from = Np.src; Np.fromThumb = Np.srcThumb }
+    }
+    Np.open = false; KnSh.close()
+}
 
 // ---------- warna dominan cover (knTone) ----------
 object Tone {
@@ -213,54 +276,97 @@ fun KnNote(t: String, modifier: Modifier = Modifier) { T(t, 12f, alpha = .7f, lh
 
 @Composable
 fun KnSheetHost() {
-    val body = KnSh.content ?: return
+    val body = KnSh.content
     val pal = LocalPal.current
-    BackHandler { KnSh.close() }
+    // isi dipertahankan selama animasi menutup (KnSh.close() langsung mengosongkan content)
+    var shown by remember { mutableStateOf(body) }
+    var shownVer by remember { mutableIntStateOf(KnSh.ver) }
+    val prog = remember { androidx.compose.animation.core.Animatable(0f) }
+    val swap = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(body, KnSh.ver) {
+        if (body != null) {
+            val wasOpen = shown != null && prog.value > .9f
+            shown = body; shownVer = KnSh.ver
+            // sheet sudah terbuka lalu isinya diganti: tukar isi dengan memudar singkat, tanpa memutar ulang gerak naik
+            if (wasOpen) { swap.snapTo(0f); swap.animateTo(1f, tween(200, easing = Motion.Standard)) }
+            else prog.animateTo(1f, Motion.sheetIn())
+        } else if (shown != null) {
+            prog.animateTo(0f, Motion.sheetOut())
+            shown = null
+        }
+    }
+    val b = shown ?: return
+    BackHandler(enabled = body != null) { KnSh.close() }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.88f).dp
-    Box(Modifier.fillMaxSize().background(Color(0x66000000)).plainClick { KnSh.close() }, contentAlignment = Alignment.BottomCenter) {
-        // web: knSh() membuat ulang .kn-sh tiap dipanggil -> animasi `up .3s cubic-bezier(.2,.9,.3,1)` diputar ulang
-        androidx.compose.runtime.key(KnSh.ver) {
-            val vs = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = .4f * prog.value) }.plainClick { KnSh.close() })
+        androidx.compose.runtime.key(shownVer) {
             val sst = rememberScrollState()
             androidx.compose.runtime.SideEffect { KnSh.ss = sst }
-            androidx.compose.animation.AnimatedVisibility(
-                visibleState = vs,
-                enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.CubicBezierEasing(.2f, .9f, .3f, 1f))) { it }
+            Column(
+                Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxH)
+                    .graphicsLayer { translationY = size.height * (1f - prog.value) }
+                    .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(pal.wh).plainClick { }
+                    .padding(top = 8.dp, bottom = 14.dp)
             ) {
-                Column(
-                    Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxH)
-                        .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(pal.wh).plainClick { }
-                        .padding(top = 8.dp, bottom = 14.dp)
-                ) {
-                    Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 6.dp).size(38.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(pal.tx.copy(alpha = .25f)))
-                    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        T(KnSh.title(), 18f, weight = 700, modifier = Modifier.weight(1f))
-                        KnIb("x", { KnSh.close() }, box = 36f, ic = 14f)
-                    }
-                    Column(Modifier.weight(1f, false).onSizeChanged { KnSh.vp = it.height }.verticalScroll(sst).padding(horizontal = 12.dp)) { body() }
+                Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 6.dp).size(38.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(pal.tx.copy(alpha = .25f)))
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    T(KnSh.title(), 18f, weight = 700, modifier = Modifier.weight(1f))
+                    KnIb("x", { KnSh.close() }, box = 36f, ic = 14f)
                 }
+                Column(Modifier.weight(1f, false).onSizeChanged { KnSh.vp = it.height }.verticalScroll(sst).padding(horizontal = 12.dp).graphicsLayer { alpha = swap.value }) { b() }
             }
         }
+        if (body == null) Box(Modifier.fillMaxSize().blockTouches())
     }
 }
 
 // ---------- layar Sedang Diputar ----------
 private val HI = 72f
 
+/** Geometri morph sampul: kotak/cakram asal -> kotak sampul akhir, sekaligus transformasi seragam kanvas sampul. */
+private fun coverGeo(k: Float, w: Float, h: Float, d: Float, ox: Float, cw: Float, ch: Float, o: FloatArray) {
+    val t = Np.thumbRect(w, h, d)
+    val l = lerpF(t.left, ox, k); val tp = lerpF(t.top, 0f, k)
+    val r = lerpF(t.right, ox + cw, k); val b = lerpF(t.bottom, ch, k)
+    val s = maxOf((r - l) / cw, (b - tp) / ch)
+    o[0] = l; o[1] = tp; o[2] = r; o[3] = b
+    o[4] = (t.width / 2f) * (1f - smooth01(k))
+    o[5] = s
+    o[6] = (l + r) / 2f - ox - s * cw / 2f
+    o[7] = (tp + b) / 2f - s * ch / 2f
+}
+
 @Composable
 fun NowPlayingHost() {
-    // kapsul <-> pemutar: persegi bundar tumbuh dari batas kapsul sampai memenuhi layar, dan sebaliknya saat ditutup
-    val prog = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(Np.open) {
-        if (Np.open) prog.animateTo(1f, tween(480, easing = androidx.compose.animation.core.CubicBezierEasing(.22f, .8f, .24f, 1f)))
-        else prog.animateTo(0f, tween(380, easing = androidx.compose.animation.core.CubicBezierEasing(.42f, 0f, .2f, 1f)))
-    }
-    if (!Np.open && prog.value <= 0.002f) return
+    // kapsul <-> pemutar: wadah tumbuh dari batas kapsul sampai memenuhi layar (dan sebaliknya) memakai pegas tanpa pantulan;
+    // sampul = elemen bersama (cakram kapsul -> sampul besar); isi pemutar muncul bertahap setelah wadah cukup besar.
+    val g = Np.g
+    val scope = rememberCoroutineScope()
     val t = Lib.tr(Player.cur)
-    if (t == null) { Np.open = false; return }
+    LaunchedEffect(Np.open) {
+        if (Np.open) {
+            // pemutar belum dirakit (atau panel lirik perlu dirakit): biarkan frame berat lewat dulu agar tidak memakan durasi animasi
+            if (!Np.warm || Np.ly) { withFrameNanos { }; withFrameNanos { } }
+            g.animateTo(1f, Motion.open())
+        } else {
+            val v = Np.relVel; Np.relVel = 0f
+            g.animateTo(0f, Motion.close(), initialVelocity = v)
+        }
+    }
+    // pemanasan: rakit pemutar diam-diam setelah ada lagu & gambar sekali (hampir transparan) supaya pembukaan pertama tidak tersendat
+    LaunchedEffect(t != null) {
+        if (t != null && !Np.warm) {
+            delay(1600)
+            Np.warm = true; Np.warming = true
+            repeat(4) { withFrameNanos { } }
+            Np.warming = false
+        }
+    }
+    if (t == null) { if (Np.open) Np.open = false; return }
+    if (!Np.warm && !Np.liveState.value) return
     val pal = LocalPal.current
     BackHandler(enabled = Np.open) { closeNowPlaying() }
-    val from = remember(Np.open) { if (Np.open) Np.src else (Np.cap ?: Np.src) }
     val d = Covers.desc(t)
     val big = rememberCover(d, 640)
     LaunchedEffect(d, big, Dm.hue) {
@@ -273,123 +379,221 @@ fun NowPlayingHost() {
     val k1 = if (Np.toneH >= 0) hsl(hh, ss, 24f) else hsl(Dm.hue.toFloat(), 38f, 24f)
     val k2 = if (Np.toneH >= 0) hsl(hh, maxOf(18f, ss - 10f), 8f) else hsl(Dm.hue.toFloat(), 40f, 9f)
     val accent = hsl(Dm.hue.toFloat(), 90f, 72f)
-    val lyA by animateFloatAsState(if (Np.ly) .14f else 1f, tween(400), label = "ly")
-    Box(Modifier.fillMaxSize().graphicsLayer {
-        val p = prog.value
-        shape = MorphShape(from, p)
-        clip = true
-        alpha = smooth01(p / .45f)
-    }.background(pal.bg)) {
-        BoxWithConstraints(
-            Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)
-                .graphicsLayer { translationY = (1f - smooth01(prog.value)) * 56f * density; alpha = smooth01((prog.value - .18f) / .5f) }
-                .background(Brush.verticalGradient(0f to k1, .78f to k2, 1f to k2))
-                .plainClick { }
+    val lyAS = animateFloatAsState(if (Np.ly) .14f else 1f, tween(400), label = "ly")
+    val gf = remember { { Np.g.value } }
+    val geoA = remember { FloatArray(8) }
+    val geoB = remember { FloatArray(8) }
+    val geoC = remember { FloatArray(8) }
+    BoxWithConstraints(
+        Modifier.fillMaxSize().zeroWhen { !Np.liveState.value }.npDismiss(scope)
+    ) {
+        val dn = androidx.compose.ui.platform.LocalDensity.current.density
+        val wPx = constraints.maxWidth.toFloat()
+        val hPx = constraints.maxHeight.toFloat()
+        val colW = minOf(maxWidth.value, 520f)
+        val bgH = minOf(colW, maxHeight.value * .56f, 520f)
+        val compact = maxHeight.value <= 640f   // @media (max-height:640px)
+        val compactW = colW <= 350f             // @media (max-width:350px)
+        val colWpx = colW * dn
+        val bgHpx = bgH * dn
+        val oxPx = (wPx - colWpx) / 2f
+        // peredupan halaman di belakang (kedalaman): ikut kemajuan wadah, memudar saat ditarik turun
+        Box(Modifier.fillMaxSize().drawBehind {
+            val a = .34f * win(g.value, 0f, .85f) * (1f - (Np.dragPx / (.55f * size.height)).coerceIn(0f, 1f))
+            if (a > .004f) drawRect(Color.Black, alpha = a)
+        })
+        // wadah: persegi bundar yang tumbuh dari kapsul; ditarik jari = bergeser turun + mengecil sedikit + sudut membulat
+        Box(
+            Modifier.fillMaxSize().graphicsLayer {
+                if (!Np.liveState.value) { alpha = if (Np.warming) .012f else 0f; return@graphicsLayer }
+                val k = g.value
+                val f = Np.fromRect(size.width, size.height, density)
+                val l = f.left * (1f - k); val tp = f.top * (1f - k)
+                val r = f.right + (size.width - f.right) * k; val b = f.bottom + (size.height - f.bottom) * k
+                val dk = (Np.dragPx / (.55f * size.height)).coerceIn(0f, 1f)
+                val rad = (f.height / 2f) * (1f - smooth01(k)) + 30f * density * minOf(1f, dk * 3f)
+                shape = RRectShape(l, tp, r, b, rad); clip = true
+                if (dk > 0f) {
+                    transformOrigin = TransformOrigin(.5f, 0f)
+                    translationY = Np.dragPx
+                    val sc = 1f - .07f * dk
+                    scaleX = sc; scaleY = sc
+                }
+            }.plainClick { }
         ) {
-            val bgH = minOf(maxWidth.value, maxHeight.value * .56f, 520f)
-            val compact = maxHeight.value <= 640f   // @media (max-height:640px)
-            val compactW = maxWidth.value <= 350f   // @media (max-width:350px)
-            Canvas(Modifier.fillMaxWidth().height(bgH.dp).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = lyA }) {
-                if (big != null) drawCover(big, 0f, 0f, size.width, size.height) else drawDefaultCover()
-                drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = .38f), .3f to Color.Transparent, 1f to Color.Transparent))
-                drawRect(Brush.verticalGradient(0f to Color.Black, .52f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-            }
-            Column(Modifier.fillMaxSize()) {
-                // header
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(start = 8.dp, end = 8.dp, top = 6.dp).swipeDown { closeNowPlaying() },
-                    horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
+            // latar: warna dasar + gradien nada sampul; memudar masuk selagi wadah tumbuh
+            Box(Modifier.fillMaxSize().drawBehind {
+                val a = win(g.value, 0f, .32f)
+                if (a > .003f) {
+                    drawRect(pal.bg, alpha = a)
+                    drawRect(Brush.verticalGradient(0f to k1, .78f to k2, 1f to k2), topLeft = Offset(oxPx, 0f), size = GSize(colWpx, size.height), alpha = a)
+                }
+            })
+            // sampul: dipotong ke kotak (cakram -> persegi penuh) yang ikut tumbuh; kanvas sampul berukuran akhir diskalakan seragam
+            Box(Modifier.fillMaxSize().graphicsLayer {
+                coverGeo(g.value, wPx, hPx, dn, oxPx, colWpx, bgHpx, geoA)
+                shape = RRectShape(geoA[0], geoA[1], geoA[2], geoA[3], geoA[4]); clip = true
+            }) {
+                Canvas(
+                    Modifier.offset { IntOffset(oxPx.toInt(), 0) }.size(colW.dp, bgH.dp).graphicsLayer {
+                        coverGeo(g.value, wPx, hPx, dn, oxPx, colWpx, bgHpx, geoB)
+                        transformOrigin = TransformOrigin(0f, 0f)
+                        scaleX = geoB[5]; scaleY = geoB[5]
+                        translationX = geoB[6]; translationY = geoB[7]
+                    }
                 ) {
-                    KnIb("down", { closeNowPlaying() }, box = 44f, ic = 14f, sw = 2.4f, tint = Color.White)
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        T("Sedang diputar", 12f, color = Color.White, alpha = .75f, align = TextAlign.Center)
-                        T(Player.from.ifEmpty { "Pustaka" }, 15f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis, align = TextAlign.Center)
-                    }
-                    KnIb("cast", { outputSheet() }, box = 44f, ic = 18f, sw = 2.2f, tint = Color.White)
-                }
-                // panggung (lirik)
-                Box(Modifier.weight(1f).heightIn(min = 8.dp).fillMaxWidth().then(if (Np.ly) Modifier else Modifier.swipeDown { closeNowPlaying() })) {
-                    if (Np.ly) LyricsPane(t)
-                }
-                // meta
-                Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        T(t.t, if (compact || compactW) 19f else 22f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        T(t.a + (if (t.al.isNotEmpty() && t.al != t.t) " · " + t.al else ""), 15f, color = Color.White, alpha = .75f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
-                    }
-                    KnIb("heart", { toggleFav(t) }, box = 44f, ic = 14f, tint = if (t.f) accent else Color.White, fill = t.f)
-                    KnIb("more", { trackMenuSheet(t) }, box = 44f, ic = 14f, sw = 3.4f, tint = Color.White)
-                }
-                // seekbar
-                var drag by remember { mutableStateOf<Float?>(null) }
-                val dur = Player.dur
-                val frac = if (dur > 0) (Player.pos.toFloat() / dur).coerceIn(0f, 1f) else 0f
-                val shown = drag ?: frac
-                val p = if (drag != null) (drag!! * dur).toLong() else Player.pos
-                Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 8.dp)) {
-                    KnSlider(shown, { drag = it }, {
-                        val dd = drag
-                        if (dd != null && dur > 0) Player.seekMs((dd * dur).toLong())
-                        drag = null
-                    }, h = if (compact) 20f else 28f)
-                    // .tm{margin-top:-4px}: ikut mengurangi tinggi tata letak (offset saja tidak cukup)
-                    Row(Modifier.fillMaxWidth().layout { m, c ->
-                        val pl = m.measure(c); val up = 4.dp.roundToPx()
-                        layout(pl.width, pl.height - up) { pl.place(0, -up) }
-                    }, horizontalArrangement = Arrangement.SpaceBetween) {
-                        T(fm(p), 12f, color = Color.White, alpha = .75f)
-                        T("-" + fm(maxOf(0L, dur - p)), 12f, color = Color.White, alpha = .75f)
-                    }
-                }
-                // kualitas
-                // .kn-q: min-height 36 (border-box) termasuk padding-top 10
-                Box(Modifier.fillMaxWidth().heightIn(min = if (compact) 30.dp else 36.dp).padding(top = if (compact) 4.dp else 10.dp), contentAlignment = Alignment.Center) {
-                    Row(Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = .14f)).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val busy = Player.busy == t.id
-                        if (t.on) {
-                            if (busy) { KnSpin(11f, Color.White); T("Memuat audio…", 12f, color = Color.White, weight = 600) }
-                            else if (t.err) T("Gagal memuat · ketuk ▶ untuk coba lagi", 12f, color = Color.White, weight = 600)
-                            else T(t.qi.ifEmpty { "—" }, 12f, color = Color.White, weight = 600)
-                        } else T(if (t.dev) "Perangkat" else "Lokal", 12f, color = Color.White, weight = 600)
-                    }
-                }
-                // kontrol
-                val cs = if (compact) 46f else 52f
-                Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(if (compactW) 4.dp else 10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                    CtlBtn(cs, { Player.toggleShuffle() }) { KIc("shuffle", 24f, if (Player.mode == 1) accent else Color.White, modifier = Modifier.alpha(if (Player.mode == 1) 1f else .9f)) }
-                    CtlBtn(cs, { Player.pv() }) { KIc("prev", 24f, Color.White, modifier = Modifier.alpha(.9f)) }
-                    val busy = Player.busy == t.id
-                    val pl = Player.playing && !busy
-                    var ppHeld by remember { mutableStateOf(false) }
-                    val ps = if (compact) 64f else 76f
-                    Box(Modifier.size(ps.dp).tap(onHold = { ppHeld = it }) { if (!busy) Player.tg() }.clip(RoundedCornerShape(26.dp)).background(if (ppHeld) Color(0xFFE6E6E6) else Color.White), contentAlignment = Alignment.Center) {
-                        if (busy) KnSpin(34f, Color(0xFF111111)) else KIc(if (pl) "pause" else "play", 34f, Color(0xFF111111))
-                    }
-                    CtlBtn(cs, { Player.nx() }) { KIc("next", 24f, Color.White, modifier = Modifier.alpha(.9f)) }
-                    CtlBtn(cs, { Player.cycleRepeat() }) {
-                        val on = Player.mode == 2 || Player.ra
-                        KIc("repeat", 24f, if (on) accent else Color.White, modifier = Modifier.alpha(if (on) 1f else .9f))
-                        if (Player.mode == 2) Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 9.dp).clip(RoundedCornerShape(6.dp)).background(accent).padding(horizontal = 3.dp)) {
-                            T("1", 9f, color = Color(0xFF111111), weight = 700, lh = 12f)
+                    val k = g.value
+                    val lyA = lyAS.value
+                    coverGeo(k, wPx, hPx, dn, oxPx, colWpx, bgHpx, geoC)
+                    val s = geoC[5]; val ty = geoC[7]
+                    if (big != null) drawCover(big, 0f, 0f, size.width, size.height, alpha = lyA)
+                    else if (lyA < 1f) {
+                        val pt = androidx.compose.ui.graphics.Paint().apply { alpha = lyA }
+                        drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height), pt)
+                        drawDefaultCover()
+                        drawContext.canvas.restore()
+                    } else drawDefaultCover()
+                    val ov = win(k, .2f, .9f)
+                    if (ov > .003f) {
+                        // peredam atas + pudar bawah ke warna latar (setara topeng DstIn lama, tanpa lapisan luar layar)
+                        drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = .38f * ov * lyA), .3f to Color.Transparent, 1f to Color.Transparent))
+                        val n = 6
+                        val stops = Array(n + 2) { i ->
+                            if (i == 0) 0f to mixC(k1, k2, 0f).copy(alpha = 0f)
+                            else {
+                                val f = .52f + .48f * (i - 1) / n
+                                val bgc = mixC(k1, k2, ((ty + s * f * size.height) / (.78f * hPx)).coerceIn(0f, 1f))
+                                f to bgc.copy(alpha = ((f - .52f) / .48f) * ov)
+                            }
                         }
+                        drawRect(Brush.verticalGradient(*stops))
                     }
                 }
-                // volume
-                Row(Modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = 2.dp).alpha(.9f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    KIc(if (Player.vol <= 0f) "vol0" else "vol1", 20f, Color.White)
-                    KnSlider(Player.vol, { Player.changeVol(it) }, { Player.saveVol() }, Modifier.weight(1f))
-                    KIc("vol", 20f, Color.White)
-                }
-                // panel bawah
-                Row(Modifier.fillMaxWidth().padding(start = if (compactW) 10.dp else 16.dp, end = if (compactW) 10.dp else 16.dp, top = 10.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(if (compactW) 6.dp else 10.dp)) {
-                    PanBtn("lyr", "Lirik", Np.ly, Modifier.weight(1f), compact = compact, small = compactW) { Np.ly = !Np.ly }
-                    PanBtn("queue", "Daftar putar", false, Modifier.weight(1f), compact = compact, small = compactW) { queueSheet() }
-                    PanBtn("share", "Bagi link", false, Modifier.weight(1f), compact = compact, small = compactW) { shareSheet(t) }
-                    val sb = Player.sleepTick.let { if (Player.sleepEot) "akhir" else if (Player.sleepEnd > 0) "${Math.ceil(Player.sleepLeftMs() / 60000.0).toInt()} mnt" else "" }
-                    PanBtn("moon", "Waktu tidur", sb.isNotEmpty(), Modifier.weight(1f), badge = sb, compact = compact, small = compactW) { sleepSheet() }
+            }
+            Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
+                Column(Modifier.fillMaxSize()) {
+                    // header
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(start = 8.dp, end = 8.dp, top = 6.dp).stage(gf, .28f, .60f, -10f),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        KnIb("down", { closeNowPlaying() }, box = 44f, ic = 14f, sw = 2.4f, tint = Color.White)
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            T("Sedang diputar", 12f, color = Color.White, alpha = .75f, align = TextAlign.Center)
+                            T(Player.from.ifEmpty { "Pustaka" }, 15f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis, align = TextAlign.Center)
+                        }
+                        KnIb("cast", { outputSheet() }, box = 44f, ic = 18f, sw = 2.2f, tint = Color.White)
+                    }
+                    // panggung (lirik)
+                    Box(Modifier.weight(1f).heightIn(min = 8.dp).fillMaxWidth().stage(gf, .40f, .75f)) {
+                        if (Np.ly && Np.liveState.value) LyricsPane(t)
+                    }
+                    NpMeta(t, compact, compactW, accent, Modifier.stage(gf, .34f, .68f, 16f))
+                    NpSeek(compact, Modifier.stage(gf, .38f, .72f, 18f))
+                    NpQuality(t, compact, Modifier.stage(gf, .42f, .76f, 18f))
+                    NpControls(t, compact, compactW, accent, Modifier.stage(gf, .44f, .80f, 22f))
+                    // volume
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = 2.dp).stage(gf, .48f, .84f, 22f).alpha(.9f),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        KIc(if (Player.vol <= 0f) "vol0" else "vol1", 20f, Color.White)
+                        KnSlider(Player.vol, { Player.changeVol(it) }, { Player.saveVol() }, Modifier.weight(1f))
+                        KIc("vol", 20f, Color.White)
+                    }
+                    NpPanel(t, compact, compactW, Modifier.stage(gf, .52f, .90f, 26f))
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NpMeta(t: Track, compact: Boolean, compactW: Boolean, accent: Color, modifier: Modifier) {
+    Row(modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            T(t.t, if (compact || compactW) 19f else 22f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            T(t.a + (if (t.al.isNotEmpty() && t.al != t.t) " · " + t.al else ""), 15f, color = Color.White, alpha = .75f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+        }
+        KnIb("heart", { toggleFav(t) }, box = 44f, ic = 14f, tint = if (t.f) accent else Color.White, fill = t.f)
+        KnIb("more", { trackMenuSheet(t) }, box = 44f, ic = 14f, sw = 3.4f, tint = Color.White)
+    }
+}
+
+/** Seekbar: ruang lingkup sendiri; posisi diputar hanya dibaca saat pemutar terlihat (tidak merakit ulang saat tersembunyi). */
+@Composable
+private fun NpSeek(compact: Boolean, modifier: Modifier) {
+    var drag by remember { mutableStateOf<Float?>(null) }
+    val live = Np.liveState.value
+    val dur = Player.dur
+    val pos = if (live) Player.pos else 0L
+    val frac = if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f
+    val shown = drag ?: frac
+    val p = if (drag != null) (drag!! * dur).toLong() else pos
+    Column(modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 8.dp)) {
+        KnSlider(shown, { drag = it }, {
+            val dd = drag
+            if (dd != null && dur > 0) Player.seekMs((dd * dur).toLong())
+            drag = null
+        }, h = if (compact) 20f else 28f)
+        // .tm{margin-top:-4px}: ikut mengurangi tinggi tata letak (offset saja tidak cukup)
+        Row(Modifier.fillMaxWidth().layout { m, c ->
+            val pl = m.measure(c); val up = 4.dp.roundToPx()
+            layout(pl.width, pl.height - up) { pl.place(0, -up) }
+        }, horizontalArrangement = Arrangement.SpaceBetween) {
+            T(fm(p), 12f, color = Color.White, alpha = .75f)
+            T("-" + fm(maxOf(0L, dur - p)), 12f, color = Color.White, alpha = .75f)
+        }
+    }
+}
+
+@Composable
+private fun NpQuality(t: Track, compact: Boolean, modifier: Modifier) {
+    // .kn-q: min-height 36 (border-box) termasuk padding-top 10
+    Box(modifier.fillMaxWidth().heightIn(min = if (compact) 30.dp else 36.dp).padding(top = if (compact) 4.dp else 10.dp), contentAlignment = Alignment.Center) {
+        Row(Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = .14f)).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            val busy = Player.busy == t.id
+            if (t.on) {
+                if (busy) { KnSpin(11f, Color.White); T("Memuat audio…", 12f, color = Color.White, weight = 600) }
+                else if (t.err) T("Gagal memuat · ketuk ▶ untuk coba lagi", 12f, color = Color.White, weight = 600)
+                else T(t.qi.ifEmpty { "—" }, 12f, color = Color.White, weight = 600)
+            } else T(if (t.dev) "Perangkat" else "Lokal", 12f, color = Color.White, weight = 600)
+        }
+    }
+}
+
+@Composable
+private fun NpControls(t: Track, compact: Boolean, compactW: Boolean, accent: Color, modifier: Modifier) {
+    val cs = if (compact) 46f else 52f
+    Row(modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(if (compactW) 4.dp else 10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+        CtlBtn(cs, { Player.toggleShuffle() }) { KIc("shuffle", 24f, if (Player.mode == 1) accent else Color.White, modifier = Modifier.alpha(if (Player.mode == 1) 1f else .9f)) }
+        CtlBtn(cs, { Player.pv() }) { KIc("prev", 24f, Color.White, modifier = Modifier.alpha(.9f)) }
+        val busy = Player.busy == t.id
+        val pl = Player.playing && !busy
+        var ppHeld by remember { mutableStateOf(false) }
+        val ps = if (compact) 64f else 76f
+        Box(Modifier.size(ps.dp).tap(onHold = { ppHeld = it }) { if (!busy) Player.tg() }.clip(RoundedCornerShape(26.dp)).background(if (ppHeld) Color(0xFFE6E6E6) else Color.White), contentAlignment = Alignment.Center) {
+            if (busy) KnSpin(34f, Color(0xFF111111)) else KIc(if (pl) "pause" else "play", 34f, Color(0xFF111111))
+        }
+        CtlBtn(cs, { Player.nx() }) { KIc("next", 24f, Color.White, modifier = Modifier.alpha(.9f)) }
+        CtlBtn(cs, { Player.cycleRepeat() }) {
+            val on = Player.mode == 2 || Player.ra
+            KIc("repeat", 24f, if (on) accent else Color.White, modifier = Modifier.alpha(if (on) 1f else .9f))
+            if (Player.mode == 2) Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 9.dp).clip(RoundedCornerShape(6.dp)).background(accent).padding(horizontal = 3.dp)) {
+                T("1", 9f, color = Color(0xFF111111), weight = 700, lh = 12f)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NpPanel(t: Track, compact: Boolean, compactW: Boolean, modifier: Modifier) {
+    Row(modifier.fillMaxWidth().padding(start = if (compactW) 10.dp else 16.dp, end = if (compactW) 10.dp else 16.dp, top = 10.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(if (compactW) 6.dp else 10.dp)) {
+        PanBtn("lyr", "Lirik", Np.ly, Modifier.weight(1f), compact = compact, small = compactW) { Np.ly = !Np.ly }
+        PanBtn("queue", "Daftar putar", false, Modifier.weight(1f), compact = compact, small = compactW) { queueSheet() }
+        PanBtn("share", "Bagi link", false, Modifier.weight(1f), compact = compact, small = compactW) { shareSheet(t) }
+        val sb = if (Np.liveState.value) Player.sleepTick.let { if (Player.sleepEot) "akhir" else if (Player.sleepEnd > 0) "${Math.ceil(Player.sleepLeftMs() / 60000.0).toInt()} mnt" else "" } else ""
+        PanBtn("moon", "Waktu tidur", sb.isNotEmpty(), Modifier.weight(1f), badge = sb, compact = compact, small = compactW) { sleepSheet() }
     }
 }
 
@@ -421,24 +625,40 @@ private fun PanBtn(icon: String, label: String, on: Boolean, modifier: Modifier,
     }
 }
 
-/** web: touchstart/touchend -> dy > 90 && |dx| < 70 && durasi < 900 ms (tidak mengonsumsi sentuhan). */
-fun Modifier.swipeDown(onClose: () -> Unit): Modifier = this.pointerInput(Unit) {
+/**
+ * Tarik turun untuk menutup (di induk yang tidak ikut bergeser, jadi posisi jari stabil). Hanya bila sentuhan dimulai di bagian atas
+ * (kepala + panggung; saat lirik tampil hanya kepala) dan gerakannya dominan vertikal ke bawah; tombol/slider di bawahnya tetap berfungsi.
+ * Selama ditarik wadah mengikuti jari 1:1; saat dilepas: cukup jauh/cepat -> menutup ke kapsul, jika tidak kembali dengan pegas.
+ */
+fun Modifier.npDismiss(scope: kotlinx.coroutines.CoroutineScope): Modifier = this.pointerInput(Unit) {
+    val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
+    val slop = viewConfiguration.touchSlop
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-        val x0 = down.position.x
+        val zone = if (Np.ly) 70.dp.toPx() else size.height * .5f
+        if (!Np.open || down.position.y > zone) return@awaitEachGesture
+        tracker.resetTracking(); tracker.addPosition(down.uptimeMillis, down.position)
+        var drag = false
+        var base = Np.dragPx
         val y0 = down.position.y
-        val t0 = down.uptimeMillis
-        var fx = x0
-        var fy = y0
-        var ft = t0
-        var up = false
+        val x0 = down.position.x
         while (true) {
             val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
             val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-            fx = ch.position.x; fy = ch.position.y; ft = ch.uptimeMillis
-            if (!ch.pressed) { up = true; break }
+            if (!ch.pressed) { if (drag) Np.release(scope, tracker.calculateVelocity().y, density); break }
+            val dy = ch.position.y - y0
+            if (!drag) {
+                if (ch.isConsumed) break
+                val dx = kotlin.math.abs(ch.position.x - x0)
+                if (dy > slop && dy > dx) { drag = true; Np.dragJob?.cancel(); Np.dragging = true; base = Np.dragPx - (dy - slop) }
+                else if (kotlin.math.abs(dy) > slop || dx > slop) break
+            }
+            if (drag) {
+                ch.consume()
+                tracker.addPosition(ch.uptimeMillis, ch.position)
+                Np.dragPx = (base + dy - slop).coerceIn(0f, .55f * size.height + 0f)
+            }
         }
-        if (up && fy - y0 > 90.dp.toPx() && kotlin.math.abs(fx - x0) < 70.dp.toPx() && ft - t0 < 900L) onClose()
     }
 }
 

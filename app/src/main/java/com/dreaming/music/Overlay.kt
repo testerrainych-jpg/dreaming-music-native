@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -164,45 +165,60 @@ fun Modifier.negTop(dp: Float): Modifier = this.layout { m, c ->
 
 @Composable
 fun SheetHost() {
-    val sh = Ov.sheet ?: return
+    val target = Ov.sheet
     val pal = LocalPal.current
-    BackHandler { Ov.close() }
-    val st = remember { MutableTransitionState(false).apply { targetState = true } }
+    // isi dipertahankan selama animasi menutup (Ov.close() langsung mengosongkan sheet)
+    var shown by remember { mutableStateOf(target) }
+    val prog = remember { androidx.compose.animation.core.Animatable(0f) }
+    val swap = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(target) {
+        if (target != null) {
+            val wasOpen = shown != null && prog.value > .9f
+            shown = target
+            if (wasOpen) { swap.snapTo(0f); swap.animateTo(1f, tween(200, easing = Motion.Standard)) }
+            else prog.animateTo(1f, Motion.sheetIn())
+        } else if (shown != null) {
+            prog.animateTo(0f, Motion.sheetOut())
+            shown = null
+        }
+    }
+    val sh = shown ?: return
+    BackHandler(enabled = target != null) { Ov.close() }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
     val sstate = rememberScrollState()
     LaunchedEffect(sh) { if (Dm.testSheetScroll > 0) { kotlinx.coroutines.delay(700); sstate.scrollTo(Dm.testSheetScroll) } }
-    Box(
-        Modifier.fillMaxSize().background(Color(0x44000000)).plainClick { Ov.close() },
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        AnimatedVisibility(
-            visibleState = st,
-            enter = slideInVertically(tween(350, easing = CubicBezierEasing(.2f, .9f, .3f, 1f))) { it }
-        ) {
-            Column(
-                Modifier
-                    .widthIn(max = 480.dp)
-                    .fillMaxWidth()
-                    .heightIn(max = maxH)
-                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(pal.wh)
-                    .plainClick { }
-                    .verticalScroll(sstate)
-                    .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 24.dp)
-            ) { sh() }
-        }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = .27f * prog.value) }.plainClick { Ov.close() })
+        Column(
+            Modifier
+                .widthIn(max = 480.dp)
+                .fillMaxWidth()
+                .heightIn(max = maxH)
+                .graphicsLayer { translationY = size.height * (1f - prog.value) }
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .background(pal.wh)
+                .plainClick { }
+                .verticalScroll(sstate)
+                .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 24.dp)
+                .graphicsLayer { alpha = swap.value }
+        ) { sh() }
+        if (target == null) Box(Modifier.fillMaxSize().blockTouches())
     }
 }
 
 @Composable
 fun ToastHost() {
     val pal = LocalPal.current
-    val a by animateFloatAsState(if (Ov.toastOn) 1f else 0f, tween(350, easing = CssEase), label = "toast")
+    val a by animateFloatAsState(
+        if (Ov.toastOn) 1f else 0f,
+        if (Ov.toastOn) androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 420f) else tween(240, easing = Motion.StandardAccel),
+        label = "toast"
+    )
     if (a > 0.01f) {
         Box(Modifier.fillMaxSize().padding(bottom = 26.dp), contentAlignment = Alignment.BottomCenter) {
             Box(
                 Modifier
-                    .graphicsLayer { alpha = a; translationY = (1f - a) * 30f * density }
+                    .graphicsLayer { val v = a.coerceIn(0f, 1f); alpha = v; translationY = (1f - v) * 22f * density; val sc = .94f + .06f * v; scaleX = sc; scaleY = sc }
                     .padding(horizontal = 16.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .background(pal.toastBg)

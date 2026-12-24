@@ -199,6 +199,8 @@ fun KnMini(modifier: Modifier, backdrop: Backdrop? = null) {
     val bw = if (gl) 1 else 0
     Box(
         modifier.fillMaxWidth().height(58.dp)
+            // saat pemutar penuh tumbuh dari kapsul ini, kapsul larut bersamaan dengan wadah yang menggantikannya
+            .graphicsLayer { val gg = Np.g.value; alpha = if (gg <= .001f) 1f else 1f - win(gg, 0f, .3f) }
             .panel(29f, pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, clip = true, backdrop = backdrop)
             .capturePos()
             .plainClick { openNowPlaying(Np.cap) }
@@ -207,7 +209,7 @@ fun KnMini(modifier: Modifier, backdrop: Backdrop? = null) {
             Modifier.fillMaxSize().padding(start = (6 + bw).dp, end = (8 + bw).dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(46.dp).clip(CircleShape).background(pal.ch), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(46.dp).onGloballyPositioned { Np.capThumb = it.boundsInRoot() }.clip(CircleShape).background(pal.ch), contentAlignment = Alignment.Center) {
                 KIc("music", 22f, pal.pd)
                 TrackCover(t, 96, Modifier.fillMaxSize())
             }
@@ -308,6 +310,6 @@ fun KnLk(text: String, busy: Boolean, modifier: Modifier = Modifier) {
 /** Mencatat batas kapsul lagu supaya pemutar utama bisa tumbuh/menciut tepat dari/ke kapsul itu. */
 @Composable
 private fun Modifier.capturePos(): Modifier {
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { Np.cap = null } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { Np.cap = null; Np.capThumb = null } }
     return this.onGloballyPositioned { Np.cap = it.boundsInRoot() }
 }

@@ -41,26 +41,13 @@ fun Modifier.trackTaps(): Modifier = pointerInput(Unit) {
 
 fun smooth01(x: Float): Float { val t = x.coerceIn(0f, 1f); return t * t * (3f - 2f * t) }
 
-/** Lingkaran yang membesar dari titik (cx, cy) — dipakai membuka halaman musik dari tombol Cari. */
-class RevealShape(private val cx: Float, private val cy: Float, private val r: Float) : Shape {
+/** Persegi bundar [l,t,r,b] dengan radius sudut seragam [rad] (px). Lingkaran = persegi dengan rad = sisi/2: dipotong lewat jalur cepat RRect (bukan Path). */
+class RRectShape(private val l: Float, private val t: Float, private val r: Float, private val b: Float, private val rad: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val p = Path()
-        p.addOval(Rect(cx - r, cy - r, cx + r, cy + r))
-        return Outline.Generic(p)
+        val rr = rad.coerceIn(0f, minOf(r - l, b - t) / 2f)
+        return Outline.Rounded(RoundRect(l, t, r, b, CornerRadius(rr, rr)))
     }
 }
 
-/** Persegi bundar yang tumbuh dari [from] (mis. kapsul lagu) sampai memenuhi layar pada p = 1. */
-class MorphShape(private val from: Rect?, private val p: Float) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val d = density.density
-        val f = from ?: Rect(12f * d, size.height - 142f * d, size.width - 12f * d, size.height - 84f * d)
-        val k = p.coerceIn(0f, 1f)
-        val l = f.left * (1f - k)
-        val t = f.top * (1f - k)
-        val r = f.right + (size.width - f.right) * k
-        val b = f.bottom + (size.height - f.bottom) * k
-        val rad = (f.height / 2f) * (1f - k)
-        return Outline.Rounded(RoundRect(l, t, r, b, CornerRadius(rad, rad)))
-    }
-}
+/** Lingkaran yang membesar dari titik (cx, cy) — dipakai membuka halaman musik dari tombol Cari. */
+fun RevealShape(cx: Float, cy: Float, r: Float): Shape = RRectShape(cx - r, cy - r, cx + r, cy + r, r)

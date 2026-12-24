@@ -126,11 +126,11 @@ fun Modifier.tap(enabled: Boolean = true, scale: Float = .86f, onHold: ((Boolean
                 awaitFirstDown(requireUnconsumed = false)
                 onHold?.invoke(true)
                 job[0]?.cancel()
-                job[0] = scope.launch { pr.animateTo(1f, tween(110, easing = CssEase)) }
+                job[0] = scope.launch { pr.animateTo(1f, Motion.pressIn()) }
                 waitForUpOrCancellation()
                 onHold?.invoke(false)
                 job[0]?.cancel()
-                job[0] = scope.launch { pr.animateTo(0f, tween(190, easing = CssEase)) }
+                job[0] = scope.launch { pr.animateTo(0f, Motion.pressOut()) }
             }
         }
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, enabled = enabled, onClick = onClick)
@@ -147,24 +147,25 @@ fun Modifier.plainClick(onClick: () -> Unit): Modifier = composed {
  * [dur]/[ease] dipakai untuk varian lain (#lf = .7s ease, lightbox = .4s ease).
  */
 @Composable
-fun Modifier.pop(i: Int, key: Any = Dm.pageKick, dur: Int = 650, ease: androidx.compose.animation.core.Easing = POP_EASE, step: Int = 60): Modifier {
+fun Modifier.pop(i: Int, key: Any = Dm.pageKick, dur: Int = 560, ease: androidx.compose.animation.core.Easing = POP_EASE, step: Int = 42): Modifier {
     val a = remember(key) { Animatable(0f) }
     LaunchedEffect(key) {
         a.snapTo(0f)
-        delay(i * step.toLong())
+        delay(minOf(i, 9) * step.toLong())   // jeda berurutan dibatasi agar elemen paling bawah tidak menunggu terlalu lama
         a.animateTo(1f, tween(dur, easing = ease))
     }
     return this.graphicsLayer {
         val v = a.value
         alpha = v.coerceIn(0f, 1f)
-        val s = .92f + .08f * v
+        val s = .965f + .035f * v
         scaleX = s
         scaleY = s
-        translationY = (1f - v) * 34f * density
+        translationY = (1f - v) * 22f * density
     }
 }
 
-val POP_EASE = CubicBezierEasing(.2f, 1.3f, .4f, 1f)
+/** Kurva masuk elemen: melambat halus, tanpa pantulan. */
+val POP_EASE = Motion.EmphasizedDecel
 
 /** Seperti [pop] tetapi i < 0 = tanpa animasi. */
 @Composable

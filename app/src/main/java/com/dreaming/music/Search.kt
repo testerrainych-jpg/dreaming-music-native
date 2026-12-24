@@ -731,16 +731,21 @@ fun SearchHost() {
     LaunchedEffect(Sq.open) {
         if (Sq.open) {
             fade.snapTo(1f)
-            prog.animateTo(1f, androidx.compose.animation.core.tween(460, easing = androidx.compose.animation.core.CubicBezierEasing(.22f, .72f, .2f, 1f)))
+            // halaman musik dirakit & digambar pertama kali di frame ini: biarkan frame berat itu lewat dulu supaya tidak memakan durasi animasi
+            androidx.compose.runtime.withFrameNanos { }
+            androidx.compose.runtime.withFrameNanos { }
+            prog.animateTo(1f, Motion.reveal())
         } else if (Dm.page == "home") {
             fade.snapTo(1f)
-            prog.animateTo(0f, androidx.compose.animation.core.tween(340, easing = androidx.compose.animation.core.CubicBezierEasing(.5f, 0f, .25f, 1f)))
+            prog.animateTo(0f, Motion.unreveal())
         } else {
-            fade.animateTo(0f, androidx.compose.animation.core.tween(200))
+            fade.animateTo(0f, androidx.compose.animation.core.tween(220, easing = Motion.StandardAccel))
             prog.snapTo(0f)
         }
     }
-    if (!Sq.open && (prog.value <= 0.002f || fade.value <= 0.002f)) return
+    // dibaca lewat derivedStateOf: halaman tidak dirakit ulang tiap frame selama animasi menutup
+    val gone by remember { androidx.compose.runtime.derivedStateOf { !Sq.open && (prog.value <= 0.002f || fade.value <= 0.002f) } }
+    if (gone) return
     val pal = LocalPal.current
     val kb = LocalSoftwareKeyboardController.current
     val fman = LocalFocusManager.current

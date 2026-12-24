@@ -66,18 +66,28 @@ fun App() {
         val edge = remember(bgb, Dm.hasBg, Dm.bgDim, Dm.dark, cfg.screenWidthDp, cfg.screenHeightDp) {
             if (Dm.hasBg && bgb != null) bgEdge(bgb, cfg.screenWidthDp.toFloat(), cfg.screenHeightDp.toFloat(), Dm.bgDim / 100f, Dm.dark) else null
         }
-        SideEffect {
-            val w = (view.context as? Activity)?.window
-            if (w != null) {
-                val bc = (if (Pst.screen != 0) androidx.compose.ui.graphics.Color(0xFF0A0A0B) else (Np.barColor ?: edge?.first ?: pal.bg)).toArgb()
-                w.statusBarColor = bc
-                w.navigationBarColor = bc
-                val c = WindowCompat.getInsetsController(w, view)
-                val light = if (Np.open || Pst.screen != 0) false else if (edge != null) !edge.second else !pal.dk
-                c.isAppearanceLightStatusBars = light
-                c.isAppearanceLightNavigationBars = light
+        // bilah sistem: warna halaman, bercampur halus ke warna pemutar mengikuti kemajuan morph (dan kembali saat ditarik turun)
+        val baseBar = if (Pst.screen != 0) androidx.compose.ui.graphics.Color(0xFF0A0A0B) else (edge?.first ?: pal.bg)
+        val lightBase = if (Pst.screen != 0) false else if (edge != null) !edge.second else !pal.dk
+        val baseS = androidx.compose.runtime.rememberUpdatedState(baseBar)
+        val lightS = androidx.compose.runtime.rememberUpdatedState(lightBase)
+        val applyBars = remember(view) {
+            {
+                val w = (view.context as? Activity)?.window
+                if (w != null) {
+                    val k = minOf(Np.g.value, 1f - (Np.dragPx / (.3f * Dm.rootH.coerceAtLeast(1f))).coerceIn(0f, 1f))
+                    val c = (if (k <= .002f) baseS.value else mixC(baseS.value, Np.barTone, k)).toArgb()
+                    if (w.statusBarColor != c) w.statusBarColor = c
+                    if (w.navigationBarColor != c) w.navigationBarColor = c
+                    val light = if (k > .5f) false else lightS.value
+                    val ctl = WindowCompat.getInsetsController(w, view)
+                    if (ctl.isAppearanceLightStatusBars != light) ctl.isAppearanceLightStatusBars = light
+                    if (ctl.isAppearanceLightNavigationBars != light) ctl.isAppearanceLightNavigationBars = light
+                }
             }
         }
+        SideEffect { applyBars() }
+        LaunchedEffect(applyBars) { androidx.compose.runtime.snapshotFlow { Triple(Np.g.value, Np.dragPx, Np.barTone) }.collect { applyBars() } }
         LaunchedEffect(Unit) { delay(1300); Dm.splash = false; if (Dm.sess.isNotEmpty()) Dm.pageKick++ }
         BackHandler(enabled = Dm.page != "home") { Dm.page = if (Dm.page == "fsearch") "friends" else "home" }
         Box(
@@ -135,9 +145,9 @@ fun MainContent() {
     val pal = LocalPal.current
     val scroll = rememberScrollState()
     LaunchedEffect(Dm.pageKick) { scroll.animateScrollTo(0) }
-    // .pg{animation:pg .45s} : halaman memudar masuk setiap go(page)
+    // halaman memudar masuk setiap go(page): naik 12 px dan membesar tipis (tanpa memantul)
     val pgA = remember { Animatable(0f) }
-    LaunchedEffect(Dm.pageKick) { pgA.snapTo(0f); pgA.animateTo(1f, tween(450, easing = CssEase)) }
+    LaunchedEffect(Dm.pageKick) { pgA.snapTo(0f); pgA.animateTo(1f, tween(520, easing = Motion.EmphasizedDecel)) }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val w = if (maxWidth > 1000.dp) 480.dp else maxWidth
         val base = LocalDensity.current
@@ -158,7 +168,13 @@ fun MainContent() {
                         }
                     }
                 ) {
-                    Box(Modifier.graphicsLayer { alpha = pgA.value }) {
+                    Box(Modifier.graphicsLayer {
+                        val v = pgA.value
+                        alpha = v
+                        translationY = (1f - v) * 12f * density
+                        val sc = .988f + .012f * v
+                        scaleX = sc; scaleY = sc
+                    }) {
                         when (Dm.page) {
                             "profile" -> ProfilePage()
                             "gallery" -> GalleryPage()
