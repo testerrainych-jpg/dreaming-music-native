@@ -1,0 +1,16 @@
+07:51:20.973179969 mulai mhall state=device
+07:51:20.977914726 force-stop
+07:51:21.000275309 after force-stop state=device
+07:51:22.631100467 after start state=device
+07:51:28.644370192 after wait state=device
+07:51:32.440246749 mulai mhflow state=device
+tap_text 'Streak 5' -> 407 151
+tap_text '=Cari' -> 280 1440
+tap_text '=Leaderboard' -> 599 1439
+tap_text '=Beranda' -> 122 1440
+07:52:34.666858162 mulai postflowtext state=device
+07:52:55.283596662 mulai islopen state=device
+07:52:55.288595322 force-stop
+07:52:55.383546246 after force-stop state=device
+07:52:57.070018267 after start state=device
+07:53:03.082629984 after wait state=device
