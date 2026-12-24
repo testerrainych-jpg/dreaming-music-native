@@ -20,3 +20,6 @@ jobs:
           curl -s -w "\nHTTP %{http_code}\n" "https://firestore.googleapis.com/v1/projects/$PID/databases/(default)/documents/users/probe"
           echo "== 4. Firestore: tulis tanpa login (harus DITOLAK)"
           curl -s -w "\nHTTP %{http_code}\n" -X PATCH "https://firestore.googleapis.com/v1/projects/$PID/databases/(default)/documents/users/probe?updateMask.fieldPaths=data" -H 'Content-Type: application/json' -d '{"fields":{"data":{"stringValue":"x"}}}'
+          echo; echo "== 5. Auth: penyedia Google (token palsu; INVALID_IDP_RESPONSE = Google AKTIF, OPERATION_NOT_ALLOWED = belum aktif)"
+          curl -s -X POST "https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=$KEY" -H 'Content-Type: application/json' -d '{"postBody":"id_token=bogus.token.value&providerId=google.com","requestUri":"http://localhost","returnSecureToken":true,"returnIdpCredential":true}'
+          echo
