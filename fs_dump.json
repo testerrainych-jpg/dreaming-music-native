@@ -1,0 +1,87 @@
+{
+  "documents": [{
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/2FRu33EBcKDVz2CdHlBluw0Czgt8",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798116579321,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798116631921"
+      }
+    },
+    "createTime": "2026-12-24T12:49:40.142587Z",
+    "updateTime": "2026-12-24T12:50:32.143365Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/GcH47V5w7NMdfhRzk42ksRdXEaXD",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1}"
+      },
+      "upd": {
+        "integerValue": "1"
+      }
+    },
+    "createTime": "2026-12-24T12:48:12.291016Z",
+    "updateTime": "2026-12-24T12:48:12.291016Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/RncGUfcITnBrgGH0hKQ6B3GmKjv5",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798116764262,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798116764324"
+      }
+    },
+    "createTime": "2026-12-24T12:52:44.550862Z",
+    "updateTime": "2026-12-24T12:52:44.550862Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/Z8EgkUz3ktXz6WATmAujIHHvd0fN",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798116589029,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798116589094"
+      }
+    },
+    "createTime": "2026-12-24T12:49:49.322025Z",
+    "updateTime": "2026-12-24T12:49:49.322025Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/iL05B7tpWBmi0XZ5HwDPiXCXMojp",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798116606406,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798116643645"
+      }
+    },
+    "createTime": "2026-12-24T12:50:06.698368Z",
+    "updateTime": "2026-12-24T12:50:43.879600Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/p1QmSCK7HOfQHHpygVME2xnva3RB",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798116692114,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798116692680"
+      }
+    },
+    "createTime": "2026-12-24T12:51:32.911956Z",
+    "updateTime": "2026-12-24T12:51:32.911956Z"
+  }, {
+    "name": "projects/demo-dreaming/databases/(default)/documents/users/p2m4XKUq49IUHwATSk1kPUEzT6v0",
+    "fields": {
+      "data": {
+        "stringValue": "{\"v\":1,\"since\":1798116596242,\"total\":0,\"upd\":0,\"days\":{},\"rec\":[],\"songs\":{},\"arts\":{},\"recent\":[],\"celeb\":[],\"rem\":{\"on\":1,\"h\":19,\"m\":0}}"
+      },
+      "upd": {
+        "integerValue": "1798116596312"
+      }
+    },
+    "createTime": "2026-12-24T12:49:56.547762Z",
+    "updateTime": "2026-12-24T12:49:56.547762Z"
+  }]
+}
