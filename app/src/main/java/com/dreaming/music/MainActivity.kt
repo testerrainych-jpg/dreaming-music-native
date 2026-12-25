@@ -544,12 +544,21 @@ class MainActivity : ComponentActivity() {
                 Dm.heroOutline = nav != "heroout0"
                 Dm.heroOutW = if (nav == "heroout3") 2 else if (nav == "heroout1") 0 else 1
             }
-            "hpanel", "hpmusic", "hpmusic1", "hpmusic2" -> {
+            "hpanel", "hpmusic", "hpmusic1", "hpmusic2", "hpfriends" -> {
                 // panel tambahan halaman utama (karakter disembunyikan) + panel besar mode musik (slide 0/1/2)
                 Dm.page = "home"; Dm.hideChar = true; Dm.homePanels = true
                 Dm.heroMode = if (nav == "hpanel") 0 else 1
                 Stats.dbgFixture(i?.getStringExtra("fix") ?: "s45", i?.getStringExtra("today"), i?.getBooleanExtra("data", true) ?: true)
                 hpSlide = when (nav) { "hpmusic1" -> 1; "hpmusic2" -> 2; else -> 0 }
+                if (nav == "hpfriends") {
+                    Friends.dbgFake = true
+                    Friends.list = listOf(
+                        FP("u1", "Aiko", "aiko", "", "", true, true, true, "Sakura Breeze", "waguri", 5L),
+                        FP("u2", "Rin", "rin", "", "", true, true, false, "", "", 20L),
+                        FP("u3", "Mochi", "mochi", "", "", false, false, false, "", "", 4000L),
+                        FP("u4", "Hana", "hana", "", "", true, false, false, "", "", 9000L)
+                    )
+                }
             }
             "remalarm" -> {
                 // alarm pengingat 2 menit lagi (uji alarm sungguhan)

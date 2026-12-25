@@ -172,6 +172,8 @@ object Friends {
     var onlineSec = 150L
 
     var list by mutableStateOf<List<FP>>(emptyList())
+    /** hanya build uji: pakai daftar palsu tanpa cloud */
+    var dbgFake by mutableStateOf(false)
     var loading by mutableStateOf(false)
     var loaded by mutableStateOf(false)
     var err by mutableStateOf("")

@@ -499,6 +499,12 @@ for s in $SCEN; do
     mhall) nav=mhome; XT2="--es fix s5 --es today 2026-11-20 --ez data true" ;;
     mhempty) nav=mhome; XT2="--es fix none --es today 2026-11-20" ;;
     hpanel) nav=hpanel; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
+    hpt0) nav=hpanel; XT2="--es fix s7 --es today 2026-11-20 --ez data true" ;;
+    hpt2) nav=hpanel; XT2="--es fix s120 --es today 2026-11-20 --ez data true" ;;
+    hpt3) nav=hpanel; XT2="--es fix s250 --es today 2026-11-20 --ez data true" ;;
+    hpt4) nav=hpanel; XT2="--es fix s320 --es today 2026-11-20 --ez data true" ;;
+    hptoff) nav=hpanel; XT2="--es fix none --es today 2026-11-20" ;;
+    hpfriends) nav=hpfriends; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
     hpanel2) nav="hpanel_s300"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
     hpmusic) nav="hpmusic_s700"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
     hpmusic1) nav="hpmusic1_s700"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
