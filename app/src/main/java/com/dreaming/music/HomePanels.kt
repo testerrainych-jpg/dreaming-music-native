@@ -213,7 +213,7 @@ private fun HeroHits() {
                         T(l[k].t, 14f, weight = 600, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         T(l[k].a, 11.5f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                } } else T(if (Lb.r("id").busy || MhFeed.f("pophits").busy) "Memuat lagu pop Indonesia\u2026" else "Hubungkan internet untuk melihat lagu populer", 13f, alpha = .7f, modifier = Modifier.padding(top = 18.dp))
+                } } } else T(if (Lb.r("id").busy || MhFeed.f("pophits").busy) "Memuat lagu pop Indonesia\u2026" else "Hubungkan internet untuk melihat lagu populer", 13f, alpha = .7f, modifier = Modifier.padding(top = 18.dp))
         }
     }
 }
