@@ -1,0 +1,2 @@
+09:41:18.998800949 mulai mhscroll state=device
+09:41:59.029460949 mulai mhmemscroll state=device
