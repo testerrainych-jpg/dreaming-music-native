@@ -769,6 +769,7 @@ fun SearchHost() {
     val cp by animateFloatAsState(if (Sq.compact && hasMini && (mh || lbm)) 1f else 0f, spring(dampingRatio = .9f, stiffness = 380f), label = "compact")
     LaunchedEffect(mh, lbm, Sq.mode, Mh.tab) { Sq.compact = false }
     LaunchedEffect(st) { snapshotFlow { st.firstVisibleItemIndex == 0 && st.firstVisibleItemScrollOffset < 8 }.collect { if (it) Sq.compact = false } }
+    if (BuildConfig.DEBUG_NAV) LaunchedEffect(st) { snapshotFlow { Triple(st.firstVisibleItemIndex, st.firstVisibleItemScrollOffset, Sq.compact) }.collect { android.util.Log.i("DMTEST", "beranda gulir idx=${it.first} off=${it.second} compact=${it.third}") } }
     val navNsc = remember {
         object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
