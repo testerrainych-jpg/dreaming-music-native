@@ -353,6 +353,18 @@ for s in $SCEN; do
       adb shell log -t DMTEST "SWIPE D lambat"; adb shell input swipe 360 1300 360 300 1200; sleep 2
       shot "${s}_1"
       continue ;;
+    mhnew3)
+      for v in 1 2 3; do
+        adb shell am force-stop com.dreaming.music
+        adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s5 --es today 2026-11-20 --ez data true > /dev/null
+        sleep "${WAIT:-6}"
+        if [ $v = 1 ]; then tap_text "=Sedih"; sleep 4; tap_text "=Semua"; sleep 3; fi
+        if [ $v = 2 ]; then tap_text "moshi moshi"; sleep 3; fi
+        if [ $v = 3 ]; then tap_text "=Sedih"; sleep 4; tap_text "=Semua"; sleep 3; tap_text "moshi moshi"; sleep 3; fi
+        adb shell log -t DMTEST "SWIPE varian $v"; adb shell input swipe 360 1250 360 450 400; sleep 2
+        shot "${s}_v$v"
+      done
+      continue ;;
     mhnew)
       # Beranda baru: chip suasana, putar lagu (mini player), gulir -> bilah bawah memadat, gulir balik -> kembali
       adb shell am force-stop com.dreaming.music
