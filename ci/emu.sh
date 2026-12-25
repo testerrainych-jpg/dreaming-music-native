@@ -342,7 +342,7 @@ for s in $SCEN; do
       adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_3bawah"
       adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_4dasar"
       continue ;;
-    mhscroll)
+    mhnew)
       # Beranda baru: chip suasana, putar lagu (mini player), gulir -> bilah bawah memadat, gulir balik -> kembali
       adb shell am force-stop com.dreaming.music
       adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s5 --es today 2026-11-20 --ez data true > /dev/null
