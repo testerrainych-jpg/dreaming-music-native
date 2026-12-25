@@ -1,0 +1,4 @@
+04:13:28.666516567 mulai mhnew state=device
+tap_text '=Sedih' -> 271 464
+tap_text '=Semua' -> 108 464
+tap_text 'moshi moshi' -> 278 703
