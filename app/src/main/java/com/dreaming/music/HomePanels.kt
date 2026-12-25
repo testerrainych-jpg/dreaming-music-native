@@ -52,15 +52,57 @@ private fun WeekDots(sz: Float, gap: Float, letters: Boolean, glow: Color) {
     }
 }
 
+/** Panel tambahan aktif: karakter disembunyikan + opsi menyala + sudah masuk akun. Saat aktif, teks hero ("let's be friends" + pil) disembunyikan. */
+fun homePanelsOn(): Boolean = Dm.hideChar && Dm.homePanels && Dm.sess.isNotEmpty()
+
+/**
+ * Susunan "bento" di ruang kosong sebelah kanan (koordinat desain 735 lebar). Tepi atas/bawah rata dengan kartu di kiri:
+ *   Hero Beranda musik (374x175)  sejajar kartu Birthday
+ *   Streak tinggi (196x254) + Teman (236x124) + Statistik (111x116) + Kenangan (111x116)  sejajar kartu pemutar
+ *   Lagu teratas (254x143)  sejajar kartu profil
+ */
 @Composable
 fun HomeExtraPanels() {
-    if (!Dm.hideChar || !Dm.homePanels || Dm.sess.isEmpty()) return
+    if (!homePanelsOn()) return
     val canUse = Cloud.enabled && Cloud.signedIn
     LaunchedEffect(canUse, Dm.sess) { if (canUse && !Friends.loaded) Friends.refresh(silent = true) }
+    PanelHero()
     PanelStreak()
     PanelFriends(canUse)
-    PanelMusic()
-    PanelStats()
+    PanelStatTile()
+    PanelMemTile()
+    PanelTop()
+}
+
+@Composable
+private fun PanelHero() {
+    val pal = LocalPal.current
+    val rec = Stats.recentSongs(3)
+    val tint = remember(pal.p, pal.pd) { Brush.linearGradient(listOf(pal.p.copy(alpha = .38f), pal.pd.copy(alpha = .08f))) }
+    Pane(Modifier.at(268, 120).sz(374, 175).pop(11).tap(scale = .98f) { Mh.open("all") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
+        Box(Modifier.fillMaxSize().background(tint)) {
+            Row(Modifier.fillMaxSize().padding(start = 20.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.width(140.dp).height(120.dp)) {
+                    if (rec.isEmpty()) Box(Modifier.at(10, 14).size(92.dp).clip(RoundedCornerShape(24.dp)).background(pal.p), contentAlignment = Alignment.Center) { KIc("music", 42f, Color.White) }
+                    else rec.reversed().forEachIndexed { i, sg ->
+                        val k = rec.size - 1 - i
+                        Box(Modifier.at(k * 24, 14 + k * 5).rotate((k - 1) * 6f).size(90.dp).clip(RoundedCornerShape(20.dp))) { StatCover(sg, 90f, 20f, 160) }
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    T("Beranda musik", 20f, weight = 800, lh = 24f, maxLines = 1, softWrap = false)
+                    T("Mix harian, trending & rekomendasi lagu untukmu", 12f, alpha = .75f, lh = 16f, maxLines = 3)
+                    Row(
+                        Modifier.padding(top = 5.dp).height(34.dp).clip(RoundedCornerShape(17.dp)).background(pal.p).padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        KIc("play", 13f, Color.White, fill = true)
+                        T("Buka", 13f, color = Color.White, weight = 700, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -70,17 +112,18 @@ private fun PanelStreak() {
     val shown = Mh.shown(info)
     val tier = StreakCore.tier(shown)
     val fp = if (shown > 0) FireTheme.of(tier) else FireTheme.off
-    Pane(Modifier.at(398, 104).sz(256, 150).pop(11).tap(scale = .97f) { Mh.open("streak") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { FlameIcon(tier, 40f, shown > 0) }
-                Column(Modifier.weight(1f)) {
-                    T("Streak", 12f, alpha = .7f, maxLines = 1)
-                    T(if (shown > 0) "$shown hari" else "Belum menyala", if (shown > 0) 26f else 17f, weight = 800, lh = 30f, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                KIc("chev", 16f, pal.tx.copy(alpha = .55f), sw = 2.6f)
+    Pane(Modifier.at(196, 311).sz(196, 254).pop(12).tap(scale = .97f) { Mh.open("streak") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 15.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                T("Streak", 13.5f, weight = 600, alpha = .72f, modifier = Modifier.weight(1f), maxLines = 1)
+                KIc("chev", 15f, pal.tx.copy(alpha = .5f), sw = 2.6f)
             }
-            WeekDots(21f, 3f, true, fp.glow)
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) { FlameIcon(tier, 74f, shown > 0) }
+                T("$shown", 46f, weight = 800, lh = 50f, maxLines = 1, color = if (shown > 0) pal.tx else pal.tx.copy(alpha = .6f))
+                T(if (shown > 0) "hari beruntun" else "Mulai hari ini", 12f, alpha = .7f, maxLines = 1)
+            }
+            WeekDots(17f, 4f, true, fp.glow)
         }
     }
 }
@@ -91,29 +134,28 @@ private fun PanelFriends(canUse: Boolean) {
     val l = Friends.list
     val online = l.count { it.online }
     val playing = l.firstOrNull { it.show && it.playing && it.title.isNotEmpty() }
-    Pane(Modifier.at(398, 268).sz(256, 160).pop(12).tap(scale = .97f) { Dm.page = "friends" }, 30f, pal.cw, 2f, pal.bd, clip = true) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+    Pane(Modifier.at(406, 311).sz(236, 124).pop(13).tap(scale = .97f) { Dm.page = "friends" }, 30f, pal.cw, 2f, pal.bd, clip = true) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 13.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                T("Teman", 15f, weight = 700, modifier = Modifier.weight(1f), maxLines = 1)
-                if (canUse && l.isNotEmpty()) T("${l.size} teman", 11.5f, alpha = .65f, maxLines = 1)
-                KIc("chev", 16f, pal.tx.copy(alpha = .55f), sw = 2.6f, modifier = Modifier.padding(start = 6.dp))
+                KIc("users", 16f, pal.pd, sw = 2.2f)
+                T("Teman", 14.5f, weight = 700, modifier = Modifier.weight(1f).padding(start = 7.dp), maxLines = 1)
+                if (canUse && l.isNotEmpty()) T("${l.size}", 12f, alpha = .65f, maxLines = 1)
+                KIc("chev", 15f, pal.tx.copy(alpha = .5f), sw = 2.6f, modifier = Modifier.padding(start = 6.dp))
             }
             if (canUse && l.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
-                    for (f in l.take(5)) Box(Modifier.size(44.dp).clip(CircleShape).background(pal.cw).padding(2.dp)) { FriendAvatar(f.photo, f.nick, 40.dp, if (f.show) (if (f.online) 1 else 0) else -1) }
-                    if (l.size > 5) Box(Modifier.size(44.dp).clip(CircleShape).background(pal.p), contentAlignment = Alignment.Center) { T("+${l.size - 5}", 13f, color = Color.White, weight = 700) }
+                Row(horizontalArrangement = Arrangement.spacedBy((-9).dp)) {
+                    for (f in l.take(5)) Box(Modifier.size(40.dp).clip(CircleShape).background(pal.cw).padding(2.dp)) { FriendAvatar(f.photo, f.nick, 36.dp, if (f.show) (if (f.online) 1 else 0) else -1) }
+                    if (l.size > 5) Box(Modifier.size(40.dp).clip(CircleShape).background(pal.p), contentAlignment = Alignment.Center) { T("+${l.size - 5}", 12f, color = Color.White, weight = 700) }
                 }
                 if (playing != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        KIc("music", 13f, pal.pd, sw = 2.4f)
-                        T(playing.nick + " \u00b7 " + playing.title, 12f, alpha = .85f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        KIc("music", 12f, pal.pd, sw = 2.4f)
+                        T(playing.nick + " \u00b7 " + playing.title, 11.5f, alpha = .85f, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                } else T(if (online > 0) "$online teman online" else "Tidak ada yang online", 12f, alpha = .7f, maxLines = 1)
+                } else T(if (online > 0) "$online teman online" else "Tidak ada yang online", 11.5f, alpha = .7f, maxLines = 1)
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    T(if (!canUse) "Masuk akun cloud untuk menambah & melihat temanmu." else "Belum ada teman. Cari dan tambahkan temanmu!", 12.5f, alpha = .75f, lh = 17f, maxLines = 3)
-                }
-                Box(Modifier.height(30.dp).clip(RoundedCornerShape(15.dp)).background(pal.p).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                T(if (!canUse) "Masuk akun cloud untuk menambah & melihat temanmu." else "Belum ada teman. Cari dan tambahkan temanmu!", 12f, alpha = .75f, lh = 16f, maxLines = 2)
+                Box(Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(pal.p).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                     T(if (canUse) "Cari teman" else "Buka Teman", 12f, color = Color.White, weight = 600, maxLines = 1, softWrap = false)
                 }
             }
@@ -122,23 +164,35 @@ private fun PanelFriends(canUse: Boolean) {
 }
 
 @Composable
-private fun PanelMusic() {
+private fun PanelStatTile() {
     val pal = LocalPal.current
-    val rec = Stats.recentSongs(3)
-    val tint = remember(pal.p) { Brush.linearGradient(listOf(pal.p.copy(alpha = .34f), pal.pd.copy(alpha = .06f))) }
-    Pane(Modifier.at(426, 476).sz(224, 114).pop(13).tap(scale = .97f) { Mh.open("all") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
+    val v = Stats.ver
+    val t = if (v >= 0) Stats.fmtDurShort(Stats.totalSec) else ""
+    Pane(Modifier.at(406, 449).sz(111, 116).pop(14).tap(scale = .95f) { Mh.open("streak") }, 26f, pal.cw, 2f, pal.bd, clip = true) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                KIc("eq", 15f, pal.pd, sw = 2.2f)
+                T("Statistik", 12f, weight = 600, alpha = .75f, maxLines = 1, softWrap = false)
+            }
+            Column {
+                T(t, if (t.length > 6) 20f else 25f, weight = 800, lh = 30f, color = pal.pd, maxLines = 1, softWrap = false)
+                T("total dengar", 11f, alpha = .65f, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PanelMemTile() {
+    val pal = LocalPal.current
+    val tint = remember { Brush.linearGradient(listOf(hsl(285f, 70f, 48f, .78f), hsl(335f, 78f, 56f, .68f), hsl(28f, 92f, 58f, .6f))) }
+    Pane(Modifier.at(531, 449).sz(111, 116).pop(15).tap(scale = .95f) { Mh.open("mem") }, 26f, pal.cw, 2f, pal.bd, clip = true) {
         Box(Modifier.fillMaxSize().background(tint)) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.width(78.dp).height(64.dp)) {
-                    if (rec.isEmpty()) Box(Modifier.size(58.dp).clip(RoundedCornerShape(16.dp)).background(pal.p), contentAlignment = Alignment.Center) { KIc("music", 28f, Color.White) }
-                    else rec.reversed().forEachIndexed { i, s ->
-                        val k = rec.size - 1 - i
-                        Box(Modifier.at(k * 12, k * 3).rotate((k - 1) * 5f).size(52.dp).clip(RoundedCornerShape(12.dp))) { StatCover(s, 52f, 12f, 96) }
-                    }
-                }
-                Column(Modifier.weight(1f)) {
-                    T("Beranda musik", 15.5f, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    T("Mix, trending & rekomendasi", 11f, alpha = .72f, lh = 14f, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
+            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = .24f)), contentAlignment = Alignment.Center) { KIc("gift", 19f, Color.White) }
+                Column {
+                    T("Kenangan", 14.5f, weight = 800, color = Color.White, maxLines = 1, softWrap = false)
+                    T("Rekap ${Stats.today().year}", 11f, color = Color.White, alpha = .9f, maxLines = 1)
                 }
             }
         }
@@ -146,15 +200,30 @@ private fun PanelMusic() {
 }
 
 @Composable
-private fun PanelStats() {
+private fun PanelTop() {
     val pal = LocalPal.current
     val v = Stats.ver
-    val top = Stats.topSongs(1).firstOrNull()
-    Pane(Modifier.at(426, 602).sz(224, 118).pop(14).tap(scale = .97f) { Mh.open("streak") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            T("Statistik dengar", 12f, alpha = .7f, maxLines = 1)
-            T(if (v >= 0) Stats.fmtDurShort(Stats.totalSec) else "", 30f, weight = 800, lh = 34f, color = pal.pd, maxLines = 1)
-            T(if (top != null) "Teratas: " + top.t.ifEmpty { "Tanpa judul" } else "Putar lagu untuk mulai", 12f, alpha = .8f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val top = Stats.topSongs(3)
+    Pane(Modifier.at(388, 577).sz(254, 143).pop(16).tap(scale = .97f) { Mh.open("streak") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                KIc("trophy", 15f, pal.pd, sw = 2.2f)
+                T("Lagu teratas", 14f, weight = 700, modifier = Modifier.weight(1f).padding(start = 7.dp), maxLines = 1)
+                KIc("chev", 15f, pal.tx.copy(alpha = .5f), sw = 2.6f)
+            }
+            if (top.isEmpty() || v < 0) T("Putar lagu minimal 30 detik untuk mulai mengisi statistikmu.", 12f, alpha = .7f, lh = 16f, modifier = Modifier.padding(top = 8.dp), maxLines = 3)
+            else top.forEachIndexed { k, sg ->
+                val m = mhOf(sg)
+                Row(Modifier.fillMaxWidth().height(31.dp).tap(scale = .98f) { playMh(top.map { mhOf(it) }, k, "Statistik") }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    T("${k + 1}", 12.5f, color = pal.pd, weight = 800, modifier = Modifier.width(11.dp), align = TextAlign.Center, maxLines = 1)
+                    m.cover(27f, 7f, 72)
+                    Column(Modifier.weight(1f)) {
+                        T(m.t, 12.5f, weight = 600, lh = 14f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        T(m.a, 10.5f, alpha = .65f, lh = 12f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    T("${sg.n}\u00d7", 11f, color = pal.pd, weight = 700, maxLines = 1)
+                }
+            }
         }
     }
 }

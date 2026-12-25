@@ -552,6 +552,7 @@ fun DateCard(nowMs: Long, tw: Float) {
 
 @Composable
 fun HeroText(nowMs: Long) {
+    if (homePanelsOn()) return   // mode panel tambahan: teks "let's be friends" & pil disembunyikan
     val pal = LocalPal.current
     val nc = Dm.hideChar
     val lines = remember(Dm.heroText) {
