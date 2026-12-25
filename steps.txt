@@ -1,0 +1,29 @@
+09:29:08.771933344 mulai hpanel state=device
+09:29:08.776681414 force-stop
+09:29:08.792917028 after force-stop state=device
+09:29:09.706037962 after start state=device
+09:29:16.728445239 after wait state=device
+09:29:19.025815288 mulai hpanel2 state=device
+09:29:19.030644195 force-stop
+09:29:19.056085704 after force-stop state=device
+09:29:20.058295609 after start state=device
+09:29:27.078217159 after wait state=device
+09:29:29.361075485 mulai hpmusic state=device
+09:29:29.365843484 force-stop
+09:29:29.437809716 after force-stop state=device
+09:29:30.368987381 after start state=device
+09:29:37.383707542 after wait state=device
+09:29:39.683232552 mulai hpmusic1 state=device
+09:29:39.687908124 force-stop
+09:29:39.723224579 after force-stop state=device
+09:29:40.536334693 after start state=device
+09:29:47.561593597 after wait state=device
+09:29:49.813943851 mulai hpmusic2 state=device
+09:29:49.818657646 force-stop
+09:29:49.846241209 after force-stop state=device
+09:29:50.846916739 after start state=device
+09:29:57.862302240 after wait state=device
+09:30:00.150640588 mulai mhnew state=device
+tap_text '=Sedih' -> 271 373
+tap_text '=Semua' -> 108 373
+tap_text 'moshi moshi' -> 278 612
