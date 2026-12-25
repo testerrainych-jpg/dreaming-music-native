@@ -342,6 +342,17 @@ for s in $SCEN; do
       adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_3bawah"
       adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_4dasar"
       continue ;;
+    mhnew2)
+      # cari tahu bagian mana yang menahan gulir Beranda
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s5 --es today 2026-11-20 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      adb shell log -t DMTEST "SWIPE A tepi kiri x=15"; adb shell input swipe 15 1250 15 450 400; sleep 2
+      adb shell log -t DMTEST "SWIPE B judul y=330"; adb shell input swipe 360 330 360 100 300; sleep 2
+      adb shell log -t DMTEST "SWIPE C kartu mix"; adb shell input swipe 360 1000 360 400 400; sleep 2
+      adb shell log -t DMTEST "SWIPE D lambat"; adb shell input swipe 360 1300 360 300 1200; sleep 2
+      shot "${s}_1"
+      continue ;;
     mhnew)
       # Beranda baru: chip suasana, putar lagu (mini player), gulir -> bilah bawah memadat, gulir balik -> kembali
       adb shell am force-stop com.dreaming.music
