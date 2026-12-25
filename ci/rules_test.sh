@@ -76,5 +76,23 @@ want "teman: bidang asing ditolak" 403 "$(code -X PATCH "$F/users/$UA/friends/zz
 want "teman: B hapus teman A ditolak" 403 "$(code -X DELETE "$F/users/$UA/friends/$UB" -H "Authorization: Bearer $TB")"
 want "teman: A hapus teman" 200 "$(code -X DELETE "$F/users/$UA/friends/$UB" -H "Authorization: Bearer $TA")"
 want "dokumen users/A tetap privat bagi B" 403 "$(code "$F/users/$UA" -H "Authorization: Bearer $TB")"
+# ---------- foto chat AI ----------
+IMG='{"fields":{"d":{"stringValue":"AAAA"}}}'
+want "aiimg: A simpan foto chat sendiri" 200 "$(code -X PATCH "$F/users/$UA/aiimg/foto1?updateMask.fieldPaths=d" -H "Authorization: Bearer $TA" -H "$J" -d "$IMG")"
+want "aiimg: A baca foto sendiri" 200 "$(code "$F/users/$UA/aiimg/foto1" -H "Authorization: Bearer $TA")"
+want "aiimg: B baca foto A ditolak" 403 "$(code "$F/users/$UA/aiimg/foto1" -H "Authorization: Bearer $TB")"
+want "aiimg: B tulis foto di akun A ditolak" 403 "$(code -X PATCH "$F/users/$UA/aiimg/foto2?updateMask.fieldPaths=d" -H "Authorization: Bearer $TB" -H "$J" -d "$IMG")"
+want "aiimg: tanpa login baca ditolak" 403 "$(code "$F/users/$UA/aiimg/foto1")"
+want "aiimg: bidang asing ditolak" 403 "$(code -X PATCH "$F/users/$UA/aiimg/foto3?updateMask.fieldPaths=x" -H "Authorization: Bearer $TA" -H "$J" -d '{"fields":{"x":{"stringValue":"1"}}}')"
+python3 -c "print('{\"fields\":{\"d\":{\"stringValue\":\"' + 'z'*700001 + '\"}}}')" > /tmp/huge.json
+want "aiimg: foto lebih dari 700000 karakter ditolak" 403 "$(code -X PATCH "$F/users/$UA/aiimg/foto4?updateMask.fieldPaths=d" -H "Authorization: Bearer $TA" -H "$J" --data-binary @/tmp/huge.json)"
+python3 -c "print('{\"fields\":{\"d\":{\"stringValue\":\"' + 'z'*600000 + '\"}}}')" > /tmp/big.json
+want "aiimg: foto 600000 karakter diterima" 200 "$(code -X PATCH "$F/users/$UA/aiimg/foto6?updateMask.fieldPaths=d" -H "Authorization: Bearer $TA" -H "$J" --data-binary @/tmp/big.json)"
+want "aiimg: nilai bukan string ditolak" 403 "$(code -X PATCH "$F/users/$UA/aiimg/foto5?updateMask.fieldPaths=d" -H "Authorization: Bearer $TA" -H "$J" -d '{"fields":{"d":{"integerValue":"5"}}}')"
+want "aiimg: B hapus foto A ditolak" 403 "$(code -X DELETE "$F/users/$UA/aiimg/foto1" -H "Authorization: Bearer $TB")"
+want "aiimg: A hapus foto sendiri" 200 "$(code -X DELETE "$F/users/$UA/aiimg/foto1" -H "Authorization: Bearer $TA")"
+# dokumen progres: bidang ai & aits boleh ditulis pemilik (tetap privat)
+want "ai: A simpan bidang ai di dokumen sendiri" 200 "$(code -X PATCH "$F/users/$UA?updateMask.fieldPaths=ai&updateMask.fieldPaths=aits" -H "Authorization: Bearer $TA" -H "$J" -d '{"fields":{"ai":{"stringValue":"H4sI"},"aits":{"integerValue":"5"}}}')"
+want "ai: B tulis bidang ai milik A ditolak" 403 "$(code -X PATCH "$F/users/$UA?updateMask.fieldPaths=ai" -H "Authorization: Bearer $TB" -H "$J" -d '{"fields":{"ai":{"stringValue":"x"}}}')"
 echo "SUMMARY pass=$P fail=$X" >> $OUT
 cat $OUT

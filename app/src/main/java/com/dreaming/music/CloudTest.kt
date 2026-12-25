@@ -1,5 +1,7 @@
 package com.dreaming.music
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.util.Log
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -83,6 +85,35 @@ object CloudTest {
         eq("cloud: total detik", remote?.optLong("total"), tot1)
         eq("cloud: jam pengingat", remote?.optJSONObject("rem")?.optInt("h"), 8)
 
+        // ---------- 3b. chat AI per akun -> cloud ----------
+        Ai.load()
+        check("ai: awal kosong (tanpa kunci)", Ai.key.isEmpty() && Ai.chars.isEmpty())
+        Ai.key = "KUNCI-UJI"; Ai.name = "Hana"; Ai.user = "Penguji"
+        run {
+            val b1 = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).also { it.eraseColor(0xFFE91E63.toInt()) }
+            val b2 = Bitmap.createBitmap(1200, 800, Bitmap.Config.ARGB_8888).also { it.eraseColor(0xFF2196F3.toInt()) }
+            Ai.av = "avtest1"; Ai.saveImg("avtest1", b1); Ai.saveImg("imgtest1", b2)
+        }
+        Ai.msgs.add(AiMsg("u", "Halo dari HP lama").also { it.im = "imgtest1"; it.iw = 1200; it.ih = 800 })
+        Ai.msgs.add(AiMsg("m", "Selamat datang kembali"))
+        Ai.chars.add(AiChar("chrin", "Rin", "Pemalu dan manis", "Halo {u}", "", false, ArrayList(), arrayListOf(AiMsg("m", "Hai, aku Rin"), AiMsg("u", "Hai Rin"))))
+        Ai.save()
+        check("ai: penanda waktu terisi", Ai.ts > 0L, "ts=${Ai.ts}")
+        val ts1 = Ai.ts
+        AiSync.sync()
+        val fl1 = (Cloud.fs("GET", "users/$uid1") as JSONObject).optJSONObject("fields")
+        val blob1 = fl1?.optJSONObject("ai")?.optString("stringValue").orEmpty()
+        check("ai: bidang ai ada di cloud", blob1.isNotEmpty(), "panjang=${blob1.length}")
+        eq("ai: aits = ts lokal", fl1?.optJSONObject("aits")?.optString("integerValue")?.toLongOrNull(), ts1)
+        check("ai: data progres tidak tertimpa", fl1?.optJSONObject("data")?.optString("stringValue").orEmpty().contains("days"))
+        val oc = JSONObject(AiSync.ungz(blob1))
+        eq("ai cloud: kunci", oc.optString("key"), "KUNCI-UJI")
+        eq("ai cloud: jumlah karakter", oc.optJSONArray("chars")?.length(), 1)
+        check("ai cloud: foto karakter ikut (avs)", oc.optJSONObject("avs")?.optString("avtest1").orEmpty().length > 50)
+        val imgDoc = try { Cloud.fs("GET", "users/$uid1/aiimg/imgtest1") as JSONObject } catch (e: Throwable) { null }
+        val imgB = imgDoc?.optJSONObject("fields")?.optJSONObject("d")?.optString("stringValue").orEmpty()
+        check("ai: foto chat terkirim (dokumen aiimg)", imgB.length > 100, "panjang=${imgB.length}")
+
         // ---------- 4. keluar, duplikat, percobaan salah, kunci ----------
         logout()
         eq("keluar: sesi kosong", Dm.sess, "")
@@ -117,6 +148,35 @@ object CloudTest {
         eq("HP baru: jam pengingat dari cloud", Stats.remH, 8)
         eq("HP baru: uid cloud sama", Cloud.uid(), uid1)
 
+        // ---------- 5b. HP baru memulihkan chat AI ----------
+        Ai.load()
+        eq("HP baru AI: kunci kembali", Ai.key, "KUNCI-UJI")
+        eq("HP baru AI: nama karakter", Ai.name, "Hana")
+        eq("HP baru AI: nama pengguna", Ai.user, "Penguji")
+        check("HP baru AI: riwayat pesan kembali", Ai.msgs.any { it.t == "Halo dari HP lama" } && Ai.msgs.any { it.t == "Selamat datang kembali" }, Ai.msgs.map { it.t }.toString())
+        eq("HP baru AI: karakter tambahan", Ai.chars.map { it.name + "/" + it.msgs.size }, listOf("Rin/2"))
+        eq("HP baru AI: id foto karakter", Ai.av, "avtest1")
+        check("HP baru AI: berkas foto karakter dipulihkan", Ai.imgFile("avtest1").exists() && BitmapFactory.decodeFile(Ai.imgFile("avtest1").absolutePath) != null)
+        val rb = BitmapFactory.decodeFile(Ai.imgFile("imgtest1").absolutePath)
+        check("HP baru AI: foto chat dipulihkan & diperkecil", rb != null && maxOf(rb.width, rb.height) <= 720 && rb.width > rb.height, "${rb?.width}x${rb?.height}")
+        eq("HP baru AI: penanda waktu sama", Ai.ts, ts1)
+        // perangkat lain mengubah chat (lebih baru) sementara perangkat ini juga berubah -> bentrok: yang baru menang, yang lain diarsipkan
+        Ai.msgs.add(AiMsg("u", "Pesan lokal offline")); Ai.save()
+        val other = Ai.snapshot()
+        other.put("msgs", org.json.JSONArray().also { a -> for (m in Ai.msgs.filter { it.t != "Pesan lokal offline" }) a.put(m.json()); a.put(AiMsg("m", "Balasan dari perangkat lain").json()) })
+        val oTs = System.currentTimeMillis() + 60_000L
+        other.put("ts", oTs)
+        Cloud.fs("PATCH", "users/$uid1?updateMask.fieldPaths=ai&updateMask.fieldPaths=aits", JSONObject().put("fields", JSONObject()
+            .put("ai", JSONObject().put("stringValue", AiSync.gz(other.toString()))).put("aits", JSONObject().put("integerValue", oTs.toString()))))
+        AiSync.sync()
+        check("bentrok AI: pesan perangkat lain dipakai", Ai.msgs.lastOrNull()?.t == "Balasan dari perangkat lain", Ai.msgs.map { it.t }.toString())
+        check("bentrok AI: pesan lokal diselamatkan di arsip", Ai.arch.any { a -> a.n == "Cadangan sinkron" && a.msgs.any { it.t == "Pesan lokal offline" } }, Ai.arch.map { it.n }.toString())
+        check("bentrok AI: penanda waktu naik", Ai.ts > oTs, "ts=${Ai.ts} cloud=$oTs")
+        val fl2 = (Cloud.fs("GET", "users/$uid1") as JSONObject).optJSONObject("fields")
+        eq("bentrok AI: hasil gabungan terkirim", fl2?.optJSONObject("aits")?.optString("integerValue")?.toLongOrNull(), Ai.ts)
+        AiSync.sync()
+        eq("AI: sinkron ulang tanpa perubahan tidak mengubah ts", Ai.ts, fl2?.optJSONObject("aits")?.optString("integerValue")?.toLongOrNull())
+
         // ---------- 6. data yang belum terkirim saat keluar tetap terkirim ----------
         Stats.dbgFixture("s9", null, true)
         eq("fixture s9", Stats.info().streak, 9)
@@ -150,6 +210,8 @@ object CloudTest {
         eq("akun 2: daftar", Acct.register("uji.dua", "dua-dua-22", "dua-dua-22"), null)
         check("akun 2: sinkron selesai", waitSync())
         eq("akun 2: streak 0 (tidak bocor dari akun 1)", Stats.info().streak, 0)
+        Ai.load()
+        check("akun 2: chat AI kosong (tidak bocor dari akun 1)", Ai.key.isEmpty() && Ai.chars.isEmpty() && Ai.name == "Mochi" && Ai.msgs.none { it.t.contains("lokal") }, "kunci='${Ai.key}' nama=${Ai.name}")
         eq("akun 2: total 0", Stats.totalSec, 0L)
         check("akun 2: uid beda", Cloud.uid() != uid1)
         Stats.dbgFixture("s2", null, false)
@@ -159,6 +221,8 @@ object CloudTest {
         eq("akun 1 lagi: login", Acct.login(U, P2), null)
         check("akun 1 lagi: sinkron selesai", waitSync())
         eq("akun 1 lagi: streak tetap 9 (bukan 2)", Stats.info().streak, 9)
+        Ai.load()
+        eq("akun 1 lagi: kunci AI tetap", Ai.key, "KUNCI-UJI")
         logout()
 
         // ---------- 9. Google (token ID palsu khusus emulator) ----------

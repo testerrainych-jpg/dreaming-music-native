@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -162,6 +163,8 @@ object Cloud {
         try { Friends.pushOffline(p.s) } catch (e: Throwable) { }
     }
 
+    /** sesi cloud aktif (untuk modul sinkron lain, mis. AiSync) */
+    fun session(): Sess? = sess
     /** uid cloud akun yang sedang masuk (atau "") */
     fun uid(): String = sess?.uid ?: ""
     fun googleName(): String = sess?.name ?: ""
@@ -252,6 +255,7 @@ object Cloud {
             if (BuildConfig.DEBUG_NAV) android.util.Log.i("DMTEST", "cloud sync ok remote=${remote != null}")
             // profil publik (nickname, foto, status teman): kegagalan di sini tidak boleh menggagalkan sinkron progres
             try { Friends.syncProfile() } catch (e: Throwable) { if (BuildConfig.DEBUG_NAV) android.util.Log.i("DMTEST", "profil sync gagal ${e.message}") }
+            try { AiSync.sync() } catch (e: CancellationException) { throw e } catch (e: Throwable) { }
             true
         } catch (e: CloudErr) {
             status = if (e.code == "NETWORK") "Offline \u00b7 akan disinkronkan nanti" else "Gagal sinkron (${e.code})"

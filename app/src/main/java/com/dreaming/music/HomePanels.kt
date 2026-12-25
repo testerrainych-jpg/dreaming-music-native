@@ -126,7 +126,7 @@ private fun PanelMusic() {
     val pal = LocalPal.current
     val rec = Stats.recentSongs(3)
     val tint = remember(pal.p) { Brush.linearGradient(listOf(pal.p.copy(alpha = .34f), pal.pd.copy(alpha = .06f))) }
-    Pane(Modifier.at(404, 470).sz(246, 118).pop(13).tap(scale = .97f) { Mh.open("all") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
+    Pane(Modifier.at(426, 476).sz(224, 114).pop(13).tap(scale = .97f) { Mh.open("all") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
         Box(Modifier.fillMaxSize().background(tint)) {
             Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.width(78.dp).height(64.dp)) {
@@ -150,7 +150,7 @@ private fun PanelStats() {
     val pal = LocalPal.current
     val v = Stats.ver
     val top = Stats.topSongs(1).firstOrNull()
-    Pane(Modifier.at(404, 600).sz(246, 120).pop(14).tap(scale = .97f) { Mh.open("streak") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
+    Pane(Modifier.at(426, 602).sz(224, 118).pop(14).tap(scale = .97f) { Mh.open("streak") }, 30f, pal.cw, 2f, pal.bd, clip = true) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.SpaceBetween) {
             T("Statistik dengar", 12f, alpha = .7f, maxLines = 1)
             T(if (v >= 0) Stats.fmtDurShort(Stats.totalSec) else "", 30f, weight = 800, lh = 34f, color = pal.pd, maxLines = 1)
@@ -188,7 +188,7 @@ private fun HeroHits() {
                 l[0].cover(225f, 28f, 360)
                 Box(Modifier.fillMaxSize().background(scrim))
                 Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-                    T("#1 minggu ini", 11f, color = Color.White, alpha = .85f, weight = 600, maxLines = 1)
+                    T("#1 saat ini", 11f, color = Color.White, alpha = .85f, weight = 600, maxLines = 1)
                     T(l[0].t, 18f, color = Color.White, weight = 700, lh = 22f, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     T(l[0].a, 12f, color = Color.White, alpha = .8f, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

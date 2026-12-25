@@ -93,6 +93,8 @@ object Ai {
     var chars = ArrayList<AiChar>()
     var cid = ""
     private var loadedFor = ""
+    /** waktu ubah terakhir data chat (ms); dipakai sinkron cloud: yang lebih baru menang */
+    var ts = 0L
 
     fun newId(): String = System.currentTimeMillis().toString(36) + Integer.toString((Math.random() * 1679616).toInt(), 36).padStart(4, '0')
     fun bump() { ver++ }
@@ -110,7 +112,7 @@ object Ai {
 
     fun idsOf(msgs: List<AiMsg>, arch: List<AiArch>): List<String> = (msgs + arch.flatMap { it.msgs }).filter { it.im.isNotEmpty() }.map { it.im }
 
-    fun reset() { loadedFor = ""; open = false; pend = null; busy = false }
+    fun reset() { loadedFor = ""; open = false; pend = null; busy = false; ts = 0L; AiSync.stop() }
 
     fun load() {
         val k = Dm.sess
@@ -118,7 +120,16 @@ object Ai {
         loadedFor = k
         busy = false; rg = false; err = ""; pend = null
         var o = JSONObject()
-        try { val f = File(Dm.userDir(), "ai.json"); if (f.exists()) o = JSONObject(f.readText()) } catch (e: Throwable) { }
+        var lm = 0L
+        try { val f = File(Dm.userDir(), "ai.json"); if (f.exists()) { o = JSONObject(f.readText()); lm = f.lastModified() } } catch (e: Throwable) { }
+        ts = o.optLong("ts", 0L)
+        // data lama (sebelum ada penanda waktu) yang sudah berisi percakapan/kunci: pakai waktu berkas agar ikut tersinkron
+        if (ts == 0L && lm > 0L && (o.optString("key").isNotEmpty() || (o.optJSONArray("msgs")?.length() ?: 0) > 1 || (o.optJSONArray("chars")?.length() ?: 0) > 0)) ts = lm
+        applyJson(o)
+    }
+
+    /** Pasang data chat dari JSON (berkas lokal atau hasil unduhan cloud). */
+    private fun applyJson(o: JSONObject) {
         key = o.optString("key", ""); model = o.optString("model", "gemini-3.6-flash").ifEmpty { "gemini-3.6-flash" }
         name = o.optString("name", "Mochi").ifEmpty { "Mochi" }; user = o.optString("user", "")
         persona = o.optString("persona", AIP[0].p); g = o.optString("g", AIP[0].g)
@@ -136,6 +147,24 @@ object Ai {
         bump()
     }
 
+    /** Pasang data dari cloud (perangkat lain lebih baru): simpan ke berkas lokal tanpa mengubah penanda waktu. */
+    fun adopt(o: JSONObject) {
+        if (loadedFor.isEmpty()) return
+        ts = o.optLong("ts", 0L)
+        applyJson(o)
+        save(touch = false)
+    }
+
+    /** Seluruh data chat sebagai JSON (dipakai berkas lokal dan sinkron cloud). */
+    fun snapshot(): JSONObject {
+        val o = JSONObject().put("key", key).put("model", model).put("name", name).put("user", user).put("persona", persona).put("g", g)
+            .put("av", av).put("adult", adult).put("arch", archJ(arch)).put("msgs", AiMsg.arr(msgs)).put("cid", cid).put("ts", ts)
+        val ca = JSONArray()
+        for (c in chars) ca.put(JSONObject().put("id", c.id).put("name", c.name).put("persona", c.persona).put("g", c.g).put("av", c.av).put("adult", c.adult).put("arch", archJ(c.arch)).put("msgs", AiMsg.arr(c.msgs)))
+        o.put("chars", ca)
+        return o
+    }
+
     private fun archOf(a: JSONArray?): List<AiArch> {
         val l = ArrayList<AiArch>()
         if (a != null) for (i in 0 until a.length()) { val o = a.optJSONObject(i) ?: continue; l.add(AiArch(o.optLong("t"), o.optString("n"), AiMsg.list(o.optJSONArray("msgs")).toMutableList())) }
@@ -143,23 +172,22 @@ object Ai {
     }
     private fun archJ(l: List<AiArch>): JSONArray { val a = JSONArray(); for (x in l) a.put(JSONObject().put("t", x.t).put("n", x.n).put("msgs", AiMsg.arr(x.msgs))); return a }
 
-    fun save() {
+    fun save(touch: Boolean = true) {
         if (loadedFor.isEmpty()) return
         if (msgs.size > 300) msgs = ArrayList(msgs.takeLast(300))
+        if (touch) ts = System.currentTimeMillis()
         try {
-            val o = JSONObject().put("key", key).put("model", model).put("name", name).put("user", user).put("persona", persona).put("g", g)
-                .put("av", av).put("adult", adult).put("arch", archJ(arch)).put("msgs", AiMsg.arr(msgs)).put("cid", cid)
-            val ca = JSONArray()
-            for (c in chars) ca.put(JSONObject().put("id", c.id).put("name", c.name).put("persona", c.persona).put("g", c.g).put("av", c.av).put("adult", c.adult).put("arch", archJ(c.arch)).put("msgs", AiMsg.arr(c.msgs)))
-            o.put("chars", ca)
+            val o = snapshot()
             val f = File(Dm.userDir(), "ai.json"); val tmp = File(Dm.userDir(), "ai.json.tmp")
             tmp.writeText(o.toString()); if (!tmp.renameTo(f)) { f.writeText(o.toString()); tmp.delete() }
         } catch (e: Throwable) { Ov.toast("Data chat tidak tersimpan (memori penuh?)") }
+        if (touch) AiSync.dirty()
     }
 
     fun openChat() {
         load()
         tab = "msg"; q = ""; err = ""; open = true; toBottom()
+        AiSync.kick()
     }
     fun close() { open = false }
 
