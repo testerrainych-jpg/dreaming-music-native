@@ -7,6 +7,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import android.util.Log
+import android.view.WindowManager
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -15,6 +19,14 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // bilah status + navigasi disembunyikan (muncul sementara saat usap dari tepi); area lubang kamera diisi warna latar halaman
+        try {
+            val lp = window.attributes
+            if (android.os.Build.VERSION.SDK_INT >= 30) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            else if (android.os.Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            window.attributes = lp
+        } catch (e: Throwable) { }
+        hideBars()
         Dm.init(application)
         Dm.act = this
         Cloud.init(application)
@@ -35,6 +47,20 @@ class MainActivity : ComponentActivity() {
         setContent { App() }
     }
 
+    /** Mode imersif: bilah sistem tersembunyi; usap dari tepi layar memunculkannya sebentar lalu hilang sendiri. */
+    private fun hideBars() {
+        try {
+            val c = WindowCompat.getInsetsController(window, window.decorView)
+            c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            c.hide(WindowInsetsCompat.Type.systemBars())
+        } catch (e: Throwable) { }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideBars()
+    }
+
     override fun onStart() {
         super.onStart()
         Pres.fg = true
@@ -43,6 +69,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        hideBars()
         Dev.onResume()
         Island.onAppResume()
         Stats.dayTick++

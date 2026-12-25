@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
 
+private var lastWinBg = 0
+
 @Composable
 fun App() {
     val pal = remember(Dm.hue, Dm.dark) { Pal(Dm.hue.toFloat(), Dm.dark) }
@@ -79,6 +81,8 @@ fun App() {
                     val c = (if (k <= .002f) baseS.value else mixC(baseS.value, Np.barTone, k)).toArgb()
                     if (w.statusBarColor != c) w.statusBarColor = c
                     if (w.navigationBarColor != c) w.navigationBarColor = c
+                    // bilah sistem disembunyikan: pita di sekitar lubang kamera memakai warna yang sama dengan halaman
+                    if (lastWinBg != c) { lastWinBg = c; w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(c)) }
                     val light = if (k > .5f) false else lightS.value
                     val ctl = WindowCompat.getInsetsController(w, view)
                     if (ctl.isAppearanceLightStatusBars != light) ctl.isAppearanceLightStatusBars = light
