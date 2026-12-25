@@ -148,7 +148,7 @@ private fun PanelStreak() {
                                 }
                                 T("${next - shown} hari lagi menuju api ${FireTheme.tierName(tier + 1)}", 11f, color = Color.White, alpha = .9f, maxLines = 1, overflow = TextOverflow.Ellipsis, shadow = sh)
                             }
-                        } else T(if (lit) "Api emas \u2014 tingkat tertinggi" else "Dengarkan lagu 30 detik untuk menyalakan api", 11f, color = Color.White, alpha = .9f, maxLines = 1, overflow = TextOverflow.Ellipsis, shadow = sh)
+                        } else if (lit) T("Api emas \u2014 tingkat tertinggi", 11f, color = Color.White, alpha = .9f, maxLines = 1, overflow = TextOverflow.Ellipsis, shadow = sh)
                     }
                 }
                 TintWeek(fp.icon.let { mixC(it, bot, .35f) })
