@@ -1,0 +1,15 @@
+14:41:00.053467548 mulai hpanel state=device
+14:41:00.058009741 force-stop
+14:41:00.082696353 after force-stop state=device
+14:41:01.192297310 after start state=device
+14:41:08.203027623 after wait state=device
+14:41:10.717255340 mulai hpanel2 state=device
+14:41:10.721826580 force-stop
+14:41:10.764222317 after force-stop state=device
+14:41:11.904035504 after start state=device
+14:41:18.914315858 after wait state=device
+14:41:21.362329017 mulai hpmusic1 state=device
+14:41:21.366977026 force-stop
+14:41:21.425810777 after force-stop state=device
+14:41:22.573521107 after start state=device
+14:41:29.581148010 after wait state=device
