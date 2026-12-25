@@ -342,13 +342,28 @@ for s in $SCEN; do
       adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_3bawah"
       adb shell input swipe 360 1250 360 450 400; sleep 1; shot "${s}_4dasar"
       continue ;;
+    mhscroll)
+      # Beranda baru: chip suasana, putar lagu (mini player), gulir -> bilah bawah memadat, gulir balik -> kembali
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s5 --es today 2026-11-20 --ez data true > /dev/null
+      sleep "${WAIT:-6}"
+      shot "${s}_1atas"
+      tap_text "=Sedih"; sleep 4; shot "${s}_2sedih"
+      tap_text "=Semua"; sleep 3; shot "${s}_3semua"
+      tap_text "moshi moshi"; sleep 4; shot "${s}_4putar"
+      adb shell input swipe 360 1100 360 500 350; sleep 2; shot "${s}_5gulir1"
+      adb shell input swipe 360 1100 360 500 350; sleep 2; shot "${s}_6gulir2"
+      adb shell input swipe 360 1100 360 500 350; sleep 2; shot "${s}_7gulir3"
+      adb shell input swipe 360 500 360 1100 350; sleep 2; shot "${s}_8naik"
+      adb shell input swipe 360 500 360 1300 250; sleep 1; adb shell input swipe 360 500 360 1300 250; sleep 2; shot "${s}_9atas"
+      continue ;;
     mhflow)
       # pindah-pindah tab Beranda musik <-> Streak <-> Cari <-> Leaderboard
       adb shell am force-stop com.dreaming.music
       adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s5 --es today 2026-11-20 --ez data true > /dev/null
       sleep "${WAIT:-6}"
       shot "${s}_1beranda"
-      tap_text "Streak 5"; sleep 2; shot "${s}_2streak"
+      tap_text "Streak 5 hari"; sleep 2; shot "${s}_2streak"
       adb shell input keyevent 4; sleep 2; shot "${s}_3backkesemua"
       tap_text "=Cari"; sleep 2; shot "${s}_4cari"
       tap_text "=Leaderboard"; sleep 3; shot "${s}_5lb"
