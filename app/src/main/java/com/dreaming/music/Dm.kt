@@ -55,6 +55,10 @@ object Dm {
     var glassBlur by mutableIntStateOf(14)
     var glassAlpha by mutableIntStateOf(-1)
     var hideChar by mutableStateOf(false)
+    /** panel besar di halaman utama: 0 = galeri gambar, 1 = musik (hits pop Indonesia, statistik, streak) */
+    var heroMode by mutableIntStateOf(0)
+    /** panel tambahan (streak, teman, beranda musik, statistik) di ruang kosong saat karakter disembunyikan */
+    var homePanels by mutableStateOf(true)
     var heroText by mutableStateOf("let’s\nbe\nfriends")
     var heroPill by mutableStateOf("onii-chan")
     /** Activity utama (untuk Login Google / Credential Manager) */
@@ -124,6 +128,7 @@ object Dm {
         o.put("gl", if (glass) 1 else 0); o.put("glb", glassBlur)
         if (glassAlpha >= 0) o.put("gla", glassAlpha)
         o.put("hc", if (hideChar) 1 else 0)
+        o.put("hm", heroMode); o.put("hpn", if (homePanels) 1 else 0)
         o.put("ht", heroText); o.put("hp", heroPill)
         o.put("ho", if (heroOutline) 1 else 0); o.put("how", heroOutW)
         putStr("set", o.toString())
@@ -142,6 +147,7 @@ object Dm {
             glassBlur = o.optInt("glb", 14)
             glassAlpha = if (o.has("gla")) o.optInt("gla", -1) else -1
             hideChar = o.optInt("hc", 0) != 0
+            heroMode = o.optInt("hm", 0).coerceIn(0, 1); homePanels = o.optInt("hpn", 1) != 0
             if (o.has("ht")) heroText = o.optString("ht")
             if (o.has("hp")) heroPill = o.optString("hp")
             heroOutline = o.optInt("ho", 1) != 0

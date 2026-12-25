@@ -228,6 +228,12 @@ fun ColumnScope.SettingsSheet() {
     SheetLabel("Karakter besar di halaman utama", f.m(10f, 4f))
     Segmented(listOf("Tampilkan", "Sembunyikan"), if (Dm.hideChar) 1 else 0, { Dm.hideChar = it == 1; Dm.saveSettings() }, f.m(0f, 16f))
 
+    SheetLabel("Panel tambahan di sebelah kanan (muncul saat karakter disembunyikan)", f.m(0f, 4f))
+    Segmented(listOf("Tampilkan", "Sembunyikan"), if (Dm.homePanels) 0 else 1, { Dm.homePanels = it == 0; Dm.saveSettings() }, f.m(0f, 16f))
+    SheetLabel("Panel besar di halaman utama", f.m(0f, 4f))
+    Segmented(listOf("Galeri gambar", "Musik"), Dm.heroMode, { Dm.heroMode = it; Dm.saveSettings() }, f.m(0f, 6f))
+    T("Mode Musik menampilkan hits pop Indonesia, lalu statistik, lalu streak (geser untuk berpindah).", 12f, alpha = .65f, lh = 16f, modifier = f.m(0f, 16f))
+
     SheetLabel("Gambar karakter di halaman utama", f.m(10f, 4f))
     Row(f.m(0f, 0f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         TopLabelBtn("Pilih gambar") {

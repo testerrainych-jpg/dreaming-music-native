@@ -253,6 +253,9 @@ fun HomePage() {
             ) { T("AI", 10f, color = pal.pd, weight = 700, lh = 13.5f) }
         }
 
+        // ----- panel tambahan (hanya saat karakter disembunyikan: mengisi ruang kosong di kanan) -----
+        HomeExtraPanels()
+
         // ----- sidebar -----
         SideBar()
 
@@ -476,22 +479,26 @@ fun BottomBar(nowMs: Long, tw: Float) {
 fun Carousel() {
     val pal = LocalPal.current
     val L = Dm.banners
-    val n = L.size
+    val music = Dm.heroMode == 1
+    val n = if (music) 3 else L.size
     val big = 100000
     val st = androidx.compose.foundation.pager.rememberPagerState(initialPage = big / 2 - (big / 2) % n, pageCount = { big })
-    LaunchedEffect(n) {
+    LaunchedEffect(n, music) {
         while (true) {
-            delay(4500)
+            delay(if (music) 6000 else 4500)
             if (Dm.page == "home" && Ov.sheet == null) st.animateScrollToPage(st.currentPage + 1, animationSpec = tween(800, easing = CubicBezierEasing(.4f, 0f, .2f, 1f)))
         }
     }
     val cur = st.currentPage % n
     Pane(Modifier.at(46, 1049).sz(644, 281).pop(13), 40f, pal.wh, 6f, pal.p, glassable = false, shadow = hsl(pal.h, 80f, 70f, .2f), clip = true) {
         androidx.compose.foundation.pager.HorizontalPager(st, Modifier.fillMaxSize().clip(RoundedCornerShape(34.dp))) { pg ->
-            val img = L[pg % n]
-            Canvas(Modifier.fillMaxSize()) { drawCover(img, 0f, 0f, size.width, size.height) }
+            if (music) MusicHeroSlide(pg % n)
+            else {
+                val img = L[pg % n]
+                Canvas(Modifier.fillMaxSize()) { drawCover(img, 0f, 0f, size.width, size.height) }
+            }
         }
-        Box(
+        if (!music) Box(
             Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp).sz(36, 36)
                 .softShadow(18.dp, Color(0x33000000), 8.dp, 2.dp)
                 .tap { openImageManager() }.clip(CircleShape)
