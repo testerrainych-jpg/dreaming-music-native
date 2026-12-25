@@ -131,7 +131,7 @@ fun AppBackdrop() {
     }
 }
 
-private fun DrawScope.blob(cx: Float, cy: Float, rx: Float, ry: Float, color: Color, stop: Float) {
+internal fun DrawScope.glowBlob(cx: Float, cy: Float, rx: Float, ry: Float, color: Color, stop: Float) {
     val c = Offset(size.width * cx, size.height * cy)
     val rxp = size.width * rx
     val ryp = size.height * ry
@@ -166,9 +166,9 @@ fun MainContent() {
                     Modifier.width(735.dp).drawBehind {
                         if (Dm.glass && !Dm.hasBg) {
                             val h = pal.h
-                            blob(.12f, .06f, .62f, .36f, hsl(h, 88f, 64f, .30f), .72f)
-                            blob(.96f, .38f, .58f, .34f, hsl(h + 38f, 82f, 62f, .22f), .74f)
-                            blob(.24f, .96f, .70f, .40f, hsl(h - 32f, 82f, 60f, .20f), .76f)
+                            glowBlob(.12f, .06f, .62f, .36f, hsl(h, 88f, 64f, .30f), .72f)
+                            glowBlob(.96f, .38f, .58f, .34f, hsl(h + 38f, 82f, 62f, .22f), .74f)
+                            glowBlob(.24f, .96f, .70f, .40f, hsl(h - 32f, 82f, 60f, .20f), .76f)
                         }
                     }
                 ) {

@@ -32,6 +32,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -117,6 +122,8 @@ object Sq {
     var fieldFocus by mutableStateOf(false)
     var noFocus = false   // uji: jangan autofokus kolom cari
     var focusTick by mutableIntStateOf(0)
+    /** bilah bawah memadat saat daftar digulir ke bawah (navigasi menyusut, pemutar mini turun ke barisnya) */
+    var compact by mutableStateOf(false)
     val res = mutableStateMapOf<String, KRes>()
     val det = mutableStateListOf<DetailSt>()
     private var stamp = 0
@@ -757,6 +764,19 @@ fun SearchHost() {
     LaunchedEffect(sheetOn) { if (sheetOn) { fman.clearFocus(); kb?.hide() } }
     val bgb = Dm.bgBmp
     val bd = rememberBackdrop()
+    val st = rememberLazyListState()
+    val hasMini = Lib.tr(Player.cur) != null
+    val cp by animateFloatAsState(if (Sq.compact && hasMini && (mh || lbm)) 1f else 0f, spring(dampingRatio = .9f, stiffness = 380f), label = "compact")
+    LaunchedEffect(mh, lbm, Sq.mode, Mh.tab) { Sq.compact = false }
+    LaunchedEffect(st) { snapshotFlow { st.firstVisibleItemIndex == 0 && st.firstVisibleItemScrollOffset < 8 }.collect { if (it) Sq.compact = false } }
+    val navNsc = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                if (available.y < -8f) Sq.compact = true else if (available.y > 8f) Sq.compact = false
+                return Offset.Zero
+            }
+        }
+    }
     Box(
         Modifier.fillMaxSize().plainClick { }.graphicsLayer {
             val o = if (Sq.ox >= 0f) Offset(Sq.ox, Sq.oy) else Offset(size.width / 2f, size.height - 90f * density)
@@ -768,14 +788,24 @@ fun SearchHost() {
             alpha = fade.value
         }
     ) {
-      Box(Modifier.fillMaxSize().backdropSource(bd).background(pal.bg)) {
+      Box(
+        Modifier.fillMaxSize().backdropSource(bd).background(pal.bg).drawBehind {
+            // mode kaca: cahaya warna tema di belakang panel kaca (sama seperti Beranda utama)
+            if (mh && Dm.glass && !Dm.hasBg) {
+                val h = pal.h
+                glowBlob(.12f, .06f, .62f, .36f, hsl(h, 88f, 64f, .30f), .72f)
+                glowBlob(.96f, .38f, .58f, .34f, hsl(h + 38f, 82f, 62f, .22f), .74f)
+                glowBlob(.24f, .96f, .70f, .40f, hsl(h - 32f, 82f, 60f, .20f), .76f)
+            }
+        }
+      ) {
         // html.hasbg #kns: gradien --ovl di atas gambar latar
         if (Dm.hasBg && bgb != null) Canvas(Modifier.fillMaxSize()) {
             drawCover(bgb, 0f, 0f, size.width, size.height)
             drawRect(if (pal.dk) Color(9 / 255f, 13 / 255f, 22 / 255f, .76f) else Color(1f, 1f, 1f, .74f))
         }
         Column(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
-            if (mh) MhHeader()
+            if (mh) Unit
             else if (lbm) LbHeader()
             else {
                 SearchTop(kb) { fman.clearFocus() }
@@ -809,26 +839,39 @@ fun SearchHost() {
                     KnIb("sliders", { onlineSettingsSheet() }, box = 36f, ic = 19f)
                 }
             }
-            val st = rememberLazyListState()
             LaunchedEffect(Sq.mode, Sq.kind, Sq.q, Sq.det.size, Mh.tab) { try { st.scrollToItem(0) } catch (e: Throwable) { } }
-            LazyColumn(
-                Modifier.weight(1f).fillMaxWidth(), st,
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 170.dp)
-            ) {
-                when {
-                    det -> detBody()
-                    mh -> mhBody()
-                    lbm -> lbBody()
-                    Sq.mode == "sug" -> sugBody()
-                    Sq.mode == "res" -> resBody()
-                    else -> homeBody()
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                LazyColumn(
+                    Modifier.fillMaxSize().nestedScroll(navNsc), st,
+                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = if (mh) 62.dp else 4.dp, bottom = 170.dp)
+                ) {
+                    when {
+                        det -> detBody()
+                        mh -> mhBody()
+                        lbm -> lbBody()
+                        Sq.mode == "sug" -> sugBody()
+                        Sq.mode == "res" -> resBody()
+                        else -> homeBody()
+                    }
                 }
+                if (mh) MhTopBar(st)
             }
         }
       }
         Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.BottomCenter)) {
-            KnMini(Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp, start = 12.dp, end = 12.dp), bd)
-            KnNav(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp, start = 12.dp, end = 12.dp), searchOn = !lbm && !mh, lbOn = lbm, homeOn = mh, backdrop = bd) { id ->
+            val dn = androidx.compose.ui.platform.LocalDensity.current.density
+            // pemutar mini turun ke baris navigasi dan menyempit (memberi tempat tombol rumah); navigasi memudar & menyusut
+            KnMini(
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp, start = 12.dp, end = 12.dp)
+                    .compactShift({ cp }, 66f * dn).offset { androidx.compose.ui.unit.IntOffset(0, (72f * dn * cp).toInt()) },
+                bd
+            )
+            KnNav(
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp, start = 12.dp, end = 12.dp)
+                    .graphicsLayer { val k = cp; alpha = 1f - k; translationY = k * 26f * density; scaleX = 1f - .1f * k; scaleY = 1f - .1f * k }
+                    .then(if (cp > .5f) Modifier.blockTouches() else Modifier),
+                searchOn = !lbm && !mh, lbOn = lbm, homeOn = mh, backdrop = bd
+            ) { id ->
                 when (id) {
                     "home" -> { kb?.hide(); fman.clearFocus(); Sq.det.clear(); Sq.mode = "mhome"; Mh.pick("all") }
                     "search" -> { Mh.toSearch() }
@@ -836,6 +879,14 @@ fun SearchHost() {
                     else -> { kb?.hide(); fman.clearFocus(); Mh.toLeaderboard() }
                 }
             }
+            if (cp > .01f) Box(
+                Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 12.dp).size(58.dp)
+                    .graphicsLayer { val k = cp; alpha = k; scaleX = .6f + .4f * k; scaleY = .6f + .4f * k }
+                    .then(if (cp < .5f) Modifier.blockTouches() else Modifier)
+                    .panel(29f, pal.nb, borderW = if (Dm.glass) 1f else 0f, borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, backdrop = bd)
+                    .tap(scale = .92f) { kb?.hide(); fman.clearFocus(); Sq.det.clear(); Sq.mode = "mhome"; Mh.pick("all"); Sq.compact = false },
+                contentAlignment = Alignment.Center
+            ) { KIc("home", 24f, pal.pd) }
         }
         // cakram warna tombol yang memudar saat lingkaran membesar (lingkaran -> halaman)
         Box(Modifier.fillMaxSize().drawBehind {

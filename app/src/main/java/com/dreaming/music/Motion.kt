@@ -78,3 +78,13 @@ fun mixC(a: androidx.compose.ui.graphics.Color, b: androidx.compose.ui.graphics.
 fun Modifier.blockTouches(): Modifier = this.pointerInput(Unit) {
     awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() } }
 }
+
+/**
+ * Menyempitkan komponen dari kiri sebesar [px] * kemajuan (dibaca saat tata letak, bukan saat komposisi): komponen bergeser ke kanan
+ * dan lebarnya berkurang sebanyak itu. Dipakai pemutar mini yang memberi tempat tombol rumah ketika bilah bawah memadat.
+ */
+fun Modifier.compactShift(k: () -> Float, px: Float): Modifier = this.layout { m, c ->
+    val s = (k() * px).toInt()
+    val p = m.measure(c.copy(minWidth = (c.minWidth - s).coerceAtLeast(0), maxWidth = (c.maxWidth - s).coerceAtLeast(0)))
+    layout(p.width + s, p.height) { p.place(s, 0) }
+}
