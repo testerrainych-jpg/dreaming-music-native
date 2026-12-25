@@ -1,0 +1,35 @@
+19:33:32.401833673 mulai hpanel state=device
+19:33:32.407274035 force-stop
+19:33:32.427065007 after force-stop state=device
+19:33:33.591768814 after start state=device
+19:33:39.604302135 after wait state=device
+19:33:42.033500055 mulai hpt0 state=device
+19:33:42.038858236 force-stop
+19:33:42.119892864 after force-stop state=device
+19:33:43.541297205 after start state=device
+19:33:49.561942667 after wait state=device
+19:33:51.955303788 mulai hpt2 state=device
+19:33:51.960641775 force-stop
+19:33:51.989911690 after force-stop state=device
+19:33:53.091825522 after start state=device
+19:33:59.115914696 after wait state=device
+19:34:01.528486290 mulai hpt3 state=device
+19:34:01.533827811 force-stop
+19:34:01.578598687 after force-stop state=device
+19:34:02.844050155 after start state=device
+19:34:08.863627285 after wait state=device
+19:34:11.284834528 mulai hpt4 state=device
+19:34:11.290204949 force-stop
+19:34:11.339614037 after force-stop state=device
+19:34:12.496294341 after start state=device
+19:34:18.523282018 after wait state=device
+19:34:20.952628732 mulai hptoff state=device
+19:34:20.957959146 force-stop
+19:34:20.986804286 after force-stop state=device
+19:34:22.054362264 after start state=device
+19:34:28.064166837 after wait state=device
+19:34:30.460785175 mulai hpfriends state=device
+19:34:30.466037870 force-stop
+19:34:30.511568882 after force-stop state=device
+19:34:31.608019307 after start state=device
+19:34:37.627603930 after wait state=device
