@@ -16,6 +16,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** uji: slide awal panel besar mode musik */
+var hpSlide = 0
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -540,6 +543,13 @@ class MainActivity : ComponentActivity() {
                 Dm.page = "home"
                 Dm.heroOutline = nav != "heroout0"
                 Dm.heroOutW = if (nav == "heroout3") 2 else if (nav == "heroout1") 0 else 1
+            }
+            "hpanel", "hpmusic", "hpmusic1", "hpmusic2" -> {
+                // panel tambahan halaman utama (karakter disembunyikan) + panel besar mode musik (slide 0/1/2)
+                Dm.page = "home"; Dm.hideChar = true; Dm.homePanels = true
+                Dm.heroMode = if (nav == "hpanel") 0 else 1
+                Stats.dbgFixture(i?.getStringExtra("fix") ?: "s45", i?.getStringExtra("today"), i?.getBooleanExtra("data", true) ?: true)
+                hpSlide = when (nav) { "hpmusic1" -> 1; "hpmusic2" -> 2; else -> 0 }
             }
             "remalarm" -> {
                 // alarm pengingat 2 menit lagi (uji alarm sungguhan)

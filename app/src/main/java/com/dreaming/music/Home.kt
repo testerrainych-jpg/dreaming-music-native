@@ -489,6 +489,7 @@ fun Carousel() {
             if (Dm.page == "home" && Ov.sheet == null) st.animateScrollToPage(st.currentPage + 1, animationSpec = tween(800, easing = CubicBezierEasing(.4f, 0f, .2f, 1f)))
         }
     }
+    if (BuildConfig.DEBUG_NAV) LaunchedEffect(music) { if (music && hpSlide > 0) st.scrollToPage(st.currentPage + hpSlide) }
     val cur = st.currentPage % n
     Pane(Modifier.at(46, 1049).sz(644, 281).pop(13), 40f, pal.wh, 6f, pal.p, glassable = false, shadow = hsl(pal.h, 80f, 70f, .2f), clip = true) {
         androidx.compose.foundation.pager.HorizontalPager(st, Modifier.fillMaxSize().clip(RoundedCornerShape(34.dp))) { pg ->

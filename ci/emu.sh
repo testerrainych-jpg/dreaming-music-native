@@ -475,6 +475,11 @@ for s in $SCEN; do
   case "$s" in
     mhall) nav=mhome; XT2="--es fix s5 --es today 2026-11-20 --ez data true" ;;
     mhempty) nav=mhome; XT2="--es fix none --es today 2026-11-20" ;;
+    hpanel) nav=hpanel; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
+    hpanel2) nav="hpanel_s300"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
+    hpmusic) nav="hpmusic_s700"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
+    hpmusic1) nav="hpmusic1_s700"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
+    hpmusic2) nav="hpmusic2_s700"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
     mhdec) nav=mhome; XT2="--es fix s5 --es today 2026-12-22 --ez data true" ;;
     mhs_*) nav=mhstreak; XT2="--es fix ${s#mhs_} --es today 2026-11-20 --ez data true" ;;
     mhmem) nav=mhmem; XT2="--es fix s45 --es today 2026-12-22 --ez data true" ;;
