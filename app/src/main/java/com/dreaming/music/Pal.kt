@@ -12,7 +12,10 @@ class Pal(val h: Float, val dk: Boolean) {
     val p = hsl(h, 82f, 70f)
     val pd = hsl(h, 70f, 60f)
     val bg = if (dk) hsl(h, 22f, 10f) else hsl(h, 100f, 96f)
-    val ch = if (dk) hsl(h, 18f, 22f) else hsl(h, 90f, 91f)
+    private val chSolid = if (dk) hsl(h, 18f, 22f) else hsl(h, 90f, 91f)
+    /** mode kaca: chip/kotak dalam dibuat bening supaya ikut tampak seperti kaca (bukan kotak solid di atas kaca) */
+    private val chGlass = if (dk) Color(1f, 1f, 1f, .10f) else hsl(h, 60f, 50f, .10f)
+    val ch: Color get() = if (Dm.glass) chGlass else chSolid
     val bd = if (dk) hsl(h, 18f, 25f) else hsl(h, 90f, 93f)
     val tx = if (dk) hsl(h, 30f, 90f) else hsl(h, 25f, 28f)
     val wh = if (dk) hsl(h, 18f, 15f) else Color.White

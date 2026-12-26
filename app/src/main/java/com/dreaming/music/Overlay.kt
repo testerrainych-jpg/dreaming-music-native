@@ -186,17 +186,17 @@ fun SheetHost() {
     BackHandler(enabled = target != null) { Ov.close() }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
     val sstate = rememberScrollState()
+    val bd = LocalAppBd.current
     LaunchedEffect(sh) { if (Dm.testSheetScroll > 0) { kotlinx.coroutines.delay(700); sstate.scrollTo(Dm.testSheetScroll) } }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = .27f * prog.value) }.plainClick { Ov.close() })
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = (if (Dm.glass) .2f else .27f) * prog.value) }.plainClick { Ov.close() })
         Column(
             Modifier
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
                 .heightIn(max = maxH)
                 .graphicsLayer { translationY = size.height * (1f - prog.value) }
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                .background(pal.wh)
+                .glassSheet(28f, pal.wh, bd) { prog.value }
                 .plainClick { }
                 .verticalScroll(sstate)
                 .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 24.dp)

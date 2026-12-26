@@ -43,7 +43,7 @@ private val DAYS = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
 @Composable
 private fun MhBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val pal = LocalPal.current
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(pal.ch).padding(14.dp), content = content)
+    Column(modifier.fillMaxWidth().panel(20f, pal.ch, borderW = if (Dm.glass) 1f else 0f, noShadow = true, clip = true).padding(14.dp), content = content)
 }
 
 /** Sakelar bulat (aktif = warna utama). */

@@ -171,9 +171,15 @@ private fun AiHostInner() {
     val fman = LocalFocusManager.current
     BackHandler { kb?.hide(); fman.clearFocus(); Ai.close() }
     val search = Ai.tab == "search"
-    Box(Modifier.fillMaxSize().background(pal.wh).plainClick { }.drawBehind {
+    Box(Modifier.fillMaxSize().background(if (Dm.glass) pal.bg else pal.wh).plainClick { }.drawBehind {
         val c = if (pal.dk) hsl(pal.h, 40f, 30f, .55f) else hsl(pal.h, 90f, 88f, .85f)
         drawRect(Brush.radialGradient(listOf(c, Color.Transparent), center = Offset(0f, size.height), radius = size.width * 0.95f))
+        if (Dm.glass) {
+            // mode kaca: cahaya warna tema di belakang panel kaca (sama seperti Beranda)
+            val h = pal.h
+            glowBlob(.12f, .06f, .62f, .36f, hsl(h, 88f, 64f, .30f), .72f)
+            glowBlob(.96f, .38f, .58f, .34f, hsl(h + 38f, 82f, 62f, .22f), .74f)
+        }
     }) {
         Column(Modifier.widthIn(max = 480.dp).fillMaxSize().align(Alignment.TopCenter)) {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(34.dp, Alignment.CenterHorizontally)) {
@@ -194,8 +200,7 @@ private fun AiHostInner() {
             val shape = RoundedCornerShape(24.dp)
             Column(
                 Modifier.weight(1f).fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 18.dp)
-                    .softShadow(24.dp, hsl(pal.h, 50f, 50f, .18f), 40.dp, 14.dp)
-                    .clip(shape).background(pal.wh)
+                    .panel(24f, pal.wh, shadow = hsl(pal.h, 50f, 50f, .18f), shBlur = 40f, shDy = 14f, clip = true, backdrop = LocalAppBd.current)
             ) {
                 // header
                 Row(
@@ -753,7 +758,7 @@ private fun AiCropInner() {
     }
     val img = remember(b) { b.asImageBitmap() }
     Box(Modifier.fillMaxSize().background(Color(0xBB000000)).plainClick { }.padding(16.dp), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 340.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(pal.wh).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = 340.dp).fillMaxWidth().panel(24f, pal.wh, clip = true).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             T(AiCrop.title, 18f, color = pal.pd, weight = 700)
             T("Geser untuk memindah · cubit / slider untuk zoom", 12f, alpha = .65f, modifier = Modifier.padding(top = 2.dp))
             Canvas(

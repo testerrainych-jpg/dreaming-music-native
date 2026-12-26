@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -81,7 +82,14 @@ fun LoginScreen() {
     var err by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     Box(
-        Modifier.fillMaxSize().background(pal.bg).plainClick { }.padding(20.dp),
+        Modifier.fillMaxSize().background(pal.bg).drawBehind {
+            if (Dm.glass) {
+                val h = pal.h
+                glowBlob(.12f, .06f, .62f, .36f, hsl(h, 88f, 64f, .30f), .72f)
+                glowBlob(.96f, .38f, .58f, .34f, hsl(h + 38f, 82f, 62f, .22f), .74f)
+                glowBlob(.24f, .96f, .70f, .40f, hsl(h - 32f, 82f, 60f, .20f), .76f)
+            }
+        }.plainClick { }.padding(20.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -89,9 +97,7 @@ fun LoginScreen() {
                 .widthIn(max = 380.dp)
                 .fillMaxWidth()
                 .pop(0, Unit, 700, CssEase)
-                .softShadow(30.dp, pal.shadowStrong, 40.dp, 14.dp)
-                .clip(RoundedCornerShape(30.dp))
-                .background(pal.wh)
+                .panel(30f, pal.wh, shadow = pal.shadowStrong, shBlur = 40f, shDy = 14f, clip = true)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 30.dp)
         ) {

@@ -302,15 +302,16 @@ fun KnSheetHost() {
     val b = shown ?: return
     BackHandler(enabled = body != null) { KnSh.close() }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.88f).dp
+    val bd = LocalAppBd.current
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = .4f * prog.value) }.plainClick { KnSh.close() })
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = (if (Dm.glass) .3f else .4f) * prog.value) }.plainClick { KnSh.close() })
         androidx.compose.runtime.key(shownVer) {
             val sst = rememberScrollState()
             androidx.compose.runtime.SideEffect { KnSh.ss = sst }
             Column(
                 Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxH)
                     .graphicsLayer { translationY = size.height * (1f - prog.value) }
-                    .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(pal.wh).plainClick { }
+                    .glassSheet(26f, pal.wh, bd) { prog.value }.plainClick { }
                     .padding(top = 8.dp, bottom = 14.dp)
             ) {
                 Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 6.dp).size(38.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(pal.tx.copy(alpha = .25f)))

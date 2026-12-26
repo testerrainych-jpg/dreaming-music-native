@@ -1,7 +1,20 @@
 package com.dreaming.music
 
 import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -62,4 +75,37 @@ fun DrawScope.drawBackdrop(b: Backdrop, bl: GraphicsLayer, pos: Offset, sigmaPx:
         translate(-(pos.x - b.origin.x), -(pos.y - b.origin.y)) { drawLayer(b.layer) }
     }
     drawLayer(bl)
+}
+
+
+/** Backdrop seluruh aplikasi; hanya terisi selama sebuah lembar (sheet) terbuka di mode kaca. */
+val LocalAppBd = staticCompositionLocalOf<Backdrop?> { null }
+
+/**
+ * Latar lembar bawah (sheet) mengikuti mode kaca: isi di belakang diburamkan sungguhan (API 31+), lalu diberi warna kaca,
+ * tepi atas bercahaya. Di mode "Biasa" tetap solid [solid]. [prog] = kemajuan gerak naik (0..1) agar sampel blur
+ * mengikuti posisi lembar yang sedang bergeser.
+ */
+@Composable
+fun Modifier.glassSheet(top: Float, solid: Color, backdrop: Backdrop?, prog: () -> Float = { 1f }): Modifier {
+    val pal = LocalPal.current
+    val shape = RoundedCornerShape(topStart = top.dp, topEnd = top.dp)
+    if (!Dm.glass) return this.clip(shape).background(solid)
+    val bdl = if (backdrop != null) rememberGraphicsLayer() else null
+    val dens = LocalDensity.current.density
+    val fill = pal.glBg((Dm.glassAlphaF() + .24f).coerceAtMost(.92f))
+    val path = remember { Path() }
+    return this.drawBehind {
+        val r = top.dp.toPx()
+        path.rewind()
+        path.addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r), CornerRadius(r, r), CornerRadius.Zero, CornerRadius.Zero))
+        clipPath(path) {
+            if (backdrop != null && bdl != null) {
+                val pos = Offset((Dm.rootW - size.width) / 2f, Dm.rootH - size.height + size.height * (1f - prog()))
+                drawBackdrop(backdrop, bdl, pos, Dm.glassBlur * dens)
+            }
+            drawRect(fill)
+        }
+        drawPath(path, pal.glBd, style = Stroke(1.dp.toPx()))
+    }.clip(shape)
 }

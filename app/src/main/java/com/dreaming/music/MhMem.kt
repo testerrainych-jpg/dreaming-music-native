@@ -126,7 +126,7 @@ fun MemPage() {
 @Composable
 private fun MemStat(label: String, value: String, modifier: Modifier) {
     val pal = LocalPal.current
-    Column(modifier.clip(RoundedCornerShape(18.dp)).background(pal.ch).padding(horizontal = 14.dp, vertical = 12.dp)) {
+    Column(modifier.panel(18f, pal.ch, borderW = if (Dm.glass) 1f else 0f, noShadow = true, clip = true).padding(horizontal = 14.dp, vertical = 12.dp)) {
         T(value, 22f, weight = 800, maxLines = 1, overflow = TextOverflow.Ellipsis)
         T(label, 12f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
     }

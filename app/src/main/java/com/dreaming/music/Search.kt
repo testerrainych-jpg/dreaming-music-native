@@ -401,7 +401,7 @@ private fun Top1(top: OItem, sl: List<OItem>, from: String) {
     val pl = tk != null && Player.cur == tk.id && Player.playing
     val artist = top.k == "artist"
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(pal.ch)
+        Modifier.fillMaxWidth().panel(20f, pal.ch, borderW = if (Dm.glass) 1f else 0f, noShadow = true, clip = true)
             .plainClick { if (song) playRow(sl, top, from) else Sq.openDetail(top) }.padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically
     ) {

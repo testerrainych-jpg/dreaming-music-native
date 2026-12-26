@@ -30,6 +30,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,21 +102,30 @@ fun App() {
                 .trackTaps()
                 .background(pal.bg)
         ) {
-            AppBackdrop()
-            MainContent()
-            LightboxHost()
-            AiHost()
-            SearchHost()
-            NowPlayingHost()
-            PosterHost()
-            KnSheetHost()
-            SheetHost()
-            AiCropHost()
-            KenangHost()
-            if (Dm.sess.isEmpty()) LoginScreen()
-            ToastHost()
-            SplashHost()
-            if (Dm.cal) CalScreen()
+            // blur sungguhan untuk lembar kaca: konten di belakang direkam hanya selama lembar terbuka (tutup + sisa animasi)
+            val bdApp = rememberBackdrop()
+            var bdOn by remember { mutableStateOf(false) }
+            val sheetUp = KnSh.content != null || Ov.sheet != null
+            LaunchedEffect(sheetUp, Dm.glass) { if (sheetUp && Dm.glass) bdOn = true else { delay(520); bdOn = false } }
+            CompositionLocalProvider(LocalAppBd provides (if (bdOn) bdApp else null)) {
+                Box(Modifier.fillMaxSize().then(if (bdOn) Modifier.backdropSource(bdApp) else Modifier)) {
+                    AppBackdrop()
+                    MainContent()
+                    LightboxHost()
+                    AiHost()
+                    SearchHost()
+                    NowPlayingHost()
+                    PosterHost()
+                }
+                KnSheetHost()
+                SheetHost()
+                AiCropHost()
+                KenangHost()
+                if (Dm.sess.isEmpty()) LoginScreen()
+                ToastHost()
+                SplashHost()
+                if (Dm.cal) CalScreen()
+            }
         }
     }
 }
