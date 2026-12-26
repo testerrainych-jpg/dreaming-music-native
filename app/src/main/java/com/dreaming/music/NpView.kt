@@ -510,13 +510,6 @@ internal fun NpCtrlBlock(t: Track, compact: Boolean, compactW: Boolean, accent: 
     if (panel) NpPanel(t, compact, compactW, Modifier.stage(gf, .52f, .90f, 26f))
 }
 
-@Composable
-private fun CoverBox(big: ImageBitmap?, modifier: Modifier, radius: Float) {
-    Box(modifier.clip(RoundedCornerShape(radius.dp)).background(Color.White.copy(alpha = .1f))) {
-        Canvas(Modifier.fillMaxSize()) { if (big != null) drawCover(big, 0f, 0f, size.width, size.height) else drawDefaultCover() }
-    }
-}
-
 // ---------- sampel warna untuk memilih tinta kartu (gelap di atas kaca terang, putih di atas kaca gelap) ----------
 private class SoftPx(val w: Int, val h: Int, val px: IntArray)
 
