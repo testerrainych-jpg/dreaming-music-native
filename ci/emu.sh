@@ -523,6 +523,8 @@ for s in $SCEN; do
     npk2f) nav=npk2f; XT2="--es tilt 0,0" ;;
     npk2ft) nav=npk2f; XT2="--es tilt 1,0.6" ;;
     npk2fm) nav=npk2f; XT2="--es tilt -1,-0.6" ;;
+    npdepthT) nav=npdepth; XT2="--es tilt 1,0.6" ;;
+    npdepthM) nav=npdepth; XT2="--es tilt -1,-0.6" ;;
     npview) nav=npview; XT2="--es tilt 0,0" ;;
     npviewb) nav=npviewb; XT2="--es tilt 0,0" ;;
     npviewp) nav=npviewp; XT2="--es tilt 0,0" ;;
