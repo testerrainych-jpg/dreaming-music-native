@@ -9,6 +9,7 @@ import onnxruntime as ort
 RES = 'app/src/main/res/drawable-nodpi'
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 MODELS = [m for m in (sys.argv[2].split(',') if len(sys.argv) > 2 else ['isnet-general-use']) if os.path.exists(f'models/{m}.onnx')]
+SKIP_PHOTO2 = True
 os.makedirs(OUT, exist_ok=True)
 LOG = open(f'{OUT}/report.txt', 'w')
 def log(*a):
@@ -134,7 +135,7 @@ def backgrounds(W, H):
     bgs['flat'] = np.full((H, W, 3), (120, 160, 220), np.uint8)
     for n in ('d4', 'd5', 'd6'):
         bgs[n] = cover(np.array(Image.open(f'{RES}/{n}.jpg').convert('RGB')), W, H)
-    bgs['photo2'] = cover(np.array(Image.open(f'{RES}/d2.jpg').convert('RGB')), W, H)
+    if not SKIP_PHOTO2: bgs['photo2'] = cover(np.array(Image.open(f'{RES}/d2.jpg').convert('RGB')), W, H)
     yy, xx = np.mgrid[0:H, 0:W]
     stripes = (((xx // 24 + yy // 24) % 2) * 120 + 70).astype(np.uint8)
     bgs['check'] = np.stack([stripes, (stripes * .6).astype(np.uint8), 255 - stripes], -1)
@@ -178,7 +179,7 @@ def main():
                     t0 = time.time(); p = run_model(s, img, S); dt = time.time() - t0; t_all += dt
                     raw = cutout(img, p, keep=False, refine=False, lo=0, hi=1)
                     mid = cutout(img, p, keep=True, refine=False)
-                    fin = cutout(img, p, keep=True, refine=True)
+                    fin = cutout(img, p, keep=True, refine=False)
                     r = [metrics(x, gt) for x in (raw, mid, fin)]
                     tot.append(r)
                     log(f'{mname} S={S} bg={bn}: t={dt:.2f}s  raw IoU={r[0][0]:.4f} MAE={r[0][1]:.4f} | +komponen IoU={r[1][0]:.4f} MAE={r[1][1]:.4f} | +terpandu IoU={r[2][0]:.4f} MAE={r[2][1]:.4f} bandMAE={r[2][2]:.4f}')

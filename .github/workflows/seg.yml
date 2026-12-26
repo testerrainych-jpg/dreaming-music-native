@@ -8,6 +8,9 @@ on:
       sizes:
         description: 'true = uji juga 768 dan 512'
         default: 'false'
+      quant:
+        description: 'true = buat & uji varian terkuantisasi dari isnet-anime'
+        default: 'false'
       tag:
         description: 'akhiran cabang hasil'
         default: 'a'
@@ -31,11 +34,26 @@ jobs:
             curl -sSL --retry 3 -o models/$m.onnx "https://github.com/danielgatis/rembg/releases/download/v0.0.0/$m.onnx" || true
           done
           ls -la models; sha256sum models/*.onnx || true
+      - name: Kuantisasi
+        if: github.event.inputs.quant == 'true'
+        run: |
+          pip install onnx onnxconverter-common
+          mkdir -p out
+          python3 ci/seg_quant.py models/isnet-anime.onnx 2>&1 | tee out/quant.txt
+          ls -la models
       - name: Uji akurasi
         run: |
           mkdir -p out
           EXTRA=""; [ "${{ github.event.inputs.sizes }}" = "true" ] && EXTRA="--sizes"
-          python3 ci/seg_test.py out "${{ github.event.inputs.models }}" $EXTRA 2>&1 | tee out/run.txt
+          MODELS="${{ github.event.inputs.models }}"
+          if [ "${{ github.event.inputs.quant }}" = "true" ]; then
+            for v in isnet-anime isnet-anime-dyn isnet-anime-fp16 isnet-anime-q8; do
+              [ -f models/$v.onnx ] || continue
+              mkdir -p out/$v && /usr/bin/time -v python3 ci/seg_test.py out/$v $v 2>&1 | tee out/$v/run.txt | grep -E "==|Maximum resident|gagal" || true
+            done
+          else
+            python3 ci/seg_test.py out "$MODELS" $EXTRA 2>&1 | tee out/run.txt
+          fi
       - name: Publish hasil
         if: always()
         run: |
