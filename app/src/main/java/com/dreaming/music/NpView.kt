@@ -251,6 +251,45 @@ object NpPhoto {
         else View(true, cx, cy, "Orang di foto sudah dipisahkan.")
     }
 
+    /** Hanya uji: tempel karakter d0 (alpha = kebenaran dasar) di atas latar d5, jalankan pemisah SUNGGUHAN, catat IoU di logcat. */
+    fun dbgDepth() {
+        val opt = android.graphics.BitmapFactory.Options().apply { inScaled = false }
+        val gt = android.graphics.BitmapFactory.decodeResource(Dm.app.resources, R.drawable.d0, opt)
+        val bgR = android.graphics.BitmapFactory.decodeResource(Dm.app.resources, R.drawable.d5, opt)
+        val w = gt.width; val h = gt.height
+        val comp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(comp)
+        val sc = maxOf(w.toFloat() / bgR.width, h.toFloat() / bgR.height)
+        c.save(); c.translate((w - bgR.width * sc) / 2f, (h - bgR.height * sc) / 2f); c.scale(sc, sc); c.drawBitmap(bgR, 0f, 0f, null); c.restore()
+        c.drawBitmap(gt, 0f, 0f, null)
+        loadedFor = Dm.sess
+        val ib = comp.asImageBitmap()
+        photo = ib; soft = softOf(ib, 40); fg = null; fill = null; box = null
+        prog = 0
+        job = AppScope.launch(Dispatchers.Default) {
+            try {
+                val t0 = System.nanoTime()
+                val r = NpDepth.run(comp) { p -> prog = p.coerceIn(0, 99) }
+                val dt = (System.nanoTime() - t0) / 1e9
+                if (r == null) { android.util.Log.i("DEPTHTEST", "model tidak tersedia"); return@launch }
+                val a = r.alpha!!
+                val gp = IntArray(w * h); gt.getPixels(gp, 0, w, 0, 0, w, h)
+                var inter = 0L; var uni = 0L; var mae = 0.0
+                for (i in 0 until w * h) {
+                    val g = (gp[i] ushr 24) / 255f
+                    val gi = g > .5f; val ai = a[i] > .5f
+                    if (gi && ai) inter++
+                    if (gi || ai) uni++
+                    mae += kotlin.math.abs(g - a[i])
+                }
+                android.util.Log.i("DEPTHTEST", "IoU=${"%.4f".format(inter.toDouble() / uni)} MAE=${"%.4f".format(mae / (w * h))} waktu=${"%.1f".format(dt)}s kotak=${r.box.joinToString(",") { "%.3f".format(it) }} ukuran=${w}x$h")
+                withContext(Dispatchers.Main.immediate) { fg = r.fg.asImageBitmap(); fill = r.fill.asImageBitmap(); box = r.box }
+            } catch (e: Throwable) {
+                android.util.Log.e("DEPTHTEST", "gagal: $e", e)
+            } finally { prog = -1 }
+        }
+    }
+
     /** Hanya uji: foto sintetis + orang terpisah, tanpa berkas. */
     fun dbgFake() {
         val W = 900; val H = 1200
