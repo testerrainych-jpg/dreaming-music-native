@@ -23,6 +23,8 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        // proses baru yang dimulai langsung oleh sistem (layanan dihidupkan ulang / tombol media) belum melewati MainActivity
+        Dm.init(application)
         val layout = ImmutableList.of(
             CommandButton.Builder().setDisplayName("Mundur 10 detik").setIconResId(R.drawable.ic_back10).setSessionCommand(cmdBack).build(),
             CommandButton.Builder().setDisplayName("Tutup").setIconResId(R.drawable.ic_close).setSessionCommand(cmdClose).build()

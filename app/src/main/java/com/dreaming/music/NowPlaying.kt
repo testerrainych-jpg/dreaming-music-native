@@ -420,6 +420,7 @@ fun NowPlayingHost() {
                 }
             )
         }
+        val endC = remember(kA, kB, bgHpx, hPx) { mixC(kA, kB, ((bgHpx) / (.78f * hPx)).coerceIn(0f, 1f)) }
         val bgBrush = remember(kA, kB, colWpx) { Brush.verticalGradient(0f to kA, .78f to kB, 1f to kB) }
         // peredupan halaman di belakang (kedalaman): ikut kemajuan wadah, memudar saat ditarik turun
         Box(Modifier.fillMaxSize().drawBehind {
@@ -486,6 +487,8 @@ fun NowPlayingHost() {
                         // sehingga bayangan gradien di GPU dipakai ulang (gradien baru tiap bingkai membuat tekstur baru -> patah-patah)
                         drawRect(topScrim, alpha = ov * lyA)
                         drawRect(fadeBrush, alpha = ov)
+                        // baris piksel terakhir kanvas (pembulatan ukuran) tidak boleh menyisakan sampul yang belum memudar
+                        drawRect(endC, Offset(0f, size.height - 2f * dn), GSize(size.width, 4f * dn), alpha = ov)
                     }
                 }
             }

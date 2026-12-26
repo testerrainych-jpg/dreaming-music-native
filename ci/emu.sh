@@ -524,6 +524,8 @@ for s in $SCEN; do
     npk2ft) nav=npk2f; XT2="--es tilt 1,0.6" ;;
     npk2fm) nav=npk2f; XT2="--es tilt -1,-0.6" ;;
     npview) nav=npview; XT2="--es tilt 0,0" ;;
+    npviewb) nav=npviewb; XT2="--es tilt 0,0" ;;
+    npviewp) nav=npviewp; XT2="--es tilt 0,0" ;;
     hpanel2) nav="hpanel_s300"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
     hpmusic) nav="hpmusic_s700"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
     hpmusic1) nav="hpmusic1_s700"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;

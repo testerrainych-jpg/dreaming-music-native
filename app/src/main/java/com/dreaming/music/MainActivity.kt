@@ -325,20 +325,25 @@ class MainActivity : ComponentActivity() {
                 }
                 Np.ly = true; openNowPlaying()
             }
-            "npk0ly", "npk0plain", "npk1", "npk1ly", "npk1plain", "npk2", "npk2f", "npk2plain", "npview", "npview0" -> {
+            "npk0ly", "npk0plain", "npk1", "npk1ly", "npk1plain", "npk2", "npk2f", "npk2plain", "npview", "npview0", "npviewb", "npviewp" -> {
                 // tampilan pemutar: layout (Tegak/Klasik/Kartu Kaca), latar, kata di sampul, foto sendiri (sintetis) + kemiringan tetap
                 Dm.page = "playlist"; Lib.view = "all"; OnSet.lyAuto = false
                 val sec = Lib.all().getOrNull(1) ?: 1L
                 Player.play(sec, Lib.all()); Player.pause()
                 Lib.tr(sec)?.let { Lyr.set(it, Lyr.parse("[00:00.00]Halo dunia kecil\n[00:05.00]Aku berjalan di bawah langit\n[00:09.00]Menunggu bintang pertama\n[00:14.00]Nyanyikan lagu ini bersamaku\n[00:19.00]Sampai pagi menjemput kita")) }
-                Dm.npLayout = when (nav) { "npk1", "npk1ly", "npk1plain" -> 1; "npk2", "npk2f", "npk2plain", "npview" -> 2; "npview0" -> 0; else -> 0 }
+                Dm.npLayout = when (nav) { "npk1", "npk1ly", "npk1plain" -> 1; "npk2", "npk2f", "npk2plain", "npview", "npviewb", "npviewp" -> 2; "npview0" -> 0; else -> 0 }
                 Dm.npBg = if (nav.endsWith("plain")) 1 else 0
                 Dm.npLyCover = if (nav.endsWith("ly")) 2 else 0
-                if (nav == "npk2f" || nav == "npview") { NpPhoto.dbgFake(); Dm.npCardBg = 1; Dm.npDepth = true; Dm.np3d = true }
+                if (nav == "npk2f" || nav.startsWith("npview") && nav != "npview0") { NpPhoto.dbgFake(); Dm.npCardBg = 1; Dm.npDepth = true; Dm.np3d = true }
                 i?.getStringExtra("tilt")?.split(",")?.mapNotNull { it.toFloatOrNull() }?.takeIf { it.size == 2 }?.let { NpTilt.fixed = it.toFloatArray() }
                 Np.ly = false
                 openNowPlaying()
-                if (nav == "npview" || nav == "npview0") lifecycleScope.launch { delay(2500); npViewSheet() }
+                if (nav.startsWith("npview")) lifecycleScope.launch {
+                    delay(2500)
+                    if (nav == "npviewp") NpPhoto.prog = 42
+                    npViewSheet()
+                    if (nav == "npviewb" || nav == "npviewp") { delay(1500); KnSh.ss?.scrollTo(100000) }
+                }
             }
             "searchmini" -> {
                 Dm.page = "home"

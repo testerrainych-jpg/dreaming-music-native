@@ -55,6 +55,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -375,9 +377,11 @@ fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int)
 }
 
 /** Kuas & jalur kartu kaca: dibuat sekali per ukuran kartu (bukan tiap bingkai) agar gerak 3D tetap ringan. */
-class NpGlassGeo(val r: Rect, rad: Float) {
+class NpGlassGeo(val r: Rect, rad: Float, fade: Float) {
     val path = Path().apply { addRoundRect(RoundRect(r, CornerRadius(rad, rad))) }
     val hi = Brush.verticalGradient(listOf(Color.White.copy(alpha = .20f), Color.Transparent), startY = r.top, endY = r.top + r.height * .55f)
+    /** penghapus orang di dalam kartu: orang tampil tajam di atas kartu, memudar ke kaca buram di dalamnya */
+    val mask = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = r.top + fade * .15f, endY = r.top + fade)
     val rimB = Brush.linearGradient(listOf(Color.White.copy(alpha = .75f), Color.White.copy(alpha = .10f), Color.White.copy(alpha = .38f)), start = r.topLeft, end = r.bottomRight)
 }
 
@@ -411,7 +415,7 @@ internal fun NpCoverLyric(t: Track, mode: Int, modifier: Modifier) {
     }
     val sh = remember { Shadow(Color(0xB0000000), Offset(0f, 2f), 10f) }
     Crossfade(idx, animationSpec = tween(260), modifier = modifier.fillMaxWidth().padding(horizontal = 26.dp), label = "cly") { i ->
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (i >= 0) {
                 T(sync[i].s, 21f, color = Color.White, weight = 700, lh = 26f, align = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, shadow = sh)
                 if (mode == 2 && i + 1 < sync.size) T(sync[i + 1].s, 15f, color = Color.White, alpha = .62f, weight = 600, lh = 19f, align = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, shadow = sh)
@@ -489,6 +493,7 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
     val shade = remember { Brush.verticalGradient(0f to Color.Black.copy(alpha = .40f), .28f to Color.Black.copy(alpha = .04f), .55f to Color.Black.copy(alpha = .08f), 1f to Color.Black.copy(alpha = .58f)) }
     val fog = remember(k1, k2) { Brush.verticalGradient(0f to k1.copy(alpha = .30f), 1f to k2.copy(alpha = .78f)) }
     val flat = remember(k1, k2) { mixC(k1, k2, .45f) }
+    val sideScrim = remember { Brush.horizontalGradient(0f to Color.Transparent, .5f to Color.Transparent, 1f to Color.Black.copy(alpha = .62f)) }
     val plain = Dm.npBg == 1 && !photoOn
     val cardR = remember { mutableStateOf<Rect?>(null) }
     val rootC = remember { arrayOfNulls<LayoutCoordinates>(2) }
@@ -503,7 +508,7 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
     val rim = 1.4f * dn
     val zoom = if (photoOn) 1.08f else 1.12f
     val cardMod = Modifier.onGloballyPositioned { rootC[1] = it; upd() }
-    val gg = remember(cardR.value, land, dn) { cardR.value?.let { NpGlassGeo(it, (if (land) 34f else 38f) * dn) } }
+    val gg = remember(cardR.value, land, dn) { cardR.value?.let { NpGlassGeo(it, (if (land) 34f else 38f) * dn, 30f * dn) } }
     Box(Modifier.fillMaxSize().onGloballyPositioned { rootC[0] = it; upd() }) {
         // lapisan gambar
         Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = win(g(), 0f, .32f) }) {
@@ -515,8 +520,14 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
                 drawRect(if (kind == 1) fog else shade)
             }
             if (kind == 2) {
-                if (gg != null) drawNpGlass(art, zoom, tx, ty, gg, if (photoOn) .24f else .30f, rim, if (plain) flat else null)
-                if (art.fg != null) drawNpArt(art, zoom, tx, ty, 1)
+                if (gg != null) drawNpGlass(art, zoom, tx, ty, gg, if (photoOn) .26f else .40f, rim, if (plain) flat else null)
+                if (art.fg != null) {
+                    drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
+                    drawNpArt(art, zoom, tx, ty, 1)
+                    if (gg != null) drawPath(gg.path, gg.mask, blendMode = BlendMode.DstOut)
+                    drawContext.canvas.restore()
+                }
+                if (land && photoOn) drawRect(sideScrim)
             }
         }
         if (land) {
@@ -580,13 +591,13 @@ private fun Modifier.sq(): Modifier = this.aspectRatio(1f)
 private fun CardBody(t: Track, big: ImageBitmap?, withCover: Boolean, compact: Boolean, compactW: Boolean, accent: Color, g: () -> Float, modifier: Modifier) {
     Column(modifier.padding(top = 16.dp, bottom = 10.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (withCover) CoverBox(big, Modifier.size(62.dp), 15f)
+            if (withCover) CoverBox(big, Modifier.size(56.dp), 14f)
             Column(Modifier.weight(1f)) {
                 T(t.t, if (compact || compactW) 17f else 19f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 T(t.a, 14f, color = Color.White, alpha = .75f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
             }
-            KnIb("heart", { toggleFav(t) }, box = 42f, ic = 14f, tint = if (t.f) accent else Color.White, fill = t.f)
-            KnIb("more", { trackMenuSheet(t) }, box = 42f, ic = 14f, sw = 3.4f, tint = Color.White)
+            KnIb("heart", { toggleFav(t) }, box = 38f, ic = 14f, tint = if (t.f) accent else Color.White, fill = t.f)
+            KnIb("more", { trackMenuSheet(t) }, box = 38f, ic = 14f, sw = 3.4f, tint = Color.White)
         }
         NpCtrlBlock(t, compact, compactW, accent, g, panel = false)
     }
@@ -613,7 +624,7 @@ private fun NpGlassP(t: Track, big: ImageBitmap?, photoOn: Boolean, compact: Boo
 @Composable
 private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, compact: Boolean, compactW: Boolean, accent: Color, g: () -> Float, wDp: Float, cardMod: Modifier) {
     var tab by remember { mutableIntStateOf(0) }
-    val cardW = (wDp * .31f).coerceIn(250f, 340f)
+    val cardW = (wDp * .36f).coerceIn(270f, 360f)
     Row(Modifier.fillMaxSize()) {
         Box(Modifier.width((cardW + 28f).dp).fillMaxHeight().padding(start = 22.dp, end = 6.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.fillMaxWidth().then(cardMod)) { CardBody(t, big, photoOn, true, compactW, accent, g, Modifier) }
@@ -627,7 +638,7 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, compact: Boo
                 }
             }
         }
-        Column(Modifier.width((wDp * .37f).dp).fillMaxHeight().padding(top = 12.dp, bottom = 10.dp, end = 10.dp).stage(g, .40f, .75f)) {
+        Column(Modifier.width((wDp * .35f).dp).fillMaxHeight().padding(top = 12.dp, bottom = 10.dp, end = 10.dp).stage(g, .40f, .75f)) {
             Row(Modifier.fillMaxWidth().padding(end = 28.dp), horizontalArrangement = Arrangement.Center) {
                 Row(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = .28f)).padding(3.dp)) {
                     for ((i, lab) in listOf("Lirik", "Berikutnya").withIndex()) {
