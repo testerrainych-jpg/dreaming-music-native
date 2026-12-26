@@ -1,0 +1,15 @@
+10:58:08.450325515 mulai npk2f state=device
+10:58:08.454926761 force-stop
+10:58:08.478319470 after force-stop state=device
+10:58:09.888127477 after start state=device
+10:58:54.897657172 after wait state=device
+10:58:57.136202194 mulai npk2ft state=device
+10:58:57.140855967 force-stop
+10:58:57.174512136 after force-stop state=device
+10:58:58.645302709 after start state=device
+10:59:43.660358455 after wait state=device
+10:59:45.888909234 mulai npdepth state=device
+10:59:45.893454922 force-stop
+10:59:45.989262893 after force-stop state=device
+10:59:47.479322169 after start state=device
+11:00:32.506398510 after wait state=device
