@@ -1,0 +1,12 @@
+== isnet-anime-dyn NOARENA=
+isnet-anime-dyn satu gambar: 2.10s, memori puncak setelah inferensi=1085 MB (NOARENA=)
+	Maximum resident set size (kbytes): 1111096
+== isnet-anime-dyn NOARENA=1
+isnet-anime-dyn satu gambar: 2.33s, memori puncak setelah inferensi=1004 MB (NOARENA=1)
+	Maximum resident set size (kbytes): 1028196
+== isnet-anime NOARENA=
+isnet-anime satu gambar: 1.01s, memori puncak setelah inferensi=1107 MB (NOARENA=)
+	Maximum resident set size (kbytes): 1133752
+== isnet-anime NOARENA=1
+isnet-anime satu gambar: 1.06s, memori puncak setelah inferensi=1084 MB (NOARENA=1)
+	Maximum resident set size (kbytes): 1110144

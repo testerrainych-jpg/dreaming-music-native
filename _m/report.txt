@@ -1,0 +1,2 @@
+[isnet-anime] input img [1, 3, 1024, 1024] output [('mask', [1, 1, 1024, 1024])]
+isnet-anime satu gambar: 1.06s, memori puncak setelah inferensi=1084 MB (NOARENA=1)

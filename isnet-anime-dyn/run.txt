@@ -1,0 +1,35 @@
+[isnet-anime-dyn] input img [1, 3, 1024, 1024] output [('mask', [1, 1, 1024, 1024])]
+isnet-anime-dyn S=1024 bg=flat: t=2.04s  raw IoU=0.9964 MAE=0.0037 | +komponen IoU=0.9964 MAE=0.0028 | +terpandu IoU=0.9964 MAE=0.0028 bandMAE=0.0603
+isnet-anime-dyn S=1024 bg=d4: t=2.02s  raw IoU=0.9692 MAE=0.0200 | +komponen IoU=0.9692 MAE=0.0185 | +terpandu IoU=0.9692 MAE=0.0185 bandMAE=0.0820
+isnet-anime-dyn S=1024 bg=d5: t=1.82s  raw IoU=0.9838 MAE=0.0128 | +komponen IoU=0.9838 MAE=0.0107 | +terpandu IoU=0.9838 MAE=0.0107 bandMAE=0.0740
+isnet-anime-dyn S=1024 bg=d6: t=1.85s  raw IoU=0.9737 MAE=0.0243 | +komponen IoU=0.9737 MAE=0.0171 | +terpandu IoU=0.9737 MAE=0.0171 bandMAE=0.0982
+isnet-anime-dyn S=1024 bg=check: t=1.88s  raw IoU=0.9945 MAE=0.0065 | +komponen IoU=0.9945 MAE=0.0048 | +terpandu IoU=0.9945 MAE=0.0048 bandMAE=0.0840
+isnet-anime-dyn S=1024 bg=noise: t=1.84s  raw IoU=0.9949 MAE=0.0048 | +komponen IoU=0.9949 MAE=0.0037 | +terpandu IoU=0.9949 MAE=0.0037 bandMAE=0.0800
+== isnet-anime-dyn S=1024: rata-rata IoU raw=0.9854 komp=0.9854 terpandu=0.9854  MAE terpandu=0.0096  bandMAE=0.0797  min IoU=0.9692  waktu/gambar=1.91s  memori puncak=1640 MB
+isnet-anime-dyn d1: model 1.82s, layer 0.07s, kotak=[0.0, 0.0, 1.0, 1.0], PSNR diam vs asli=38.13 dB
+isnet-anime-dyn d2: model 1.83s, layer 0.06s, kotak=[0.019, 0.038, 1.0, 1.0], PSNR diam vs asli=47.44 dB
+isnet-anime-dyn d3: model 1.83s, layer 0.07s, kotak=[0.0, 0.004, 1.0, 1.0], PSNR diam vs asli=52.63 dB
+isnet-anime-dyn d0: model 1.83s, layer 0.06s, kotak=[0.0, 0.0, 1.0, 1.0], PSNR diam vs asli=31.57 dB
+	Command being timed: "python3 ci/seg_test.py out/isnet-anime-dyn isnet-anime-dyn"
+	User time (seconds): 83.16
+	System time (seconds): 0.79
+	Percent of CPU this job got: 394%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:21.26
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1848660
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 408450
+	Voluntary context switches: 48
+	Involuntary context switches: 63386
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 15400
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
