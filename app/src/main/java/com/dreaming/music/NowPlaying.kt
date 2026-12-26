@@ -405,17 +405,20 @@ fun NowPlayingHost() {
         val bgHpx = bgH * dn
         val oxPx = (wPx - colWpx) / 2f
         val topScrim = remember { Brush.verticalGradient(0f to Color.Black.copy(alpha = .38f), .3f to Color.Transparent, 1f to Color.Transparent) }
-        val fadeBrush = remember(k1, k2, bgHpx, hPx) {
+        val plainBg = Dm.npBg == 1
+        val kA = if (plainBg) mixC(k1, k2, .45f) else k1
+        val kB = if (plainBg) mixC(k1, k2, .45f) else k2
+        val fadeBrush = remember(kA, kB, bgHpx, hPx) {
             val fs = floatArrayOf(.52f, .68f, .84f, 1f)
             Brush.verticalGradient(
-                0f to mixC(k1, k2, 0f).copy(alpha = 0f),
+                0f to mixC(kA, kB, 0f).copy(alpha = 0f),
                 *Array(fs.size) { i ->
                     val f = fs[i]
-                    f to mixC(k1, k2, ((f * bgHpx) / (.78f * hPx)).coerceIn(0f, 1f)).copy(alpha = (f - .52f) / .48f)
+                    f to mixC(kA, kB, ((f * bgHpx) / (.78f * hPx)).coerceIn(0f, 1f)).copy(alpha = (f - .52f) / .48f)
                 }
             )
         }
-        val bgBrush = remember(k1, k2, colWpx) { Brush.verticalGradient(0f to k1, .78f to k2, 1f to k2) }
+        val bgBrush = remember(kA, kB, colWpx) { Brush.verticalGradient(0f to kA, .78f to kB, 1f to kB) }
         // peredupan halaman di belakang (kedalaman): ikut kemajuan wadah, memudar saat ditarik turun
         Box(Modifier.fillMaxSize().drawBehind {
             val a = .34f * win(g.value, 0f, .85f) * (1f - (Np.dragPx / (.55f * size.height)).coerceIn(0f, 1f))
@@ -440,6 +443,8 @@ fun NowPlayingHost() {
                 }
             }.plainClick { }
         ) {
+            if (Dm.npLayout != 0) NpAlt(t, big, k1, k2, accent, gf, Dm.npLayout, maxWidth.value, maxHeight.value)
+            else {
             // latar: warna dasar + gradien nada sampul; memudar masuk selagi wadah tumbuh
             Box(Modifier.fillMaxSize().drawBehind {
                 val a = win(g.value, 0f, .32f)
@@ -484,21 +489,11 @@ fun NowPlayingHost() {
             }
             Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
                 Column(Modifier.fillMaxSize()) {
-                    // header
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(start = 8.dp, end = 8.dp, top = 6.dp).stage(gf, .28f, .60f, -10f),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        KnIb("down", { closeNowPlaying() }, box = 44f, ic = 14f, sw = 2.4f, tint = Color.White)
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            T("Sedang diputar", 12f, color = Color.White, alpha = .75f, align = TextAlign.Center)
-                            T(Player.from.ifEmpty { "Pustaka" }, 15f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis, align = TextAlign.Center)
-                        }
-                        KnIb("cast", { outputSheet() }, box = 44f, ic = 18f, sw = 2.2f, tint = Color.White)
-                    }
+                    NpHeader(Modifier.stage(gf, .28f, .60f, -10f))
                     // panggung (lirik)
                     Box(Modifier.weight(1f).heightIn(min = 8.dp).fillMaxWidth().stage(gf, .40f, .75f)) {
                         if (Np.ly && Np.liveState.value) LyricsPane(t)
+                        else if (Dm.npLyCover != 0 && Np.liveState.value) NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
                     }
                     NpMeta(t, compact, compactW, accent, Modifier.stage(gf, .34f, .68f, 16f))
                     NpSeek(compact, Modifier.stage(gf, .38f, .72f, 18f))
@@ -516,12 +511,13 @@ fun NowPlayingHost() {
                     NpPanel(t, compact, compactW, Modifier.stage(gf, .52f, .90f, 26f))
                 }
             }
+            }
         }
     }
 }
 
 @Composable
-private fun NpMeta(t: Track, compact: Boolean, compactW: Boolean, accent: Color, modifier: Modifier) {
+internal fun NpMeta(t: Track, compact: Boolean, compactW: Boolean, accent: Color, modifier: Modifier) {
     Row(modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             T(t.t, if (compact || compactW) 19f else 22f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -534,7 +530,7 @@ private fun NpMeta(t: Track, compact: Boolean, compactW: Boolean, accent: Color,
 
 /** Seekbar: ruang lingkup sendiri; posisi diputar hanya dibaca saat pemutar terlihat (tidak merakit ulang saat tersembunyi). */
 @Composable
-private fun NpSeek(compact: Boolean, modifier: Modifier) {
+internal fun NpSeek(compact: Boolean, modifier: Modifier) {
     var drag by remember { mutableStateOf<Float?>(null) }
     val live = Np.liveState.value
     val dur = Player.dur
@@ -560,7 +556,7 @@ private fun NpSeek(compact: Boolean, modifier: Modifier) {
 }
 
 @Composable
-private fun NpQuality(t: Track, compact: Boolean, modifier: Modifier) {
+internal fun NpQuality(t: Track, compact: Boolean, modifier: Modifier) {
     // .kn-q: min-height 36 (border-box) termasuk padding-top 10
     Box(modifier.fillMaxWidth().heightIn(min = if (compact) 30.dp else 36.dp).padding(top = if (compact) 4.dp else 10.dp), contentAlignment = Alignment.Center) {
         Row(Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = .14f)).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -575,7 +571,7 @@ private fun NpQuality(t: Track, compact: Boolean, modifier: Modifier) {
 }
 
 @Composable
-private fun NpControls(t: Track, compact: Boolean, compactW: Boolean, accent: Color, modifier: Modifier) {
+internal fun NpControls(t: Track, compact: Boolean, compactW: Boolean, accent: Color, modifier: Modifier) {
     val cs = if (compact) 46f else 52f
     Row(modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(if (compactW) 4.dp else 10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         CtlBtn(cs, { Player.toggleShuffle() }) { KIc("shuffle", 24f, if (Player.mode == 1) accent else Color.White, modifier = Modifier.alpha(if (Player.mode == 1) 1f else .9f)) }
@@ -599,7 +595,7 @@ private fun NpControls(t: Track, compact: Boolean, compactW: Boolean, accent: Co
 }
 
 @Composable
-private fun NpPanel(t: Track, compact: Boolean, compactW: Boolean, modifier: Modifier) {
+internal fun NpPanel(t: Track, compact: Boolean, compactW: Boolean, modifier: Modifier) {
     Row(modifier.fillMaxWidth().padding(start = if (compactW) 10.dp else 16.dp, end = if (compactW) 10.dp else 16.dp, top = 10.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(if (compactW) 6.dp else 10.dp)) {
         PanBtn("lyr", "Lirik", Np.ly, Modifier.weight(1f), compact = compact, small = compactW) { Np.ly = !Np.ly }
         PanBtn("queue", "Daftar putar", false, Modifier.weight(1f), compact = compact, small = compactW) { queueSheet() }

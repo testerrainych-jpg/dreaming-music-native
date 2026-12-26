@@ -462,6 +462,21 @@ for s in $SCEN; do
       timeout 40 adb exec-out screencap -p > "shots/${s}_5setelahX.png"; kgdump 5setelahX
       adb shell locksettings clear --old 1234 >> "shots/kg_$s.txt" 2>&1
       continue ;;
+    nprot)
+      # pemutar dalam lanskap: tiap layout (Klasik, Kartu Kaca sampul, Kartu Kaca foto sendiri + kemiringan)
+      adb shell settings put system accelerometer_rotation 0
+      adb shell settings put system user_rotation 0
+      for v in "npk1 0,0" "npk2 0,0" "npk2f 0,0" "npk2f 1,0.6" "npview0 0,0"; do
+        read -r nm tl <<< "$v"
+        adb shell am force-stop com.dreaming.music
+        adb shell settings put system user_rotation 0; sleep 1
+        adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$nm" --es tilt "$tl" > /dev/null
+        sleep 4
+        adb shell settings put system user_rotation 1; sleep 6
+        timeout 40 adb exec-out screencap -p > "shots/${s}_${nm}_${tl}.png"
+      done
+      adb shell settings put system user_rotation 0
+      continue ;;
     ambrot)
       # rotasi sensor sungguhan (konsol emulator): layar ambient harus ikut berputar tanpa dibuat ulang
       adb shell am force-stop com.dreaming.music
@@ -505,6 +520,10 @@ for s in $SCEN; do
     hpt4) nav=hpanel; XT2="--es fix s320 --es today 2026-11-20 --ez data true" ;;
     hptoff) nav=hpanel; XT2="--es fix none --es today 2026-11-20" ;;
     hpfriends) nav=hpfriends; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
+    npk2f) nav=npk2f; XT2="--es tilt 0,0" ;;
+    npk2ft) nav=npk2f; XT2="--es tilt 1,0.6" ;;
+    npk2fm) nav=npk2f; XT2="--es tilt -1,-0.6" ;;
+    npview) nav=npview; XT2="--es tilt 0,0" ;;
     hpanel2) nav="hpanel_s300"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
     hpmusic) nav="hpmusic_s700"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;
     hpmusic1) nav="hpmusic1_s700"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;

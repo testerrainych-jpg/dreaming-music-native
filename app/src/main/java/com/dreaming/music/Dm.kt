@@ -59,6 +59,16 @@ object Dm {
     var heroMode by mutableIntStateOf(0)
     /** panel tambahan (streak, teman, beranda musik, statistik) di ruang kosong saat karakter disembunyikan */
     var homePanels by mutableStateOf(true)
+    /** Tampilan pemutar: 0 Tegak, 1 Klasik, 2 Kartu Kaca */
+    var npLayout by mutableIntStateOf(0)
+    /** Latar pemutar: 0 Kabut sampul, 1 Warna polos */
+    var npBg by mutableIntStateOf(0)
+    /** Kata di sampul: 0 Mati, 1 Baris sekarang, 2 Dengan baris berikut */
+    var npLyCover by mutableIntStateOf(0)
+    /** Latar kartu (Kartu Kaca): 0 Sampul, 1 Foto sendiri */
+    var npCardBg by mutableIntStateOf(0)
+    var npDepth by mutableStateOf(true)
+    var np3d by mutableStateOf(true)
     var heroText by mutableStateOf("let’s\nbe\nfriends")
     var heroPill by mutableStateOf("onii-chan")
     /** Activity utama (untuk Login Google / Credential Manager) */
@@ -129,6 +139,7 @@ object Dm {
         if (glassAlpha >= 0) o.put("gla", glassAlpha)
         o.put("hc", if (hideChar) 1 else 0)
         o.put("hm", heroMode); o.put("hpn", if (homePanels) 1 else 0)
+        o.put("npl", npLayout); o.put("npb", npBg); o.put("npc", npLyCover); o.put("npcb", npCardBg); o.put("npd", if (npDepth) 1 else 0); o.put("np3", if (np3d) 1 else 0)
         o.put("ht", heroText); o.put("hp", heroPill)
         o.put("ho", if (heroOutline) 1 else 0); o.put("how", heroOutW)
         putStr("set", o.toString())
@@ -148,6 +159,8 @@ object Dm {
             glassAlpha = if (o.has("gla")) o.optInt("gla", -1) else -1
             hideChar = o.optInt("hc", 0) != 0
             heroMode = o.optInt("hm", 0).coerceIn(0, 1); homePanels = o.optInt("hpn", 1) != 0
+            npLayout = o.optInt("npl", 0).coerceIn(0, 2); npBg = o.optInt("npb", 0).coerceIn(0, 1); npLyCover = o.optInt("npc", 0).coerceIn(0, 2)
+            npCardBg = o.optInt("npcb", 0).coerceIn(0, 1); npDepth = o.optInt("npd", 1) != 0; np3d = o.optInt("np3", 1) != 0
             if (o.has("ht")) heroText = o.optString("ht")
             if (o.has("hp")) heroPill = o.optString("hp")
             heroOutline = o.optInt("ho", 1) != 0
