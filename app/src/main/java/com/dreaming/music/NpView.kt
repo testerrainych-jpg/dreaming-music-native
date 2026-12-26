@@ -627,7 +627,7 @@ private fun CardBody(t: Track, big: ImageBitmap?, withCover: Boolean, compact: B
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (withCover) CoverBox(big, Modifier.size(56.dp), 14f)
             Column(Modifier.weight(1f)) {
-                T(t.t, if (compact || compactW) 17f else 19f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                T(t.t, if (compact || compactW) 17f else 19f, color = Color.White, weight = 700, maxLines = if (withCover) 2 else 1, lh = 21f, overflow = TextOverflow.Ellipsis)
                 T(t.a, 14f, color = Color.White, alpha = .75f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
             }
             KnIb("heart", { toggleFav(t) }, box = 38f, ic = 14f, tint = if (t.f) accent else Color.White, fill = t.f)

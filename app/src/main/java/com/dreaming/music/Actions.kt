@@ -1,5 +1,6 @@
 package com.dreaming.music
 
+import kotlinx.coroutines.launch
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -248,6 +249,11 @@ fun ColumnScope.SettingsSheet() {
     }
     SheetLabel("Gambar panel, kartu tanggal & media", f.m(10f, 4f))
     Btn("Kelola gambar", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) { openImageManager() }
+    SheetLabel("Tampilan pemutar (layout, latar, kata di sampul, foto sendiri, Gerak 3D)", f.m(10f, 4f))
+    Btn("Atur tampilan pemutar", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) {
+        Ov.close()
+        AppScope.launch { kotlinx.coroutines.delay(260); npViewSheet() }
+    }
     IslandSection(f)
     AmbientSection(f)
     SheetRow(f.m(14f, 0f)) { Btn("Selesai", k = BtnK.Sheet) { Ov.close() } }
