@@ -37,7 +37,7 @@ jobs:
       - name: Kuantisasi
         if: github.event.inputs.quant == 'true'
         run: |
-          pip install onnx onnxconverter-common
+          pip install onnx onnxconverter-common sympy
           mkdir -p out
           python3 ci/seg_quant.py models/isnet-anime.onnx 2>&1 | tee out/quant.txt
           ls -la models
@@ -47,9 +47,9 @@ jobs:
           EXTRA=""; [ "${{ github.event.inputs.sizes }}" = "true" ] && EXTRA="--sizes"
           MODELS="${{ github.event.inputs.models }}"
           if [ "${{ github.event.inputs.quant }}" = "true" ]; then
-            for v in isnet-anime isnet-anime-dyn isnet-anime-fp16 isnet-anime-q8; do
+            for v in isnet-anime-free isnet-anime-dyn-free isnet-anime-q8 isnet-anime-q8-free; do
               [ -f models/$v.onnx ] || continue
-              mkdir -p out/$v && /usr/bin/time -v python3 ci/seg_test.py out/$v $v 2>&1 | tee out/$v/run.txt | grep -E "==|Maximum resident|gagal" || true
+              mkdir -p out/$v && /usr/bin/time -v python3 ci/seg_test.py out/$v $v --sizes 2>&1 | tee out/$v/run.txt | grep -E "==|Maximum resident|gagal" || true
             done
           else
             python3 ci/seg_test.py out "$MODELS" $EXTRA 2>&1 | tee out/run.txt

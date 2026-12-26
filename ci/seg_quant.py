@@ -50,11 +50,26 @@ try:
 except Exception as e:
     print('fp16 gagal', e)
 
+def free(src, dst):
+    mm = onnx.load(src)
+    for t in list(mm.graph.input) + list(mm.graph.output):
+        for i, d in enumerate(t.type.tensor_type.shape.dim):
+            if i >= 2:
+                d.ClearField('dim_value'); d.dim_param = f'd{i}'
+    del mm.graph.value_info[:]
+    onnx.save(mm, dst)
+    print(dst, os.path.getsize(dst) / 1e6)
+
+for a, b in ((SRC, 'models/isnet-anime-free.onnx'), ('models/isnet-anime-dyn.onnx', 'models/isnet-anime-dyn-free.onnx')):
+    try: free(a, b)
+    except Exception as e: print('free gagal', a, repr(e))
+
 try:
     quant_pre_process(SRC, 'models/_pre.onnx')
     quantize_static('models/_pre.onnx', 'models/isnet-anime-q8.onnx', Reader(iname), quant_format=QuantFormat.QDQ,
                     per_channel=True, weight_type=QuantType.QInt8, activation_type=QuantType.QUInt8,
                     calibrate_method=CalibrationMethod.MinMax)
     print('q8 MB', os.path.getsize('models/isnet-anime-q8.onnx') / 1e6)
+    free('models/isnet-anime-q8.onnx', 'models/isnet-anime-q8-free.onnx')
 except Exception as e:
     print('q8 gagal', repr(e))

@@ -195,7 +195,8 @@ object NpPhoto {
             try {
                 var src = ph.asAndroidBitmap()
                 if (src.config == Bitmap.Config.HARDWARE) src = src.copy(Bitmap.Config.ARGB_8888, false)
-                val r = NpDepth.run(src) { p -> prog = p.coerceIn(0, 99) }
+                val self = kotlin.coroutines.coroutineContext[Job]!!
+                val r = NpDepth.run(src) { p -> if (self.isActive) prog = p.coerceIn(0, 99) }
                 if (r == null) {
                     withContext(Dispatchers.Main.immediate) { note = "Pemisahan orang belum tersedia di perangkat ini. Foto dipakai utuh sebagai latar." }
                 } else {
@@ -217,7 +218,11 @@ object NpPhoto {
         }
     }
 
-    fun skip() { job?.cancel() }
+    fun skip() {
+        job?.cancel()
+        prog = -1
+        note = "Efek kedalaman dilewati. Foto dipakai utuh sebagai latar."
+    }
 
     fun dropDepth() {
         job?.cancel(); prog = -1
@@ -337,18 +342,6 @@ object NpTilt {
     }
 }
 
-/** Hasil pemisahan: orang (PNG transparan), latar yang sudah ditambal di bawah orang, dan kotak orang (pecahan x0 y0 x1 y1). */
-class NpDepthRes(val fg: Bitmap, val fill: Bitmap, val box: FloatArray)
-
-/** Pemisah orang dari latar (model di perangkat). Diisi di tahap berikutnya; null = belum tersedia. */
-object NpDepth {
-    suspend fun run(src: Bitmap, onProg: (Int) -> Unit): NpDepthRes? {
-        kotlin.coroutines.coroutineContext.ensureActive()
-        onProg(0)
-        return null
-    }
-}
-
 // ---------- gambar berlapis ----------
 
 /** Satu set lapisan latar: foto (atau sampul buram), versi buram untuk kaca, dan (opsional) orang di depan. */
@@ -377,8 +370,10 @@ fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int)
 }
 
 /** Kuas & jalur kartu kaca: dibuat sekali per ukuran kartu (bukan tiap bingkai) agar gerak 3D tetap ringan. */
-class NpGlassGeo(val r: Rect, rad: Float, fade: Float) {
+class NpGlassGeo(val r: Rect, rad: Float, fade: Float, full: Boolean) {
     val path = Path().apply { addRoundRect(RoundRect(r, CornerRadius(rad, rad))) }
+    /** area tempat orang disembunyikan: potret = seluruh lebar di bawah tepi atas kartu; lanskap = hanya kartu */
+    val maskPath = if (full) Path().apply { addRect(Rect(-20000f, r.top, 20000f, 40000f)) } else path
     val hi = Brush.verticalGradient(listOf(Color.White.copy(alpha = .20f), Color.Transparent), startY = r.top, endY = r.top + r.height * .55f)
     /** penghapus orang di dalam kartu: orang tampil tajam di atas kartu, memudar ke kaca buram di dalamnya */
     val mask = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = r.top + fade * .15f, endY = r.top + fade)
@@ -508,7 +503,7 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
     val rim = 1.4f * dn
     val zoom = if (photoOn) 1.08f else 1.12f
     val cardMod = Modifier.onGloballyPositioned { rootC[1] = it; upd() }
-    val gg = remember(cardR.value, land, dn) { cardR.value?.let { NpGlassGeo(it, (if (land) 34f else 38f) * dn, 30f * dn) } }
+    val gg = remember(cardR.value, land, dn) { cardR.value?.let { NpGlassGeo(it, (if (land) 34f else 38f) * dn, 30f * dn, !land) } }
     Box(Modifier.fillMaxSize().onGloballyPositioned { rootC[0] = it; upd() }) {
         // lapisan gambar
         Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = win(g(), 0f, .32f) }) {
@@ -524,7 +519,7 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
                 if (art.fg != null) {
                     drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
                     drawNpArt(art, zoom, tx, ty, 1)
-                    if (gg != null) drawPath(gg.path, gg.mask, blendMode = BlendMode.DstOut)
+                    if (gg != null) drawPath(gg.maskPath, gg.mask, blendMode = BlendMode.DstOut)
                     drawContext.canvas.restore()
                 }
                 if (land && photoOn) drawRect(sideScrim)
