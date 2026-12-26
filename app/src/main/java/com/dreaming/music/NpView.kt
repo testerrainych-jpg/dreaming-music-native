@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,6 +60,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -392,7 +397,7 @@ private const val KFX = .0075f
 private const val KFY = .0045f
 
 /** layer: 0 = latar, 1 = orang (depan), 2 = latar buram (dasar kaca). Foto memenuhi kanvas dengan zoom; hanya bergeser <= batas aman. */
-fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int) {
+fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int, cf: ColorFilter? = null) {
     val src = when (layer) { 0 -> a.fill ?: a.img; 1 -> a.fg; else -> a.soft } ?: return
     val w = size.width; val h = size.height
     val iw = src.width.toFloat(); val ih = src.height.toFloat()
@@ -405,30 +410,43 @@ fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int)
     val baseT = (h / 2f - a.cy * ih * s).coerceIn(h - ih * s + padY, -padY)
     val l = (baseL + ox).coerceIn(w - iw * s, 0f)
     val t = (baseT + oy).coerceIn(h - ih * s, 0f)
-    withTransform({ translate(l, t); scale(s, s, pivot = Offset.Zero) }) { drawImage(src, filterQuality = FilterQuality.Medium) }
+    withTransform({ translate(l, t); scale(s, s, pivot = Offset.Zero) }) { drawImage(src, filterQuality = FilterQuality.Medium, colorFilter = cf) }
 }
 
+/** Warna jenuh untuk dasar kaca dan latar sampul (kaca di video tampak lebih "hidup" daripada latarnya). */
+internal val NP_SAT: ColorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.75f) })
+internal val NP_SAT_BG: ColorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.3f) })
+
 /** Kuas & jalur kartu kaca: dibuat sekali per ukuran kartu (bukan tiap bingkai) agar gerak 3D tetap ringan. */
-class NpGlassGeo(val r: Rect, rad: Float, fade: Float, full: Boolean) {
+class NpGlassGeo(val r: Rect, rad: Float, fade: Float, full: Boolean, wash: Float = 0f) {
     val path = Path().apply { addRoundRect(RoundRect(r, CornerRadius(rad, rad))) }
     /** area tempat orang disembunyikan: potret = seluruh lebar di bawah tepi atas kartu; lanskap = hanya kartu */
     val maskPath = if (full) Path().apply { addRect(Rect(-20000f, r.top, 20000f, 40000f)) } else path
-    val hi = Brush.verticalGradient(listOf(Color.White.copy(alpha = .20f), Color.Transparent), startY = r.top, endY = r.top + r.height * .55f)
+    val hi = Brush.verticalGradient(listOf(Color.White.copy(alpha = .30f), Color.Transparent), startY = r.top, endY = r.top + r.height * .5f)
+    /** pendar hangat di dasar kartu */
+    val glow = Brush.verticalGradient(listOf(Color.Transparent, Color(0xFFFFC46B).copy(alpha = .26f)), startY = r.top + r.height * .55f, endY = r.bottom)
     /** penghapus orang di dalam kartu: orang tampil tajam di atas kartu, memudar ke kaca buram di dalamnya */
     val mask = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = r.top + fade * .15f, endY = r.top + fade)
-    val rimB = Brush.linearGradient(listOf(Color.White.copy(alpha = .75f), Color.White.copy(alpha = .10f), Color.White.copy(alpha = .38f)), start = r.topLeft, end = r.bottomRight)
+    /** tepi pelangi: biru di atas, hijau-kuning di kiri bawah, jingga di dasar, toska di kanan (dari video) */
+    val rim: Brush = run {
+        fun c(v: Long) = mixC(Color(v), Color.White, wash)
+        val e = c(0xFF8FDDF2); val se = c(0xFFF4D77C); val s = c(0xFFF5B567); val sw = c(0xFFC9E27C)
+        val w = c(0xFF9EC6F5); val nw = c(0xFFC7B8F6); val n = c(0xFFAAC9F8); val ne = c(0xFFA0DAF5)
+        Brush.sweepGradient(listOf(e, se, s, sw, w, nw, n, ne, e), center = r.center)
+    }
 }
 
-/** Kartu kaca: dasar = latar buram sejajar dengan latar, + peredam gelap + kilau atas + garis tepi terang. */
-fun DrawScope.drawNpGlass(a: NpArt, zoom: Float, tx: Float, ty: Float, gg: NpGlassGeo, dark: Float, rim: Float, flat: Color? = null) {
+/** Kartu kaca: dasar = latar buram sejajar dengan latar (jenuh), + peredam/pengangkat terang + kilau atas + tepi pelangi. */
+fun DrawScope.drawNpGlass(a: NpArt, zoom: Float, tx: Float, ty: Float, gg: NpGlassGeo, dark: Float, lift: Float, rim: Float, flat: Color? = null) {
     val r = gg.r
     clipPath(gg.path) {
-        if (flat != null) drawRect(flat, r.topLeft, r.size) else drawNpArt(a, zoom, tx, ty, 2)
-        drawRect(Color.Black.copy(alpha = dark), r.topLeft, r.size)
-        drawRect(Color.White.copy(alpha = .09f), r.topLeft, r.size)
+        if (flat != null) drawRect(flat, r.topLeft, r.size) else drawNpArt(a, zoom, tx, ty, 2, NP_SAT)
+        if (dark > 0f) drawRect(Color.Black.copy(alpha = dark), r.topLeft, r.size)
+        drawRect(Color.White.copy(alpha = lift), r.topLeft, r.size)
+        drawRect(gg.glow, r.topLeft, r.size)
         drawRect(gg.hi, r.topLeft, r.size)
     }
-    drawPath(gg.path, gg.rimB, style = Stroke(rim))
+    drawPath(gg.path, gg.rim, style = Stroke(rim))
 }
 
 // ---------- kata di sampul ----------
@@ -499,50 +517,102 @@ private fun CoverBox(big: ImageBitmap?, modifier: Modifier, radius: Float) {
     }
 }
 
+// ---------- sampel warna untuk memilih tinta kartu (gelap di atas kaca terang, putih di atas kaca gelap) ----------
+private class SoftPx(val w: Int, val h: Int, val px: IntArray)
+
+private fun softPx(b: ImageBitmap): SoftPx {
+    var ab = b.asAndroidBitmap()
+    if (ab.config == Bitmap.Config.HARDWARE) ab = ab.copy(Bitmap.Config.ARGB_8888, false)
+    val px = IntArray(ab.width * ab.height)
+    ab.getPixels(px, 0, ab.width, 0, 0, ab.width, ab.height)
+    return SoftPx(ab.width, ab.height, px)
+}
+
+private fun lumOfInt(c: Int): Float {
+    val r = ((c shr 16) and 255) / 255f; val g = ((c shr 8) and 255) / 255f; val b = (c and 255) / 255f
+    return .2126f * r + .7152f * g + .0722f * b
+}
+
+/** Kecerahan rata-rata gambar latar tepat di bawah kotak [r] (koordinat kanvas), memakai pemetaan yang sama dengan [drawNpArt]. */
+private fun npLumUnder(sp: SoftPx, a: NpArt, zoom: Float, w: Float, h: Float, r: Rect): Float {
+    if (w <= 1f || h <= 1f) return .4f
+    val iw = a.soft.width.toFloat(); val ih = a.soft.height.toFloat()
+    val s = maxOf(w / iw, h / ih) * zoom
+    val padX = .025f * w; val padY = .025f * h
+    val l = (w / 2f - a.cx * iw * s).coerceIn(w - iw * s + padX, -padX).coerceIn(w - iw * s, 0f)
+    val t = (h / 2f - a.cy * ih * s).coerceIn(h - ih * s + padY, -padY).coerceIn(h - ih * s, 0f)
+    var sum = 0f; var n = 0
+    for (j in 0 until 6) for (i in 0 until 6) {
+        val x = r.left + r.width * (i + .5f) / 6f; val y = r.top + r.height * (j + .5f) / 6f
+        val ix = (((x - l) / s) / iw * sp.w).toInt().coerceIn(0, sp.w - 1)
+        val iy = (((y - t) / s) / ih * sp.h).toInt().coerceIn(0, sp.h - 1)
+        sum += lumOfInt(sp.px[iy * sp.w + ix]); n++
+    }
+    return if (n > 0) sum / n else .4f
+}
+
 /**
  * Layout selain Tegak. [kind] 1 = Klasik, 2 = Kartu Kaca. Dipasang di dalam wadah pemutar (menggantikan sampul + kolom Tegak).
+ * Ukuran mengikuti video referensi (direkam 720 px): 1u = 1dp pada layar setinggi (lanskap) / selebar (potret) 360dp.
  */
 @Composable
 internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Color, g: () -> Float, kind: Int, wDp: Float, hDp: Float) {
     val pal = LocalPal.current
     val land = wDp > hDp
-    val compact = hDp <= 640f
-    val compactW = minOf(wDp, 520f) <= 350f
-    val colMax = if (land) 2000.dp else 520.dp
-    val softCover = remember(big) { (big ?: defaultCoverImage(64)).let { NpPhoto.softOf(it, 36) } }
+    val u = ((if (land) hDp else minOf(wDp, 520f)) / 360f).coerceIn(.8f, 1.7f)
+    val src = remember(big) { big ?: defaultCoverImage(64) }
+    val softCover = remember(src) { NpPhoto.softOf(src, 36) }
+    val midCover = remember(src) { NpPhoto.softOf(src, 84) }
     LaunchedEffect(Unit) { NpPhoto.load() }
     val photoOn = kind == 2 && Dm.npCardBg == 1 && NpPhoto.photo != null
     val vw = NpPhoto.view(wDp / hDp)
-    val art: NpArt = remember(photoOn, NpPhoto.photo, NpPhoto.fg, NpPhoto.fill, NpPhoto.soft, softCover, vw.ok, vw.cx, vw.cy) {
+    val art: NpArt = remember(photoOn, NpPhoto.photo, NpPhoto.fg, NpPhoto.fill, NpPhoto.soft, softCover, midCover, vw.ok, vw.cx, vw.cy) {
         val p = NpPhoto.photo; val sf = NpPhoto.soft
         if (photoOn && p != null && sf != null) NpArt(p, if (vw.ok) NpPhoto.fill else null, if (vw.ok) NpPhoto.fg else null, sf, if (vw.ok) vw.cx else .5f, if (vw.ok) vw.cy else .5f)
-        else NpArt(softCover, null, null, softCover, .5f, .5f)
+        else NpArt(midCover, null, null, softCover, .5f, .5f)
     }
+    // latar agak buram (untuk sisi kanan layar lanskap) = foto tanpa orang diperkecil
+    val mid by produceState<ImageBitmap?>(null, NpPhoto.fill, NpPhoto.photo, photoOn) {
+        value = if (!photoOn) null else withContext(Dispatchers.Default) { (NpPhoto.fill ?: NpPhoto.photo)?.let { NpPhoto.softOf(it, 110) } }
+    }
+    val midArt = remember(art, mid) { mid?.let { NpArt(it, null, art.fg, art.soft, art.cx, art.cy) } }
     val want3d = Dm.np3d && photoOn
     LaunchedEffect(want3d) {
         if (!want3d) { NpTilt.stop(); return@LaunchedEffect }
         try { androidx.compose.runtime.snapshotFlow { Np.liveState.value }.collect { if (it) NpTilt.start() else NpTilt.stop() } }
         finally { NpTilt.stop() }
     }
-    val shade = remember { Brush.verticalGradient(0f to Color.Black.copy(alpha = .40f), .28f to Color.Black.copy(alpha = .04f), .55f to Color.Black.copy(alpha = .08f), 1f to Color.Black.copy(alpha = .58f)) }
+    val shade = remember { Brush.verticalGradient(0f to Color.Black.copy(alpha = .34f), .28f to Color.Black.copy(alpha = .03f), .55f to Color.Black.copy(alpha = .06f), 1f to Color.Black.copy(alpha = .5f)) }
     val fog = remember(k1, k2) { Brush.verticalGradient(0f to k1.copy(alpha = .30f), 1f to k2.copy(alpha = .78f)) }
     val flat = remember(k1, k2) { mixC(k1, k2, .45f) }
-    val sideScrim = remember { Brush.horizontalGradient(0f to Color.Transparent, .5f to Color.Transparent, 1f to Color.Black.copy(alpha = .62f)) }
+    val sideScrim = remember { Brush.horizontalGradient(0f to Color.Transparent, .44f to Color.Transparent, .68f to Color.Black.copy(alpha = .30f), 1f to Color.Black.copy(alpha = .46f)) }
+    val blurMask = remember { Brush.horizontalGradient(0f to Color.Transparent, .40f to Color.Transparent, .66f to Color.Black, 1f to Color.Black) }
     val plain = Dm.npBg == 1 && !photoOn
     val cardR = remember { mutableStateOf<Rect?>(null) }
+    val rootSz = remember { mutableStateOf(Size.Zero) }
     val rootC = remember { arrayOfNulls<LayoutCoordinates>(2) }
     fun upd() {
         val rc = rootC[0]; val cc = rootC[1]
         if (rc != null && cc != null && rc.isAttached && cc.isAttached) {
             val r = Rect(rc.localPositionOf(cc, Offset.Zero), Size(cc.size.width.toFloat(), cc.size.height.toFloat()))
             if (cardR.value != r) cardR.value = r
+            val sz = Size(rc.size.width.toFloat(), rc.size.height.toFloat())
+            if (rootSz.value != sz) rootSz.value = sz
         }
     }
     val dn = androidx.compose.ui.platform.LocalDensity.current.density
-    val rim = 1.4f * dn
+    val rim = 2.1f * u * dn
     val zoom = if (photoOn) 1.08f else 1.12f
     val cardMod = Modifier.onGloballyPositioned { rootC[1] = it; upd() }
-    val gg = remember(cardR.value, land, dn) { cardR.value?.let { NpGlassGeo(it, (if (land) 34f else 38f) * dn, 30f * dn, !land) } }
+    val gg = remember(cardR.value, land, dn, u, photoOn) { cardR.value?.let { NpGlassGeo(it, (if (land) 19f else 22f) * u * dn, 30f * dn, !land, if (photoOn) 0f else .42f) } }
+    // tinta: gelap bila kaca di bawah kartu terang
+    val spx = remember(art.soft) { softPx(art.soft) }
+    val inkDark = if (kind != 2) false else {
+        val r = cardR.value; val sz = rootSz.value
+        val lum = if (plain) lumOfInt(flat.toArgb()) else if (r != null && sz.width > 1f) npLumUnder(spx, art, zoom, sz.width, sz.height, r) else .3f
+        lum > .44f
+    }
+    val ink = if (inkDark) Color(0xFF111A24) else Color.White
     Box(Modifier.fillMaxSize().onGloballyPositioned { rootC[0] = it; upd() }) {
         // lapisan gambar
         Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = win(g(), 0f, .32f) }) {
@@ -550,168 +620,244 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
             val tx = NpTilt.fixed?.get(0) ?: NpTilt.tx; val ty = NpTilt.fixed?.get(1) ?: NpTilt.ty
             if (plain) drawRect(flat)
             else {
-                drawNpArt(art, zoom, tx, ty, 0)
+                drawNpArt(art, zoom, tx, ty, 0, if (photoOn) null else NP_SAT_BG)
                 drawRect(if (kind == 1) fog else shade)
             }
             if (kind == 2) {
-                if (gg != null) drawNpGlass(art, zoom, tx, ty, gg, if (photoOn) .26f else .40f, rim, if (plain) flat else null)
+                if (land) {
+                    if (photoOn && midArt != null) {
+                        drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
+                        drawNpArt(midArt, zoom, tx, ty, 0)
+                        drawRect(blurMask, blendMode = BlendMode.DstIn)
+                        drawContext.canvas.restore()
+                    }
+                    drawRect(sideScrim)
+                }
+                if (gg != null) drawNpGlass(art, zoom, tx, ty, gg, if (inkDark) 0f else .10f, if (inkDark) .24f else .13f, rim, if (plain) flat else null)
                 if (art.fg != null) {
                     drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
                     drawNpArt(art, zoom, tx, ty, 1)
                     if (gg != null) drawPath(gg.maskPath, gg.mask, blendMode = BlendMode.DstOut)
                     drawContext.canvas.restore()
                 }
-                if (land && photoOn) drawRect(sideScrim)
             }
         }
         if (land) {
-            // ---------- lanskap ----------
-            if (kind == 1) NpClassicL(t, big, compact, compactW, accent, g)
-            else NpGlassL(t, big, photoOn, compact, compactW, accent, g, wDp, cardMod)
+            if (kind == 1) NpClassicL(t, big, accent, g, wDp, u)
+            else NpGlassL(t, big, photoOn, accent, g, wDp, hDp, u, ink, cardMod)
         } else {
-            Box(Modifier.widthIn(max = colMax).fillMaxSize().align(Alignment.TopCenter)) {
-                if (kind == 1) NpClassicP(t, big, compact, compactW, accent, g, wDp, hDp)
-                else NpGlassP(t, big, photoOn, compact, compactW, accent, g, cardMod)
+            Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
+                if (kind == 1) NpClassicP(t, big, accent, g, u)
+                else NpGlassP(t, big, photoOn, accent, g, u, ink, cardMod)
             }
         }
     }
 }
 
 @Composable
-private fun NpClassicP(t: Track, big: ImageBitmap?, compact: Boolean, compactW: Boolean, accent: Color, g: () -> Float, wDp: Float, hDp: Float) {
-    Column(Modifier.fillMaxSize()) {
-        NpHeader(Modifier.stage(g, .28f, .60f, -10f))
-        Box(Modifier.weight(1f).fillMaxWidth().stage(g, .34f, .68f, 12f), contentAlignment = Alignment.Center) {
-            val side = minOf(wDp.coerceAtMost(520f) - 56f, hDp * .46f).coerceAtLeast(120f)
-            Box(Modifier.size(side.dp), contentAlignment = Alignment.Center) {
-                Crossfade(Np.ly, animationSpec = tween(300), label = "cl") { ly ->
-                    if (ly && Np.liveState.value) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(26.dp)).background(Color.Black.copy(alpha = .22f))) { LyricsPane(t) }
-                    else Box(Modifier.fillMaxSize().shadow(26.dp, RoundedCornerShape(26.dp), clip = false)) {
-                        CoverBox(big, Modifier.fillMaxSize(), 26f)
-                        NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
+private fun CoverBox(big: ImageBitmap?, modifier: Modifier, radius: Float) {
+    Box(modifier.clip(RoundedCornerShape(radius.dp)).background(Color.White.copy(alpha = .1f))) {
+        Canvas(Modifier.fillMaxSize()) { if (big != null) drawCover(big, 0f, 0f, size.width, size.height) else drawDefaultCover() }
+    }
+}
+
+/** Kepala potret: "Lagu sekarang" + sumber di kiri, kapsul (keluaran, bagikan, lainnya) di kanan. */
+@Composable
+private fun AvHeader(t: Track, u: Float, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().padding(start = (24 * u).dp, end = (14 * u).dp, top = (26 * u).dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            T("Lagu sekarang", 10.5f * u, color = Color.White, alpha = .7f, maxLines = 1)
+            T(Player.from.ifEmpty { "Pustaka" }, 15f * u, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        AvPill(t, u, Color.White, Color.White.copy(alpha = .12f), h = 40f, w = 128f, ic = 18f)
+    }
+}
+
+// ---------- Klasik ----------
+@Composable
+private fun NpClassicP(t: Track, big: ImageBitmap?, accent: Color, g: () -> Float, u: Float) {
+    val w = Color.White
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            AvHeader(t, u, Modifier.stage(g, .28f, .60f, -10f))
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().stage(g, .34f, .68f, 12f), contentAlignment = Alignment.Center) {
+                val side = minOf(maxWidth - (48 * u).dp, maxHeight - (12 * u).dp).coerceAtLeast(100.dp)
+                Box(Modifier.size(side), contentAlignment = Alignment.Center) {
+                    Crossfade(Np.ly, animationSpec = tween(300), label = "cl") { ly ->
+                        if (ly && Np.liveState.value) Box(Modifier.fillMaxSize().clip(RoundedCornerShape((24 * u).dp)).background(Color.Black.copy(alpha = .22f))) { LyricsPane(t) }
+                        else Box(Modifier.fillMaxSize().shadow((26 * u).dp, RoundedCornerShape((24 * u).dp), clip = false)) {
+                            CoverBox(big, Modifier.fillMaxSize(), 24f * u)
+                            NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
+                        }
                     }
                 }
             }
+            Row(Modifier.fillMaxWidth().padding(start = (24 * u).dp, end = (24 * u).dp, top = (6 * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    T(t.t, 20f * u, color = w, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    T(t.a, 16f * u, color = w, alpha = .55f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Spacer(Modifier.width((10 * u).dp))
+                AvHeart(t, u, w, accent, w.copy(alpha = .11f), d = 46f, ic = 20f)
+            }
+            Column(Modifier.fillMaxWidth().padding(horizontal = (24 * u).dp)) {
+                Spacer(Modifier.height((8 * u).dp))
+                AvSeekBlock(t, u, w, Modifier.stage(g, .38f, .72f, 18f), fs = 10.5f, chip = true, touch = 16f, timeH = 14f)
+                Spacer(Modifier.height((6 * u).dp))
+                AvTransport(t, u, w, accent, full = true, modifier = Modifier.stage(g, .44f, .80f, 22f), play = 40f, skip = 38f, side = 23f, box = 48f)
+                Spacer(Modifier.height((6 * u).dp))
+                AvVolume(u, w, Modifier.stage(g, .48f, .84f, 22f).padding(horizontal = (4 * u).dp), ic = 13f)
+            }
+            AvNextBar(u, accent, Modifier.padding(start = (16 * u).dp, end = (16 * u).dp, top = (14 * u).dp, bottom = (14 * u).dp).stage(g, .52f, .90f, 26f))
         }
-        NpMeta(t, compact, compactW, accent, Modifier.stage(g, .34f, .68f, 16f))
-        NpCtrlBlock(t, compact, compactW, accent, g)
+        AvHandle(u, Modifier.align(Alignment.TopCenter))
     }
 }
 
 @Composable
-private fun NpClassicL(t: Track, big: ImageBitmap?, compact: Boolean, compactW: Boolean, accent: Color, g: () -> Float) {
-    Row(Modifier.fillMaxSize().padding(start = 18.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(.46f).fillMaxHeight().padding(vertical = 18.dp).stage(g, .30f, .66f, 8f), contentAlignment = Alignment.Center) {
-            Box(Modifier.fillMaxHeight(.86f).sq().shadow(24.dp, RoundedCornerShape(24.dp), clip = false)) {
-                CoverBox(big, Modifier.fillMaxSize(), 24f)
-                NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
-            }
+private fun NpClassicL(t: Track, big: ImageBitmap?, accent: Color, g: () -> Float, wDp: Float, u: Float) {
+    val w = Color.White
+    // video: strip x .02W..,928W; digeser agar simetris karena bilah navigasi sistem tersembunyi
+    val dx = wDp * .026f
+    Box(Modifier.fillMaxSize()) {
+        AvHandle(u, Modifier.align(Alignment.TopCenter))
+        Box(Modifier.offset(x = (wDp * .128f + dx).dp, y = (29 * u).dp).size((231 * u).dp).stage(g, .30f, .66f, 8f).shadow((24 * u).dp, RoundedCornerShape((24 * u).dp), clip = false)) {
+            CoverBox(big, Modifier.fillMaxSize(), 24f * u)
+            NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
         }
-        Column(Modifier.weight(.54f).fillMaxHeight().widthIn(max = 520.dp), verticalArrangement = Arrangement.Center) {
-            Row(Modifier.fillMaxWidth()) {
-                Spacer(Modifier.weight(1f))
-                KnIb("sliders", { npViewSheet() }, box = 40f, ic = 17f, sw = 2.2f, tint = Color.White)
-                KnIb("down", { closeNowPlaying() }, box = 40f, ic = 14f, sw = 2.4f, tint = Color.White)
+        Column(Modifier.offset(x = (wDp * .521f + dx).dp, y = (28 * u).dp).width((wDp * .407f).dp)) {
+            Row(Modifier.fillMaxWidth().height((46 * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                    T(t.t, 16f * u, color = w, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    T(t.a, 14f * u, color = w, alpha = .55f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Spacer(Modifier.width((8 * u).dp))
+                AvHeart(t, u, w, accent, w.copy(alpha = .11f))
+                Spacer(Modifier.width((7 * u).dp))
+                AvPill(t, u, w, w.copy(alpha = .11f))
             }
-            NpMeta(t, true, compactW, accent, Modifier.stage(g, .34f, .68f, 16f))
-            NpCtrlBlock(t, true, compactW, accent, g)
+            Spacer(Modifier.height((27 * u).dp))
+            AvSeekBlock(t, u, w, Modifier.stage(g, .38f, .72f, 18f), fs = 10f, chip = true, touch = 16f, timeH = 12f, gap = 17f)
+            Spacer(Modifier.height((25 * u).dp))
+            AvTransport(t, u, w, accent, full = true, modifier = Modifier.stage(g, .44f, .80f, 22f).padding(horizontal = (3 * u).dp), play = 36f, skip = 36f, side = 22f, box = 46f)
+            Spacer(Modifier.height((31 * u).dp))
+            AvVolume(u, w, Modifier.stage(g, .48f, .84f, 22f).padding(horizontal = (6 * u).dp), ic = 12f, gap = 9f)
         }
+        AvNextBar(u, accent, Modifier.align(Alignment.BottomStart).padding(start = (wDp * .046f).dp, end = (wDp * .046f).dp, bottom = (9 * u).dp).stage(g, .52f, .90f, 26f))
     }
 }
 
 private fun Modifier.sq(): Modifier = this.aspectRatio(1f)
 
+// ---------- Kartu Kaca ----------
+
+/** Isi kartu: judul + ikon, seek, waktu, tombol, volume. [bigCover] = sampul besar di atas (lanskap, foto sendiri); [mini] = sampul kecil di samping judul. */
 @Composable
-private fun CardBody(t: Track, big: ImageBitmap?, withCover: Boolean, compact: Boolean, compactW: Boolean, accent: Color, g: () -> Float, modifier: Modifier) {
-    Column(modifier.padding(top = 16.dp, bottom = 10.dp)) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (withCover) CoverBox(big, Modifier.size(56.dp), 14f)
-            Column(Modifier.weight(1f)) {
-                T(t.t, if (compact || compactW) 17f else 19f, color = Color.White, weight = 700, maxLines = if (withCover) 2 else 1, lh = 21f, overflow = TextOverflow.Ellipsis)
-                T(t.a, 14f, color = Color.White, alpha = .75f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
+private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, accent: Color, g: () -> Float, bigCover: Boolean, mini: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth()) {
+        if (bigCover) {
+            Spacer(Modifier.height((8.5f * u).dp))
+            Box(Modifier.padding(horizontal = (10 * u).dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape((12 * u).dp)).stage(g, .30f, .66f, 8f)) {
+                CoverBox(big, Modifier.fillMaxSize(), 0f)
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(top = (9 * u).dp, end = (9 * u).dp).size((22 * u).dp).clip(CircleShape).background(Color.Black.copy(alpha = .42f)).tap(scale = .9f) { trackMenuSheet(t) },
+                    contentAlignment = Alignment.Center
+                ) { AvIc("more3", (14 * u).dp, Color.White, sw = 3.4f) }
             }
-            KnIb("heart", { toggleFav(t) }, box = 38f, ic = 14f, tint = if (t.f) accent else Color.White, fill = t.f)
-            KnIb("more", { trackMenuSheet(t) }, box = 38f, ic = 14f, sw = 3.4f, tint = Color.White)
+            Spacer(Modifier.height((7 * u).dp))
+        } else Spacer(Modifier.height((10.5f * u).dp))
+        Row(Modifier.fillMaxWidth().height((34 * u).dp).padding(start = (16 * u).dp, end = (10 * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
+            if (mini) {
+                CoverBox(big, Modifier.size((28 * u).dp), 7f * u)
+                Spacer(Modifier.width((9 * u).dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                T(t.t, 12f * u, color = ink, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                T(t.a, 11.5f * u, color = ink, alpha = .62f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Box(Modifier.size((27 * u).dp).tap(scale = .9f) { eqSheet() }, contentAlignment = Alignment.Center) { AvIc("wave", (15 * u).dp, ink, sw = 2.3f) }
+            Box(Modifier.size((27 * u).dp).tap(scale = .9f) { toggleFav(t) }, contentAlignment = Alignment.Center) { KIc("heart", 16f * u, if (t.f) accent else ink, sw = 2.1f, fill = t.f) }
+            if (!bigCover) Box(Modifier.size((27 * u).dp).tap(scale = .9f) { trackMenuSheet(t) }, contentAlignment = Alignment.Center) { AvIc("morec", (15 * u).dp, ink, sw = 2f) }
         }
-        NpCtrlBlock(t, compact, compactW, accent, g, panel = false)
+        Spacer(Modifier.height((if (bigCover) 5f else 7.9f).times(u).dp))
+        AvSeekBlock(t, u, ink, Modifier.padding(horizontal = (9 * u).dp).stage(g, .38f, .72f, 18f), fs = 9.5f, thick = 5f, touch = 16f, timeH = 11f, gap = if (bigCover) 3f else 0f)
+        Spacer(Modifier.height((if (bigCover) .5f else 2f).times(u).dp))
+        AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(horizontal = (14 * u).dp).stage(g, .44f, .80f, 22f), play = 26f, skip = 25f, box = 38f)
+        Spacer(Modifier.height((if (bigCover) 3f else 2.6f).times(u).dp))
+        AvVolume(u, ink, Modifier.padding(horizontal = (12 * u).dp).stage(g, .48f, .84f, 22f), ic = 11f, gap = 8f, thick = 5f, touch = 20f)
+        Spacer(Modifier.height((if (bigCover) 14f else 13f).times(u).dp))
     }
 }
 
 @Composable
-private fun NpGlassP(t: Track, big: ImageBitmap?, photoOn: Boolean, compact: Boolean, compactW: Boolean, accent: Color, g: () -> Float, cardMod: Modifier) {
-    Column(Modifier.fillMaxSize()) {
-        NpHeader(Modifier.stage(g, .28f, .60f, -10f))
-        Box(Modifier.weight(1f).fillMaxWidth().stage(g, .40f, .75f)) {
-            if (Np.ly && Np.liveState.value) LyricsPane(t)
-            else if (!photoOn) Box(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.fillMaxHeight().sq().shadow(26.dp, RoundedCornerShape(28.dp), clip = false)) {
-                    CoverBox(big, Modifier.fillMaxSize(), 28f)
-                    NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
-                }
-            }
-        }
-        Box(Modifier.padding(horizontal = 14.dp).then(cardMod)) { CardBody(t, big, photoOn, compact, compactW, accent, g, Modifier) }
-        NpPanel(t, compact, compactW, Modifier.stage(g, .52f, .90f, 26f))
-    }
-}
-
-@Composable
-private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, compact: Boolean, compactW: Boolean, accent: Color, g: () -> Float, wDp: Float, cardMod: Modifier) {
-    var tab by remember { mutableIntStateOf(0) }
-    val cardW = (wDp * .36f).coerceIn(270f, 360f)
-    Row(Modifier.fillMaxSize()) {
-        Box(Modifier.width((cardW + 28f).dp).fillMaxHeight().padding(start = 22.dp, end = 6.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.fillMaxWidth().then(cardMod)) { CardBody(t, big, photoOn, true, compactW, accent, g, Modifier) }
-            KnIb("down", { closeNowPlaying() }, box = 40f, ic = 14f, sw = 2.4f, tint = Color.White, modifier = Modifier.align(Alignment.TopStart).offset(x = (-12).dp, y = 6.dp))
-        }
-        Box(Modifier.weight(1f).fillMaxHeight().padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-            if (!photoOn) {
-                Box(Modifier.fillMaxHeight(.72f).sq().stage(g, .30f, .66f, 8f).shadow(26.dp, RoundedCornerShape(28.dp), clip = false)) {
-                    CoverBox(big, Modifier.fillMaxSize(), 28f)
-                    NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
-                }
-            }
-        }
-        Column(Modifier.width((wDp * .35f).dp).fillMaxHeight().padding(top = 12.dp, bottom = 10.dp, end = 10.dp).stage(g, .40f, .75f)) {
-            Row(Modifier.fillMaxWidth().padding(end = 28.dp), horizontalArrangement = Arrangement.Center) {
-                Row(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = .28f)).padding(3.dp)) {
-                    for ((i, lab) in listOf("Lirik", "Berikutnya").withIndex()) {
-                        Box(Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(if (tab == i) Color.White else Color.Transparent).tap { tab = i }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                            T(lab, 12.5f, color = if (tab == i) Color(0xFF111111) else Color.White, weight = 700, maxLines = 1)
-                        }
+private fun NpGlassP(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Color, g: () -> Float, u: Float, ink: Color, cardMod: Modifier) {
+    val cu = u * 1.28f
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            AvHeader(t, u, Modifier.stage(g, .28f, .60f, -10f))
+            Box(Modifier.weight(1f).fillMaxWidth().stage(g, .40f, .75f)) {
+                if (Np.ly && Np.liveState.value) LyricsPane(t)
+                else if (!photoOn) Box(Modifier.fillMaxSize().padding(horizontal = (40 * u).dp, vertical = (8 * u).dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxHeight().sq().shadow((26 * u).dp, RoundedCornerShape((28 * u).dp), clip = false)) {
+                        CoverBox(big, Modifier.fillMaxSize(), 28f * u)
+                        NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
                     }
                 }
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (tab == 0) { if (Np.liveState.value) LyricsPane(t) } else NpNextList(t)
-            }
-            Row(Modifier.fillMaxWidth().padding(end = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                KnIb("moon", { sleepSheet() }, box = 40f, ic = 18f, sw = 2.2f, tint = Color.White)
-                KnIb("cast", { outputSheet() }, box = 40f, ic = 18f, sw = 2.2f, tint = Color.White)
-                KnIb("share", { shareSheet(t) }, box = 40f, ic = 18f, sw = 2.2f, tint = Color.White)
-                KnIb("queue", { queueSheet() }, box = 40f, ic = 18f, sw = 2.2f, tint = Color.White)
-                KnIb("sliders", { npViewSheet() }, box = 40f, ic = 18f, sw = 2.2f, tint = Color.White)
-            }
+            Box(Modifier.padding(horizontal = (14 * u).dp).then(cardMod)) { AvCardContent(t, big, cu, ink, accent, g, bigCover = false, mini = photoOn) }
+            AvIconRow(t, u, Modifier.padding(horizontal = (22 * u).dp, vertical = (8 * u).dp).stage(g, .52f, .90f, 26f), ic = 20f, box = 42f, lyric = true, accent = accent)
+            Spacer(Modifier.height((8 * u).dp))
         }
+        AvHandle(u, Modifier.align(Alignment.TopCenter))
     }
 }
 
 @Composable
-private fun NpNextList(cur: Track) {
-    val ver = Player.qver
-    val q = Player.q
-    val ci = q.indexOf(Player.cur)
-    val next = remember(ver, ci, Player.cur) { q.drop(ci + 1).mapNotNull { Lib.tr(it) }.take(10) }
-    Column(Modifier.fillMaxSize().padding(top = 8.dp).verticalScroll(rememberScrollState())) {
-        if (next.isEmpty()) T("Tidak ada lagu berikutnya.", 13f, color = Color.White, alpha = .7f, modifier = Modifier.padding(16.dp))
-        for (n in next) {
-            Row(Modifier.fillMaxWidth().tap { Player.play(n.id) }.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = .12f))) { TrackCover(n, 96, Modifier.fillMaxSize()) }
-                Column(Modifier.weight(1f)) {
-                    T(n.t, 13.5f, color = Color.White, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    T(n.a, 11.5f, color = Color.White, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Color, g: () -> Float, wDp: Float, hDp: Float, u: Float, ink: Color, cardMod: Modifier) {
+    var tab by remember { mutableIntStateOf(0) }
+    // posisi dari video (lebar 806u, tinggi 360u); kiri/kanan dipecah sebagai pecahan lebar agar cocok di rasio layar lain
+    val cardW = if (photoOn) 160f else 203f
+    val cardH = if (photoOn) 300f else 155f
+    val cardTop = if (photoOn) 22f else 97f
+    val cardX = wDp * .068f
+    val rx = wDp * .64f
+    val rw = wDp * .30f
+    Box(Modifier.fillMaxSize()) {
+        AvHandle(u, Modifier.align(Alignment.TopCenter))
+        // kartu
+        Box(Modifier.offset(x = cardX.dp, y = (cardTop * u).dp).width((cardW * u).dp).height((cardH * u).dp).then(cardMod)) {
+            AvCardContent(t, big, u, ink, accent, g, bigCover = photoOn, mini = false)
+        }
+        // sampul tengah (mode sampul)
+        if (!photoOn) {
+            val s = 215f * u
+            Box(Modifier.offset(x = (wDp * .3457f).dp, y = ((hDp - s) / 2f).dp).size(s.dp).stage(g, .30f, .66f, 8f).shadow((26 * u).dp, RoundedCornerShape((22 * u).dp), clip = false)) {
+                CoverBox(big, Modifier.fillMaxSize(), 22f * u)
+                NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
             }
+        }
+        // kolom kanan
+        Column(Modifier.offset(x = rx.dp).width(rw.dp).fillMaxHeight().stage(g, .40f, .75f)) {
+            Spacer(Modifier.height((36 * u).dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                AvTabs(u, tab, { tab = it })
+                Spacer(Modifier.weight(1f))
+                AvAA(u, Modifier.offset(x = (rw * .14f).dp))
+            }
+            Spacer(Modifier.height((8 * u).dp))
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (tab == 0) {
+                    if (Np.liveState.value) {
+                        AvLyrics(t, u, Modifier.fillMaxSize())
+                        val srcName = Lyr.src(t)
+                        if (srcName.isNotEmpty()) Row(Modifier.padding(top = (18 * u).dp).tap(scale = .97f) { lyricsSourceSheet() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((4 * u).dp)) {
+                            AvIc("wave", (8 * u).dp, Color.White.copy(alpha = .5f), sw = 2.6f)
+                            T("Lirik dari $srcName", 8f * u, color = Color.White, alpha = .5f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                } else AvNextList(u)
+            }
+            AvIconRow(t, u, Modifier.padding(bottom = (24 * u).dp, end = (16 * u).dp), ic = 17f, box = 36f, accent = accent)
         }
     }
 }

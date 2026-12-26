@@ -693,6 +693,10 @@ fun queueSheet() {
             if (ss != null && cpos[0] >= 0 && KnSh.vp > 0) ss.scrollTo((cpos[0] + cpos[1] / 2 - KnSh.vp / 2).coerceAtLeast(0))
         }
         if (ids.isEmpty()) KnNote("Antrean kosong.")
+        else KnRw {
+            KnBtn("Acak", { Player.toggleShuffle() }, Modifier.weight(1f), ghost = Player.mode != 1, icon = "shuffle")
+            KnBtn(if (Player.mode == 2) "Ulangi satu" else "Ulangi", { Player.cycleRepeat() }, Modifier.weight(1f), ghost = !(Player.mode == 2 || Player.ra), icon = "repeat")
+        }
         for ((k, i) in ids.withIndex()) {
             val t = Lib.tr(i) ?: continue
             val on = i == Player.cur
