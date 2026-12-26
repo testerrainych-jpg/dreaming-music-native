@@ -1,0 +1,46 @@
+name: seg
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: 'daftar model dipisah koma'
+        default: 'isnet-general-use'
+      sizes:
+        description: 'true = uji juga 768 dan 512'
+        default: 'false'
+      tag:
+        description: 'akhiran cabang hasil'
+        default: 'a'
+permissions:
+  contents: write
+jobs:
+  seg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Pasang pustaka
+        run: pip install onnxruntime numpy opencv-python-headless pillow
+      - name: Unduh model
+        run: |
+          mkdir -p models
+          for m in $(echo "${{ github.event.inputs.models }}" | tr ',' ' '); do
+            curl -sSL --retry 3 -o models/$m.onnx "https://github.com/danielgatis/rembg/releases/download/v0.0.0/$m.onnx" || true
+          done
+          ls -la models; sha256sum models/*.onnx || true
+      - name: Uji akurasi
+        run: |
+          mkdir -p out
+          EXTRA=""; [ "${{ github.event.inputs.sizes }}" = "true" ] && EXTRA="--sizes"
+          python3 ci/seg_test.py out "${{ github.event.inputs.models }}" $EXTRA 2>&1 | tee out/run.txt
+      - name: Publish hasil
+        if: always()
+        run: |
+          BR="seg-${{ github.event.inputs.tag }}"
+          cd out && git init -q && git checkout -q -b "$BR"
+          git add -A . 2>/dev/null || true
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "seg ${GITHUB_SHA}" --allow-empty
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$BR"
