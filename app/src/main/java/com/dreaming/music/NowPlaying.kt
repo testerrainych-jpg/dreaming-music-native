@@ -397,6 +397,8 @@ fun NowPlayingHost() {
         val dn = androidx.compose.ui.platform.LocalDensity.current.density
         val wPx = constraints.maxWidth.toFloat()
         val hPx = constraints.maxHeight.toFloat()
+        val wDpAll = maxWidth.value
+        val hDpAll = maxHeight.value
         val colW = minOf(maxWidth.value, 520f)
         val bgH = minOf(colW, maxHeight.value * .56f, 520f)
         val compact = maxHeight.value <= 640f   // @media (max-height:640px)
@@ -443,7 +445,7 @@ fun NowPlayingHost() {
                 }
             }.plainClick { }
         ) {
-            if (Dm.npLayout != 0) NpAlt(t, big, k1, k2, accent, gf, Dm.npLayout, maxWidth.value, maxHeight.value)
+            if (Dm.npLayout != 0) NpAlt(t, big, k1, k2, accent, gf, Dm.npLayout, wDpAll, hDpAll)
             else {
             // latar: warna dasar + gradien nada sampul; memudar masuk selagi wadah tumbuh
             Box(Modifier.fillMaxSize().drawBehind {
