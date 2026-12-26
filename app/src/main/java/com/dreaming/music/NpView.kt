@@ -721,8 +721,8 @@ private fun NpClassicL(t: Track, big: ImageBitmap?, accent: Color, g: () -> Floa
         Column(Modifier.offset(x = (wDp * .521f + dx).dp, y = (28 * u).dp).width((wDp * .407f).dp)) {
             Row(Modifier.fillMaxWidth().height((46 * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                    T(t.t, 16f * u, color = w, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    T(t.a, 14f * u, color = w, alpha = .55f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    T(t.t, 15f * u, color = w, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    T(t.a, 13f * u, color = w, alpha = .55f, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width((8 * u).dp))
                 AvHeart(t, u, w, accent, w.copy(alpha = .11f))
@@ -765,8 +765,8 @@ private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, acc
                 Spacer(Modifier.width((9 * u).dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                T(t.t, 12f * u, color = ink, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                T(t.a, 11.5f * u, color = ink, alpha = .62f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                T(t.t, (if (bigCover) 11f else 11.5f) * u, color = ink, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                T(t.a, 11f * u, color = ink, alpha = .62f, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Box(Modifier.size((27 * u).dp).tap(scale = .9f) { eqSheet() }, contentAlignment = Alignment.Center) { AvIc("wave", (15 * u).dp, ink, sw = 2.3f) }
             Box(Modifier.size((27 * u).dp).tap(scale = .9f) { toggleFav(t) }, contentAlignment = Alignment.Center) { KIc("heart", 16f * u, if (t.f) accent else ink, sw = 2.1f, fill = t.f) }
@@ -955,9 +955,9 @@ fun npViewSheet() {
                 if (v == 1 && !NpPhoto.has) NpPhoto.pick() else { Dm.npCardBg = v; save() }
             }, modifier = Modifier.padding(horizontal = 4.dp))
             if (Dm.npCardBg == 1 && NpPhoto.has) {
-                KnRw {
-                    KnBtn("Ganti foto", { NpPhoto.pick() }, Modifier.weight(1f), ghost = true, icon = "image")
-                    KnBtn("Hapus foto", { NpPhoto.clear() }, Modifier.weight(1f), ghost = true, icon = "rash")
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                    T("Ganti foto", 15f, weight = 700, modifier = Modifier.tap(scale = .95f) { NpPhoto.pick() }.padding(vertical = 12.dp))
+                    T("Hapus foto", 15f, weight = 700, modifier = Modifier.tap(scale = .95f) { NpPhoto.clear() }.padding(vertical = 12.dp))
                 }
                 NpSwitchRow("Efek kedalaman", "Orang di foto tampil di depan latar (dipisahkan otomatis di perangkat).", Dm.npDepth) { v ->
                     Dm.npDepth = v; save()
@@ -968,10 +968,10 @@ fun npViewSheet() {
                     Column(Modifier.padding(horizontal = 8.dp).padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             T("Memisahkan orang… $pr%", 12.5f, alpha = .8f, modifier = Modifier.weight(1f))
-                            T("Lewati", 13f, color = pal.p, weight = 700, modifier = Modifier.tap { NpPhoto.skip() }.padding(8.dp))
+                            T("Lewati", 13f, weight = 700, modifier = Modifier.tap { NpPhoto.skip() }.padding(8.dp))
                         }
-                        Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(pal.tx.copy(alpha = .15f))) {
-                            Box(Modifier.fillMaxHeight().fillMaxWidth(pr / 100f).clip(CircleShape).background(pal.p))
+                        Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(pal.tx.copy(alpha = .15f))) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(pr / 100f).clip(CircleShape).background(pal.tx))
                         }
                     }
                 } else if (Dm.npDepth) {

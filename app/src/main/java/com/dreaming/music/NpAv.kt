@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -134,7 +135,7 @@ internal fun AvChip(t: Track, u: Float, ink: Color) {
     val txt = if (t.on) {
         if (busy) "Memuat audio\u2026" else if (t.err) "Gagal memuat" else t.qi.ifEmpty { "\u2014" }
     } else if (t.dev) "Perangkat" else "Lokal"
-    Box(Modifier.clip(RoundedCornerShape((6 * u).dp)).background(ink.copy(alpha = .12f)).padding(horizontal = (8 * u).dp, vertical = (2.5f * u).dp)) {
+    Box(Modifier.clip(RoundedCornerShape((6 * u).dp)).background(ink.copy(alpha = .12f)).padding(horizontal = (8 * u).dp, vertical = (1f * u).dp)) {
         T(txt, 9f * u, color = ink, weight = 600, alpha = .85f, maxLines = 1)
     }
 }
@@ -157,7 +158,7 @@ internal fun AvSeekBlock(t: Track?, u: Float, ink: Color, modifier: Modifier = M
             drag = null
         }, ink, (thick * u).dp, touch = (touch * u).dp)
         if (gap > 0f) Spacer(Modifier.height((gap * u).dp))
-        Row(Modifier.fillMaxWidth().height((timeH * u).dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = (timeH * u).dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             T(fm(p), fs * u, color = ink, weight = 700, alpha = .8f, maxLines = 1)
             if (chip && t != null) AvChip(t, u, ink)
             T("-" + fm(maxOf(0L, dur - p)), fs * u, color = ink, weight = 700, alpha = .8f, maxLines = 1)
