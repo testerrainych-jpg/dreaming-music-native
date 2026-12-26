@@ -587,6 +587,6 @@ for s in $SCEN; do
   [ "$s" = "notif" ] && adb shell cmd statusbar collapse
 done
 timeout 60 adb logcat -d > shots/logcat_full.txt
-grep -E 'AndroidRuntime|FATAL|ANR in|Process: com.dreaming.music' shots/logcat_full.txt > shots/crash.txt || true
+grep -E 'AndroidRuntime|FATAL|ANR in|Process: com.dreaming.music|Fatal signal|SIGSEGV|SIGABRT|tombstoned' shots/logcat_full.txt | grep -v 'uiautomator\|RuntimeInit uid 2000\|Using default boot image\|Leaving lock profiling\|Shutting down VM' > shots/crash.txt || true
 adb shell dumpsys meminfo com.dreaming.music | head -40 > shots/meminfo.txt || true
 exit 0

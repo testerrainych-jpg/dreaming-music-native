@@ -109,13 +109,17 @@ fun App() {
             LaunchedEffect(sheetUp, Dm.glass) { if (sheetUp && Dm.glass) bdOn = true else { delay(520); bdOn = false } }
             CompositionLocalProvider(LocalAppBd provides (if (bdOn) bdApp else null)) {
                 Box(Modifier.fillMaxSize().then(if (bdOn) Modifier.backdropSource(bdApp) else Modifier)) {
-                    AppBackdrop()
-                    MainContent()
-                    LightboxHost()
-                    AiHost()
-                    SearchHost()
-                    NowPlayingHost()
-                    PosterHost()
+                    // di dalam sumber backdrop TIDAK boleh ada yang menggambar backdrop yang sama:
+                    // node yang menggambar dirinya sendiri = rekursi tak hingga di libhwui (SIGSEGV)
+                    CompositionLocalProvider(LocalAppBd provides null) {
+                        AppBackdrop()
+                        MainContent()
+                        LightboxHost()
+                        AiHost()
+                        SearchHost()
+                        NowPlayingHost()
+                        PosterHost()
+                    }
                 }
                 KnSheetHost()
                 SheetHost()
