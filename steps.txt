@@ -1,0 +1,72 @@
+20:53:25.673980341 mulai settings state=device
+20:53:25.678680586 force-stop
+20:53:25.703557153 after force-stop state=device
+20:53:26.996085245 after start state=device
+20:53:34.014938756 after wait state=device
+20:53:36.379245630 mulai npq state=device
+20:53:36.383774704 force-stop
+20:53:36.419038171 after force-stop state=device
+20:53:38.227000910 after start state=device
+20:53:45.235931069 after wait state=device
+20:53:47.479852043 mulai npmenu state=device
+20:53:47.484352481 force-stop
+20:53:47.527295566 after force-stop state=device
+20:53:49.157645828 after start state=device
+20:53:56.174862662 after wait state=device
+20:53:58.442845907 mulai npsleep state=device
+20:53:58.447493337 force-stop
+20:53:58.489120381 after force-stop state=device
+20:54:00.252199564 after start state=device
+20:54:07.260940016 after wait state=device
+20:54:09.494867421 mulai npview state=device
+20:54:09.499719007 force-stop
+20:54:09.555635911 after force-stop state=device
+20:54:10.422082066 after start state=device
+20:54:17.434423758 after wait state=device
+20:54:19.702192008 mulai shshare state=device
+20:54:19.707139568 force-stop
+20:54:19.759804293 after force-stop state=device
+20:54:21.552338214 after start state=device
+20:54:28.560509774 after wait state=device
+20:54:30.892562671 mulai aimsg state=device
+20:54:30.897340449 force-stop
+20:54:30.976154513 after force-stop state=device
+20:54:32.807319841 after start state=device
+20:54:39.817849338 after wait state=device
+20:54:42.352815422 mulai aiset state=device
+20:54:42.360441743 force-stop
+20:54:42.411861416 after force-stop state=device
+20:54:44.137231844 after start state=device
+20:54:51.146042348 after wait state=device
+20:54:53.656660642 mulai mhmem state=device
+20:54:53.661757846 force-stop
+20:54:53.686545243 after force-stop state=device
+20:54:55.441508638 after start state=device
+20:55:02.454129357 after wait state=device
+20:55:04.947994792 mulai mhstreak state=device
+20:55:04.953859954 force-stop
+20:55:05.090132096 after force-stop state=device
+20:55:06.787021026 after start state=device
+20:55:13.801295863 after wait state=device
+20:55:19.493967319 mulai hpanel state=device
+20:55:19.506613097 force-stop
+20:55:19.616034877 after force-stop state=device
+20:55:20.933227264 after start state=device
+20:55:27.941050435 after wait state=device
+20:55:30.424511808 mulai loginui state=device
+tap_text '=Daftar' -> 492 532
+tap_text '=Username' -> 207 554
+tap_text '=Password' -> 202 657
+tap_text '=Ulangi password' -> 259 781
+tap_text '=Daftar' -> 360 1026
+tap_text '=Daftar' -> 492 532
+tap_text '=Username' -> 207 554
+tap_text '=Password' -> 202 657
+tap_text '=Ulangi password' -> 259 781
+tap_text '=Daftar' -> 360 1026
+tap_text '=Username' -> 207 658
+tap_text '=Password' -> 202 657
+tap_text '=Masuk' -> 360 1006
+tap_text: '=Username' TIDAK ADA
+tap_text: '=Password' TIDAK ADA
+tap_text '=Masuk' -> 360 1006
