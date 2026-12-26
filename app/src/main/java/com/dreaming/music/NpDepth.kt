@@ -46,6 +46,8 @@ object NpDepth {
         return f
     }
 
+    private suspend fun chk() = kotlin.coroutines.coroutineContext.ensureActive()
+
     suspend fun run(src: Bitmap, onProg: (Int) -> Unit): NpDepthRes? {
         if (!available()) return null
         return lock.withLock { withContext(Dispatchers.Default) { runInner(src, onProg) } }
@@ -56,14 +58,14 @@ object NpDepth {
         val src = if (src0.config == Bitmap.Config.ARGB_8888) src0 else src0.copy(Bitmap.Config.ARGB_8888, false)
         val w = src.width; val h = src.height
         val mf = modelFile()
-        ensureActive(); onProg(7)
+        chk(); onProg(7)
         val mask = infer(src, mf, onProg)           // S*S, 0..1
-        ensureActive(); onProg(86)
+        chk(); onProg(86)
         val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
         val a = upsample(mask, w, h)
         for (i in a.indices) a[i] = ((a[i] - .04f) / .92f).coerceIn(0f, 1f)
         keepMain(a, w, h)
-        ensureActive(); onProg(90)
+        chk(); onProg(90)
         val img = FloatArray(w * h * 3)
         for (i in 0 until w * h) { val c = px[i]; img[i * 3] = ((c shr 16) and 255) / 255f; img[i * 3 + 1] = ((c shr 8) and 255) / 255f; img[i * 3 + 2] = (c and 255) / 255f }
         // kotak orang
@@ -74,9 +76,9 @@ object NpDepth {
         val d = max(2, (3f * max(w, h) / 1600f).roundToInt())
         val sil = dilate(BooleanArray(w * h) { a[it] > .01f }, w, h, d)
         val valid = FloatArray(w * h) { if (sil[it]) 0f else 1f }
-        ensureActive(); onProg(93)
+        chk(); onProg(93)
         val fill = pushPull(img, valid, w, h)
-        ensureActive(); onProg(97)
+        chk(); onProg(97)
         // pinggir lembut siluet agar sambungan tidak terlihat
         val soft = FloatArray(w * h) { if (sil[it]) 1f else 0f }
         boxBlur(soft, w, h, 1); boxBlur(soft, w, h, 1)
