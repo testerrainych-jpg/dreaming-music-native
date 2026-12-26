@@ -32,6 +32,11 @@ jobs:
       - name: Konfigurasi emulator Firebase (uji cloud)
         if: github.event.inputs.cloudemu == 'true'
         run: echo '{"apiKey":"fake-api-key","projectId":"demo-dreaming","webClientId":"862273058761-fake.apps.googleusercontent.com","emulator":"10.0.2.2"}' > app/src/main/assets/cloud.json
+      - name: Ambil model pemisah orang
+        run: |
+          mkdir -p app/src/main/assets
+          curl -sSL --retry 3 -f -o app/src/main/assets/seg.onnx "https://github.com/${{ github.repository }}/releases/download/models-v1/seg.onnx" || { echo "model belum ada di rilis models-v1"; rm -f app/src/main/assets/seg.onnx; }
+          ls -la app/src/main/assets
       - name: Build APK
         run: gradle :app:assembleRelease -PdebugNav=true --no-daemon --stacktrace
       - uses: actions/setup-java@v4

@@ -20,6 +20,8 @@ def mem_mb(): return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
 # ---------- model ----------
 def session(name):
     so = ort.SessionOptions(); so.intra_op_num_threads = 4
+    if os.environ.get('NOARENA'):
+        so.enable_cpu_mem_arena = False; so.enable_mem_pattern = False
     s = ort.InferenceSession(f'models/{name}.onnx', so, providers=['CPUExecutionProvider'])
     log(f'[{name}] input', s.get_inputs()[0].name, s.get_inputs()[0].shape, 'output', [(o.name, o.shape) for o in s.get_outputs()][:3])
     return s
@@ -177,6 +179,8 @@ def main():
                 for bn, bg in bgs.items():
                     img = (gt[..., None] * fgimg + (1 - gt[..., None]) * bg).clip(0, 255).astype(np.uint8)
                     t0 = time.time(); p = run_model(s, img, S); dt = time.time() - t0; t_all += dt
+                    if os.environ.get('ONE'):
+                        log(f'{mname} satu gambar: {dt:.2f}s, memori puncak setelah inferensi={mem_mb():.0f} MB (NOARENA={os.environ.get("NOARENA")})'); sys.exit(0)
                     raw = cutout(img, p, keep=False, refine=False, lo=0, hi=1)
                     mid = cutout(img, p, keep=True, refine=False)
                     fin = cutout(img, p, keep=True, refine=False)

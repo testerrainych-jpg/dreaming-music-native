@@ -7,3 +7,7 @@
 -dontwarn kotlin.Unit
 # jejak berkas/baris untuk laporan crash yang bisa dibaca
 -keepattributes SourceFile,LineNumberTable
+
+# ONNX Runtime memakai JNI yang mencari kelas/metode lewat nama
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**

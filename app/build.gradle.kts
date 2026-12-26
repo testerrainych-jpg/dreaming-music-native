@@ -49,6 +49,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    // model ONNX tidak dimampatkan: ukuran berkas asli bisa dibaca langsung (openFd) dan tidak ada waktu dekompresi
+    androidResources { noCompress += "onnx" }
     buildFeatures { compose = true; buildConfig = true }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -75,6 +77,8 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     // potong latar (orang) pada Buat poster — model segmentasi ikut di dalam aplikasi, jalan offline
     implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
+    // efek kedalaman pemutar: pemisah orang/latar (ISNet) jalan di perangkat lewat ONNX Runtime
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
     // masuk dengan Google (Credential Manager) — dipakai bila assets/cloud.json (Firebase) tersedia
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")

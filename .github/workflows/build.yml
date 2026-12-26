@@ -17,6 +17,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Ambil model pemisah orang
+        run: |
+          mkdir -p app/src/main/assets
+          curl -sSL --retry 3 -f -o app/src/main/assets/seg.onnx "https://github.com/${{ github.repository }}/releases/download/models-v1/seg.onnx" || { echo "model belum ada di rilis models-v1"; rm -f app/src/main/assets/seg.onnx; }
+          ls -la app/src/main/assets
       - name: Build APK
         run: gradle :app:assembleRelease --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4

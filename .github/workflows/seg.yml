@@ -11,6 +11,9 @@ on:
       quant:
         description: 'true = buat & uji varian terkuantisasi dari isnet-anime'
         default: 'false'
+      publish:
+        description: 'true = unggah isnet-anime-dyn sebagai seg.onnx ke rilis models-v1'
+        default: 'false'
       tag:
         description: 'akhiran cabang hasil'
         default: 'a'
@@ -41,15 +44,34 @@ jobs:
           mkdir -p out
           python3 ci/seg_quant.py models/isnet-anime.onnx 2>&1 | tee out/quant.txt
           ls -la models
+      - name: Terbitkan model ke rilis
+        if: github.event.inputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp models/isnet-anime-dyn.onnx seg.onnx
+          sha256sum seg.onnx
+          gh release view models-v1 >/dev/null 2>&1 || gh release create models-v1 --title "Model pemisah orang" --notes "ISNet anime (SkyTNT/anime-segmentation via rembg), int8 dinamis, Apache-2.0"
+          gh release upload models-v1 seg.onnx --clobber
+      - name: Ukur memori
+        if: github.event.inputs.quant == 'true'
+        run: |
+          mkdir -p out
+          for v in isnet-anime-dyn isnet-anime; do
+            for na in "" 1; do
+              echo "== $v NOARENA=$na" | tee -a out/mem.txt
+              ONE=1 NOARENA=$na /usr/bin/time -v python3 ci/seg_test.py out/_m $v 2>&1 | grep -E "satu gambar|Maximum resident" | tee -a out/mem.txt || true
+            done
+          done
       - name: Uji akurasi
         run: |
           mkdir -p out
           EXTRA=""; [ "${{ github.event.inputs.sizes }}" = "true" ] && EXTRA="--sizes"
           MODELS="${{ github.event.inputs.models }}"
           if [ "${{ github.event.inputs.quant }}" = "true" ]; then
-            for v in isnet-anime-free isnet-anime-dyn-free isnet-anime-q8 isnet-anime-q8-free; do
+            for v in isnet-anime-dyn; do
               [ -f models/$v.onnx ] || continue
-              mkdir -p out/$v && /usr/bin/time -v python3 ci/seg_test.py out/$v $v --sizes 2>&1 | tee out/$v/run.txt | grep -E "==|Maximum resident|gagal" || true
+              mkdir -p out/$v && /usr/bin/time -v python3 ci/seg_test.py out/$v $v 2>&1 | tee out/$v/run.txt | grep -E "==|Maximum resident|gagal" || true
             done
           else
             python3 ci/seg_test.py out "$MODELS" $EXTRA 2>&1 | tee out/run.txt
