@@ -1,0 +1,14 @@
+[isnet-anime-free] input img [1, 3, 'd2', 'd3'] output [('mask', [1, 1, 1024, 1024])]
+isnet-anime-free S=1024 bg=flat: t=0.96s  raw IoU=0.9974 MAE=0.0026 | +komponen IoU=0.9974 MAE=0.0023 | +terpandu IoU=0.9974 MAE=0.0023 bandMAE=0.0514
+isnet-anime-free S=1024 bg=d4: t=0.89s  raw IoU=0.9670 MAE=0.0220 | +komponen IoU=0.9670 MAE=0.0209 | +terpandu IoU=0.9670 MAE=0.0209 bandMAE=0.0903
+isnet-anime-free S=1024 bg=d5: t=0.88s  raw IoU=0.9824 MAE=0.0135 | +komponen IoU=0.9824 MAE=0.0121 | +terpandu IoU=0.9824 MAE=0.0121 bandMAE=0.0866
+isnet-anime-free S=1024 bg=d6: t=0.89s  raw IoU=0.9719 MAE=0.0257 | +komponen IoU=0.9719 MAE=0.0185 | +terpandu IoU=0.9719 MAE=0.0185 bandMAE=0.1043
+isnet-anime-free S=1024 bg=check: t=0.91s  raw IoU=0.9940 MAE=0.0061 | +komponen IoU=0.9940 MAE=0.0050 | +terpandu IoU=0.9940 MAE=0.0050 bandMAE=0.0924
+isnet-anime-free S=1024 bg=noise: t=0.88s  raw IoU=0.9941 MAE=0.0053 | +komponen IoU=0.9941 MAE=0.0045 | +terpandu IoU=0.9941 MAE=0.0045 bandMAE=0.0956
+== isnet-anime-free S=1024: rata-rata IoU raw=0.9845 komp=0.9845 terpandu=0.9845  MAE terpandu=0.0106  bandMAE=0.0868  min IoU=0.9670  waktu/gambar=0.90s  memori puncak=1429 MB
+isnet-anime-free S=768 gagal: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Concat node. Name:'Concat_34' Status Message: concatbase.h:135 PrepareForComputeImpl Non concat axis dimensions must match: Axis 2 has mismatched dimensions of 24 and 32
+isnet-anime-free S=512 gagal: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Concat node. Name:'Concat_34' Status Message: concatbase.h:135 PrepareForComputeImpl Non concat axis dimensions must match: Axis 2 has mismatched dimensions of 16 and 32
+isnet-anime-free d1: model 0.88s, layer 0.05s, kotak=[0.0, 0.0, 1.0, 1.0], PSNR diam vs asli=38.55 dB
+isnet-anime-free d2: model 0.88s, layer 0.05s, kotak=[0.019, 0.038, 1.0, 1.0], PSNR diam vs asli=48.90 dB
+isnet-anime-free d3: model 0.88s, layer 0.05s, kotak=[0.0, 0.004, 1.0, 1.0], PSNR diam vs asli=57.06 dB
+isnet-anime-free d0: model 0.87s, layer 0.05s, kotak=[0.0, 0.0, 1.0, 1.0], PSNR diam vs asli=31.72 dB

@@ -1,0 +1,40 @@
+[0;93m2026-12-26 06:13:32.122086769 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+Traceback (most recent call last):
+  File "/home/runner/work/dreaming-music-native/dreaming-music-native/ci/seg_test.py", line 219, in <module>
+    main()
+  File "/home/runner/work/dreaming-music-native/dreaming-music-native/ci/seg_test.py", line 172, in main
+    s = session(mname)
+        ^^^^^^^^^^^^^^
+  File "/home/runner/work/dreaming-music-native/dreaming-music-native/ci/seg_test.py", line 23, in session
+    s = ort.InferenceSession(f'models/{name}.onnx', so, providers=['CPUExecutionProvider'])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py", line 694, in __init__
+    self._create_inference_session(providers, provider_options, disabled_optimizers)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py", line 753, in _create_inference_session
+    sess = C.InferenceSession(session_options, self._model_path, True, self._read_config_from_model)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+onnxruntime.capi.onnxruntime_pybind11_state.InvalidGraph: [ONNXRuntimeError] : 10 : INVALID_GRAPH : Load model from models/isnet-anime-q8-free.onnx failed:This is an invalid model. In Node, ("2182_DequantizeLinear", DequantizeLinear, "", -1) : ("2182_quantized": tensor(int8),"2182_scale": tensor(float),"2182_zero_point": tensor(int8),) -> ("2182_DequantizeLinear_Output",) , Error Unrecognized attribute: axis for operator DequantizeLinear
+Command exited with non-zero status 1
+	Command being timed: "python3 ci/seg_test.py out/isnet-anime-q8-free isnet-anime-q8-free --sizes"
+	User time (seconds): 0.60
+	System time (seconds): 0.23
+	Percent of CPU this job got: 314%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.26
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 207980
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 29301
+	Voluntary context switches: 17
+	Involuntary context switches: 7200
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

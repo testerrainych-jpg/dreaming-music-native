@@ -1,0 +1,40 @@
+[0;93m2026-12-26 06:13:05.873818696 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[isnet-anime-free] input img [1, 3, 'd2', 'd3'] output [('mask', [1, 1, 1024, 1024])]
+isnet-anime-free S=1024 bg=flat: t=0.96s  raw IoU=0.9974 MAE=0.0026 | +komponen IoU=0.9974 MAE=0.0023 | +terpandu IoU=0.9974 MAE=0.0023 bandMAE=0.0514
+isnet-anime-free S=1024 bg=d4: t=0.89s  raw IoU=0.9670 MAE=0.0220 | +komponen IoU=0.9670 MAE=0.0209 | +terpandu IoU=0.9670 MAE=0.0209 bandMAE=0.0903
+isnet-anime-free S=1024 bg=d5: t=0.88s  raw IoU=0.9824 MAE=0.0135 | +komponen IoU=0.9824 MAE=0.0121 | +terpandu IoU=0.9824 MAE=0.0121 bandMAE=0.0866
+isnet-anime-free S=1024 bg=d6: t=0.89s  raw IoU=0.9719 MAE=0.0257 | +komponen IoU=0.9719 MAE=0.0185 | +terpandu IoU=0.9719 MAE=0.0185 bandMAE=0.1043
+isnet-anime-free S=1024 bg=check: t=0.91s  raw IoU=0.9940 MAE=0.0061 | +komponen IoU=0.9940 MAE=0.0050 | +terpandu IoU=0.9940 MAE=0.0050 bandMAE=0.0924
+isnet-anime-free S=1024 bg=noise: t=0.88s  raw IoU=0.9941 MAE=0.0053 | +komponen IoU=0.9941 MAE=0.0045 | +terpandu IoU=0.9941 MAE=0.0045 bandMAE=0.0956
+== isnet-anime-free S=1024: rata-rata IoU raw=0.9845 komp=0.9845 terpandu=0.9845  MAE terpandu=0.0106  bandMAE=0.0868  min IoU=0.9670  waktu/gambar=0.90s  memori puncak=1429 MB
+[1;31m2026-12-26 06:13:12.581011792 [E:onnxruntime:, sequential_executor.cc:677 ExecuteKernel] Non-zero status code returned while running Concat node. Name:'Concat_34' Status Message: concatbase.h:135 PrepareForComputeImpl Non concat axis dimensions must match: Axis 2 has mismatched dimensions of 24 and 32[m
+isnet-anime-free S=768 gagal: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Concat node. Name:'Concat_34' Status Message: concatbase.h:135 PrepareForComputeImpl Non concat axis dimensions must match: Axis 2 has mismatched dimensions of 24 and 32
+[1;31m2026-12-26 06:13:12.615788935 [E:onnxruntime:, sequential_executor.cc:677 ExecuteKernel] Non-zero status code returned while running Concat node. Name:'Concat_34' Status Message: concatbase.h:135 PrepareForComputeImpl Non concat axis dimensions must match: Axis 2 has mismatched dimensions of 16 and 32[m
+isnet-anime-free S=512 gagal: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Concat node. Name:'Concat_34' Status Message: concatbase.h:135 PrepareForComputeImpl Non concat axis dimensions must match: Axis 2 has mismatched dimensions of 16 and 32
+isnet-anime-free d1: model 0.88s, layer 0.05s, kotak=[0.0, 0.0, 1.0, 1.0], PSNR diam vs asli=38.55 dB
+isnet-anime-free d2: model 0.88s, layer 0.05s, kotak=[0.019, 0.038, 1.0, 1.0], PSNR diam vs asli=48.90 dB
+isnet-anime-free d3: model 0.88s, layer 0.05s, kotak=[0.0, 0.004, 1.0, 1.0], PSNR diam vs asli=57.06 dB
+isnet-anime-free d0: model 0.87s, layer 0.05s, kotak=[0.0, 0.0, 1.0, 1.0], PSNR diam vs asli=31.72 dB
+	Command being timed: "python3 ci/seg_test.py out/isnet-anime-free isnet-anime-free --sizes"
+	User time (seconds): 38.70
+	System time (seconds): 0.90
+	Percent of CPU this job got: 347%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:11.39
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1641564
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 366508
+	Voluntary context switches: 189
+	Involuntary context switches: 20396
+	Swaps: 0
+	File system inputs: 120
+	File system outputs: 15320
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
