@@ -459,7 +459,7 @@ internal fun NpCoverLyric(t: Track, mode: Int, modifier: Modifier) {
     if (sync.isEmpty()) return
     val idx by remember(sync) {
         androidx.compose.runtime.derivedStateOf {
-            val pos = Player.pos
+            val pos = Player.pos + Lyr.off(t)
             var k = -1
             for (i in sync.indices) { if (sync[i].t <= pos + 120) k = i else break }
             k

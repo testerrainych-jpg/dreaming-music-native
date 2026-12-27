@@ -316,7 +316,7 @@ internal fun AvLyrics(t: Track, u: Float, modifier: Modifier = Modifier) {
     if (sync.isEmpty()) { Box(modifier) { LyricsPane(t) }; return }
     val idx by remember(sync) {
         derivedStateOf {
-            val pos = Player.pos
+            val pos = Player.pos + Lyr.off(t)
             var k = -1
             for (i in sync.indices) { if (sync[i].t <= pos + 120) k = i else break }
             k

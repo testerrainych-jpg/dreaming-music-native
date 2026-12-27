@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.compositeOver
 import kotlinx.coroutines.launch
 
 /** Hanya uji emulator (nav debug): paksa lensa terangkat tanpa sentuhan. lift < 0 = perilaku normal. */
@@ -73,6 +74,13 @@ object LensDbg {
     var lift by mutableFloatStateOf(-1f)
     var at by mutableFloatStateOf(.125f)    // posisi tengah lensa, pecahan lebar area tab
     var vel by mutableFloatStateOf(0f)      // px/dtk, memicu regangan
+    // penimpa parameter pembiasan untuk uji visual (negatif = pakai bawaan)
+    var pAmp by mutableFloatStateOf(-1f)
+    var pBev by mutableFloatStateOf(-1f)
+    var pZoom by mutableFloatStateOf(-1f)
+    var pRim by mutableFloatStateOf(-1f)
+    var pShine by mutableFloatStateOf(-1f)
+    var pDisp by mutableFloatStateOf(-1f)
 }
 
 // tepi lensa kaca: kanan (0°) hijau-kebiruan, bawah (90°) jingga, kiri (180°) kuning-hijau, atas (270°) biru
@@ -88,7 +96,7 @@ private val LENS_RIM = listOf(
 @androidx.annotation.RequiresApi(33)
 class LensGpu {
     private val sh = android.graphics.RuntimeShader(LENS_AGSL)
-    fun effect(cx: Float, cy: Float, hw: Float, hh: Float, rad: Float, bev: Float, amp: Float, zoom: Float, disp: Float, shine: Float): androidx.compose.ui.graphics.RenderEffect {
+    fun effect(cx: Float, cy: Float, hw: Float, hh: Float, rad: Float, bev: Float, amp: Float, zoom: Float, disp: Float, shine: Float, rim: Float): androidx.compose.ui.graphics.RenderEffect {
         sh.setFloatUniform("ctr", cx, cy)
         sh.setFloatUniform("hs", hw, hh)
         sh.setFloatUniform("rad", rad)
@@ -97,6 +105,7 @@ class LensGpu {
         sh.setFloatUniform("zoom", zoom)
         sh.setFloatUniform("disp", disp)
         sh.setFloatUniform("shine", shine)
+        sh.setFloatUniform("rim", rim)
         return android.graphics.RenderEffect.createRuntimeShaderEffect(sh, "img").asComposeRenderEffect()
     }
 }
@@ -111,6 +120,7 @@ uniform float amp;
 uniform float zoom;
 uniform float disp;
 uniform float shine;
+uniform float rim;
 
 float sdRR(float2 p) {
     float2 q = abs(p) - (hs - float2(rad));
@@ -134,6 +144,10 @@ half4 main(float2 fc) {
     half b = img.eval(base + n * f * (1.0 + disp)).b;
     half3 col = half3(r, c1.g, b);
     col = mix(col, half3(1.0), half(shine));
+    // cincin cahaya tepi (tebal di sisi kiri/kanan, tipis di atas/bawah tempat pita gelap pembiasan)
+    float edge = clamp(1.0 - d / (bev * 0.34), 0.0, 1.0);
+    float rl = edge * edge * (0.12 + 0.50 * abs(n.x)) * rim;
+    col = mix(col, half3(1.0), half(clamp(rl, 0.0, 0.8)));
     float a = clamp(0.75 - sd, 0.0, 1.0);
     return half4(col * half(a), half(a));
 }
@@ -243,7 +257,13 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean 
                 }
             }
             val hh = lh / 2f
-            sceneL.renderEffect = gpu.effect(cxB + m, cyB + m, lw / 2f, hh, rad, hh * .56f, hh * .46f * a, 1f + .12f * a, .16f, (if (pal.dk) .07f else .12f) * a)
+            val kAmp = if (dbg && LensDbg.pAmp >= 0f) LensDbg.pAmp else .54f
+            val kBev = if (dbg && LensDbg.pBev >= 0f) LensDbg.pBev else .62f
+            val kZoom = if (dbg && LensDbg.pZoom >= 0f) LensDbg.pZoom else .16f
+            val kRim = if (dbg && LensDbg.pRim >= 0f) LensDbg.pRim else 1f
+            val kShine = if (dbg && LensDbg.pShine >= 0f) LensDbg.pShine else (if (pal.dk) .13f else .14f)
+            val kDisp = if (dbg && LensDbg.pDisp >= 0f) LensDbg.pDisp else .20f
+            sceneL.renderEffect = gpu.effect(cxB + m, cyB + m, lw / 2f, hh, rad, hh * kBev, hh * kAmp * a, 1f + kZoom * a, kDisp, kShine * a, kRim * a)
             translate(-m, -m) { drawLayer(sceneL) }
             // kilau tepi tipis: terang di kiri-atas & kanan-bawah
             drawRoundRect(
@@ -255,7 +275,7 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean 
     Box(
         modifier.fillMaxWidth().height(64.dp)
             .then(fxMod)
-            .panel(32f, pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, backdrop = backdrop)
+            .panel(32f, if (gl && pal.dk) Color.White.copy(alpha = .09f).compositeOver(pal.nb) else pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, backdrop = backdrop)
     ) {
         Row(
             Modifier.fillMaxSize().padding(horizontal = (8 + bw).dp, vertical = bw.dp)

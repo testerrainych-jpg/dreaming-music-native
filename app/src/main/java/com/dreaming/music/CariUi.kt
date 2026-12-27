@@ -136,7 +136,7 @@ fun CariSubHeader(title: String, sub: String = "", action: (@Composable () -> Un
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 8.dp, end = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         KnIb("back", { Sq.back() }, sw = 2.2f)
         Column(Modifier.weight(1f).padding(start = 2.dp)) {
-            T(title, 22f, weight = 700, lh = 25.3f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            T(title, 20f, weight = 700, lh = 23f, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (sub.isNotEmpty()) T(sub, 12f, alpha = .7f, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
         }
         action?.invoke()

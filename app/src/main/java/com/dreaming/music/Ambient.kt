@@ -484,7 +484,7 @@ private fun ambLyric(t: Track?): String? {
     val L = Lyr.get(t)
     val timed = remember(L) { L.filter { it.t >= 0 }.sortedBy { it.t } }
     if (timed.isEmpty()) return null
-    val p = Player.pos
+    val p = Player.pos + Lyr.off(t)
     val i = timed.indexOfLast { it.t <= p }
     return if (i >= 0) timed[i].s else ""
 }

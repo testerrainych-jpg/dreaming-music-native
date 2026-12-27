@@ -246,6 +246,25 @@ object Lyr {
 
     fun drop(t: Track) { val k = key(t); if (map.remove(k) != null) { ver++; save() } }
 
+    // ---------- geseran waktu lirik per lagu (ms; negatif = lirik tampil lebih lambat, positif = lebih cepat) ----------
+    private val offs = HashMap<String, Long>()
+    private var offLoaded = false
+    var offVer by mutableIntStateOf(0)
+    private fun loadOffs() {
+        if (offLoaded) return
+        offLoaded = true
+        try { val j = JSONObject(Dm.str("kn_lyoff", "{}")); for (k in j.keys()) offs[k] = j.optLong(k) } catch (e: Throwable) { }
+    }
+    fun off(t: Track): Long { val v = offVer; loadOffs(); return if (v < 0) 0L else (offs[key(t)] ?: 0L) }
+    fun setOff(t: Track, ms: Long) {
+        loadOffs()
+        val v = ms.coerceIn(-10000L, 10000L)
+        if (v == 0L) offs.remove(key(t)) else offs[key(t)] = v
+        val o = JSONObject(); for ((k, x) in offs) o.put(k, x)
+        Dm.putStr("kn_lyoff", o.toString())
+        offVer++
+    }
+
     fun setQuery(t: Track, title: String?, artist: String?) {
         val k = key(t)
         if (title == null) lq.remove(k) else lq[k] = Pair(title, artist)
@@ -521,7 +540,7 @@ private fun LyricsList(t: Track, L: List<LyLine>, compactW: Boolean) {
     val sync = L.any { it.t >= 0 }
     val ls = rememberLazyListState()
     var touchUntil by remember { mutableLongStateOf(0L) }
-    val pos = Player.pos + 120
+    val pos = Player.pos + 120 + Lyr.off(t)
     var lo = -1
     if (sync) for (i in L.indices) if (L[i].t >= 0 && L[i].t <= pos) lo = i
     BoxWithConstraints(

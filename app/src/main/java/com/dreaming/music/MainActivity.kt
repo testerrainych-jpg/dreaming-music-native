@@ -584,7 +584,7 @@ class MainActivity : ComponentActivity() {
                     lyricsEditor(t, if (nav == "lyeditl") "time" else "txt")
                 }
             }
-            "cari", "carimood", "carinew", "cariheard", "carihist" -> {
+            "cari", "carimood", "carinew", "cariheard", "carihist", "carilens", "carilens2", "carilensA", "carilensB", "carilensC", "carilensD" -> {
                 // halaman Cari ala video (judul besar, Jelajahi, Tanya, Pencarian kamu) dan halaman turunannya
                 Dm.page = "home"
                 Sq.noFocus = true
@@ -592,7 +592,16 @@ class MainActivity : ComponentActivity() {
                 Sq.loadHist()
                 if (nav == "carihist" || nav == "cari") { Sq.addHist("Hindia"); Sq.addHist("lagu galau indonesia"); Sq.addHist("Tulus") }
                 openSearch("")
-                when (nav) { "carimood" -> Sq.mode = "mood"; "carinew" -> Sq.mode = "new"; "cariheard" -> Sq.mode = "heard" }
+                when (nav) { "carimood", "carilens", "carilens2", "carilensA", "carilensB", "carilensC", "carilensD" -> Sq.mode = "mood"; "carinew" -> Sq.mode = "new"; "cariheard" -> Sq.mode = "heard" }
+                if (nav.startsWith("carilens")) {
+                    LensDbg.lift = 1f; LensDbg.at = .375f; LensDbg.vel = if (nav == "carilens2") 1200f else 0f
+                    when (nav) {
+                        "carilensA" -> { LensDbg.pAmp = .54f; LensDbg.pBev = .62f; LensDbg.pZoom = .16f; LensDbg.pRim = 1f }
+                        "carilensB" -> { LensDbg.pAmp = .44f; LensDbg.pBev = .56f; LensDbg.pZoom = .12f; LensDbg.pRim = 1.3f; LensDbg.pDisp = .26f }
+                        "carilensC" -> { LensDbg.pAmp = .66f; LensDbg.pBev = .74f; LensDbg.pZoom = .20f; LensDbg.pRim = .8f; LensDbg.pDisp = .16f }
+                        "carilensD" -> { LensDbg.pAmp = .50f; LensDbg.pBev = .85f; LensDbg.pZoom = .18f; LensDbg.pRim = 1.1f; LensDbg.pDisp = .30f; LensDbg.pShine = .18f }
+                    }
+                }
             }
             "mhome", "mhstreak", "mhmem", "mhcelebrate", "mhcelebauto", "remtest", "mhlens0", "mhlens", "mhlens2", "mhlensd" -> {
                 // Beranda musik / Streak / Kenang-kenangan: --es fix <pola> --es today yyyy-MM-dd --ez data true

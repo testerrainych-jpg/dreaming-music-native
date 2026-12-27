@@ -122,7 +122,8 @@ private fun IslandBody(c: IslC) {
     val lines = if (tr != null) Lyr.get(tr) else emptyList()
     val kind = if (lines.isEmpty()) "none" else if (lines.any { it.t >= 0 }) "sync" else "plain"
     val timed = remember(lines) { lines.filter { it.t >= 0 }.sortedBy { it.t } }
-    val idx = if (kind == "sync") timed.indexOfLast { it.t <= p } else -1
+    val pLy = p + (if (tr != null) Lyr.off(tr) else 0L)
+    val idx = if (kind == "sync") timed.indexOfLast { it.t <= pLy } else -1
     ctl.lyView = { if (kind == "none") "info" else "full" }
     LaunchedEffect(kind) {
         if (ctl.st == "card" && ctl.view != "line") { val w = if (kind == "none") "info" else "full"; if (w != ctl.view) ctl.setView(w) }
