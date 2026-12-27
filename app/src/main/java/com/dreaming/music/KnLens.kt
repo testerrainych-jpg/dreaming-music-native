@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -194,12 +195,13 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean 
                         }
                     }
                     if (selNow >= 0 || a > .02f) drawRoundRect(pal.ch, Offset(left, top), Size(lw, lh), CornerRadius(rad), alpha = 1f - .85f * a)
-                    drawContent()
+                    lensPath.rewind()
+                    lensPath.addRoundRect(RoundRect(left, top, left + lw, top + lh, CornerRadius(rad)))
+                    // ikon asli di bawah lensa disembunyikan: yang tampak hanya salinan diperbesar di dalam lensa
+                    if (a > .02f) clipPath(lensPath, ClipOp.Difference) { this@drawWithContent.drawContent() } else drawContent()
                     if (a <= .02f) return@drawWithContent
                     // 2) isi lensa: latar diperbesar + isi nav diperbesar berwarna aksen
                     val z = 1f + .13f * lf.coerceAtMost(1.15f)
-                    lensPath.rewind()
-                    lensPath.addRoundRect(RoundRect(left, top, left + lw, top + lh, CornerRadius(rad)))
                     clipPath(lensPath) {
                         val b = backdrop
                         if (gl && b != null && lensL != null && Build.VERSION.SDK_INT >= 31) {

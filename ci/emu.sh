@@ -298,6 +298,18 @@ for s in $SCEN; do
       sleep "${WAIT:-8}"; shot "${s}_3riwayat"
       tap_text "IllegalStateException"; sleep 2; shot "${s}_4isi_laporan"
       continue ;;
+    lenstouch)
+      # gestur sungguhan pada bilah tab: sentuh (lensa terangkat) -> seret melewati tab -> lepas di tab tujuan
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome > /dev/null
+      sleep "${WAIT:-8}"; shot "${s}_1diam"
+      adb shell input motionevent DOWN 280 1512; sleep 1; shot "${s}_2sentuh"
+      for x in 300 340 380 420 440; do adb shell input motionevent MOVE $x 1512; sleep 0.08; done
+      sleep 0.5; shot "${s}_3seret"
+      for x in 480 540 600; do adb shell input motionevent MOVE $x 1512; sleep 0.08; done
+      adb shell input motionevent UP 600 1512
+      sleep 3; shot "${s}_4lepas"
+      continue ;;
     loginui)
       # layar masuk/daftar lewat UI sungguhan ke emulator Firebase
       adb shell am force-stop com.dreaming.music
