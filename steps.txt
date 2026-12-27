@@ -1,0 +1,37 @@
+02:01:26.147689261 mulai guard state=device
+02:01:26.152687645 force-stop
+02:01:26.180021803 after force-stop state=device
+02:01:27.554936148 after start state=device
+02:01:35.574148588 after wait state=device
+02:01:38.159171775 mulai guardupd state=device
+02:01:38.164237868 force-stop
+02:01:38.218177717 after force-stop state=device
+02:01:39.653547006 after start state=device
+02:01:47.678034030 after wait state=device
+02:01:50.308983209 mulai guardbug state=device
+02:01:50.314036389 force-stop
+02:01:50.369312877 after force-stop state=device
+02:01:51.810980738 after start state=device
+02:01:59.823069846 after wait state=device
+02:02:02.402650052 mulai guardhealth state=device
+02:02:02.408836077 force-stop
+02:02:02.465617285 after force-stop state=device
+02:02:04.025243873 after start state=device
+02:02:12.034548352 after wait state=device
+02:02:14.561742521 mulai guardprompt state=device
+02:02:14.566609319 force-stop
+02:02:14.606849155 after force-stop state=device
+02:02:15.881516940 after start state=device
+02:02:23.905150832 after wait state=device
+02:02:26.334966071 mulai guardhist state=device
+02:02:26.339468738 force-stop
+02:02:26.381329377 after force-stop state=device
+02:02:27.931039447 after start state=device
+02:02:35.949874335 after wait state=device
+02:02:38.433934182 mulai guardcrash state=device
+tap_text 'IllegalStateException' -> 395 1043
+02:03:21.361638452 mulai settings state=device
+02:03:21.366462940 force-stop
+02:03:21.412974431 after force-stop state=device
+02:03:22.956218608 after start state=device
+02:03:30.965883394 after wait state=device

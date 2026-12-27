@@ -1,0 +1,12 @@
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: FATAL EXCEPTION: main
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: Process: com.dreaming.music, PID: 3081
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: java.lang.IllegalStateException: Uji crash Penjaga (disengaja)
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: 	at X2.k.run(SourceFile:131)
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 02:02:41.419  3081  3081 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
