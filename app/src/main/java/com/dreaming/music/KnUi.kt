@@ -162,33 +162,6 @@ fun knRich(vararg parts: Pair<String, Boolean>): AnnotatedString = buildAnnotate
     for ((s, b) in parts) if (b) withStyle(SpanStyle(fontWeight = FontWeight(700))) { append(s) } else append(s)
 }
 
-/** Navigasi bawah overlay (`.kn-nav`): kaca di mode glass. */
-@Composable
-fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean = false, backdrop: Backdrop? = null, onPick: (String) -> Unit) {
-    val pal = LocalPal.current
-    val gl = Dm.glass
-    val bw = if (gl) 1 else 0
-    Row(
-        modifier.fillMaxWidth().height(64.dp)
-            .panel(32f, pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, backdrop = backdrop)
-            .padding(horizontal = (8 + bw).dp, vertical = bw.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        for ((id, ic, lab) in listOf(Triple("home", "home", "Beranda"), Triple("search", "search", "Cari"), Triple("lib", "music", "Pustaka"), Triple("lb", "trophy", "Leaderboard"))) {
-            val sel = if (id == "lb") lbOn else if (id == "search") searchOn else if (id == "home") homeOn else false
-            val lbl = id == "lb"
-            Column(
-                Modifier.weight(1f).height(52.dp).tap { onPick(id) }.clip(RoundedCornerShape(26.dp)).background(if (sel) pal.ch else Color.Transparent),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
-            ) {
-                val col = if (sel) pal.pd else pal.tx.copy(alpha = .75f)
-                KIc(ic, 22f, col)
-                T(lab, if (lbl) 10f else 11f, color = col, weight = 600, ls = if (lbl) -.1f else null, softWrap = false, maxLines = 1)
-            }
-        }
-    }
-}
-
 /** Pemutar mini overlay (`.kn-mini`). */
 @Composable
 fun KnMini(modifier: Modifier, backdrop: Backdrop? = null) {

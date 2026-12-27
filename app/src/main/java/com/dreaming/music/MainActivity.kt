@@ -584,13 +584,20 @@ class MainActivity : ComponentActivity() {
                     lyricsEditor(t, if (nav == "lyeditl") "time" else "txt")
                 }
             }
-            "mhome", "mhstreak", "mhmem", "mhcelebrate", "mhcelebauto", "remtest" -> {
+            "mhome", "mhstreak", "mhmem", "mhcelebrate", "mhcelebauto", "remtest", "mhlens0", "mhlens", "mhlens2", "mhlensd" -> {
                 // Beranda musik / Streak / Kenang-kenangan: --es fix <pola> --es today yyyy-MM-dd --ez data true
                 Dm.page = "home"
                 Sq.noFocus = true
                 Stats.dbgFixture(i?.getStringExtra("fix") ?: "none", i?.getStringExtra("today"), i?.getBooleanExtra("data", false) ?: false, markCeleb = nav != "mhcelebauto")
                 when (nav) {
                     "mhome" -> Mh.open("all")
+                    "mhlens0", "mhlens", "mhlens2", "mhlensd" -> {
+                        // lensa kaca bilah tab dipaksa: 0 = diam di Beranda, 1 = terangkat di tab 1, 2 = di antara Cari & Pustaka, d = diseret cepat (meregang)
+                        Mh.open("all")
+                        LensDbg.lift = if (nav == "mhlens0") 0f else 1f
+                        LensDbg.at = when (nav) { "mhlens2" -> .5f; "mhlensd" -> .64f; "mhlens" -> .375f; else -> .125f }
+                        LensDbg.vel = if (nav == "mhlensd") 2600f else 0f
+                    }
                     "mhstreak" -> Mh.open("streak")
                     "mhmem" -> Mh.open("mem")
                     "mhcelebrate" -> Mh.celeb = true
