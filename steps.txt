@@ -1,0 +1,35 @@
+01:50:02.601838323 mulai aiset state=device
+01:50:02.607229262 force-stop
+01:50:02.629568754 after force-stop state=device
+01:50:04.311677764 after start state=device
+01:50:11.320785095 after wait state=device
+01:50:13.608203190 mulai aichars state=device
+01:50:13.613588090 force-stop
+01:50:13.656243617 after force-stop state=device
+01:50:15.445631300 after start state=device
+01:50:22.456041337 after wait state=device
+01:50:24.671454506 mulai aihist state=device
+01:50:24.676871955 force-stop
+01:50:24.725637820 after force-stop state=device
+01:50:26.546864313 after start state=device
+01:50:33.557041992 after wait state=device
+01:50:35.812022813 mulai shsleep state=device
+01:50:35.817274767 force-stop
+01:50:35.902322189 after force-stop state=device
+01:50:37.190736792 after start state=device
+01:50:44.210872532 after wait state=device
+01:50:46.555311972 mulai nogl state=device
+01:50:46.560708871 force-stop
+01:50:46.667349352 after force-stop state=device
+01:50:48.031621865 after start state=device
+01:50:55.041151786 after wait state=device
+01:50:57.353863756 mulai light state=device
+01:50:57.359145214 force-stop
+01:50:57.402089366 after force-stop state=device
+01:50:58.552583663 after start state=device
+01:51:05.572753936 after wait state=device
+01:51:07.964747153 mulai npq state=device
+01:51:07.970034442 force-stop
+01:51:08.001339422 after force-stop state=device
+01:51:09.656094215 after start state=device
+01:51:16.674642428 after wait state=device
