@@ -67,24 +67,13 @@ private fun ColumnScope.GuardHome() {
             T("Versi ${BuildConfig.VERSION_NAME} • build ${BuildConfig.VERSION_CODE}", 11.5f, alpha = .55f, modifier = Modifier.padding(top = 4.dp))
         }
     }
-    if (items.isNotEmpty()) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            for (i in items) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-                Box(Modifier.padding(top = 5.dp).size(9.dp).clip(CircleShape).background(stCol(i.st)))
-                Column(Modifier.weight(1f)) {
-                    T(i.name, 13.5f, weight = 600)
-                    T(i.detail, 12f, alpha = .68f, lh = 16f)
-                }
-            }
-        }
-    }
+    if (u != null) GuardUpdCard(u)
     KnIt(
         "Periksa kesehatan sekarang",
         if (g.hBusy) "Memeriksa…" else if (g.hAt > 0) "Terakhir " + Guard.fmt(g.hAt) else "Internet, sumber musik, data, penyimpanan",
         icon = "refresh", subSpin = g.hBusy
     ) { if (!g.hBusy) AppScope.launch { Guard.runHealth(true) } }
 
-    SheetLabel("Pembaruan", Modifier.padding(start = 10.dp, top = 14.dp, bottom = 2.dp))
     KnIt(
         "Cek pembaruan",
         when (g.updState) {
@@ -97,13 +86,23 @@ private fun ColumnScope.GuardHome() {
         },
         icon = "cloud", subSpin = g.updState == "cek"
     ) { AppScope.launch { Guard.checkUpdate(true) } }
-    if (u != null) GuardUpdCard(u)
 
-    SheetLabel("Masalah", Modifier.padding(start = 10.dp, top = 14.dp, bottom = 2.dp))
     KnIt("Laporkan bug", "Tulis masalahnya, lalu salin atau bagikan", icon = "bug") { guardReportSheet() }
     KnIt("Tanya Penjaga AI", "Analisis hasil pemeriksaan dan laporan terakhir", icon = "star") { guardAiSheet(Guard.summaryForAi(), "Analisis Penjaga AI") }
     val n = remember(g.repVer) { Guard.reports().size }
     KnIt("Riwayat laporan", if (n == 0) "Belum ada laporan" else "$n tersimpan", icon = "list") { guardHistorySheet() }
+    if (items.isNotEmpty()) {
+        SheetLabel("Hasil pemeriksaan", Modifier.padding(start = 10.dp, top = 14.dp, bottom = 0.dp))
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            for (i in items) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                Box(Modifier.padding(top = 5.dp).size(9.dp).clip(CircleShape).background(stCol(i.st)))
+                Column(Modifier.weight(1f)) {
+                    T(i.name, 13.5f, weight = 600)
+                    T(i.detail, 12f, alpha = .68f, lh = 16f)
+                }
+            }
+        }
+    }
 
     SheetLabel("Otomatis", Modifier.padding(start = 10.dp, top = 14.dp, bottom = 0.dp))
     CheckRow(g.bgOn, "Pantau di latar belakang tiap ±6 jam (periksa kesehatan, beri tahu bila ada pembaruan atau masalah)", Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) { Guard.setBg(!g.bgOn) }

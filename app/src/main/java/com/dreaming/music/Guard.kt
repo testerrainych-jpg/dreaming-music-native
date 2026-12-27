@@ -82,6 +82,8 @@ object Guard {
 
     /** build uji (DEBUG_NAV): sheet crash tertunda hanya muncul bila diminta, agar tidak menutupi tangkapan layar. */
     var promptOk = !BuildConfig.DEBUG_NAV
+    /** hanya uji: jangan menyentuh jaringan saat memeriksa pembaruan (data pembaruan palsu dipertahankan). */
+    var fakeUpd = false
 
     // ---------- state untuk UI ----------
     var upd by mutableStateOf<GuardUpd?>(null)
@@ -366,7 +368,7 @@ object Guard {
 
     /** Tanpa [manual], hanya memeriksa bila terakhir lebih dari 6 jam lalu. */
     suspend fun checkUpdate(manual: Boolean = false) {
-        if (app == null || updState == "cek" || updState == "unduh") return
+        if (app == null || fakeUpd || updState == "cek" || updState == "unduh") return
         if (!manual && System.currentTimeMillis() - sp().getLong("upd_at", 0L) < SIX_H) return
         val prev = updState
         updState = "cek"; updMsg = ""

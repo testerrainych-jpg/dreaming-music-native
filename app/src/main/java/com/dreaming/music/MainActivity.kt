@@ -543,7 +543,7 @@ class MainActivity : ComponentActivity() {
                 Dm.page = "home"
                 Guard.promptOk = true
                 when (nav) {
-                    "guardupd" -> { Guard.upd = GuardUpd(BuildConfig.VERSION_CODE + 1, "app-x", "Dreaming Music build uji", "Perbaikan crash saat membuka lembar pengaturan AI.\nLensa kaca pada bilah tab.", "https://example.invalid/x.apk", 61_000_000L); Guard.updState = "ada" }
+                    "guardupd" -> { Guard.upd = GuardUpd(BuildConfig.VERSION_CODE + 1, "app-x", "Dreaming Music build uji", "Perbaikan crash saat membuka lembar pengaturan AI.\nLensa kaca pada bilah tab.", "https://example.invalid/x.apk", 61_000_000L); Guard.updState = "ada"; Guard.fakeUpd = true }
                     "guardhealth" -> AppScope.launch { Guard.runHealth(false) }
                 }
                 if (nav == "guardrep" || nav == "guardhist" || nav == "guardai") {
