@@ -1,0 +1,30 @@
+19:08:13.898189847 mulai carilens state=device
+19:08:13.903641204 force-stop
+19:08:13.930034493 after force-stop state=device
+19:08:15.657553387 after start state=device
+19:08:22.668359988 after wait state=device
+19:08:25.098703788 mulai carilensA state=device
+19:08:25.103796654 force-stop
+19:08:25.146958602 after force-stop state=device
+19:08:26.804770679 after start state=device
+19:08:33.812590370 after wait state=device
+19:08:36.211503709 mulai carilensB state=device
+19:08:36.216295683 force-stop
+19:08:36.263775295 after force-stop state=device
+19:08:37.802568403 after start state=device
+19:08:44.810757625 after wait state=device
+19:08:47.154303813 mulai carilensC state=device
+19:08:47.159038115 force-stop
+19:08:47.193853232 after force-stop state=device
+19:08:49.026917329 after start state=device
+19:08:56.036093845 after wait state=device
+19:08:58.348942985 mulai carilensD state=device
+19:08:58.353894198 force-stop
+19:08:58.392254999 after force-stop state=device
+19:09:00.132303618 after start state=device
+19:09:07.141396622 after wait state=device
+19:09:09.529528231 mulai carilens2 state=device
+19:09:09.534353909 force-stop
+19:09:09.578604483 after force-stop state=device
+19:09:11.351666855 after start state=device
+19:09:18.361358088 after wait state=device
