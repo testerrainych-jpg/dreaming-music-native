@@ -584,6 +584,16 @@ class MainActivity : ComponentActivity() {
                     lyricsEditor(t, if (nav == "lyeditl") "time" else "txt")
                 }
             }
+            "cari", "carimood", "carinew", "cariheard", "carihist" -> {
+                // halaman Cari ala video (judul besar, Jelajahi, Tanya, Pencarian kamu) dan halaman turunannya
+                Dm.page = "home"
+                Sq.noFocus = true
+                Stats.dbgFixture("none", null, nav == "cariheard", markCeleb = true)
+                Sq.loadHist()
+                if (nav == "carihist" || nav == "cari") { Sq.addHist("Hindia"); Sq.addHist("lagu galau indonesia"); Sq.addHist("Tulus") }
+                openSearch("")
+                when (nav) { "carimood" -> Sq.mode = "mood"; "carinew" -> Sq.mode = "new"; "cariheard" -> Sq.mode = "heard" }
+            }
             "mhome", "mhstreak", "mhmem", "mhcelebrate", "mhcelebauto", "remtest", "mhlens0", "mhlens", "mhlens2", "mhlensd" -> {
                 // Beranda musik / Streak / Kenang-kenangan: --es fix <pola> --es today yyyy-MM-dd --ez data true
                 Dm.page = "home"

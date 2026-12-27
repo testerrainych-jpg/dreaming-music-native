@@ -66,7 +66,7 @@ object Mh {
         Sq.det.clear()
         if (Sq.mode == "mhome") {
             if (Sq.q.isNotBlank() && Sq.res.isNotEmpty()) Sq.mode = "res" else { Sq.q = ""; Sq.mode = "home" }
-        } else if (Sq.mode == "lbm") Sq.mode = "home"
+        } else if (Sq.mode == "lbm" || cariSubMode(Sq.mode)) Sq.mode = "home"
         Sq.focusTick++
     }
 

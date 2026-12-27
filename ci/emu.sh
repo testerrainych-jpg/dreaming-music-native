@@ -298,6 +298,20 @@ for s in $SCEN; do
       sleep "${WAIT:-8}"; shot "${s}_3riwayat"
       tap_text "IllegalStateException"; sleep 2; shot "${s}_4isi_laporan"
       continue ;;
+    caritap)
+      # Cari: ketuk tiap ubin Jelajahi, lihat halaman turunannya, kembali
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav cari > /dev/null
+      sleep "${WAIT:-8}"; shot "${s}_1beranda_cari"
+      tap_text "=Suasana dan gaya musik"; sleep 2; shot "${s}_2suasana"
+      adb shell input keyevent 4; sleep 2; shot "${s}_3kembali"
+      tap_text "=Rilis baru"; sleep 6; shot "${s}_4rilis"
+      adb shell input keyevent 4; sleep 2
+      tap_text "=Yang sudah kamu dengar"; sleep 2; shot "${s}_5didengar"
+      adb shell input keyevent 4; sleep 2
+      adb shell input swipe 360 1100 360 500 300; sleep 1; shot "${s}_6gulir"
+      adb shell input swipe 360 1100 360 500 300; sleep 1; shot "${s}_7gulir2"
+      continue ;;
     lenstouch)
       # gestur sungguhan pada bilah tab: sentuh (lensa terangkat) -> seret melewati tab -> lepas di tab tujuan
       adb shell am force-stop com.dreaming.music

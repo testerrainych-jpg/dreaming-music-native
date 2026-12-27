@@ -121,6 +121,8 @@ object Sq {
     }
     var fieldFocus by mutableStateOf(false)
     var noFocus = false   // uji: jangan autofokus kolom cari
+    /** halaman Cari ala video tidak memunculkan papan ketik sendiri; ketuk kolom untuk mengetik */
+    var autoFocus = false
     var focusTick by mutableIntStateOf(0)
     /** bilah bawah memadat saat daftar digulir ke bawah (navigasi menyusut, pemutar mini turun ke barisnya) */
     var compact by mutableStateOf(false)
@@ -266,6 +268,7 @@ object Sq {
     /** Tombol kembali: tutup detail, atau keluar dari layar. */
     fun back() {
         if (det.isNotEmpty()) { det.removeAt(det.size - 1); return }
+        if (cariSubMode(mode)) { mode = "home"; return }
         if (mode == "lbm" && !lbFrom) { mode = backTo.ifEmpty { "home" }; backTo = ""; return }
         if (mode == "mhome" && Mh.tab != "all") { Mh.tab = "all"; return }
         close()
@@ -352,7 +355,7 @@ private fun KRes?.st(): String = if (this == null || !done) "load" else if (item
 // ---------------- baris & kartu ----------------
 /** knRowHTML (lagu) / lbRowHTML (rank != 0, tanpa lencana, sub = artis · album). */
 @Composable
-private fun SongRowK(x: OItem, list: List<OItem>, from: String, rank: Int = 0) {
+internal fun SongRowK(x: OItem, list: List<OItem>, from: String, rank: Int = 0) {
     val pal = LocalPal.current
     val tk = Online.known(x)
     val on = tk != null && Player.cur == tk.id
@@ -441,15 +444,15 @@ private fun KnErrK(msg: String, onRetry: () -> Unit) {
 
 // ---------------- isi daftar ----------------
 private fun LazyListScope.homeBody() {
+    cariTop()
     if (Sq.hist.isNotEmpty()) {
-        item("hh") { KnH("Riwayat pencarian") }
+        cariHistHead { Sq.clearHist() }
         itemsIndexed(Sq.hist, key = { i, _ -> "h$i" }) { _, h -> KnHist("clock", h, { Sq.submit(h) }, { Sq.delHist(h) }) }
-        item("hc") { Box(Modifier.padding(horizontal = 2.dp, vertical = 10.dp)) { KnBtn("Hapus riwayat", { Sq.clearHist() }, ghost = true) } }
-    } else item("hn") { KnEm("Cari musik online", "Ketik judul lagu, album, atau nama artis.") }
+    }
     item("hnote") {
         val src = KN_SRC.firstOrNull { it.first == OnSet.src } ?: KN_SRC[0]
         val tail = " · " + src.third + ". Ganti lewat tombol Sumber di atas." + (if (OnSet.spOk()) "" else " Spotify bisa disambungkan lewat ikon pengaturan di kanan atas.")
-        KnBodyNote("Sumber: " + src.second + tail, knRich("Sumber: " to false, src.second to true, tail to false))
+        Box(Modifier.padding(top = 10.dp)) { KnBodyNote("Sumber: " + src.second + tail, knRich("Sumber: " to false, src.second to true, tail to false)) }
     }
 }
 
@@ -760,6 +763,29 @@ fun SearchHost() {
     val lbm = Sq.mode == "lbm"
     val mh = Sq.mode == "mhome"
     val det = Sq.det.isNotEmpty()
+    val sub = cariSubMode(Sq.mode) && !det
+    val homeM = Sq.mode == "home" && !det
+    // judul besar "Cari" menyusut dulu sebelum daftar bergulir (seperti judul besar iOS)
+    val titleFull = with(androidx.compose.ui.platform.LocalDensity.current) { CARI_TITLE_DP.dp.toPx() }
+    var titleCol by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val homeNow = androidx.compose.runtime.rememberUpdatedState(homeM)
+    val titleNsc = remember(titleFull) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                if (!homeNow.value || available.y >= 0f || titleCol >= titleFull) return Offset.Zero
+                val c = minOf(-available.y, titleFull - titleCol)
+                titleCol += c
+                return Offset(0f, -c)
+            }
+            override fun onPostScroll(consumed: Offset, available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                if (!homeNow.value || available.y <= 0f || titleCol <= 0f) return Offset.Zero
+                val c = minOf(available.y, titleCol)
+                titleCol -= c
+                return Offset(0f, c)
+            }
+        }
+    }
+    LaunchedEffect(Sq.mode, det) { titleCol = 0f }
     val sheetOn = KnSh.content != null || Ov.sheet != null
     LaunchedEffect(sheetOn) { if (sheetOn) { fman.clearFocus(); kb?.hide() } }
     val bgb = Dm.bgBmp
@@ -808,7 +834,11 @@ fun SearchHost() {
         Column(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
             if (mh) Unit
             else if (lbm) LbHeader()
+            else if (sub) CariSubHeader(cariSubTitle(Sq.mode)) {
+                if (Sq.mode == "new") KnIb("refresh", { MhFeed.load("new", MhFeed.Q_NEW, true) }, spin = MhFeed.f("new").busy)
+            }
             else {
+                if (homeM) CariTitle { titleCol }
                 SearchTop(kb) { fman.clearFocus() }
                 if (Sq.mode == "res" && !det) {
                     Row(
@@ -841,7 +871,7 @@ fun SearchHost() {
                 }
             }
             LaunchedEffect(Sq.mode, Sq.kind, Sq.q, Sq.det.size, Mh.tab) { try { st.scrollToItem(0) } catch (e: Throwable) { } }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(titleNsc)) {
                 LazyColumn(
                     Modifier.fillMaxSize().nestedScroll(navNsc), st,
                     contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = if (mh) 62.dp else 4.dp, bottom = 170.dp)
@@ -852,6 +882,9 @@ fun SearchHost() {
                         lbm -> lbBody()
                         Sq.mode == "sug" -> sugBody()
                         Sq.mode == "res" -> resBody()
+                        Sq.mode == "mood" -> cariMoodBody()
+                        Sq.mode == "new" -> cariNewBody()
+                        Sq.mode == "heard" -> cariHeardBody()
                         else -> homeBody()
                     }
                 }
@@ -930,13 +963,13 @@ private fun SearchTop(kb: androidx.compose.ui.platform.SoftwareKeyboardControlle
     val pal = LocalPal.current
     val fr = remember { FocusRequester() }
     LaunchedEffect(Sq.focusTick) {
-        if (!Sq.noFocus && Sq.mode == "home" && Sq.q.isEmpty() && Sq.det.isEmpty()) { delay(250); try { fr.requestFocus() } catch (e: Throwable) { } }
+        if (Sq.autoFocus && !Sq.noFocus && Sq.mode == "home" && Sq.q.isEmpty() && Sq.det.isEmpty()) { delay(250); try { fr.requestFocus() } catch (e: Throwable) { } }
     }
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 8.dp, end = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         KnIb("back", { kb?.hide(); clearFocus(); Sq.back() }, sw = 2.2f)
         Row(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp)).background(pal.ch).padding(start = 18.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
-                if (Sq.q.isEmpty()) T("Cari lagu, album, artis…", 16f, alpha = .55f, maxLines = 1, softWrap = false)
+                if (Sq.q.isEmpty()) T("Lagu, album, atau artis", 16f, alpha = .55f, maxLines = 1, softWrap = false)
                 BasicTextField(
                     Sq.q, { Sq.typed(it) },
                     Modifier.fillMaxWidth().focusRequester(fr).onFocusChanged { Sq.fieldFocus = it.isFocused },
