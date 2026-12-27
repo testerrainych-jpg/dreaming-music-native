@@ -120,6 +120,7 @@ fun App() {
                         LightboxHost()
                         AiHost()
                         SearchHost()
+                        AskHost()
                         NowPlayingHost()
                         PosterHost()
                     }

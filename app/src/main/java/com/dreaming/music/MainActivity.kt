@@ -594,12 +594,31 @@ class MainActivity : ComponentActivity() {
                 openSearch("")
                 when (nav) { "carimood", "carilens", "carilens2", "carilensA", "carilensB", "carilensC", "carilensD" -> Sq.mode = "mood"; "carinew" -> Sq.mode = "new"; "cariheard" -> Sq.mode = "heard" }
                 if (nav.startsWith("carilens")) {
+                    LensDbg.pAmp = -1f; LensDbg.pBev = -1f; LensDbg.pZoom = -1f; LensDbg.pRim = -1f; LensDbg.pShine = -1f; LensDbg.pDisp = -1f
                     LensDbg.lift = 1f; LensDbg.at = .375f; LensDbg.vel = if (nav == "carilens2") 1200f else 0f
                     when (nav) {
-                        "carilensA" -> { LensDbg.pAmp = .54f; LensDbg.pBev = .62f; LensDbg.pZoom = .16f; LensDbg.pRim = 1f }
-                        "carilensB" -> { LensDbg.pAmp = .44f; LensDbg.pBev = .56f; LensDbg.pZoom = .12f; LensDbg.pRim = 1.3f; LensDbg.pDisp = .26f }
-                        "carilensC" -> { LensDbg.pAmp = .66f; LensDbg.pBev = .74f; LensDbg.pZoom = .20f; LensDbg.pRim = .8f; LensDbg.pDisp = .16f }
-                        "carilensD" -> { LensDbg.pAmp = .50f; LensDbg.pBev = .85f; LensDbg.pZoom = .18f; LensDbg.pRim = 1.1f; LensDbg.pDisp = .30f; LensDbg.pShine = .18f }
+                        "carilensA" -> { LensDbg.pAmp = .88f; LensDbg.pBev = .40f; LensDbg.pZoom = .20f; LensDbg.pRim = .6f }
+                        "carilensB" -> { LensDbg.pAmp = 1.0f; LensDbg.pBev = .36f; LensDbg.pZoom = .22f; LensDbg.pRim = .5f; LensDbg.pDisp = .42f }
+                        "carilensC" -> { LensDbg.pAmp = .76f; LensDbg.pBev = .46f; LensDbg.pZoom = .18f; LensDbg.pRim = .7f; LensDbg.pDisp = .28f }
+                        "carilensD" -> { LensDbg.pAmp = 1.15f; LensDbg.pBev = .34f; LensDbg.pZoom = .22f; LensDbg.pRim = .5f; LensDbg.pDisp = .5f; LensDbg.pShine = .08f }
+                    }
+                }
+            }
+            "ask", "askdemo" -> {
+                // asisten "Tanya Dreaming": ask = halaman kosong; askdemo = rangkaian perintah otomatis (suka, timer, lirik, reff, lagu apa, streak, lagu teratas)
+                Dm.page = "playlist"; Lib.view = "all"
+                Sq.noFocus = true
+                Stats.dbgFixture("none", null, true, markCeleb = true)
+                val sec = Lib.all().getOrNull(1) ?: 1L
+                Player.play(sec, Lib.all())
+                Lib.tr(sec)?.let { t ->
+                    Lyr.set(t, Lyr.parse("[00:00.00]Halo dunia kecil\n[00:02.00]Aku berjalan di bawah langit\n[00:04.00]Menunggu bintang pertama\n[00:06.00]Nyanyikan lagu ini bersamaku\n[00:08.00]Dan kita menari sampai pagi\n[00:10.00]Cerita lain menunggu kita\n[00:12.00]Nyanyikan lagu ini bersamaku\n[00:14.00]Dan kita menari sampai pagi"))
+                }
+                Ask.clear(); Ask.input = ""; Ask.show()
+                if (nav == "askdemo") lifecycleScope.launch {
+                    delay(1500)
+                    for (c in listOf("Suka lagu ini", "Timer tidur 30 menit", "Lirik terlalu cepat", "Ke reff", "Lagu apa ini?", "Streak aku berapa?", "Lagu teratas bulan ini?", "Cari Hindia pelan")) {
+                        Ask.send(c); delay(2300)
                     }
                 }
             }

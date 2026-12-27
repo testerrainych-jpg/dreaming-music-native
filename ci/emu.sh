@@ -312,6 +312,24 @@ for s in $SCEN; do
       adb shell input swipe 360 1100 360 500 300; sleep 1; shot "${s}_6gulir"
       adb shell input swipe 360 1100 360 500 300; sleep 1; shot "${s}_7gulir2"
       continue ;;
+    ask)
+      # asisten: halaman kosong dengan saran bergulir, lalu ketik perintah lewat papan ketik sungguhan
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav ask > /dev/null
+      sleep "${WAIT:-8}"; shot "${s}_1kosong"
+      sleep 3; shot "${s}_2kosong_geser"
+      tap_text "=Tanya atau suruh sesuatu"; sleep 2; shot "${s}_3fokus"
+      adb shell input text "Lirik%sterlalu%scepat"; sleep 1; shot "${s}_4ketik"
+      adb shell input keyevent 66; sleep 4; shot "${s}_5jawab"
+      continue ;;
+    askdemo)
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav askdemo > /dev/null
+      sleep 6; shot "${s}_1"
+      sleep 8; shot "${s}_2"
+      sleep 8; shot "${s}_3"
+      sleep 8; shot "${s}_4"
+      continue ;;
     lenstouch)
       # gestur sungguhan pada bilah tab: sentuh (lensa terangkat) -> seret melewati tab -> lepas di tab tujuan
       adb shell am force-stop com.dreaming.music

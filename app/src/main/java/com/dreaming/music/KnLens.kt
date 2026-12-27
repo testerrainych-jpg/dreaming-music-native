@@ -145,9 +145,9 @@ half4 main(float2 fc) {
     half3 col = half3(r, c1.g, b);
     col = mix(col, half3(1.0), half(shine));
     // cincin cahaya tepi (tebal di sisi kiri/kanan, tipis di atas/bawah tempat pita gelap pembiasan)
-    float edge = clamp(1.0 - d / (bev * 0.34), 0.0, 1.0);
-    float rl = edge * edge * (0.12 + 0.50 * abs(n.x)) * rim;
-    col = mix(col, half3(1.0), half(clamp(rl, 0.0, 0.8)));
+    float edge = clamp(1.0 - d / (bev * 0.26), 0.0, 1.0);
+    float rl = edge * edge * (0.10 + 0.34 * abs(n.x)) * rim;
+    col = mix(col, half3(1.0), half(clamp(rl, 0.0, 0.7)));
     float a = clamp(0.75 - sd, 0.0, 1.0);
     return half4(col * half(a), half(a));
 }
@@ -246,7 +246,7 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean 
                 val g = k * 2.dp.toPx()
                 drawRoundRect(Color.Black.copy(alpha = .05f * a), Offset(l0 - g, t0 - g * .7f + 5.dp.toPx()), Size(lw + 2 * g, lh + 1.4f * g), CornerRadius(rad + g))
             }
-            val m = 30.dp.toPx()
+            val m = 44.dp.toPx()
             val sw = (size.width + 2f * m).toInt()
             val sh = (size.height + 2f * m).toInt()
             b.tick
@@ -257,12 +257,12 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean 
                 }
             }
             val hh = lh / 2f
-            val kAmp = if (dbg && LensDbg.pAmp >= 0f) LensDbg.pAmp else .54f
-            val kBev = if (dbg && LensDbg.pBev >= 0f) LensDbg.pBev else .62f
-            val kZoom = if (dbg && LensDbg.pZoom >= 0f) LensDbg.pZoom else .16f
-            val kRim = if (dbg && LensDbg.pRim >= 0f) LensDbg.pRim else 1f
-            val kShine = if (dbg && LensDbg.pShine >= 0f) LensDbg.pShine else (if (pal.dk) .13f else .14f)
-            val kDisp = if (dbg && LensDbg.pDisp >= 0f) LensDbg.pDisp else .20f
+            val kAmp = if (dbg && LensDbg.pAmp >= 0f) LensDbg.pAmp else .88f
+            val kBev = if (dbg && LensDbg.pBev >= 0f) LensDbg.pBev else .40f
+            val kZoom = if (dbg && LensDbg.pZoom >= 0f) LensDbg.pZoom else .20f
+            val kRim = if (dbg && LensDbg.pRim >= 0f) LensDbg.pRim else .6f
+            val kShine = if (dbg && LensDbg.pShine >= 0f) LensDbg.pShine else (if (pal.dk) .10f else .12f)
+            val kDisp = if (dbg && LensDbg.pDisp >= 0f) LensDbg.pDisp else .34f
             sceneL.renderEffect = gpu.effect(cxB + m, cyB + m, lw / 2f, hh, rad, hh * kBev, hh * kAmp * a, 1f + kZoom * a, kDisp, kShine * a, kRim * a)
             translate(-m, -m) { drawLayer(sceneL) }
             // kilau tepi tipis: terang di kiri-atas & kanan-bawah
@@ -330,8 +330,11 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean 
                         if (selNow >= 0 || a > .02f || kotlin.math.abs(pc - c) > 1f) {
                             val ph = 52.dp.toPx()
                             val tl = Offset(pc - tw / 2f, h / 2f - ph / 2f)
-                            drawRoundRect(pal.ch, tl, Size(tw, ph), CornerRadius(ph / 2f))
-                            drawRoundRect(Color.White.copy(alpha = if (pal.dk) .13f else .35f), tl.plus(Offset(.5.dp.toPx(), .5.dp.toPx())), Size(tw - 1.dp.toPx(), ph - 1.dp.toPx()), CornerRadius(ph / 2f), style = Stroke(1.dp.toPx()))
+                            // pil melebur saat lensa berada tepat di atasnya (yang tampak hanya lensa)
+                            val over = (1.25f - kotlin.math.abs(pc - c) / tw).coerceIn(0f, 1f)
+                            val pa = 1f - a * over
+                            drawRoundRect(pal.ch, tl, Size(tw, ph), CornerRadius(ph / 2f), alpha = pa)
+                            drawRoundRect(Color.White.copy(alpha = (if (pal.dk) .13f else .35f) * pa), tl.plus(Offset(.5.dp.toPx(), .5.dp.toPx())), Size(tw - 1.dp.toPx(), ph - 1.dp.toPx()), CornerRadius(ph / 2f), style = Stroke(1.dp.toPx()))
                         }
                         drawContent()
                         return@drawWithContent
@@ -395,13 +398,13 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean 
                 val lbl = id == "lb"
                 // saat lensa di tab ini (disentuh/diseret) ikonnya menyala aksen; saat diam, tab terpilih
                 val act = if (pressed && rf && hov >= 0) i == hov else i == shown && !pressed
-                val col by animateColorAsState(if (act) pal.pd else pal.tx.copy(alpha = .75f), spring(stiffness = 500f), label = "navc")
+                val col by animateColorAsState(if (act) (if (rf) pal.tx else pal.pd) else pal.tx.copy(alpha = if (rf) .86f else .75f), spring(stiffness = 500f), label = "navc")
                 Column(
                     Modifier.weight(1f).height(52.dp)
                         .semantics(mergeDescendants = true) { role = Role.Tab; selected = i == selIdx; onClick(label = lab) { pickNow(id); true } },
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
                 ) {
-                    KIc(ic, 22f, col, fill = act && id == "home")
+                    KIc(ic, 22f, col, sw = if (act && rf) 2.5f else 2f, fill = act && id == "home")
                     T(lab, if (lbl) 10f else 11f, color = col, weight = 600, ls = if (lbl) -.1f else null, softWrap = false, maxLines = 1)
                 }
             }

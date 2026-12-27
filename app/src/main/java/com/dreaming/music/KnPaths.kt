@@ -4,6 +4,7 @@ package com.dreaming.music
 object KnPaths {
     val map: Map<String, String> = mapOf(
         "back" to "M19 12H5M12 19l-7-7 7-7",
+        "send" to "M12 19V5M5 12l7-7 7 7",
         "down" to "M6 9l6 6 6-6",
         "up" to "M18 15l-6-6-6 6",
         "more" to "M12 5v.01M12 12v.01M12 19v.01",
