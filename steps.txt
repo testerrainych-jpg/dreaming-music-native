@@ -1,0 +1,45 @@
+13:51:41.292949163 mulai mhlens0 state=device
+13:51:41.298810774 force-stop
+13:51:41.324497884 after force-stop state=device
+13:51:43.290668137 after start state=device
+13:51:50.303124712 after wait state=device
+13:51:52.654234028 mulai mhlens state=device
+13:51:52.659737682 force-stop
+13:51:52.708878560 after force-stop state=device
+13:51:54.283832743 after start state=device
+13:52:01.295064534 after wait state=device
+13:52:03.557857143 mulai mhlens2 state=device
+13:52:03.563427437 force-stop
+13:52:03.608692333 after force-stop state=device
+13:52:05.473912189 after start state=device
+13:52:12.485439340 after wait state=device
+13:52:14.854371858 mulai mhlensd state=device
+13:52:14.859853679 force-stop
+13:52:14.909092559 after force-stop state=device
+13:52:16.810364110 after start state=device
+13:52:23.834669615 after wait state=device
+13:52:26.135298139 mulai lenstouch state=device
+13:52:59.279181924 mulai cari state=device
+13:52:59.284727130 force-stop
+13:52:59.336933297 after force-stop state=device
+13:53:01.087051139 after start state=device
+13:53:08.097600104 after wait state=device
+13:53:10.319416990 mulai caritap state=device
+tap_text '=Suasana dan gaya musik' -> 166 591
+tap_text '=Rilis baru' -> 166 792
+tap_text '=Yang sudah kamu dengar' -> 510 830
+13:53:59.708167351 mulai carimood state=device
+13:53:59.713805436 force-stop
+13:53:59.750279482 after force-stop state=device
+13:54:01.555689728 after start state=device
+13:54:08.572765727 after wait state=device
+13:54:10.942979700 mulai carinew state=device
+13:54:10.949324669 force-stop
+13:54:11.057332397 after force-stop state=device
+13:54:12.830247186 after start state=device
+13:54:19.847446518 after wait state=device
+13:54:22.142801297 mulai cariheard state=device
+13:54:22.148697972 force-stop
+13:54:22.182207522 after force-stop state=device
+13:54:23.954479253 after start state=device
+13:54:30.963743183 after wait state=device
