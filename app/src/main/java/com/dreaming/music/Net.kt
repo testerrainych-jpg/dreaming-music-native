@@ -24,7 +24,7 @@ import kotlin.coroutines.resumeWithException
 class NetErr(msg: String, val status: Int = 0, val flag: Boolean = false) : Exception(msg)
 
 /** Scope umum untuk pekerjaan jaringan/online yang hasilnya mengubah state UI. */
-val AppScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+val AppScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + kotlinx.coroutines.CoroutineExceptionHandler { _, e -> Guard.err("AppScope", e) })
 
 fun enc(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 

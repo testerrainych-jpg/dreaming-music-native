@@ -286,6 +286,18 @@ for s in $SCEN; do
       sleep "${WAIT:-6}"
       shot "${s}_3buka_ulang"
       continue ;;
+    guardcrash)
+      # crash sungguhan: aplikasi sengaja dilempar exception, lalu dibuka lagi -> Penjaga harus menampilkan sheet crash tertunda
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav guardcrash > /dev/null
+      sleep 9; shot "${s}_1setelah_crash"
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav guardreal > /dev/null
+      sleep "${WAIT:-8}"; shot "${s}_2sheet_tertunda"
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav guardhist > /dev/null
+      sleep "${WAIT:-8}"; shot "${s}_3riwayat"
+      tap_text "IllegalStateException"; sleep 2; shot "${s}_4isi_laporan"
+      continue ;;
     loginui)
       # layar masuk/daftar lewat UI sungguhan ke emulator Firebase
       adb shell am force-stop com.dreaming.music

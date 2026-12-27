@@ -267,7 +267,7 @@ object KnSh {
     var ss: androidx.compose.foundation.ScrollState? = null
     var vp = 0
     fun show(t: String, id: String = "x", body: @Composable ColumnScope.() -> Unit) = show({ t }, id, body)
-    fun show(t: () -> String, id: String = "x", body: @Composable ColumnScope.() -> Unit) { title = t; this.id = id; content = body; ver++ }
+    fun show(t: () -> String, id: String = "x", body: @Composable ColumnScope.() -> Unit) { Guard.note("sheet $id"); title = t; this.id = id; content = body; ver++ }
     fun close() { content = null; id = "" }
 }
 

@@ -276,6 +276,7 @@ object Player {
 
     fun play(id: Long, ids: List<Long>? = null) {
         val t = Lib.tr(id) ?: return
+        Guard.note("putar " + (if (t.on) "online" else "lokal") + " \"" + t.t.take(40) + "\"")
         if (fromNext.isNotEmpty()) { from = fromNext; fromNext = "" }
         if (ids != null) q = ArrayList(ids) else if (!q.contains(id)) q = ArrayList(Lib.all())
         if (t.on) { Online.play(t); return }

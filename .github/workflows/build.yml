@@ -3,6 +3,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Terbitkan sebagai rilis GitHub (dipakai fitur pembaruan di dalam aplikasi): true/false'
+        default: 'false'
+      notes:
+        description: 'Catatan rilis (tampil di Pusat Penjaga)'
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -23,11 +30,22 @@ jobs:
           curl -sSL --retry 3 -f -o app/src/main/assets/seg.onnx "https://github.com/${{ github.repository }}/releases/download/models-v1/seg.onnx" || { echo "model belum ada di rilis models-v1"; rm -f app/src/main/assets/seg.onnx; }
           ls -la app/src/main/assets
       - name: Build APK
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        run: gradle :app:assembleRelease --no-daemon --stacktrace -PverCode=${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
           name: DreamingMusic-apk
           path: app/build/outputs/apk/release/app-release.apk
+      - name: Terbitkan rilis GitHub (tag app-NOMOR)
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.release == 'true') || contains(github.event.head_commit.message, '[release]') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NOTES: ${{ inputs.notes }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          N="${{ github.run_number }}"
+          cp app/build/outputs/apk/release/app-release.apk "DreamingMusic-$N.apk"
+          BODY="${NOTES:-$MSG}"
+          gh release create "app-$N" "DreamingMusic-$N.apk#Dreaming Music Native build $N.apk" --title "Dreaming Music build $N" --notes "$BODY" --target "${{ github.sha }}" --repo "${{ github.repository }}"
       - name: Publish APK to builds branch
         run: |
           mkdir -p /tmp/pub && cp app/build/outputs/apk/release/app-release.apk /tmp/pub/DreamingMusic.apk

@@ -23,6 +23,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        Guard.init(application)
         // proses baru yang dimulai langsung oleh sistem (layanan dihidupkan ulang / tombol media) belum melewati MainActivity
         Dm.init(application)
         val layout = ImmutableList.of(

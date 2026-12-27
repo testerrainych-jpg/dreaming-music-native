@@ -12,8 +12,9 @@ android {
         applicationId = "com.dreaming.music"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "4.0"
+        // nomor build naik otomatis di CI (-PverCode=<nomor run>); dipakai Penjaga untuk membandingkan dengan rilis GitHub (tag app-<nomor>)
+        versionCode = (project.findProperty("verCode") as String?)?.toIntOrNull() ?: 1
+        versionName = "7.0"
         // pintasan uji otomatis (intent extra "nav") hanya aktif bila dibangun dengan -PdebugNav=true (workflow emulator)
         buildConfigField("boolean", "DEBUG_NAV", (project.findProperty("debugNav") == "true").toString())
         // APK dibuat ramping: hanya ponsel ARM (hampir semua HP). Build uji emulator (-PdebugNav) menambah x86_64.

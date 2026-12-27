@@ -95,6 +95,9 @@ fun App() {
         SideEffect { applyBars() }
         LaunchedEffect(applyBars) { androidx.compose.runtime.snapshotFlow { Triple(Np.g.value, Np.dragPx, Np.barTone) }.collect { if (Np.fx and 1 == 0) applyBars() } }
         LaunchedEffect(Unit) { delay(1300); Dm.splash = false; if (Dm.sess.isNotEmpty()) Dm.pageKick++ }
+        // Penjaga: catat proses yang mati karena crash native/ANR, tampilkan crash tertunda, cek pembaruan (sekali per sesi masuk)
+        val loggedIn = Dm.sess.isNotEmpty()
+        LaunchedEffect(loggedIn) { if (loggedIn) { delay(3200); try { Guard.onLaunch() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Guard.err("onLaunch", e) } } }
         BackHandler(enabled = Dm.page != "home") { Dm.page = if (Dm.page == "fsearch") "friends" else "home" }
         Box(
             Modifier.fillMaxSize()

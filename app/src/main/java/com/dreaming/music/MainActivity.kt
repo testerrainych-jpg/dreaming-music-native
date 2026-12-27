@@ -22,6 +22,7 @@ var hpSlide = 0
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Guard.init(application)
         // bilah status + navigasi disembunyikan (muncul sementara saat usap dari tepi); area lubang kamera diisi warna latar halaman
         try {
             val lp = window.attributes
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
         }
         Dev.launcher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r: Map<String, Boolean> -> Dev.onPerm(r) }
         Player.init(application)
+        Guard.schedule(this)
         if (Dm.sess.isNotEmpty() && !ambStarted) onSessionStart()
         ambStarted = false
         handleNav(intent)
@@ -100,6 +102,10 @@ class MainActivity : ComponentActivity() {
 
     /** Ketuk notifikasi pengingat streak: buka Beranda musik di tab Streak. */
     private fun handleOpen(i: Intent?) {
+        if (i?.getBooleanExtra("guard", false) == true) {
+            i.removeExtra("guard")
+            lifecycleScope.launch { delay(1200); if (Dm.sess.isNotEmpty()) guardSheet() }
+        }
         if (i?.getStringExtra("open") != "streak") return
         i.removeExtra("open")
         if (Dm.sess.isNotEmpty()) Mh.open("streak")
@@ -533,6 +539,37 @@ class MainActivity : ComponentActivity() {
                     "aiedit" -> aiEditSheet(1)
                 }
             }
+            "guard", "guardbug", "guardhist", "guardupd", "guardprompt", "guardai", "guardrep", "guardhealth" -> {
+                Dm.page = "home"
+                Guard.promptOk = true
+                when (nav) {
+                    "guardupd" -> { Guard.upd = GuardUpd(BuildConfig.VERSION_CODE + 1, "app-x", "Dreaming Music build uji", "Perbaikan crash saat membuka lembar pengaturan AI.\nLensa kaca pada bilah tab.", "https://example.invalid/x.apk", 61_000_000L); Guard.updState = "ada" }
+                    "guardhealth" -> AppScope.launch { Guard.runHealth(false) }
+                }
+                if (nav == "guardrep" || nav == "guardhist" || nav == "guardai") {
+                    AppScope.launch {
+                        Guard.draft = "Layar jadi hitam setelah membuka Tampilan pemutar"
+                        Guard.composeBug(Guard.draft, true)
+                    }
+                }
+                lifecycleScope.launch {
+                    delay(if (nav == "guardrep" || nav == "guardhist" || nav == "guardai") 1500 else 300)
+                    when (nav) {
+                        "guardbug" -> guardReportSheet()
+                        "guardhist" -> guardHistorySheet()
+                        "guardrep" -> Guard.reports().firstOrNull()?.let { guardRepSheet(it) }
+                        "guardai" -> guardAiSheet("Uji", "Analisis Penjaga AI")
+                        "guardprompt" -> {
+                            val ts = System.currentTimeMillis() - 90_000L
+                            Guard.testReport("crash", "IllegalStateException: Uji sheet crash tertunda", ts)
+                            Guard.pending()?.let { guardCrashSheet(it) }
+                        }
+                        else -> guardSheet()
+                    }
+                }
+            }
+            "guardcrash" -> { Dm.page = "home"; Guard.testCrash() }
+            "guardreal" -> { Dm.page = "home"; Guard.promptOk = true }
             "albums" -> { Dm.page = "playlist"; Lib.view = "alb" }
             "albumd" -> { Dm.page = "playlist"; Lib.view = "a:dreaming music" }
             "newpl" -> { Dm.page = "playlist"; newPlaylistSheet() }

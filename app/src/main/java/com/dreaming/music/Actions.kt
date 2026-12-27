@@ -254,6 +254,11 @@ fun ColumnScope.SettingsSheet() {
         Ov.close()
         AppScope.launch { kotlinx.coroutines.delay(260); npViewSheet() }
     }
+    SheetLabel("Penjaga aplikasi (crash, laporan bug, pembaruan, pemeriksaan berkala)", f.m(10f, 4f))
+    Btn(if (Guard.upd != null) "Pusat Penjaga · ada pembaruan" else "Pusat Penjaga", ghost = true, k = BtnK.Sheet, modifier = f.m(0f, 0f).fillMaxWidth()) {
+        Ov.close()
+        AppScope.launch { kotlinx.coroutines.delay(260); guardSheet() }
+    }
     IslandSection(f)
     AmbientSection(f)
     SheetRow(f.m(14f, 0f)) { Btn("Selesai", k = BtnK.Sheet) { Ov.close() } }
