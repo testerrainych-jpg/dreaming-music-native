@@ -107,7 +107,7 @@ private fun ColumnScope.GuardHome() {
 
     SheetLabel("Otomatis", Modifier.padding(start = 10.dp, top = 14.dp, bottom = 0.dp))
     CheckRow(g.bgOn, "Pantau di latar belakang tiap ±6 jam (periksa kesehatan, beri tahu bila ada pembaruan atau masalah)", Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) { Guard.setBg(!g.bgOn) }
-    CheckRow(g.autoUpd, "Cek pembaruan otomatis saat aplikasi dibuka", Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) { Guard.setAutoUpd(!g.autoUpd) }
+    CheckRow(g.autoUpd, "Cek pembaruan otomatis saat aplikasi dibuka", Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) { Guard.saveAutoUpd(!g.autoUpd) }
     KnNote("Penjaga merekam crash, memeriksa kesehatan aplikasi, dan memasang pembaruan. Ia tidak mengubah kodenya sendiri: perbaikan datang lewat pembaruan. Android selalu meminta konfirmasimu sebelum memasang.", Modifier.padding(top = 6.dp))
 }
 

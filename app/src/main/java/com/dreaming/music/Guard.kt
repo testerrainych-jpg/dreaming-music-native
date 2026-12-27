@@ -649,7 +649,7 @@ object Guard {
         app?.let { schedule(it) }
     }
 
-    fun setAutoUpd(on: Boolean) {
+    fun saveAutoUpd(on: Boolean) {
         autoUpd = on
         try { sp().edit().putBoolean("autoupd", on).apply() } catch (e: Throwable) { }
     }
