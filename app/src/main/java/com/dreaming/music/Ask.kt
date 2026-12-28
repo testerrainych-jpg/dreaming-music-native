@@ -88,6 +88,7 @@ object Ask {
             try {
                 delay(380)
                 val r = AskBrain.reply(t)
+                if (BuildConfig.DEBUG_NAV) android.util.Log.i("DMTEST", "ask '" + t + "' -> '" + r.text.replace('\n', '|') + "' chips=" + r.chips.size + " undo=" + (r.undo != null) + " card=" + (r.card != null))
                 a.typing = false
                 a.text = r.text; a.card = r.card; a.chips = r.chips; a.undo = r.undo
                 busy = false

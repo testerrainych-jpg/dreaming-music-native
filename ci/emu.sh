@@ -318,7 +318,7 @@ for s in $SCEN; do
       adb shell am start -W -n com.dreaming.music/.MainActivity --es nav ask > /dev/null
       sleep "${WAIT:-8}"; shot "${s}_1kosong"
       sleep 3; shot "${s}_2kosong_geser"
-      tap_text "=Tanya atau suruh sesuatu"; sleep 2; shot "${s}_3fokus"
+      adb shell input tap 200 1383; sleep 2; shot "${s}_3fokus"
       adb shell input text "Lirik%sterlalu%scepat"; sleep 1; shot "${s}_4ketik"
       adb shell input keyevent 66; sleep 4; shot "${s}_5jawab"
       continue ;;

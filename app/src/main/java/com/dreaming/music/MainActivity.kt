@@ -594,13 +594,13 @@ class MainActivity : ComponentActivity() {
                 openSearch("")
                 when (nav) { "carimood", "carilens", "carilens2", "carilensA", "carilensB", "carilensC", "carilensD" -> Sq.mode = "mood"; "carinew" -> Sq.mode = "new"; "cariheard" -> Sq.mode = "heard" }
                 if (nav.startsWith("carilens")) {
-                    LensDbg.pAmp = -1f; LensDbg.pBev = -1f; LensDbg.pZoom = -1f; LensDbg.pRim = -1f; LensDbg.pShine = -1f; LensDbg.pDisp = -1f
+                    LensDbg.pAmp = -1f; LensDbg.pBev = -1f; LensDbg.pZoom = -1f; LensDbg.pRim = -1f; LensDbg.pShine = -1f; LensDbg.pDisp = -1f; LensDbg.pPow = -1f
                     LensDbg.lift = 1f; LensDbg.at = .375f; LensDbg.vel = if (nav == "carilens2") 1200f else 0f
                     when (nav) {
-                        "carilensA" -> { LensDbg.pAmp = .88f; LensDbg.pBev = .40f; LensDbg.pZoom = .20f; LensDbg.pRim = .6f }
-                        "carilensB" -> { LensDbg.pAmp = 1.0f; LensDbg.pBev = .36f; LensDbg.pZoom = .22f; LensDbg.pRim = .5f; LensDbg.pDisp = .42f }
-                        "carilensC" -> { LensDbg.pAmp = .76f; LensDbg.pBev = .46f; LensDbg.pZoom = .18f; LensDbg.pRim = .7f; LensDbg.pDisp = .28f }
-                        "carilensD" -> { LensDbg.pAmp = 1.15f; LensDbg.pBev = .34f; LensDbg.pZoom = .22f; LensDbg.pRim = .5f; LensDbg.pDisp = .5f; LensDbg.pShine = .08f }
+                        "carilensA" -> { LensDbg.pAmp = .95f; LensDbg.pBev = .62f; LensDbg.pZoom = .20f; LensDbg.pRim = .6f; LensDbg.pPow = 1.6f }
+                        "carilensB" -> { LensDbg.pAmp = 1.1f; LensDbg.pBev = .70f; LensDbg.pZoom = .20f; LensDbg.pRim = .5f; LensDbg.pDisp = .45f; LensDbg.pPow = 1.8f }
+                        "carilensC" -> { LensDbg.pAmp = .85f; LensDbg.pBev = .55f; LensDbg.pZoom = .18f; LensDbg.pRim = .7f; LensDbg.pDisp = .30f; LensDbg.pPow = 1.4f }
+                        "carilensD" -> { LensDbg.pAmp = 1.0f; LensDbg.pBev = .66f; LensDbg.pZoom = .22f; LensDbg.pRim = .5f; LensDbg.pDisp = .5f; LensDbg.pShine = .08f; LensDbg.pPow = 2.2f }
                     }
                 }
             }

@@ -81,6 +81,7 @@ object LensDbg {
     var pRim by mutableFloatStateOf(-1f)
     var pShine by mutableFloatStateOf(-1f)
     var pDisp by mutableFloatStateOf(-1f)
+    var pPow by mutableFloatStateOf(-1f)
 }
 
 // tepi lensa kaca: kanan (0°) hijau-kebiruan, bawah (90°) jingga, kiri (180°) kuning-hijau, atas (270°) biru
@@ -96,7 +97,7 @@ private val LENS_RIM = listOf(
 @androidx.annotation.RequiresApi(33)
 class LensGpu {
     private val sh = android.graphics.RuntimeShader(LENS_AGSL)
-    fun effect(cx: Float, cy: Float, hw: Float, hh: Float, rad: Float, bev: Float, amp: Float, zoom: Float, disp: Float, shine: Float, rim: Float): androidx.compose.ui.graphics.RenderEffect {
+    fun effect(cx: Float, cy: Float, hw: Float, hh: Float, rad: Float, bev: Float, amp: Float, zoom: Float, disp: Float, shine: Float, rim: Float, pw: Float): androidx.compose.ui.graphics.RenderEffect {
         sh.setFloatUniform("ctr", cx, cy)
         sh.setFloatUniform("hs", hw, hh)
         sh.setFloatUniform("rad", rad)
@@ -106,6 +107,7 @@ class LensGpu {
         sh.setFloatUniform("disp", disp)
         sh.setFloatUniform("shine", shine)
         sh.setFloatUniform("rim", rim)
+        sh.setFloatUniform("pw", pw)
         return android.graphics.RenderEffect.createRuntimeShaderEffect(sh, "img").asComposeRenderEffect()
     }
 }
@@ -121,6 +123,7 @@ uniform float zoom;
 uniform float disp;
 uniform float shine;
 uniform float rim;
+uniform float pw;
 
 float sdRR(float2 p) {
     float2 q = abs(p) - (hs - float2(rad));
@@ -137,7 +140,7 @@ half4 main(float2 fc) {
     float gm = length(g);
     float2 n = gm > 0.0001 ? g / gm : float2(0.0, -1.0);
     float t = clamp(1.0 - d / bev, 0.0, 1.0);
-    float f = amp * t * t;
+    float f = amp * pow(t, pw);
     float2 base = ctr + p / zoom;
     half4 c1 = img.eval(base + n * f);
     half r = img.eval(base + n * f * (1.0 - disp)).r;
@@ -257,13 +260,14 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean 
                 }
             }
             val hh = lh / 2f
-            val kAmp = if (dbg && LensDbg.pAmp >= 0f) LensDbg.pAmp else .88f
-            val kBev = if (dbg && LensDbg.pBev >= 0f) LensDbg.pBev else .40f
+            val kAmp = if (dbg && LensDbg.pAmp >= 0f) LensDbg.pAmp else .95f
+            val kBev = if (dbg && LensDbg.pBev >= 0f) LensDbg.pBev else .62f
             val kZoom = if (dbg && LensDbg.pZoom >= 0f) LensDbg.pZoom else .20f
             val kRim = if (dbg && LensDbg.pRim >= 0f) LensDbg.pRim else .6f
             val kShine = if (dbg && LensDbg.pShine >= 0f) LensDbg.pShine else (if (pal.dk) .10f else .12f)
             val kDisp = if (dbg && LensDbg.pDisp >= 0f) LensDbg.pDisp else .34f
-            sceneL.renderEffect = gpu.effect(cxB + m, cyB + m, lw / 2f, hh, rad, hh * kBev, hh * kAmp * a, 1f + kZoom * a, kDisp, kShine * a, kRim * a)
+            val kPow = if (dbg && LensDbg.pPow >= 0f) LensDbg.pPow else 1.6f
+            sceneL.renderEffect = gpu.effect(cxB + m, cyB + m, lw / 2f, hh, rad, hh * kBev, hh * kAmp * a, 1f + kZoom * a, kDisp, kShine * a, kRim * a, kPow)
             translate(-m, -m) { drawLayer(sceneL) }
             // kilau tepi tipis: terang di kiri-atas & kanan-bawah
             drawRoundRect(

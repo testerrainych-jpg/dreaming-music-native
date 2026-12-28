@@ -140,6 +140,10 @@ fun AskHost() {
         }
         // ----- bilah atas -----
         Box(
+            Modifier.fillMaxWidth().height(84.dp).align(Alignment.TopCenter)
+                .background(Brush.verticalGradient(listOf(pal.bg.copy(alpha = .94f), pal.bg.copy(alpha = .78f), Color.Transparent)))
+        )
+        Box(
             Modifier.widthIn(max = 520.dp).fillMaxWidth().align(Alignment.TopCenter).padding(start = 12.dp, end = 12.dp, top = 8.dp).height(44.dp)
         ) {
             AskCircle("back", Modifier.align(Alignment.CenterStart), bd) { kb?.hide(); fman.clearFocus(); Ask.hide() }
@@ -304,8 +308,10 @@ private fun AskTheirs(m: AskMsg) {
             if (c != null) AskTrackCard(c)
             val chips = m.chips
             val u = m.undo
-            if (chips.isNotEmpty() || (u != null && !m.undone)) {
+            val np = c != null && c.id > 0 && c.id == Player.cur
+            if (chips.isNotEmpty() || np || (u != null && !m.undone)) {
                 FlowRow(Modifier.fillMaxWidth().padding(top = 11.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (np) AskChipView("Buka pemutar", false) { openNowPlaying() }
                     for (ch in chips) AskChipView(ch.label, false) { ch.act() }
                     if (u != null && !m.undone) AskChipView("Urungkan", true) {
                         m.undone = true
@@ -364,7 +370,6 @@ private fun AskTrackCard(c: AskCard) {
         }
         if (t != null) {
             KnIb("heart", { toggleFav(t) }, box = 40f, ic = 20f, tint = if (liked) ASK_RED else null, fill = liked, alpha = if (liked) 1f else .85f)
-            if (t.id == Player.cur) AskChipView("Buka pemutar", false) { openNowPlaying() }
         }
     }
 }
