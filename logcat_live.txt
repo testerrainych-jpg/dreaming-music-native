@@ -1,0 +1,927 @@
+--------- beginning of system
+12-28 05:04:26.384   508   522 D CompatibilityChangeReporter: Compat change id reported: 173031413; UID 2000; state: ENABLED
+--------- beginning of kernel
+12-28 05:04:26.571     0     0 I logd    : logdr: UID=2000 GID=2000 PID=2379 b tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 05:04:26.407   508   522 I ActivityManager: Force stopping com.dreaming.music appid=10141 user=0: from pid 2388
+--------- beginning of main
+12-28 05:04:26.407   508   522 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10141/cgroup.freeze
+12-28 05:04:26.407   508   522 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-28 05:04:26.408   508   522 W ProcessStats: Tracking association SourceState{4120b51 com.android.systemui/10118 BFgs #541} whose proc state 4 is better than process ProcessState{cc7afb6 android.process.acore/10057 pkg=com.android.providers.contacts (sub)} proc state 6 (136 skipped)
+12-28 05:04:26.408   508   522 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10141/cgroup.freeze
+12-28 05:04:26.408   508   522 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-28 05:04:26.411  1000  1000 D CarrierSvcBindHelper: onHandleForceStop: [com.dreaming.music]
+12-28 05:04:26.412  1000  1000 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 05:04:26.431   508   522 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10141; state: DISABLED
+12-28 05:04:26.431   508   522 W ActivityTaskManager: callingPackage for (uid=2000, pid=2393) has no WPC
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 244637991; UID 2000; state: ENABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10141; state: DISABLED
+12-28 05:04:26.432   508   522 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10141; state: DISABLED
+12-28 05:04:26.433   508   522 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10141; state: ENABLED
+12-28 05:04:26.436   508   522 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10141; state: DISABLED
+12-28 05:04:26.436   508   522 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10141; state: DISABLED
+12-28 05:04:26.437   508   522 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10141; state: ENABLED
+12-28 05:04:26.437   508   522 V SplashScreenExceptionList: SplashScreen checking exception for package com.dreaming.music (target sdk:34) -> false
+12-28 05:04:26.437   508   522 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10141; state: ENABLED
+12-28 05:04:26.439   508   522 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.dreaming.music/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 05:04:26.439   798   835 V WindowManagerShell: Transition requested: android.os.BinderProxy@91f3239 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.dreaming.music/.MainActivity } baseActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} topActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} origActivity=null realActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} numActivities=1 lastActiveTime=32916 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4abf07e} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 91 - 0, 0) topActivityInfo=ActivityInfo{feff9df com.dreaming.music.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 05:04:26.440   508   529 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10141; state: DISABLED
+12-28 05:04:26.441   508   537 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10141; state: ENABLED
+12-28 05:04:26.452   508   583 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10141; state: ENABLED
+12-28 05:04:26.454   798   867 D SplashScreenView: Build android.window.SplashScreenView{912968a V.E...... ......ID 0,0-0,0}
+12-28 05:04:26.454   798   867 D SplashScreenView: Icon: view: android.widget.ImageView{f8454fb V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@25ed918 size: 320
+12-28 05:04:26.454   798   867 D SplashScreenView: Branding: view: android.view.View{917ef71 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 05:04:26.462   508   939 D CoreBackPreview: Window{7e392d8 u0 Splash Screen com.dreaming.music}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e399a97, mPriority=0, mIsAnimationCallback=false}
+12-28 05:04:26.466   325   325 D Zygote  : Forked child process 2396
+12-28 05:04:26.466   508   537 I ActivityManager: Start proc 2396:com.dreaming.music/u0a141 for next-top-activity {com.dreaming.music/com.dreaming.music.MainActivity}
+12-28 05:04:26.470  2396  2396 I .dreaming.music: Using CollectorTypeCC GC.
+12-28 05:04:26.476   390   390 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-28 05:04:26.545  2396  2396 W .dreaming.music: Unexpected CPU variant for x86: x86_64.
+12-28 05:04:26.545  2396  2396 W .dreaming.music: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 05:04:26.564   508   526 V WindowManager: Sent Transition #9 createdAt=12-28 05:04:26.433 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.dreaming.music/.MainActivity } baseActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} topActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} origActivity=null realActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} numActivities=1 lastActiveTime=32916 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ad5e4f0 Task{a8643af #8 type=standard A=10141:com.dreaming.music}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 91 - 0, 0) topActivityInfo=ActivityInfo{a73ca69 com.dreaming.music.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 05:04:26.564   508   526 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 05:04:26.564   508   526 V WindowManager:     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ad5e4f0 Task{a8643af #8 type=standard A=10141:com.dreaming.music}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x209546d sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{2d8066e Task{d27fcf #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcc16b0f sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:26.570   798   835 V WindowManagerShell: onTransitionReady android.os.BinderProxy@91f3239: {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@650d25c} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x6541ba9 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@fa9c965} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xff3752e sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:26.570  1043  1477 D EGL_emulation: app_time_stats: avg=748.80ms min=9.86ms max=5390.05ms count=8
+12-28 05:04:26.571   798   835 V WindowManagerShell: Playing animation for (#9)android.os.BinderProxy@91f3239@0
+12-28 05:04:26.571   798   835 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@a38fabf
+12-28 05:04:26.571   798   835 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@563258c
+12-28 05:04:26.571   798   835 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@6efd4d5
+12-28 05:04:26.571   798   835 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@8b4b4ea
+12-28 05:04:26.571   798   835 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-28 05:04:26.571   798   835 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@b0c83db
+12-28 05:04:26.571   798   835 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@ae30e78
+12-28 05:04:26.571   798   835 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@9e5e951
+12-28 05:04:26.576   798   835 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@650d25c} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x6541ba9 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@fa9c965} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xff3752e sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:26.577  2396  2396 E .dreaming.music: Not starting debugger since process cannot load the jdwp agent.
+12-28 05:04:26.582   798   835 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@fc5b63a, appThread = android.app.IApplicationThread$Stub$Proxy@f9072eb, debugName = QuickstepLaunchHome }}
+12-28 05:04:26.582   798   835 V WindowManagerShell:  Delegate animation for #9 to null
+12-28 05:04:26.582   798   835 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@a769a24
+12-28 05:04:26.582   798   835 V WindowManagerShell: start default transition animation, info = {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@650d25c} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x6541ba9 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@fa9c965} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xff3752e sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:26.582   798   835 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@9f296e1 animAttr=0x13 type=OPEN isEntrance=false
+12-28 05:04:26.582   798   835 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@fa0c01d animAttr=0x12 type=OPEN isEntrance=true
+12-28 05:04:26.583   798   835 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@a769a24
+12-28 05:04:26.591  2396  2396 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-28 05:04:26.591  2396  2396 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-28 05:04:26.596   798   835 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#9)android.os.BinderProxy@91f3239@0
+12-28 05:04:26.600   798   835 V WindowManagerShell: Track 0 became idle
+12-28 05:04:26.600   508   526 V WindowManager: Finish Transition #9: created at 12-28 05:04:26.433 collect-started=0.026ms request-sent=6.112ms started=21.848ms ready=119.442ms sent=130.303ms finished=163.35ms
+12-28 05:04:26.601   798   835 V WindowManagerShell: All active transition animations finished
+12-28 05:04:26.601   508  2156 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10141; state: ENABLED
+12-28 05:04:26.603   508   583 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10141; state: ENABLED
+12-28 05:04:26.605  2396  2396 D nativeloader: Configuring clns-6 for other apk /data/app/~~AR1CaiV12nZQkmkDQC7YHQ==/com.dreaming.music-XsqhhEvr6K8n0VA8l210hQ==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~AR1CaiV12nZQkmkDQC7YHQ==/com.dreaming.music-XsqhhEvr6K8n0VA8l210hQ==/lib/x86_64:/data/app/~~AR1CaiV12nZQkmkDQC7YHQ==/com.dreaming.music-XsqhhEvr6K8n0VA8l210hQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.dreaming.music
+12-28 05:04:26.609  2396  2396 V GraphicsEnvironment: Currently set values for:
+12-28 05:04:26.609  2396  2396 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-28 05:04:26.610  2396  2396 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-28 05:04:26.610  2396  2396 V GraphicsEnvironment: ANGLE GameManagerService for com.dreaming.music: false
+12-28 05:04:26.610  2396  2396 V GraphicsEnvironment: com.dreaming.music is not listed in per-application setting
+12-28 05:04:26.610  2396  2396 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 05:04:26.631   508   939 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 2396
+12-28 05:04:26.668  2396  2416 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 05:04:26.669  2396  2416 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 05:04:26.670  2396  2416 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 05:04:26.688  1434  1434 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-28 05:04:26.697  1434  1434 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-28 05:04:26.719  2396  2396 I ExoPlayerImpl: Init 5aea32 [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-28 05:04:26.720   324  2426 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-28 05:04:26.721   508   786 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10141; state: ENABLED
+12-28 05:04:26.724   324  2429 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 05:04:26.724   324  2430 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 05:04:26.734   330   346 I EffectsFactory: EffectCreate() create_effect
+12-28 05:04:26.735  2396  2396 D CompatibilityChangeReporter: Compat change id reported: 263076149; UID 10141; state: ENABLED
+12-28 05:04:26.737   330   739 I EffectsFactory: EffectCreate() create_effect
+12-28 05:04:26.740  2396  2396 I DMTEST  : stats dimuat u=tester total=0s hari=0 lagu=0
+12-28 05:04:26.741  2396  2396 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10141; state: ENABLED
+12-28 05:04:26.741   508   939 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 10141; state: ENABLED
+12-28 05:04:26.742  2396  2396 I DMTEST  : pengingat dijadwalkan 1798484400000 (19:0)
+12-28 05:04:26.752   508   939 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 10141; state: ENABLED
+12-28 05:04:26.766  2396  2434 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10141; state: ENABLED
+12-28 05:04:26.789  1434  1434 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-28 05:04:26.816  1434  1434 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-28 05:04:26.817  1434  1434 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-28 05:04:26.818  1434  1434 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-28 05:04:26.836   324  2430 I resolv  : res_nsend: used send_dg 61 terrno: 0
+12-28 05:04:26.836   324  2430 I resolv  : doQuery: rcode=0, ancount=1, return value=61
+12-28 05:04:26.852  2396  2396 I MediaController: Init a56edc7 [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-28 05:04:26.853   508   786 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10141; state: ENABLED
+12-28 05:04:26.866   508   786 I MediaFocusControl: requestAudioFocus() from uid/pid 10141/2396 AA=USAGE_MEDIA/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@93dcebfP1.b@b09698c callingPack=com.dreaming.music req=1 flags=0x0 sdk=34
+12-28 05:04:26.866   508   786 I AudioService.FadeOutManager: unfadeOutUid() uid:10141
+12-28 05:04:26.873  2396  2396 I DMTEST  : pengingat dijadwalkan 1798484400000 (19:0)
+12-28 05:04:26.874  2396  2396 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-28 05:04:26.875  2396  2396 W OpenGLRenderer: Unknown dataspace 0
+12-28 05:04:26.875   508   939 W WindowManager: Failed looking up window session=Session{c20f3d6 2396:u0a10141} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.updateRequestedVisibleTypes:690 android.view.IWindowSession$Stub.onTransact:1034 
+12-28 05:04:26.877   508   939 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 05:04:26.877   508   939 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 05:04:26.882   508   939 D AutofillManagerServiceImpl: Reset component for user 0:null
+12-28 05:04:26.883   508   527 D AutofillUI: destroySaveUiUiThread(): already destroyed
+12-28 05:04:26.885   386   398 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-28 05:04:26.885   386   398 D AudioFlinger: Client defaulted notificationFrames to 2928 for frameCount 5856
+12-28 05:04:26.885   386   398 D AF::TrackHandle: OpPlayAudio: track:55 usage:1 not muted
+12-28 05:04:26.891  2396  2396 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 05:04:26.891  2396  2396 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 05:04:26.891   508   786 D CoreBackPreview: Window{cdfb62d u0 com.dreaming.music/com.dreaming.music.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9637b6b, mPriority=0, mIsAnimationCallback=false}
+12-28 05:04:26.918  2396  2396 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10141; state: ENABLED
+12-28 05:04:26.961   324  2429 I resolv  : res_nsend: used send_dg 73 terrno: 0
+12-28 05:04:26.961   324  2429 I resolv  : doQuery: rcode=0, ancount=1, return value=73
+12-28 05:04:26.962  2396  2424 D TrafficStats: tagSocket(67) with statsTag=0xffffffff, statsUid=-1
+12-28 05:04:26.988   390   408 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
+12-28 05:04:26.988   390   408 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (203 us)
+12-28 05:04:26.988   390   410 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=2396
+12-28 05:04:26.988   390   410 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (55 us)
+12-28 05:04:26.988   390   408 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
+12-28 05:04:26.988   390   408 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (176 us)
+12-28 05:04:26.988   390   410 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=2396
+12-28 05:04:26.988   390   410 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (147 us)
+12-28 05:04:26.989   390   408 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
+12-28 05:04:26.989   390   408 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (169 us)
+12-28 05:04:27.015  2396  2413 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 05:04:27.032   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 05:04:27.032  2396  2413 I Gralloc4: mapper 4.x is not supported
+12-28 05:04:27.218     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-28 05:04:27.206   508   590 D ActivityManager: freezing 1947 com.android.carrierdefaultapp
+12-28 05:04:27.551   798   798 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 05:04:27.924   508   939 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
+12-28 05:04:27.924   508   939 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (190 us)
+12-28 05:04:27.924   508   939 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
+12-28 05:04:27.924   508   939 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (15 us)
+12-28 05:04:27.924   508   939 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
+12-28 05:04:27.924   508   939 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (8 us)
+12-28 05:04:27.929  2396  2396 I MediaSessionImpl: Init ba131dc [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-28 05:04:27.930  2396  2396 W MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+12-28 05:04:27.930   508   939 I MediaSessionStack: addSession to bottom of stack | record: com.dreaming.music/androidx.media3.session.id. (userId=0)
+12-28 05:04:27.934   508   939 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 05:04:27.934   508   939 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 05:04:27.935   508   939 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 05:04:27.935   508   939 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 05:04:27.940  2396  2396 I Choreographer: Skipped 62 frames!  The application may be doing too much work on its main thread.
+12-28 05:04:27.940  2396  2410 I OpenGLRenderer: Davey! duration=1284ms; Flags=1, FrameTimelineVsyncId=3578, IntendedVsync=33121342161, Vsync=33354675485, InputEventId=0, HandleInputStart=33356525277, AnimationStart=33356526168, PerformTraversalsStart=33356547990, DrawStart=33529530810, FrameDeadline=33138008827, FrameInterval=33356367211, FrameStartTime=16666666, SyncQueued=33548412385, SyncStart=33548707530, IssueDrawCommandsStart=33552394688, SwapBuffers=34351171192, FrameCompleted=34406099387, DequeueBufferDuration=3816, QueueBufferDuration=207920, GpuCompleted=34406099387, SwapBuffersCompleted=34402409797, DisplayPresentTime=0, CommandSubmissionCompleted=34351171192, 
+12-28 05:04:27.945   972   972 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 1
+12-28 05:04:27.950   508   526 I ActivityTaskManager: Displayed com.dreaming.music/.MainActivity for user 0: +1s517ms
+12-28 05:04:27.951   972   972 D MediaPlayerList: onActiveSessionsChanged: controller: com.dreaming.music
+12-28 05:04:27.952   972   972 I MediaPlayerList: Adding wrapped media player: com.dreaming.music at key: 1
+12-28 05:04:27.952   972   972 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 1
+12-28 05:04:27.952   972   972 D MediaPlayerList: onActiveSessionsChanged: controller: com.dreaming.music
+12-28 05:04:27.954   972   972 I MediaPlayerList: Adding wrapped media player: com.dreaming.music at key: 1
+12-28 05:04:27.974   798   865 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@2f46ec4
+12-28 05:04:27.974   508   522 D CoreBackPreview: Window{7e392d8 u0 Splash Screen com.dreaming.music EXITING}: Setting back callback null
+12-28 05:04:27.975   508   522 W InputManager-JNI: Input channel object '7e392d8 Splash Screen com.dreaming.music (client)' was disposed without first being removed with the input manager!
+12-28 05:04:28.002   508  1187 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 05:04:28.002   508  1187 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 05:04:28.041  1043  1090 I ImeTracker: com.android.launcher3:e3061cc: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 05:04:28.041   508  1923 I ImeTracker: com.android.launcher3:e3061cc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 05:04:28.066   508   939 D OomAdjuster: Not killing cached processes
+12-28 05:04:28.077  1468  2172 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/Lagu Uji Satu.wav. Uid: 10141
+12-28 05:04:28.140  1468  1609 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/Lagu Uji Tiga.wav. Uid: 10141
+12-28 05:04:28.157   454   809 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:28.157  2396  2461 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:28.158   454   809 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:28.158  2396  2462 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:28.162   454   809 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:28.165  1468  2172 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:28.166  1468  1609 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/Lagu Uji Dua.wav. Uid: 10141
+12-28 05:04:28.166  1468  2172 W MediaProvider: java.io.IOException: No album art found
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at android.media.ThumbnailUtils.createAudioThumbnail(ThumbnailUtils.java:201)
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider$8.getThumbnailBitmap(MediaProvider.java:7176)
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider$Thumbnailer.ensureThumbnail(MediaProvider.java:7144)
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider.ensureThumbnail(MediaProvider.java:8423)
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFileCommon(MediaProvider.java:8389)
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFile(MediaProvider.java:8338)
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at android.content.ContentProvider$Transport.openTypedAssetFile(ContentProvider.java:667)
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:341)
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 05:04:28.166  1468  2172 W MediaProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 05:04:28.169   454  2092 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:28.170   454   809 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:28.170  1468  1609 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:28.170  2396  2460 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:28.172  1468  1609 W MediaProvider: java.io.IOException: No album art found
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at android.media.ThumbnailUtils.createAudioThumbnail(ThumbnailUtils.java:201)
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider$8.getThumbnailBitmap(MediaProvider.java:7176)
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider$Thumbnailer.ensureThumbnail(MediaProvider.java:7144)
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider.ensureThumbnail(MediaProvider.java:8423)
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFileCommon(MediaProvider.java:8389)
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFile(MediaProvider.java:8338)
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at android.content.ContentProvider$Transport.openTypedAssetFile(ContentProvider.java:667)
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:341)
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 05:04:28.172  1468  1609 W MediaProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 05:04:28.173   454  2464 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:28.173  1468  2172 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:28.174  1468  2172 W MediaProvider: java.io.IOException: No album art found
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at android.media.ThumbnailUtils.createAudioThumbnail(ThumbnailUtils.java:201)
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider$8.getThumbnailBitmap(MediaProvider.java:7176)
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider$Thumbnailer.ensureThumbnail(MediaProvider.java:7144)
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider.ensureThumbnail(MediaProvider.java:8423)
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFileCommon(MediaProvider.java:8389)
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFile(MediaProvider.java:8338)
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at android.content.ContentProvider$Transport.openTypedAssetFile(ContentProvider.java:667)
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:341)
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 05:04:28.174  1468  2172 W MediaProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 05:04:28.332   948  1095 D DhcpClient: Received packet: 02:15:b2:00:00:00 OFFER, ip /10.0.2.16, mask /255.255.255.0, DNS servers: /10.0.2.3 , gateways [/10.0.2.2], lease time 86400, domain null
+12-28 05:04:28.335   948  1095 D DhcpClient: Received packet: 02:15:b2:00:00:00 ACK: your new IP /10.0.2.16, netmask /255.255.255.0, gateways [/10.0.2.2] DNS servers: /10.0.2.3 , lease time 86400
+12-28 05:04:28.667  2396  2409 I OpenGLRenderer: Davey! duration=1466ms; Flags=0, FrameTimelineVsyncId=3608, IntendedVsync=33371342151, Vsync=34404675443, InputEventId=0, HandleInputStart=34419628763, AnimationStart=34419629514, PerformTraversalsStart=34429558539, DrawStart=34439250612, FrameDeadline=34438008775, FrameInterval=34418727318, FrameStartTime=16666666, SyncQueued=34445820388, SyncStart=34445876192, IssueDrawCommandsStart=34448125986, SwapBuffers=34801378610, FrameCompleted=34838151974, DequeueBufferDuration=4927, QueueBufferDuration=580246, GpuCompleted=34838151974, SwapBuffersCompleted=34830262410, DisplayPresentTime=0, CommandSubmissionCompleted=34801378610, 
+12-28 05:04:28.713   508   522 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10141; state: ENABLED
+12-28 05:04:28.713   508   522 I ImeTracker: com.dreaming.music:7983cf45: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 05:04:28.713   508   522 I ImeTracker: com.dreaming.music:7983cf45: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 05:04:28.720  2396  2396 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-28 05:04:28.724  2396  2396 I MediaController: Init 945b982 [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-28 05:04:28.894   508   590 D ActivityManager: freezing 1545 com.android.printspooler
+12-28 05:04:28.934   508   508 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-28 05:04:28.938   508   590 D ActivityManager: freezing 1270 com.android.cellbroadcastreceiver
+12-28 05:04:28.961   798   875 D EGL_emulation: app_time_stats: avg=1213.14ms min=42.88ms max=7448.98ms count=7
+12-28 05:04:29.139   508  2156 D CompatibilityChangeReporter: Compat change id reported: 203800354; UID 10141; state: ENABLED
+12-28 05:04:29.143   798   798 D MediaResumeListener: Checking for service component for com.dreaming.music
+12-28 05:04:29.162   508  2156 I MR2ServiceImpl: startScan | manager: 1
+12-28 05:04:29.185   798   871 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-28 05:04:29.186   798   871 D MediaDeviceManager: Can not get LocalBluetoothLeBroadcast
+12-28 05:04:29.187   798   871 D MediaDeviceManager: Can not get LocalBluetoothLeBroadcast
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:29.260   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:29.262   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:29.264   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:29.276   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:29.314   798   798 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 05:04:29.362  2396  2410 I OpenGLRenderer: Davey! duration=783ms; Flags=0, FrameTimelineVsyncId=3697, IntendedVsync=34421342109, Vsync=34521342105, InputEventId=0, HandleInputStart=34527591647, AnimationStart=34527591927, PerformTraversalsStart=34534630923, DrawStart=34830313376, FrameDeadline=34871342091, FrameInterval=34527532969, FrameStartTime=16666666, SyncQueued=34833954305, SyncStart=34833984119, IssueDrawCommandsStart=34834203126, SwapBuffers=35145969017, FrameCompleted=35204909486, DequeueBufferDuration=3005, QueueBufferDuration=180629, GpuCompleted=35204909486, SwapBuffersCompleted=35189030439, DisplayPresentTime=72057628414509145, CommandSubmissionCompleted=35145969017, 
+12-28 05:04:29.400  2396  2413 D EGL_emulation: app_time_stats: avg=492.37ms min=358.76ms max=690.51ms count=3
+12-28 05:04:29.403  2396  2396 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-28 05:04:29.478  2396  2410 I OpenGLRenderer: Davey! duration=1350ms; Flags=0, FrameTimelineVsyncId=3807, IntendedVsync=34538008771, Vsync=35188008745, InputEventId=0, HandleInputStart=35199239192, AnimationStart=35199239803, PerformTraversalsStart=35201937285, DrawStart=35201969373, FrameDeadline=35238008743, FrameInterval=35198931373, FrameStartTime=16666666, SyncQueued=35202904758, SyncStart=35202958457, IssueDrawCommandsStart=35203162291, SwapBuffers=35841449445, FrameCompleted=35888283252, DequeueBufferDuration=3896, QueueBufferDuration=134520, GpuCompleted=35888283252, SwapBuffersCompleted=35879628095, DisplayPresentTime=0, CommandSubmissionCompleted=35841449445, 
+12-28 05:04:29.479   508  1875 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-28 05:04:30.315   508   590 D ActivityManager: freezing 1541 com.android.externalstorage
+12-28 05:04:30.417   508   590 D ActivityManager: freezing 1754 com.android.quicksearchbox
+12-28 05:04:30.560   156   165 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-28 05:04:30.838   508  2156 W OverlayManager: service 'idmap' died
+12-28 05:04:31.025     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 449) process group...
+12-28 05:04:31.032     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 449 in 5ms
+12-28 05:04:31.033     0     0 I init    : Control message: Processed ctl.stop for 'idmap2d' from pid: 508 (system_server)
+12-28 05:04:31.034     0     0 I init    : Service 'idmap2d' (pid 449) received signal 9
+12-28 05:04:31.010   508   528 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-28 05:04:31.550  1434  1434 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-28 05:04:31.675   798   798 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 05:04:31.902  1434  1434 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-28 05:04:32.288  2396  2478 D ProfileInstaller: Installing profile for com.dreaming.music
+12-28 05:04:32.524  1434  1434 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-28 05:04:32.685   388   395 W GpuWork : Failed to attach bpf program to power/gpu_work_period tracepoint [2(No such file or directory)]
+12-28 05:04:32.838  1003  1014 W ndroid.settings: Cleared Reference was only reachable from finalizer (only reported once)
+12-28 05:04:32.969  2396  2424 D TrafficStats: tagSocket(67) with statsTag=0xffffffff, statsUid=-1
+12-28 05:04:33.091  1381  1396 W putmethod.latin: Cleared Reference was only reachable from finalizer (only reported once)
+12-28 05:04:33.306   508   583 D OomAdjuster: Not killing cached processes
+12-28 05:04:33.342   508  2001 D WifiNl80211Manager: Scan result ready event
+12-28 05:04:33.342   508  2001 D WifiNative: Scan result ready event
+12-28 05:04:33.471   324  2484 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-28 05:04:33.471   324  2486 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 05:04:33.471   324  2485 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 05:04:33.534   508   768 I SdkSandboxManager: Reconciling sdk data package directories for 0
+12-28 05:04:33.806   324  2485 I resolv  : res_nsend: used send_dg 80 terrno: 0
+12-28 05:04:33.806   324  2485 I resolv  : doQuery: rcode=0, ancount=2, return value=80
+12-28 05:04:33.842   324  2486 I resolv  : res_nsend: used send_dg 68 terrno: 0
+12-28 05:04:33.842   324  2486 I resolv  : doQuery: rcode=0, ancount=2, return value=68
+12-28 05:04:33.843  2396  2424 D TrafficStats: tagSocket(67) with statsTag=0xffffffff, statsUid=-1
+12-28 05:04:35.044  2490  2490 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-28 05:04:35.045  2490  2490 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 05:04:35.046   390  1025 W ServiceManagerCppClient: Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=2490
+12-28 05:04:35.046   390  1025 D PermissionCache: checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (353 us)
+12-28 05:04:35.053   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 05:04:35.053  2490  2491 I Gralloc4: mapper 4.x is not supported
+12-28 05:04:35.240     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-28 05:04:35.194  2492  2492 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:04:35.197  2492  2492 I AndroidRuntime: Using default boot image
+12-28 05:04:35.197  2492  2492 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:04:35.198  2492  2492 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:04:35.198  2492  2492 I app_process: Using CollectorTypeCC GC.
+12-28 05:04:35.232  2492  2492 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 05:04:35.238  2492  2492 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:04:35.238  2492  2492 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-28 05:04:35.242  2492  2492 W app_process: Unexpected CPU variant for x86: x86_64.
+12-28 05:04:35.242  2492  2492 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 05:04:35.243  2492  2492 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-28 05:04:35.245  2492  2492 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-28 05:04:35.255  2492  2492 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-28 05:04:35.255  2492  2492 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-28 05:04:35.255  2492  2492 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-28 05:04:35.256  2492  2492 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:04:35.259  2492  2492 D UiAutomationConnection: Created on user UserHandle{0}
+12-28 05:04:35.259  2492  2492 I UiAutomation: Initialized for user 0 on display 0
+12-28 05:04:35.259  2492  2492 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-28 05:04:35.253  2492  2492 W main    : type=1400 audit(0.0:21): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 05:04:35.260   508   939 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-28 05:04:35.261   508   939 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-28 05:04:35.263   508   939 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 05:04:35.265   508   508 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-28 05:04:35.253  2492  2492 W main    : type=1400 audit(0.0:22): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 05:04:35.270   508  2156 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 05:04:35.271  2492  2506 V UiAutomation: Init UiAutomation@66a0e83[id=1, displayId=0, flags=0]
+12-28 05:04:35.253  2492  2492 W main    : type=1400 audit(0.0:23): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 05:04:35.273   508   939 D SafetySourceDataValidator: No cert check requested for package com.android.permissioncontroller
+12-28 05:04:35.304  1452  1484 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
+12-28 05:04:35.304  1452  1484 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
+12-28 05:04:35.304  1452  1484 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
+12-28 05:04:35.304  1452  1484 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-28 05:04:35.304  1452  1484 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-28 05:04:35.304  1452  1484 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-28 05:04:35.304  1452  1484 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-28 05:04:35.304  1452  1484 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 05:04:35.306  1452  1484 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 05:04:35.306  1452  1484 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-28 05:04:35.306  1452  1484 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 05:04:36.275  1468  1851 W MediaProvider: isAppCloneUserPair for user 0: false
+12-28 05:04:36.299  2492  2492 W AccessibilityNodeInfoDumper: Fetch time: 26ms
+12-28 05:04:36.300   508  1150 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 05:04:36.300   508  1150 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-28 05:04:36.301   508   508 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-28 05:04:36.303  2492  2492 D AndroidRuntime: Shutting down VM
+12-28 05:04:36.358  2396  2413 D EGL_emulation: app_time_stats: avg=864.94ms min=49.70ms max=6430.16ms count=8
+12-28 05:04:37.158   508   939 I ActivityManager: Force stopping com.dreaming.music appid=10141 user=0: from pid 2519
+12-28 05:04:37.159   508   527 D DisplayManagerService: Drop pending events for gone uid 10141
+12-28 05:04:37.159   508   939 I ActivityManager: Killing 2396:com.dreaming.music/u0a141 (adj 0): stop com.dreaming.music due to from pid 2519
+12-28 05:04:37.160   508   939 W ActivityTaskManager: Force removing ActivityRecord{f08ff8e u0 com.dreaming.music/.MainActivity t8 f}}: app died, no saved state
+12-28 05:04:37.160   798   835 V WindowManagerShell: Transition requested: android.os.BinderProxy@2a41b67 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.dreaming.music/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} numActivities=0 lastActiveTime=33068 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@8e33d14} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 05:04:37.169   508   508 D CompatibilityChangeReporter: Compat change id reported: 175319604; UID 1000; state: ENABLED
+12-28 05:04:37.169   508   508 D CompatibilityChangeReporter: Compat change id reported: 195579280; UID 1000; state: ENABLED
+12-28 05:04:37.170  1000  1000 D CarrierSvcBindHelper: onHandleForceStop: [com.dreaming.music]
+12-28 05:04:37.171  1000  1000 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 05:04:37.175   508   939 I MR2ServiceImpl: stopScan | manager: 1
+12-28 05:04:37.176   390   390 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-28 05:04:37.391     0     0 I binder_alloc: 2396: binder_alloc_buf, no vma
+12-28 05:04:37.392     0     0 I binder  : cannot allocate buffer: vma cleared, target dead or dying
+12-28 05:04:37.392     0     0 I binder  : 508:530 transaction async to 2396:0 failed 159450/29189/-3, size 1400-16 line 3406
+12-28 05:04:37.208   508   530 E IPCThreadState: Binder transaction failure: 159450/29189/-3
+12-28 05:04:37.208   508   530 W WindowManager: Failed to deliver inset control state change to w=Window{cdfb62d u0 com.dreaming.music/com.dreaming.music.MainActivity}
+12-28 05:04:37.208   508   530 W WindowManager: android.os.DeadObjectException
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.wm.WindowAnimator.animate(WindowAnimator.java:202)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.wm.WindowAnimator.lambda$new$1(WindowAnimator.java:99)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.wm.WindowAnimator.$r8$lambda$aHNu1uhcqxihX5NZc4McDDQPAyw(WindowAnimator.java:0)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.wm.WindowAnimator$$ExternalSyntheticLambda1.doFrame(R8$$SyntheticClass:0)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.os.Looper.loop(Looper.java:294)
+12-28 05:04:37.208   508   530 W WindowManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 05:04:37.208   508   530 W WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-28 05:04:37.216   508  2307 V ActivityManager: Got obituary of 2396:com.dreaming.music
+12-28 05:04:37.216   508  1020 I WindowManager: WIN DEATH: Window{cdfb62d u0 com.dreaming.music/com.dreaming.music.MainActivity}
+12-28 05:04:37.216   508  1020 W InputManager-JNI: Input channel object 'cdfb62d com.dreaming.music/com.dreaming.music.MainActivity (client)' was disposed without first being removed with the input manager!
+12-28 05:04:37.217   508  1732 I MediaFocusControl: AudioFocus  removeFocusStackEntryOnDeath(): removing entry for android.os.BinderProxy@8941a5c
+12-28 05:04:37.217   508  1732 I MediaSessionStack: removeSession | record: com.dreaming.music/androidx.media3.session.id. (userId=0)
+12-28 05:04:37.219   386   386 W AudioFlinger::EffectBase: removeHandle_l 0x74d3ad839330 handle not found 0x74d30d837df0
+12-28 05:04:37.225   325   325 I Zygote  : Process 2396 exited due to signal 9 (Killed)
+12-28 05:04:37.235   508  2001 I ImeTracker: com.dreaming.music:f0a0c462: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-28 05:04:37.235   508  2001 I ImeTracker: com.dreaming.music:f0a0c462: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 05:04:37.242   798   875 D EGL_emulation: app_time_stats: avg=4140.59ms min=223.18ms max=8057.99ms count=2
+12-28 05:04:37.250   972   972 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-28 05:04:37.250   972   972 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-28 05:04:37.250   972   972 D AvrcpTargetJni: sendPlayerSettingsNative
+12-28 05:04:37.250   972   972 I bt_stack: [INFO:avrcp_service.cc(551)] virtual void bluetooth::avrcp::AvrcpService::SendPlayerSettingsChanged(std::vector<PlayerAttribute>, std::vector<uint8_t>)
+12-28 05:04:37.251   972   972 I bt_stack: [INFO:avrcp_service.cc(565)] attribute=PlayerAttribute::REPEAT : value=PlayerRepeatValue::OFF
+12-28 05:04:37.251   972   972 I bt_stack: attribute=PlayerAttribute::SHUFFLE : value=PlayerShuffleValue::OFF
+12-28 05:04:37.251   972   972 I bt_stack: 
+12-28 05:04:37.251   386   386 D audioserver: FGS Logger Transaction failed
+12-28 05:04:37.251   386   386 D audioserver: -129
+12-28 05:04:37.277   508   526 V WindowManager: Sent Transition #10 createdAt=12-28 05:04:37.160 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.dreaming.music/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} numActivities=0 lastActiveTime=33068 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ad5e4f0 Task{a8643af #8 type=standard A=10141:com.dreaming.music}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 05:04:37.278   798   835 V WindowManagerShell: onTransitionReady android.os.BinderProxy@2a41b67: {id=10 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@90f105f} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x34d0703 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@ae11aac} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xf411680 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{1789225 token=android.os.Binder@1ee461c})/@0xa91c4b9 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:37.278   798   835 V WindowManagerShell: Playing animation for (#10)android.os.BinderProxy@2a41b67@0
+12-28 05:04:37.278   798   835 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@a38fabf
+12-28 05:04:37.278   798   835 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@563258c
+12-28 05:04:37.278   798   835 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@6efd4d5
+12-28 05:04:37.279   798   835 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@8b4b4ea
+12-28 05:04:37.279   798   835 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-28 05:04:37.282   798   835 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@b0c83db
+12-28 05:04:37.282   798   835 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@ae30e78
+12-28 05:04:37.282   798   835 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@9e5e951
+12-28 05:04:37.282   508   526 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 05:04:37.282   798   835 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=10 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@90f105f} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x34d0703 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@ae11aac} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xf411680 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{1789225 token=android.os.Binder@1ee461c})/@0xa91c4b9 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:37.282   798   835 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@fc5b63a, appThread = android.app.IApplicationThread$Stub$Proxy@f9072eb, debugName = QuickstepLaunchHome }}
+12-28 05:04:37.282   508   526 V WindowManager:     info={id=10 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ad5e4f0 Task{a8643af #8 type=standard A=10141:com.dreaming.music}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x209546d sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{2d8066e Task{d27fcf #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcc16b0f sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{1789225 token=android.os.Binder@1ee461c})/@0x6e4101 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:37.282   798   835 V WindowManagerShell:  Delegate animation for #10 to null
+12-28 05:04:37.283   798   835 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@a769a24
+12-28 05:04:37.283   798   835 V WindowManagerShell: start default transition animation, info = {id=10 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@90f105f} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x34d0703 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@ae11aac} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xf411680 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{1789225 token=android.os.Binder@1ee461c})/@0xa91c4b9 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:37.283   798   835 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@d137f0a animAttr=0x10 type=CLOSE isEntrance=true
+12-28 05:04:37.284   798   835 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@efa51f1 animAttr=0x11 type=CLOSE isEntrance=false
+12-28 05:04:37.284   508  1150 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10141; state: DISABLED
+12-28 05:04:37.284   508  1150 W ActivityTaskManager: callingPackage for (uid=2000, pid=2528) has no WPC
+12-28 05:04:37.284   798   835 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@a769a24
+12-28 05:04:37.285   508  1150 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10141; state: DISABLED
+12-28 05:04:37.285   508  1150 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10141; state: DISABLED
+12-28 05:04:37.285   508  1150 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10141; state: DISABLED
+12-28 05:04:37.285   508  1150 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10141; state: DISABLED
+12-28 05:04:37.285   508  1150 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10141; state: DISABLED
+12-28 05:04:37.285   508  1150 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10141; state: DISABLED
+12-28 05:04:37.285   508  1150 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10141; state: DISABLED
+12-28 05:04:37.285   508  1150 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10141; state: DISABLED
+12-28 05:04:37.285   508  1150 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10141; state: DISABLED
+12-28 05:04:37.286   508  1150 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10141; state: DISABLED
+12-28 05:04:37.286   508  1150 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10141; state: DISABLED
+12-28 05:04:37.286   508  1150 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10141; state: DISABLED
+12-28 05:04:37.286   508  1150 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10141; state: DISABLED
+12-28 05:04:37.286   508  1150 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10141; state: DISABLED
+12-28 05:04:37.286   508  1150 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10141; state: DISABLED
+12-28 05:04:37.286   508  1150 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10141; state: DISABLED
+12-28 05:04:37.286   508  1150 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10141; state: ENABLED
+12-28 05:04:37.291   508  1150 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10141; state: DISABLED
+12-28 05:04:37.291   508  1150 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10141; state: DISABLED
+12-28 05:04:37.292   508  1150 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10141; state: ENABLED
+12-28 05:04:37.293   798   835 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#10)android.os.BinderProxy@2a41b67@0
+12-28 05:04:37.297   508  1150 V SplashScreenExceptionList: SplashScreen checking exception for package com.dreaming.music (target sdk:34) -> false
+12-28 05:04:37.298   508  1150 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10141; state: ENABLED
+12-28 05:04:37.299   508  1150 I ActivityTaskManager: Add Task{a8643af #8 type=standard A=10141:com.dreaming.music} to hidden list because adding Task{9758f4 #9 type=standard A=10141:com.dreaming.music}
+12-28 05:04:37.299   508  1150 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.dreaming.music/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 05:04:37.301   508   529 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10141; state: DISABLED
+12-28 05:04:37.303   508  2523 W WindowManager: Exception thrown during dispatchAppVisibility Window{cdfb62d u0 com.dreaming.music/com.dreaming.music.MainActivity EXITING}
+12-28 05:04:37.303   508  2523 W WindowManager: android.os.DeadObjectException
+12-28 05:04:37.303   508  2523 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-28 05:04:37.303   508  2523 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 05:04:37.303   508  2523 I Process : Sending signal. PID: 2396 SIG: 9
+12-28 05:04:37.305   508   537 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10141; state: ENABLED
+12-28 05:04:37.309   508   529 W ActivityManager: setHasOverlayUi called on unknown pid: 2396
+12-28 05:04:37.312   325   325 D Zygote  : Forked child process 2531
+12-28 05:04:37.315   508   526 V WindowManager: Finish Transition #10: created at 12-28 05:04:37.160 collect-started=0.019ms request-sent=0.061ms started=3.992ms ready=3.985ms sent=115.88ms finished=143.083ms
+12-28 05:04:37.319   798   835 V WindowManagerShell: Track 0 became idle
+12-28 05:04:37.319   798   835 V WindowManagerShell: All active transition animations finished
+12-28 05:04:37.319   798   835 V WindowManagerShell: Transition requested: android.os.BinderProxy@d511c2d TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.dreaming.music/.MainActivity } baseActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} topActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} origActivity=null realActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} numActivities=1 lastActiveTime=43778 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9ece562} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 91 - 0, 0) topActivityInfo=ActivityInfo{38db6f3 com.dreaming.music.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 05:04:37.320   508   537 I ActivityManager: Start proc 2531:com.dreaming.music/u0a141 for next-top-activity {com.dreaming.music/com.dreaming.music.MainActivity}
+12-28 05:04:37.321   798   867 D SplashScreenView: Build android.window.SplashScreenView{137f5ae V.E...... ......ID 0,0-0,0}
+12-28 05:04:37.321   798   867 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 05:04:37.321   798   867 D SplashScreenView: Branding: view: android.view.View{442cf4f G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 05:04:37.322   508  2001 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10141; state: DISABLED
+12-28 05:04:37.322   508  2001 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10141; state: DISABLED
+12-28 05:04:37.334   798   835 W Looper  : Slow delivery took 34ms wmshell.main h=android.os.Handler c=null m=16
+12-28 05:04:37.336   798   835 W Looper  : Drained
+12-28 05:04:37.341   508  2523 I ImeTracker: com.android.launcher3:854941fe: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 05:04:37.341   508  2523 I ImeTracker: com.android.launcher3:854941fe: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 05:04:37.356   508  1422 D CoreBackPreview: Window{953d4db u0 Splash Screen com.dreaming.music}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f33928d, mPriority=0, mIsAnimationCallback=false}
+12-28 05:04:37.365   390   390 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-28 05:04:37.448  2531  2531 I .dreaming.music: Using CollectorTypeCC GC.
+12-28 05:04:37.448  2531  2531 W .dreaming.music: Unexpected CPU variant for x86: x86_64.
+12-28 05:04:37.448  2531  2531 W .dreaming.music: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 05:04:37.449  2531  2531 E .dreaming.music: Not starting debugger since process cannot load the jdwp agent.
+12-28 05:04:37.456   508  2532 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 05:04:37.457   508  2523 W ActivityTaskManager: takeTaskSnapshot: taskId=9 not found or not visible
+12-28 05:04:37.466   798   835 V WindowManagerShell: onTransitionReady android.os.BinderProxy@d511c2d: {id=11 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@51d6b12} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x4835947 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@61242e3} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x50ad574 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:37.466   798   835 V WindowManagerShell: Playing animation for (#11)android.os.BinderProxy@d511c2d@1
+12-28 05:04:37.466   798   835 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@a38fabf
+12-28 05:04:37.466   798   835 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@563258c
+12-28 05:04:37.466   798   835 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@6efd4d5
+12-28 05:04:37.466   798   835 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@8b4b4ea
+12-28 05:04:37.466   798   835 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-28 05:04:37.466   798   835 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@b0c83db
+12-28 05:04:37.466   798   835 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@ae30e78
+12-28 05:04:37.466   798   835 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@9e5e951
+12-28 05:04:37.466   798   835 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=11 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@51d6b12} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x4835947 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@61242e3} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x50ad574 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:37.466   798   835 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@fc5b63a, appThread = android.app.IApplicationThread$Stub$Proxy@f9072eb, debugName = QuickstepLaunchHome }}
+12-28 05:04:37.466   798   835 V WindowManagerShell:  Delegate animation for #11 to null
+12-28 05:04:37.466   798   835 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@a769a24
+12-28 05:04:37.466   798   835 V WindowManagerShell: start default transition animation, info = {id=11 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@51d6b12} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x4835947 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@61242e3} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x50ad574 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:37.466   798   835 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@73c1399 animAttr=0x13 type=OPEN isEntrance=false
+12-28 05:04:37.468   508   526 V WindowManager: Sent Transition #11 createdAt=12-28 05:04:37.287 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.dreaming.music/.MainActivity } baseActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} topActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} origActivity=null realActivity=ComponentInfo{com.dreaming.music/com.dreaming.music.MainActivity} numActivities=1 lastActiveTime=43778 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{b41619a Task{9758f4 #9 type=standard A=10141:com.dreaming.music}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 91 - 0, 0) topActivityInfo=ActivityInfo{dafaacb com.dreaming.music.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 05:04:37.468   508   526 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 05:04:37.468   508   526 V WindowManager:     info={id=11 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{b41619a Task{9758f4 #9 type=standard A=10141:com.dreaming.music}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x7d92a8e sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{2d8066e Task{d27fcf #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcc16b0f sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-28 05:04:37.468   798   835 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@2b15055 animAttr=0x12 type=OPEN isEntrance=true
+12-28 05:04:37.469   798   835 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@a769a24
+12-28 05:04:37.478   798   835 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#11)android.os.BinderProxy@d511c2d@1
+12-28 05:04:37.479   508   526 V WindowManager: Finish Transition #11: created at 12-28 05:04:37.287 collect-started=0.018ms request-sent=12.37ms started=47.503ms ready=172.697ms sent=177.855ms finished=191.484ms
+12-28 05:04:37.480   798   835 V WindowManagerShell: Track 1 became idle
+12-28 05:04:37.480   798   835 V WindowManagerShell: All active transition animations finished
+12-28 05:04:37.486  2531  2531 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-28 05:04:37.486  2531  2531 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-28 05:04:37.487   508  2307 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10141; state: ENABLED
+12-28 05:04:37.491  2531  2531 D nativeloader: Configuring clns-6 for other apk /data/app/~~AR1CaiV12nZQkmkDQC7YHQ==/com.dreaming.music-XsqhhEvr6K8n0VA8l210hQ==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~AR1CaiV12nZQkmkDQC7YHQ==/com.dreaming.music-XsqhhEvr6K8n0VA8l210hQ==/lib/x86_64:/data/app/~~AR1CaiV12nZQkmkDQC7YHQ==/com.dreaming.music-XsqhhEvr6K8n0VA8l210hQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.dreaming.music
+12-28 05:04:37.499   390   390 E BpTransactionCompletedListener: Failed to transact (-32)
+12-28 05:04:37.518  2531  2531 V GraphicsEnvironment: Currently set values for:
+12-28 05:04:37.518  2531  2531 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-28 05:04:37.518  2531  2531 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-28 05:04:37.518  2531  2531 V GraphicsEnvironment: ANGLE GameManagerService for com.dreaming.music: false
+12-28 05:04:37.519  2531  2531 V GraphicsEnvironment: com.dreaming.music is not listed in per-application setting
+12-28 05:04:37.519  2531  2531 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 05:04:37.550   508  2523 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 2531
+12-28 05:04:37.574  2531  2549 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 05:04:37.575  2531  2549 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 05:04:37.582  2531  2549 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 05:04:37.683  2531  2531 I ExoPlayerImpl: Init f73f23d [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-28 05:04:37.684   508  2001 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10141; state: ENABLED
+12-28 05:04:37.691   330   739 I EffectsFactory: EffectCreate() create_effect
+12-28 05:04:37.692  2531  2531 D CompatibilityChangeReporter: Compat change id reported: 263076149; UID 10141; state: ENABLED
+12-28 05:04:37.693   330   739 I EffectsFactory: EffectCreate() create_effect
+12-28 05:04:37.695  2531  2531 I DMTEST  : stats dimuat u=tester total=0s hari=0 lagu=0
+12-28 05:04:37.695  2531  2531 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10141; state: ENABLED
+12-28 05:04:37.696   508   786 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 10141; state: ENABLED
+12-28 05:04:37.696  2531  2531 I DMTEST  : pengingat dijadwalkan 1798484400000 (19:0)
+12-28 05:04:37.697  2531  2531 I MediaController: Init bbe1ea9 [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-28 05:04:37.698   508   786 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10141; state: ENABLED
+12-28 05:04:37.699   508   786 I MediaFocusControl: requestAudioFocus() from uid/pid 10141/2531 AA=USAGE_MEDIA/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@951c748P1.b@c39f9e1 callingPack=com.dreaming.music req=1 flags=0x0 sdk=34
+12-28 05:04:37.700   508   786 I AudioService.FadeOutManager: unfadeOutUid() uid:10141
+12-28 05:04:37.706   508  2001 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 10141; state: ENABLED
+12-28 05:04:37.706  2531  2531 I DMTEST  : pengingat dijadwalkan 1798484400000 (19:0)
+12-28 05:04:37.707   386  2524 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-28 05:04:37.707   386  2524 D AudioFlinger: Client defaulted notificationFrames to 2928 for frameCount 5856
+12-28 05:04:37.708   386  2524 D AF::TrackHandle: OpPlayAudio: track:56 usage:1 not muted
+12-28 05:04:37.708  2531  2531 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-28 05:04:37.710  2531  2558 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10141; state: ENABLED
+12-28 05:04:37.712  2531  2531 W OpenGLRenderer: Unknown dataspace 0
+12-28 05:04:37.715   508  1059 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 05:04:37.715   508  1059 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 05:04:37.723  2531  2531 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 05:04:37.723  2531  2531 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 05:04:37.723   508  1059 D CoreBackPreview: Window{a5489e u0 com.dreaming.music/com.dreaming.music.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@81950aa, mPriority=0, mIsAnimationCallback=false}
+12-28 05:04:37.742  2531  2531 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10141; state: ENABLED
+12-28 05:04:37.806  2531  2547 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 05:04:38.048     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-28 05:04:37.862   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 05:04:37.862  2531  2547 I Gralloc4: mapper 4.x is not supported
+12-28 05:04:38.049   324   371 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.12ms>
+12-28 05:04:38.050   324   371 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.03ms>
+12-28 05:04:38.050   324   371 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.03ms>
+12-28 05:04:38.050   324   371 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.01ms>
+12-28 05:04:38.434   508   583 D OomAdjuster: Not killing cached processes
+12-28 05:04:38.824  2531  2563 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+12-28 05:04:38.825  2531  2563 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready
+12-28 05:04:38.828   508   526 I ActivityTaskManager: Displayed com.dreaming.music/.MainActivity for user 0: +1s543ms
+12-28 05:04:38.911   798   865 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@411beba
+12-28 05:04:38.911   508  1150 D CoreBackPreview: Window{953d4db u0 Splash Screen com.dreaming.music EXITING}: Setting back callback null
+12-28 05:04:38.911   508  1150 W InputManager-JNI: Input channel object '953d4db Splash Screen com.dreaming.music (client)' was disposed without first being removed with the input manager!
+12-28 05:04:39.020  1043  1090 I ImeTracker: com.android.launcher3:7a3e6bff: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 05:04:39.021   508  1150 I ImeTracker: com.android.launcher3:7a3e6bff: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 05:04:39.023  2531  2531 I MediaSessionImpl: Init a4a1a9c [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-28 05:04:39.024  2531  2531 W MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+12-28 05:04:39.024   508  2307 I MediaSessionStack: addSession to bottom of stack | record: com.dreaming.music/androidx.media3.session.id. (userId=0)
+12-28 05:04:39.025   972   972 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-28 05:04:39.025   972   972 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-28 05:04:39.025   972   972 D AvrcpTargetJni: sendPlayerSettingsNative
+12-28 05:04:39.025   972   972 I bt_stack: [INFO:avrcp_service.cc(551)] virtual void bluetooth::avrcp::AvrcpService::SendPlayerSettingsChanged(std::vector<PlayerAttribute>, std::vector<uint8_t>)
+12-28 05:04:39.026   972   972 I bt_stack: [INFO:avrcp_service.cc(565)] attribute=PlayerAttribute::REPEAT : value=PlayerRepeatValue::OFF
+12-28 05:04:39.026   972   972 I bt_stack: attribute=PlayerAttribute::SHUFFLE : value=PlayerShuffleValue::OFF
+12-28 05:04:39.026   972   972 I bt_stack: 
+12-28 05:04:39.031  2531  2544 I OpenGLRenderer: Davey! duration=1460ms; Flags=1, FrameTimelineVsyncId=4277, IntendedVsync=44038008391, Vsync=44188008385, InputEventId=0, HandleInputStart=44194455261, AnimationStart=44194455811, PerformTraversalsStart=44194465035, DrawStart=44349250810, FrameDeadline=44054675057, FrameInterval=44194407970, FrameStartTime=16666666, SyncQueued=44368398182, SyncStart=44368708855, IssueDrawCommandsStart=44376617262, SwapBuffers=45372167466, FrameCompleted=45498874015, DequeueBufferDuration=4006, QueueBufferDuration=1913122, GpuCompleted=45498822789, SwapBuffersCompleted=45498874015, DisplayPresentTime=0, CommandSubmissionCompleted=45372167466, 
+12-28 05:04:39.033   972   972 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 1
+12-28 05:04:39.033   972   972 D MediaPlayerList: onActiveSessionsChanged: controller: com.dreaming.music
+12-28 05:04:39.034   972   972 V MediaPlayerList: onActiveSessionsChanged: number of controllers: 1
+12-28 05:04:39.034   972   972 D MediaPlayerList: onActiveSessionsChanged: controller: com.dreaming.music
+12-28 05:04:39.034   508  2307 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 05:04:39.034   508  2307 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 05:04:39.038   508  1059 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 05:04:39.038   508  1059 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 05:04:39.045  2531  2531 I Choreographer: Skipped 79 frames!  The application may be doing too much work on its main thread.
+12-28 05:04:39.075   324  2573 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-28 05:04:39.076   324  2575 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 05:04:39.085   324  2574 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 05:04:39.087   508  2307 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10141; state: ENABLED
+12-28 05:04:39.087   508  2307 I ImeTracker: com.dreaming.music:c4ea84ed: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 05:04:39.087   508  2307 I ImeTracker: com.dreaming.music:c4ea84ed: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 05:04:39.122   324  2575 I resolv  : res_nsend: used send_dg 60 terrno: 0
+12-28 05:04:39.122   324  2575 I resolv  : doQuery: rcode=0, ancount=2, return value=60
+12-28 05:04:39.130   324  2574 I resolv  : res_nsend: used send_dg 84 terrno: 0
+12-28 05:04:39.130   324  2574 I resolv  : doQuery: rcode=0, ancount=2, return value=84
+12-28 05:04:39.138  2531  2572 D TrafficStats: tagSocket(99) with statsTag=0xffffffff, statsUid=-1
+12-28 05:04:39.163  1468  1575 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/Lagu Uji Dua.wav. Uid: 10141
+12-28 05:04:39.164  1468  2172 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/Lagu Uji Tiga.wav. Uid: 10141
+12-28 05:04:39.165  1468  1609 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/Lagu Uji Satu.wav. Uid: 10141
+12-28 05:04:39.174   454   809 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:39.174  2531  2578 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:39.175   454  2075 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:39.176  2531  2580 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:39.176   454  2464 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:39.176  2531  2579 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:39.180   454  2075 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:39.180  1468  1575 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:39.181  1468  1575 W MediaProvider: java.io.IOException: No album art found
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at android.media.ThumbnailUtils.createAudioThumbnail(ThumbnailUtils.java:201)
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at com.android.providers.media.MediaProvider$8.getThumbnailBitmap(MediaProvider.java:7176)
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at com.android.providers.media.MediaProvider$Thumbnailer.ensureThumbnail(MediaProvider.java:7144)
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at com.android.providers.media.MediaProvider.ensureThumbnail(MediaProvider.java:8423)
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFileCommon(MediaProvider.java:8389)
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFile(MediaProvider.java:8338)
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at android.content.ContentProvider$Transport.openTypedAssetFile(ContentProvider.java:667)
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:341)
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 05:04:39.181  1468  1575 W MediaProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 05:04:39.183   454  2075 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:39.184  1468  2172 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:39.184  1468  2172 W MediaProvider: java.io.IOException: No album art found
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at android.media.ThumbnailUtils.createAudioThumbnail(ThumbnailUtils.java:201)
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider$8.getThumbnailBitmap(MediaProvider.java:7176)
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider$Thumbnailer.ensureThumbnail(MediaProvider.java:7144)
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider.ensureThumbnail(MediaProvider.java:8423)
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFileCommon(MediaProvider.java:8389)
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFile(MediaProvider.java:8338)
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at android.content.ContentProvider$Transport.openTypedAssetFile(ContentProvider.java:667)
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:341)
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 05:04:39.184  1468  2172 W MediaProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 05:04:39.187   454  2075 E MetadataRetrieverClient: failed to extract an album art
+12-28 05:04:39.187  1468  1609 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+12-28 05:04:39.187  1468  1609 W MediaProvider: java.io.IOException: No album art found
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at android.media.ThumbnailUtils.createAudioThumbnail(ThumbnailUtils.java:201)
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider$8.getThumbnailBitmap(MediaProvider.java:7176)
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider$Thumbnailer.ensureThumbnail(MediaProvider.java:7144)
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider.ensureThumbnail(MediaProvider.java:8423)
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFileCommon(MediaProvider.java:8389)
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at com.android.providers.media.MediaProvider.openTypedAssetFile(MediaProvider.java:8338)
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at android.content.ContentProvider$Transport.openTypedAssetFile(ContentProvider.java:667)
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:341)
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 05:04:39.187  1468  1609 W MediaProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 05:04:39.902  2531  2556 I OpenGLRenderer: Davey! duration=1750ms; Flags=0, FrameTimelineVsyncId=4308, IntendedVsync=44204680598, Vsync=45521347133, InputEventId=0, HandleInputStart=45524352493, AnimationStart=45524353324, PerformTraversalsStart=45534283831, DrawStart=45545465444, FrameDeadline=45521341665, FrameInterval=45524197311, FrameStartTime=16666665, SyncQueued=45557381313, SyncStart=45557414132, IssueDrawCommandsStart=45558242858, SwapBuffers=45911951983, FrameCompleted=45954862879, DequeueBufferDuration=3024, QueueBufferDuration=507287, GpuCompleted=45954862879, SwapBuffersCompleted=45937646377, DisplayPresentTime=0, CommandSubmissionCompleted=45911951983, 
+12-28 05:04:39.946  2531  2531 I MediaController: Init c8cb5f2 [AndroidXMedia3/1.4.1] [emu64x, Android SDK built for x86_64, unknown, 34]
+12-28 05:04:39.951   508  2307 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+12-28 05:04:39.951   508  2307 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+12-28 05:04:39.953  2531  2531 I Choreographer: Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-28 05:04:40.151   508   508 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-28 05:04:40.230   508  2001 D CompatibilityChangeReporter: Compat change id reported: 203800354; UID 10141; state: ENABLED
+12-28 05:04:40.231   798   798 D MediaResumeListener: Checking for service component for com.dreaming.music
+12-28 05:04:40.234   508  2001 I MR2ServiceImpl: startScan | manager: 1
+12-28 05:04:40.242   798   871 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-28 05:04:40.257   798   871 D MediaDeviceManager: Can not get LocalBluetoothLeBroadcast
+12-28 05:04:40.258   798   871 D MediaDeviceManager: Can not get LocalBluetoothLeBroadcast
+12-28 05:04:40.287   798   875 D EGL_emulation: app_time_stats: avg=3044.87ms min=3044.87ms max=3044.87ms count=1
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:40.298   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:40.309   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:40.310   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:40.382   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:40.385   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:40.387   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:40.398   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:40.460  2531  2543 I OpenGLRenderer: Davey! duration=900ms; Flags=0, FrameTimelineVsyncId=4514, IntendedVsync=45538008331, Vsync=45554674997, InputEventId=0, HandleInputStart=45570299676, AnimationStart=45570300297, PerformTraversalsStart=45576827871, DrawStart=45937704824, FrameDeadline=45988013754, FrameInterval=45570292415, FrameStartTime=16666666, SyncQueued=45941179265, SyncStart=45941233736, IssueDrawCommandsStart=45941409899, SwapBuffers=46381327364, FrameCompleted=46438178112, DequeueBufferDuration=2604, QueueBufferDuration=143694, GpuCompleted=46438178112, SwapBuffersCompleted=46421024693, DisplayPresentTime=72057628414509145, CommandSubmissionCompleted=46381327364, 
+12-28 05:04:40.495   798   798 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 05:04:40.526   798   798 W ConstraintSet: id unknown center_vertical_guideline
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown action_button_guideline
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown icon
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown media_seamless
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown media_action_barrier_start
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown media_action_barrier_end
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown media_action_barrier_top
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown remove_text
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown settings
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown dismiss
+12-28 05:04:40.527   798   798 W ConstraintSet: id unknown cancel
+12-28 05:04:40.635  2531  2547 D EGL_emulation: app_time_stats: avg=538.33ms min=438.74ms max=692.87ms count=3
+12-28 05:04:40.637  2531  2531 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-28 05:04:40.674  2531  2543 I OpenGLRenderer: Davey! duration=1542ms; Flags=0, FrameTimelineVsyncId=4536, IntendedVsync=45571341663, Vsync=46421341629, InputEventId=0, HandleInputStart=46432058366, AnimationStart=46432059097, PerformTraversalsStart=46433604321, DrawStart=46433645363, FrameDeadline=46471341627, FrameInterval=46431872209, FrameStartTime=16666666, SyncQueued=46434402992, SyncStart=46434446913, IssueDrawCommandsStart=46434584689, SwapBuffers=46939419129, FrameCompleted=47114362627, DequeueBufferDuration=4016, QueueBufferDuration=619724, GpuCompleted=47113858675, SwapBuffersCompleted=47114362627, DisplayPresentTime=0, CommandSubmissionCompleted=46939419129, 
+12-28 05:04:40.676   798   821 I ndroid.systemui: Background concurrent copying GC freed 448040(16MB) AllocSpace objects, 18(2392KB) LOS objects, 49% free, 15MB/31MB, paused 35us,34us total 143.105ms
+12-28 05:04:40.688   508   528 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-28 05:04:40.872  2531  2543 I OpenGLRenderer: Davey! duration=777ms; Flags=0, FrameTimelineVsyncId=4596, IntendedVsync=46454674961, Vsync=47104674935, InputEventId=0, HandleInputStart=47117189196, AnimationStart=47117189547, PerformTraversalsStart=47120542116, DrawStart=47120590758, FrameDeadline=47238008263, FrameInterval=47116271297, FrameStartTime=16666666, SyncQueued=47154550609, SyncStart=47213062634, IssueDrawCommandsStart=47230508869, SwapBuffers=47233274593, FrameCompleted=47290454272, DequeueBufferDuration=3425, QueueBufferDuration=228641, GpuCompleted=47290400692, SwapBuffersCompleted=47290454272, DisplayPresentTime=0, CommandSubmissionCompleted=47233274593, 
+12-28 05:04:41.318   508  1875 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-28 05:04:41.675   798   798 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 05:04:43.266  2531  2586 D ProfileInstaller: Skipping profile installation for com.dreaming.music
+12-28 05:04:43.976   508   590 D ActivityManager: freezing 1434 com.android.documentsui
+12-28 05:04:45.030   508  1150 D OomAdjuster: Not killing cached processes
+12-28 05:04:45.570   798   798 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 05:04:45.894  2589  2589 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-28 05:04:45.894  2589  2589 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-28 05:04:45.903   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 05:04:45.903  2589  2590 I Gralloc4: mapper 4.x is not supported
+12-28 05:04:46.087     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-28 05:04:46.034  2591  2591 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:04:46.036  2591  2591 I AndroidRuntime: Using default boot image
+12-28 05:04:46.036  2591  2591 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:04:46.038  2591  2591 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:04:46.038  2591  2591 I app_process: Using CollectorTypeCC GC.
+12-28 05:04:46.071  2591  2591 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 05:04:46.076  2591  2591 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:04:46.076  2591  2591 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-28 05:04:46.080  2591  2591 W app_process: Unexpected CPU variant for x86: x86_64.
+12-28 05:04:46.080  2591  2591 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 05:04:46.081  2591  2591 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-28 05:04:46.081  2591  2591 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-28 05:04:46.089  2591  2591 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-28 05:04:46.090  2591  2591 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-28 05:04:46.090  2591  2591 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-28 05:04:46.091  2591  2591 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:04:46.092  2591  2591 D UiAutomationConnection: Created on user UserHandle{0}
+12-28 05:04:46.092  2591  2591 I UiAutomation: Initialized for user 0 on display 0
+12-28 05:04:46.092  2591  2591 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-28 05:04:46.085  2591  2591 W main    : type=1400 audit(0.0:24): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 05:04:46.093   508  1059 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-28 05:04:46.093   508  1059 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-28 05:04:46.095   508  1059 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 05:04:46.089  2591  2591 W main    : type=1400 audit(0.0:25): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 05:04:46.098   508   508 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-28 05:04:46.099   508  1150 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 05:04:46.100  2591  2605 V UiAutomation: Init UiAutomation@bd12a4a[id=2, displayId=0, flags=0]
+12-28 05:04:46.089  2591  2591 W main    : type=1400 audit(0.0:26): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 05:04:46.102   508  1059 D SafetySourceDataValidator: No cert check requested for package com.android.permissioncontroller
+12-28 05:04:46.734   508   590 D ActivityManager: freezing 1890 com.android.traceur
+12-28 05:04:46.853   508   590 D ActivityManager: freezing 1234 com.android.cellbroadcastreceiver.module
+12-28 05:04:46.861   508   590 D ActivityManager: freezing 1556 com.android.imsserviceentitlement
+12-28 05:04:46.884   508   590 D ActivityManager: freezing 1674 com.android.messaging
+12-28 05:04:47.093   508   590 D ActivityManager: freezing 1924 com.android.calendar
+12-28 05:04:47.103  1468  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-28 05:04:47.129  2591  2591 W AccessibilityNodeInfoDumper: Fetch time: 27ms
+12-28 05:04:47.131   508  2001 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 05:04:47.131   508  2001 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-28 05:04:47.132  2591  2591 D AndroidRuntime: Shutting down VM
+12-28 05:04:47.135   508   508 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-28 05:04:47.191  2531  2547 D EGL_emulation: app_time_stats: avg=817.73ms min=53.83ms max=6024.82ms count=8
+12-28 05:04:47.316   508   590 D ActivityManager: freezing 1982 com.android.camera2
+12-28 05:04:47.361   508   590 D ActivityManager: freezing 1778 com.android.providers.calendar
+12-28 05:04:47.607   508   590 D ActivityManager: freezing 2002 com.android.contacts
+12-28 05:04:47.659   508   590 D ActivityManager: freezing 2047 com.android.dynsystem:dynsystem
+12-28 05:04:47.664   508   590 D ActivityManager: freezing 2014 com.android.dynsystem
+12-28 05:04:47.665   508   590 D ActivityManager: freezing 1003 com.android.settings
+12-28 05:04:47.665   508   590 D ActivityManager: freezing 1942 com.android.localtransport
+12-28 05:04:47.665   508   590 D ActivityManager: freezing 1670 com.android.keychain
+12-28 05:04:48.156     0     0 I logd    : logdr: UID=2000 GID=2000 PID=2609 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-28 05:04:47.984   508  2001 D ActivityManager: freezer override set to true
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1453 com.android.music for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1462 com.android.sdksetup for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1670 com.android.keychain for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1890 com.android.traceur for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1924 com.android.calendar for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1947 com.android.carrierdefaultapp for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1942 com.android.localtransport for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1982 com.android.camera2 for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1003 com.android.settings for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1270 com.android.cellbroadcastreceiver for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1674 com.android.messaging for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1234 com.android.cellbroadcastreceiver.module for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 2002 com.android.contacts for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 2014 com.android.dynsystem for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 2047 com.android.dynsystem:dynsystem for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1545 com.android.printspooler for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1541 com.android.externalstorage for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1556 com.android.imsserviceentitlement for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1754 com.android.quicksearchbox for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1434 com.android.documentsui for 19
+12-28 05:04:47.985   508  2001 D ActivityManager: sync unfroze 1778 com.android.providers.calendar for 19
+12-28 05:04:48.009  1462  1527 W ndroid.sdksetup: Cleared Reference was only reachable from finalizer (only reported once)
+12-28 05:04:48.013  2531  2543 I .dreaming.music: Explicit concurrent copying GC freed 80107(3705KB) AllocSpace objects, 22(724KB) LOS objects, 49% free, 5746KB/11MB, paused 16us,8us total 10.004ms
+12-28 05:04:48.014  2531  2539 I .dreaming.music: WaitForGcToComplete blocked Background on Explicit for 8.344ms
+12-28 05:04:48.024   508  2001 D ActivityManager: freezer override set to false
+12-28 05:04:48.030   508   590 D ActivityManager: freezing 2093 com.android.rkpdapp
