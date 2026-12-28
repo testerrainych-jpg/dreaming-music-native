@@ -122,6 +122,14 @@ for s in $SCEN; do
           tap_text "=Gallery"; sleep 6
           tap_text "=Playlist"; sleep 6
           tap_text "=Home"; sleep 6 ;;
+        tr_mtab)
+          # Beranda musik: buka (geser masuk), ganti tab ke Streak, kembali, geser tepi kiri menutup
+          adb shell am start -W -n com.dreaming.music/.MainActivity --es nav home > /dev/null; sleep 7
+          (adb shell screenrecord --time-limit 60 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
+          adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s5 --es today 2026-11-20 --ez data true > /dev/null; sleep 9
+          tap_text "Streak 5 hari"; sleep 7
+          adb shell input keyevent 4; sleep 7
+          adb shell input swipe 6 800 520 800 900; sleep 9 ;;
         tr_btn)
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true > /dev/null; sleep 7
           (adb shell screenrecord --time-limit 20 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
