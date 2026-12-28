@@ -167,11 +167,17 @@ internal fun DrawScope.glowBlob(cx: Float, cy: Float, rx: Float, ry: Float, colo
 @Composable
 fun MainContent() {
     val pal = LocalPal.current
-    val scroll = rememberScrollState()
+    // tiap halaman punya posisi gulir sendiri yang mulai dari atas pada frame yang sama (tidak lagi "meluncur" dari posisi halaman sebelumnya)
+    val scroll = remember(Dm.page) { androidx.compose.foundation.ScrollState(0) }
     LaunchedEffect(Dm.pageKick) { scroll.animateScrollTo(0) }
-    // halaman memudar masuk setiap go(page): naik 12 px dan membesar tipis (tanpa memantul)
-    val pgA = remember { Animatable(0f) }
-    LaunchedEffect(Dm.pageKick) { pgA.snapTo(0f); pgA.animateTo(1f, tween(520, easing = Motion.EmphasizedDecel)) }
+    // halaman memudar masuk setiap go(page): naik 12 px dan membesar tipis (tanpa memantul).
+    // Animatable dibuat baru di komposisi yang sama dengan halaman barunya: tidak ada kedip "halaman penuh lalu kosong lalu memudar".
+    val pgA = remember(Dm.pageKick) { Animatable(0f) }
+    LaunchedEffect(Dm.pageKick) {
+        // biarkan frame perakitan halaman (berat) lewat dulu supaya durasi animasi tidak termakan
+        androidx.compose.runtime.withFrameNanos { }
+        pgA.animateTo(1f, tween(340, easing = Motion.EmphasizedDecel))
+    }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val w = if (maxWidth > 1000.dp) 480.dp else maxWidth
         val base = LocalDensity.current

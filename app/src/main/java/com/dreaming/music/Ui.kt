@@ -148,7 +148,7 @@ fun Modifier.plainClick(onClick: () -> Unit): Modifier = composed {
  * [dur]/[ease] dipakai untuk varian lain (#lf = .7s ease, lightbox = .4s ease).
  */
 @Composable
-fun Modifier.pop(i: Int, key: Any = Dm.pageKick, dur: Int = 560, ease: androidx.compose.animation.core.Easing = POP_EASE, step: Int = 42): Modifier {
+fun Modifier.pop(i: Int, key: Any = Dm.pageKick, dur: Int = 440, ease: androidx.compose.animation.core.Easing = POP_EASE, step: Int = 34): Modifier {
     val a = remember(key) { Animatable(0f) }
     LaunchedEffect(key) {
         a.snapTo(0f)

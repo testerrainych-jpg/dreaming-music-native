@@ -53,6 +53,7 @@ object Mh {
         closeNowPlaying()
         Ov.close()
         Sq.det.clear()
+        Sq.markOrigin()   // buka dengan geser masuk ala iOS (titik asal lama tidak dipakai lagi)
         Sq.open = true
         Sq.mode = "mhome"
         MhFx.seen.clear()
