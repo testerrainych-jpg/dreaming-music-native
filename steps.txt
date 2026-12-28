@@ -1,0 +1,110 @@
+00:35:45.388049325 mulai home state=device
+00:35:45.394359695 force-stop
+00:35:45.418626518 after force-stop state=device
+00:35:46.945661147 after start state=device
+00:35:53.972691569 after wait state=device
+00:35:56.505388580 mulai profile state=device
+00:35:56.511546437 force-stop
+00:35:56.562327669 after force-stop state=device
+00:35:57.467004782 after start state=device
+00:36:04.490462689 after wait state=device
+00:36:06.820250279 mulai gallery state=device
+00:36:06.826548235 force-stop
+00:36:06.862028555 after force-stop state=device
+00:36:07.650485562 after start state=device
+00:36:14.677412564 after wait state=device
+00:36:17.122075056 mulai playlist state=device
+00:36:17.128471449 force-stop
+00:36:17.171738320 after force-stop state=device
+00:36:18.218807575 after start state=device
+00:36:25.231093170 after wait state=device
+00:36:27.595058337 mulai more state=device
+00:36:27.601275822 force-stop
+00:36:27.636804148 after force-stop state=device
+00:36:28.720675971 after start state=device
+00:36:35.731439288 after wait state=device
+00:36:38.057531561 mulai settings state=device
+00:36:38.063756903 force-stop
+00:36:38.163841591 after force-stop state=device
+00:36:39.783271350 after start state=device
+00:36:46.804899803 after wait state=device
+00:36:49.295332704 mulai guard state=device
+00:36:49.304104295 force-stop
+00:36:49.360172780 after force-stop state=device
+00:36:50.820495555 after start state=device
+00:36:57.850630699 after wait state=device
+00:37:00.370052364 mulai guardbug state=device
+00:37:00.376581620 force-stop
+00:37:00.410999601 after force-stop state=device
+00:37:01.819596411 after start state=device
+00:37:08.834009532 after wait state=device
+00:37:11.357915848 mulai guardhist state=device
+00:37:11.364653535 force-stop
+00:37:11.417732828 after force-stop state=device
+00:37:12.893213943 after start state=device
+00:37:19.916892764 after wait state=device
+00:37:22.297763055 mulai guardupd state=device
+00:37:22.304308202 force-stop
+00:37:22.343681049 after force-stop state=device
+00:37:23.689607838 after start state=device
+00:37:30.700114771 after wait state=device
+00:37:33.275533087 mulai guardai state=device
+00:37:33.281902199 force-stop
+00:37:33.335944830 after force-stop state=device
+00:37:34.816938962 after start state=device
+00:37:41.843848416 after wait state=device
+00:37:44.226446145 mulai guardhealth state=device
+00:37:44.232781351 force-stop
+00:37:44.277970769 after force-stop state=device
+00:37:45.784466457 after start state=device
+00:37:52.808467216 after wait state=device
+00:37:55.349300645 mulai np state=device
+00:37:55.355744760 force-stop
+00:37:55.393166023 after force-stop state=device
+00:37:57.249999801 after start state=device
+00:38:04.263780150 after wait state=device
+00:38:06.576903493 mulai npq state=device
+00:38:06.583130185 force-stop
+00:38:06.682385970 after force-stop state=device
+00:38:08.390215459 after start state=device
+00:38:15.408486876 after wait state=device
+00:38:17.740529366 mulai npsleep state=device
+00:38:17.746844257 force-stop
+00:38:17.803878606 after force-stop state=device
+00:38:19.679134145 after start state=device
+00:38:26.698255685 after wait state=device
+00:38:28.952180902 mulai npmenu state=device
+00:38:28.958407639 force-stop
+00:38:29.002103440 after force-stop state=device
+00:38:30.757713299 after start state=device
+00:38:37.773140556 after wait state=device
+00:38:40.052554277 mulai nply state=device
+00:38:40.058766863 force-stop
+00:38:40.100904936 after force-stop state=device
+00:39:07.690336128 after start state=error: device offline
+00:39:14.702708144 after wait state=error: device 'emulator-5554' not found
+00:39:57.765860928 mulai nplyl state=error: device 'emulator-5554' not found
+00:39:57.772027733 force-stop
+00:39:57.777622455 after force-stop state=error: device 'emulator-5554' not found
+00:39:57.785645703 after start state=error: device 'emulator-5554' not found
+00:40:04.795145504 after wait state=error: device 'emulator-5554' not found
+00:40:47.855760325 mulai nply0 state=error: device 'emulator-5554' not found
+00:40:47.861967472 force-stop
+00:40:47.867594784 after force-stop state=error: device 'emulator-5554' not found
+00:40:47.875681970 after start state=error: device 'emulator-5554' not found
+00:40:54.885165059 after wait state=error: device 'emulator-5554' not found
+00:41:37.945061015 mulai nplyp state=error: device 'emulator-5554' not found
+00:41:37.951097675 force-stop
+00:41:37.956752992 after force-stop state=error: device 'emulator-5554' not found
+00:41:37.964883005 after start state=error: device 'emulator-5554' not found
+00:41:44.974139540 after wait state=error: device 'emulator-5554' not found
+00:42:28.034561766 mulai light state=error: device 'emulator-5554' not found
+00:42:28.040615687 force-stop
+00:42:28.046328184 after force-stop state=error: device 'emulator-5554' not found
+00:42:28.054217372 after start state=error: device 'emulator-5554' not found
+00:42:35.063818611 after wait state=error: device 'emulator-5554' not found
+00:43:18.124266289 mulai nogl state=error: device 'emulator-5554' not found
+00:43:18.130427756 force-stop
+00:43:18.136044048 after force-stop state=error: device 'emulator-5554' not found
+00:43:18.144061152 after start state=error: device 'emulator-5554' not found
+00:43:25.153542601 after wait state=error: device 'emulator-5554' not found
