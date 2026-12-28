@@ -1,0 +1,30 @@
+04:52:50.223668453 mulai nply state=device
+04:52:50.229610256 force-stop
+04:52:50.254278862 after force-stop state=device
+04:52:51.957610260 after start state=device
+04:52:58.971268012 after wait state=device
+04:54:10.264630463 mulai nply0 state=error: device 'emulator-5554' not found
+04:54:10.269911383 force-stop
+04:54:10.274744350 after force-stop state=error: device 'emulator-5554' not found
+04:54:10.281732924 after start state=error: device 'emulator-5554' not found
+04:54:17.289998714 after wait state=error: device 'emulator-5554' not found
+04:55:00.343306855 mulai nplyl state=error: device 'emulator-5554' not found
+04:55:00.348684571 force-stop
+04:55:00.353537843 after force-stop state=error: device 'emulator-5554' not found
+04:55:00.360387638 after start state=error: device 'emulator-5554' not found
+04:55:07.368731698 after wait state=error: device 'emulator-5554' not found
+04:55:50.421703113 mulai nplyp state=error: device 'emulator-5554' not found
+04:55:50.427020055 force-stop
+04:55:50.431920757 after force-stop state=error: device 'emulator-5554' not found
+04:55:50.438813274 after start state=error: device 'emulator-5554' not found
+04:55:57.447060752 after wait state=error: device 'emulator-5554' not found
+04:56:40.499940138 mulai light state=error: device 'emulator-5554' not found
+04:56:40.505321124 force-stop
+04:56:40.510209227 after force-stop state=error: device 'emulator-5554' not found
+04:56:40.517178092 after start state=error: device 'emulator-5554' not found
+04:56:47.525639669 after wait state=error: device 'emulator-5554' not found
+04:57:30.577936938 mulai nogl state=error: device 'emulator-5554' not found
+04:57:30.583156978 force-stop
+04:57:30.587973601 after force-stop state=error: device 'emulator-5554' not found
+04:57:30.594804258 after start state=error: device 'emulator-5554' not found
+04:57:37.603022317 after wait state=error: device 'emulator-5554' not found

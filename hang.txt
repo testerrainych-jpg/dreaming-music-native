@@ -1,0 +1,54 @@
+layar nply: screencap kosong (macet?) state=error: device offline
+total 24
+drwxr--r--  4 runner runner  4096 Dec 28 04:52 .
+drwxrwxrwt 15 root   root   12288 Dec 28 04:53 ..
+drwx------  6 runner runner  4096 Dec 28 04:52 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 28 04:53 netsimd
+/tmp/adb.1001.log
+adb: device offline
+adb: device 'emulator-5554' not found
+layar nply0: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 28 04:52 .
+drwxrwxrwt 14 root   root   12288 Dec 28 04:53 ..
+drwx------  6 runner runner  4096 Dec 28 04:52 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 28 04:53 netsimd
+/tmp/adb.1001.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+layar nplyl: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 28 04:52 .
+drwxrwxrwt 14 root   root   12288 Dec 28 04:53 ..
+drwx------  6 runner runner  4096 Dec 28 04:52 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 28 04:53 netsimd
+/tmp/adb.1001.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+layar nplyp: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 28 04:52 .
+drwxrwxrwt 14 root   root   12288 Dec 28 04:53 ..
+drwx------  6 runner runner  4096 Dec 28 04:52 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 28 04:53 netsimd
+/tmp/adb.1001.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+layar light: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 28 04:52 .
+drwxrwxrwt 14 root   root   12288 Dec 28 04:53 ..
+drwx------  6 runner runner  4096 Dec 28 04:52 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 28 04:53 netsimd
+/tmp/adb.1001.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+layar nogl: screencap kosong (macet?) state=error: device 'emulator-5554' not found
+total 24
+drwxr--r--  4 runner runner  4096 Dec 28 04:52 .
+drwxrwxrwt 14 root   root   12288 Dec 28 04:53 ..
+drwx------  6 runner runner  4096 Dec 28 04:52 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 28 04:53 netsimd
+/tmp/adb.1001.log
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
