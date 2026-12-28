@@ -1,0 +1,9 @@
+layar nply: screencap kosong (macet?) state=error: device offline
+total 24
+drwxr--r--  4 runner runner  4096 Dec 28 05:09 .
+drwxrwxrwt 15 root   root   12288 Dec 28 05:10 ..
+drwx------  6 runner runner  4096 Dec 28 05:09 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 28 05:10 netsimd
+/tmp/adb.1001.log
+adb: device offline
+adb: device 'emulator-5554' not found
