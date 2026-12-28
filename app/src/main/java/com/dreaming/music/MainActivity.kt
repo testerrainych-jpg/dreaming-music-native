@@ -115,6 +115,12 @@ class MainActivity : ComponentActivity() {
     private fun handleNav(i: Intent?) {
         if (!BuildConfig.DEBUG_NAV) return
         val raw0 = i?.getStringExtra("nav") ?: return
+        when (i.getStringExtra("theme")) {   // uji tema: --es theme light|nogl|lightnogl|dark
+            "light" -> Dm.dark = false
+            "nogl" -> Dm.glass = false
+            "lightnogl" -> { Dm.dark = false; Dm.glass = false }
+            "dark" -> { Dm.dark = true; Dm.glass = true }
+        }
         i.getStringExtra("warm")?.toIntOrNull()?.let { Np.warmMode = it }
         i.getStringExtra("fx")?.toIntOrNull()?.let { Np.fx = it }
         Island.noMoveAnim = i?.getBooleanExtra("nomove", true) ?: true

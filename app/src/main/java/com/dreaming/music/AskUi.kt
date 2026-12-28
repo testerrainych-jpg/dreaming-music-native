@@ -141,7 +141,7 @@ fun AskHost() {
         // ----- bilah atas -----
         Box(
             Modifier.fillMaxWidth().height(84.dp).align(Alignment.TopCenter)
-                .background(Brush.verticalGradient(listOf(pal.bg.copy(alpha = .94f), pal.bg.copy(alpha = .78f), Color.Transparent)))
+                .background(Brush.verticalGradient(listOf(pal.bg.copy(alpha = .99f), pal.bg.copy(alpha = .97f), Color.Transparent)))
         )
         Box(
             Modifier.widthIn(max = 520.dp).fillMaxWidth().align(Alignment.TopCenter).padding(start = 12.dp, end = 12.dp, top = 8.dp).height(44.dp)

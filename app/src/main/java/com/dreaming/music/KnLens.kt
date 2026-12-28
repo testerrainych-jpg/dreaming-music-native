@@ -260,13 +260,13 @@ fun KnNav(modifier: Modifier, searchOn: Boolean, lbOn: Boolean, homeOn: Boolean 
                 }
             }
             val hh = lh / 2f
-            val kAmp = if (dbg && LensDbg.pAmp >= 0f) LensDbg.pAmp else .95f
-            val kBev = if (dbg && LensDbg.pBev >= 0f) LensDbg.pBev else .62f
+            val kAmp = if (dbg && LensDbg.pAmp >= 0f) LensDbg.pAmp else 1.1f
+            val kBev = if (dbg && LensDbg.pBev >= 0f) LensDbg.pBev else .70f
             val kZoom = if (dbg && LensDbg.pZoom >= 0f) LensDbg.pZoom else .20f
-            val kRim = if (dbg && LensDbg.pRim >= 0f) LensDbg.pRim else .6f
+            val kRim = if (dbg && LensDbg.pRim >= 0f) LensDbg.pRim else .5f
             val kShine = if (dbg && LensDbg.pShine >= 0f) LensDbg.pShine else (if (pal.dk) .10f else .12f)
-            val kDisp = if (dbg && LensDbg.pDisp >= 0f) LensDbg.pDisp else .34f
-            val kPow = if (dbg && LensDbg.pPow >= 0f) LensDbg.pPow else 1.6f
+            val kDisp = if (dbg && LensDbg.pDisp >= 0f) LensDbg.pDisp else .45f
+            val kPow = if (dbg && LensDbg.pPow >= 0f) LensDbg.pPow else 1.8f
             sceneL.renderEffect = gpu.effect(cxB + m, cyB + m, lw / 2f, hh, rad, hh * kBev, hh * kAmp * a, 1f + kZoom * a, kDisp, kShine * a, kRim * a, kPow)
             translate(-m, -m) { drawLayer(sceneL) }
             // kilau tepi tipis: terang di kiri-atas & kanan-bawah

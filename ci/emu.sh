@@ -312,6 +312,20 @@ for s in $SCEN; do
       adb shell input swipe 360 1100 360 500 300; sleep 1; shot "${s}_6gulir"
       adb shell input swipe 360 1100 360 500 300; sleep 1; shot "${s}_7gulir2"
       continue ;;
+    themes)
+      # tema terang / tanpa kaca untuk asisten, lensa, dan halaman Cari
+      for th in light nogl; do
+        for nv in askdemo carilensA cari; do
+          adb shell am force-stop com.dreaming.music
+          adb shell am start -W -n com.dreaming.music/.MainActivity --es nav $nv --es theme $th > /dev/null
+          if [ "$nv" = askdemo ]; then sleep 14; else sleep "${WAIT:-8}"; fi
+          shot "${s}_${th}_${nv}"
+        done
+      done
+      adb shell am force-stop com.dreaming.music
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav home --es theme dark > /dev/null
+      sleep 3
+      continue ;;
     ask)
       # asisten: halaman kosong dengan saran bergulir, lalu ketik perintah lewat papan ketik sungguhan
       adb shell am force-stop com.dreaming.music
