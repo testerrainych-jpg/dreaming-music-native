@@ -1,0 +1,7 @@
+21:26:00.423865292 mulai nprotc state=device
+21:27:06.074490929 mulai nprot state=device
+21:28:07.902511832 mulai npview state=device
+21:28:07.919772497 force-stop
+21:28:08.091265948 after force-stop state=device
+21:28:09.147286171 after start state=device
+21:28:16.156914048 after wait state=device
