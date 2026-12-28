@@ -1,0 +1,5 @@
+05:09:59.150627425 mulai nply state=device
+05:09:59.156562367 force-stop
+05:09:59.185853324 after force-stop state=device
+05:10:01.031633713 after start state=device
+05:10:08.042787544 after wait state=device
