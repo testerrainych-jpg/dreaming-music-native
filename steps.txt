@@ -1,0 +1,17 @@
+00:21:39.991546209 mulai carilens state=device
+00:21:39.997118411 force-stop
+00:21:40.018694004 after force-stop state=device
+00:21:41.685346017 after start state=device
+00:21:48.701649347 after wait state=device
+00:21:50.999341169 mulai carilens2 state=device
+00:21:51.004890434 force-stop
+00:21:51.056579954 after force-stop state=device
+00:21:52.875011431 after start state=device
+00:21:59.884641997 after wait state=device
+00:22:02.183764457 mulai lenstouch state=device
+00:22:29.745351528 mulai caritap state=device
+tap_text '=Suasana dan gaya musik' -> 166 591
+tap_text '=Rilis baru' -> 166 792
+tap_text '=Yang sudah kamu dengar' -> 510 830
+00:23:18.808811405 mulai askdemo state=device
+00:24:03.429127728 mulai themes state=device
