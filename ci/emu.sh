@@ -547,6 +547,22 @@ for s in $SCEN; do
       done
       adb shell settings put system user_rotation 0
       continue ;;
+    nprotc)
+      # lanskap + lubang kamera tiruan (emulasi "tall") di tepi: gambar pemutar harus memenuhi layar tanpa pita warna di kiri
+      adb shell cmd overlay enable --user 0 com.android.internal.display.cutout.emulation.tall > "shots/cutout_$s.txt" 2>&1; sleep 3
+      adb shell settings put system accelerometer_rotation 0
+      for v in "npk2f 0,0" "npk2f 1,0.6" "npk2 0,0" "npk1 0,0" "home 0,0"; do
+        read -r nm tl <<< "$v"
+        adb shell am force-stop com.dreaming.music
+        adb shell settings put system user_rotation 0; sleep 1
+        adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$nm" --es tilt "$tl" > /dev/null
+        sleep 4
+        adb shell settings put system user_rotation 1; sleep 6
+        timeout 40 adb exec-out screencap -p > "shots/${s}_${nm}_${tl}.png"
+      done
+      adb shell settings put system user_rotation 0
+      adb shell cmd overlay disable --user 0 com.android.internal.display.cutout.emulation.tall >> "shots/cutout_$s.txt" 2>&1
+      continue ;;
     ambrot)
       # rotasi sensor sungguhan (konsol emulator): layar ambient harus ikut berputar tanpa dibuat ulang
       adb shell am force-stop com.dreaming.music

@@ -393,7 +393,7 @@ fun NowPlayingHost() {
     val geoB = remember { FloatArray(8) }
     val geoC = remember { FloatArray(8) }
     BoxWithConstraints(
-        Modifier.fillMaxSize().then(if (Np.warmMode == 3) Modifier else Modifier.zeroWhen { !Np.liveState.value }).npDismiss(scope)
+        Modifier.fillMaxSize().then(if (Np.warmMode == 3) Modifier else Modifier.zeroWhen { !Np.liveState.value }).npDismiss(scope).npHold()
     ) {
         val dn = androidx.compose.ui.platform.LocalDensity.current.density
         val wPx = constraints.maxWidth.toFloat()
@@ -671,6 +671,44 @@ fun Modifier.npDismiss(scope: kotlinx.coroutines.CoroutineScope): Modifier = thi
                 ch.consume()
                 tracker.addPosition(ch.uptimeMillis, ch.position)
                 Np.dragPx = (base + dy - slop).coerceIn(0f, .55f * size.height + 0f)
+            }
+        }
+    }
+}
+
+/**
+ * Tahan layar (di area kosong: panggung sampul / latar, bukan kontrol) ±0,55 dtk tanpa bergeser = buka "Tampilan pemutar"
+ * (Tegak / Klasik / Kartu Kaca), seperti di video referensi. Tidak menelan sentuhan lain; setelah terbuka sisa gestur ditelan
+ * supaya lepas jari tidak memicu ketukan di bawahnya.
+ */
+fun Modifier.npHold(): Modifier = this.pointerInput(Unit) {
+    val slop = viewConfiguration.touchSlop
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+        val w = size.width.toFloat(); val h = size.height.toFloat()
+        if (!Np.open || Np.dragging || Np.g.value < .98f || KnSh.content != null) return@awaitEachGesture
+        val land = w > h
+        val x = down.position.x; val y = down.position.y
+        val zone = if (land) (x in (w * .30f)..(w * .62f) && y in (h * .10f)..(h * .88f)) else (y in (h * .10f)..(h * .56f) && !Np.ly)
+        if (!zone) return@awaitEachGesture
+        var held = true
+        val ended = withTimeoutOrNull(550L) {
+            var done = false
+            while (!done) {
+                val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                val ch = ev.changes.firstOrNull { it.id == down.id }
+                if (ch == null || !ch.pressed || ch.isConsumed || (ch.position - down.position).getDistance() > slop || ev.changes.size > 1) done = true
+            }
+            true
+        }
+        if (ended != null) held = false
+        if (held) {
+            try { Dm.act?.window?.decorView?.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS) } catch (e: Throwable) { }
+            npViewSheet()
+            while (true) {
+                val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                ev.changes.forEach { it.consume() }
+                if (ev.changes.none { it.pressed }) break
             }
         }
     }

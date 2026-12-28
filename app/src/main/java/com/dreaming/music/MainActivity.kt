@@ -22,6 +22,19 @@ var hpSlide = 0
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Lanskap: lubang kamera di tepi samping tidak boleh menyisakan pita warna (gambar pemutar memenuhi layar); inset atas/bawah tetap
+        try {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { v, insets ->
+                val c = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+                if (c.left == 0 && c.right == 0) androidx.core.view.ViewCompat.onApplyWindowInsets(v, insets)
+                else androidx.core.view.ViewCompat.onApplyWindowInsets(
+                    v,
+                    androidx.core.view.WindowInsetsCompat.Builder(insets)
+                        .setInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout(), androidx.core.graphics.Insets.of(0, c.top, 0, c.bottom))
+                        .build()
+                )
+            }
+        } catch (e: Throwable) { android.util.Log.w("DM", "insets", e) }
         Guard.init(application)
         // bilah status + navigasi disembunyikan (muncul sementara saat usap dari tepi); area lubang kamera diisi warna latar halaman
         try {

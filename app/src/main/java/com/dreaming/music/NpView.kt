@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -72,6 +73,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -336,7 +339,11 @@ object NpTilt {
     private var rotAt = 0L
     private val r1 = FloatArray(9)
     private val r2 = FloatArray(9)
-    private const val MAXA = .14f
+    private const val MAXA = .15f
+    /** target dari sensor; tx/ty menyusulnya per frame layar (bukan per kejadian sensor) agar gerak selalu mulus */
+    private var tgx = 0f
+    private var tgy = 0f
+    private var job: kotlinx.coroutines.Job? = null
 
     val active: Boolean get() = lis != null
 
@@ -351,11 +358,27 @@ object NpTilt {
         }
         lis = l; sm = m
         m.registerListener(l, s, SensorManager.SENSOR_DELAY_GAME)
+        job?.cancel()
+        job = AppScope.launch {
+            var last = 0L
+            while (true) androidx.compose.runtime.withFrameNanos { n ->
+                val dt = if (last == 0L) 1f / 60f else ((n - last) / 1e9f).coerceIn(0.001f, .05f)
+                last = n
+                // pegas teredam kritis (konstanta waktu ~90 ms): responsif tapi tanpa getar/patah-patah
+                val k = 1f - kotlin.math.exp(-dt * 11f)
+                val nx = tx + (tgx - tx) * k
+                val ny = ty + (tgy - ty) * k
+                if (kotlin.math.abs(nx - tx) > 2e-4f) tx = nx
+                if (kotlin.math.abs(ny - ty) > 2e-4f) ty = ny
+            }
+        }
     }
 
     fun stop() {
         lis?.let { sm?.unregisterListener(it) }
+        job?.cancel(); job = null
         lis = null; sm = null; ref = null
+        tgx = 0f; tgy = 0f
         tx = 0f; ty = 0f
     }
 
@@ -382,7 +405,7 @@ object NpTilt {
         cx += (wy - cx) * .004f; cy += (wx - cy) * .004f
         val nx = ((wy - cx) / MAXA).coerceIn(-1f, 1f)
         val ny = ((wx - cy) / MAXA).coerceIn(-1f, 1f)
-        tx += (nx - tx) * .25f; ty += (ny - ty) * .25f
+        tgx = nx; tgy = ny
     }
 }
 
@@ -391,15 +414,20 @@ object NpTilt {
 /** Satu set lapisan latar: foto (atau sampul buram), versi buram untuk kaca, dan (opsional) orang di depan. */
 class NpArt(val img: ImageBitmap, val fill: ImageBitmap?, val fg: ImageBitmap?, val soft: ImageBitmap, val cx: Float, val cy: Float)
 
-private const val KBX = .022f
-private const val KBY = .022f
-private const val KFX = .0075f
-private const val KFY = .0045f
+private const val KBX = .034f
+private const val KBY = .030f
+private const val KFX = .012f
+private const val KFY = .007f
 
 /** layer: 0 = latar, 1 = orang (depan), 2 = latar buram (dasar kaca). Foto memenuhi kanvas dengan zoom; hanya bergeser <= batas aman. */
-fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int, cf: ColorFilter? = null) {
+fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int, cf: ColorFilter? = null, alpha: Float = 1f, cw: Float = size.width, ch: Float = size.height) {
     val src = when (layer) { 0 -> a.fill ?: a.img; 1 -> a.fg; else -> a.soft } ?: return
-    val w = size.width; val h = size.height
+    val p = npPlace(a, src, zoom, tx, ty, layer, cw, ch)
+    withTransform({ translate(p[0], p[1]); scale(p[2], p[2], pivot = Offset.Zero) }) { drawImage(src, alpha = alpha, filterQuality = FilterQuality.Medium, colorFilter = cf) }
+}
+
+/** Posisi gambar di kanvas ukuran w x h: [kiri, atas, skala]. Dipakai menggambar dan menghitung kotak orang. */
+internal fun npPlace(a: NpArt, src: ImageBitmap, zoom: Float, tx: Float, ty: Float, layer: Int, w: Float, h: Float): FloatArray {
     val iw = src.width.toFloat(); val ih = src.height.toFloat()
     val s = maxOf(w / iw, h / ih) * zoom
     val k = if (a.fg == null) .65f else 1f
@@ -410,7 +438,16 @@ fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int,
     val baseT = (h / 2f - a.cy * ih * s).coerceIn(h - ih * s + padY, -padY)
     val l = (baseL + ox).coerceIn(w - iw * s, 0f)
     val t = (baseT + oy).coerceIn(h - ih * s, 0f)
-    withTransform({ translate(l, t); scale(s, s, pivot = Offset.Zero) }) { drawImage(src, filterQuality = FilterQuality.Medium, colorFilter = cf) }
+    return floatArrayOf(l, t, s)
+}
+
+/** Kotak orang (lapisan depan) di layar, atau null bila tidak ada. */
+internal fun npFgRect(a: NpArt, zoom: Float, tx: Float, ty: Float, w: Float, h: Float): Rect? {
+    val fg = a.fg ?: return null
+    val b = NpPhoto.box ?: floatArrayOf(.28f, .15f, .72f, 1f)
+    val p = npPlace(a, fg, zoom, tx, ty, 1, w, h)
+    val iw = fg.width.toFloat(); val ih = fg.height.toFloat()
+    return Rect(p[0] + b[0] * iw * p[2], p[1] + b[1] * ih * p[2], p[0] + b[2] * iw * p[2], p[1] + b[3] * ih * p[2])
 }
 
 /** Warna jenuh untuk dasar kaca dan latar sampul (kaca di video tampak lebih "hidup" daripada latarnya). */
@@ -437,14 +474,23 @@ class NpGlassGeo(val r: Rect, rad: Float, fade: Float, full: Boolean, wash: Floa
 }
 
 /** Kartu kaca: dasar = latar buram sejajar dengan latar (jenuh), + peredam/pengangkat terang + kilau atas + tepi pelangi. */
-fun DrawScope.drawNpGlass(a: NpArt, zoom: Float, tx: Float, ty: Float, gg: NpGlassGeo, dark: Float, lift: Float, rim: Float, flat: Color? = null) {
+fun DrawScope.drawNpGlass(a: NpArt, zoom: Float, tx: Float, ty: Float, gg: NpGlassGeo, dark: Float, lift: Float, rim: Float, flat: Color? = null, cw: Float = size.width, ch: Float = size.height, sheen: Boolean = false) {
     val r = gg.r
     clipPath(gg.path) {
-        if (flat != null) drawRect(flat, r.topLeft, r.size) else drawNpArt(a, zoom, tx, ty, 2, NP_SAT)
+        if (flat != null) drawRect(flat, r.topLeft, r.size) else drawNpArt(a, zoom, tx, ty, 2, NP_SAT, 1f, cw, ch)
         if (dark > 0f) drawRect(Color.Black.copy(alpha = dark), r.topLeft, r.size)
         drawRect(Color.White.copy(alpha = lift), r.topLeft, r.size)
         drawRect(gg.glow, r.topLeft, r.size)
         drawRect(gg.hi, r.topLeft, r.size)
+        if (sheen) {
+            // kilau diagonal ikut miring: bergeser ke sisi yang menjauh dari mata (kesan kaca sungguhan)
+            val m = ((tx + 1f) / 2f).coerceIn(0f, 1f)
+            val x0 = r.left - r.width * .6f + r.width * 1.6f * m
+            drawRect(
+                Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = .17f), Color.Transparent), Offset(x0, r.top), Offset(x0 + r.width * .55f, r.bottom)),
+                r.topLeft, r.size
+            )
+        }
     }
     drawPath(gg.path, gg.rim, style = Stroke(rim))
 }
@@ -588,7 +634,8 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
         val rc = rootC[0]; val cc = rootC[1]
         if (rc != null && cc != null && rc.isAttached && cc.isAttached) {
             val r = Rect(rc.localPositionOf(cc, Offset.Zero), Size(cc.size.width.toFloat(), cc.size.height.toFloat()))
-            if (cardR.value != r) cardR.value = r
+            val o = cardR.value
+            if (o == null || kotlin.math.abs(o.left - r.left) > .75f || kotlin.math.abs(o.top - r.top) > .75f || kotlin.math.abs(o.width - r.width) > .75f || kotlin.math.abs(o.height - r.height) > .75f) cardR.value = r
             val sz = Size(rc.size.width.toFloat(), rc.size.height.toFloat())
             if (rootSz.value != sz) rootSz.value = sz
         }
@@ -596,7 +643,6 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
     val dn = androidx.compose.ui.platform.LocalDensity.current.density
     val rim = 2.1f * u * dn
     val zoom = if (photoOn) 1.08f else 1.12f
-    val cardMod = Modifier.onGloballyPositioned { rootC[1] = it; upd() }
     val gg = remember(cardR.value, land, dn, u, photoOn) { cardR.value?.let { NpGlassGeo(it, (if (land) 19f else 22f) * u * dn, 30f * dn, !land, if (photoOn) 0f else .42f) } }
     // tinta: gelap bila kaca di bawah kartu terang
     val spx = remember(art.soft) { softPx(art.soft) }
@@ -606,6 +652,26 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
         lum > .44f
     }
     val ink = if (inkDark) Color(0xFF111A24) else Color.White
+    // Lanskap: kaca + isi kartu satu lapisan yang ikut miring 3D (perspektif) mengikuti giroskop; potret tetap seperti semula.
+    val cardMod = Modifier.onGloballyPositioned { rootC[1] = it; upd() }.then(
+        if (!land) Modifier else Modifier
+            .graphicsLayer {
+                if (want3d) {
+                    val tx = NpTilt.fixed?.get(0) ?: NpTilt.tx; val ty = NpTilt.fixed?.get(1) ?: NpTilt.ty
+                    rotationY = tx * 7f; rotationX = -ty * 7f
+                    cameraDistance = 18f * density
+                }
+            }
+            .drawBehind {
+                val g = gg; val sz = rootSz.value
+                if (g != null && sz.width > 1f) {
+                    val tx = NpTilt.fixed?.get(0) ?: NpTilt.tx; val ty = NpTilt.fixed?.get(1) ?: NpTilt.ty
+                    translate(-g.r.left, -g.r.top) {
+                        drawNpGlass(art, zoom, tx, ty, g, if (inkDark) 0f else .10f, if (inkDark) .24f else .13f, rim, if (plain) flat else null, sz.width, sz.height, want3d)
+                    }
+                }
+            }
+    )
     Box(Modifier.fillMaxSize().onGloballyPositioned { rootC[0] = it; upd() }) {
         // lapisan gambar
         Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = win(g(), 0f, .32f) }) {
@@ -619,19 +685,30 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
             if (kind == 2) {
                 if (land) {
                     if (photoOn && midArt != null) {
-                        drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
-                        drawNpArt(midArt, zoom, tx, ty, 0)
-                        drawRect(blurMask, blendMode = BlendMode.DstIn)
-                        drawContext.canvas.restore()
+                        // latar buram memudar ke kanan: potongan tipis beralpha naik (tanpa lapisan luar-layar penuh yang berat di HP menengah)
+                        val x0 = size.width * .40f; val x1 = size.width * .66f
+                        val n = 32
+                        for (i in 0 until n) {
+                            val l = Math.round(x0 + (x1 - x0) * i / n).toFloat()
+                            val r = Math.round(x0 + (x1 - x0) * (i + 1) / n).toFloat()
+                            if (r <= l) continue
+                            clipRect(l, 0f, r, size.height) { drawNpArt(midArt, zoom, tx, ty, 0, null, (i + .5f) / n) }
+                        }
+                        clipRect(Math.round(x1).toFloat(), 0f, size.width, size.height) { drawNpArt(midArt, zoom, tx, ty, 0) }
                     }
                     drawRect(sideScrim)
                 }
-                if (gg != null) drawNpGlass(art, zoom, tx, ty, gg, if (inkDark) 0f else .10f, if (inkDark) .24f else .13f, rim, if (plain) flat else null)
+                if (!land && gg != null) drawNpGlass(art, zoom, tx, ty, gg, if (inkDark) 0f else .10f, if (inkDark) .24f else .13f, rim, if (plain) flat else null)
                 if (art.fg != null) {
-                    drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
-                    drawNpArt(art, zoom, tx, ty, 1)
-                    if (gg != null) drawPath(gg.maskPath, gg.mask, blendMode = BlendMode.DstOut)
-                    drawContext.canvas.restore()
+                    // orang hanya perlu dihapus bila menyentuh kartu; di lanskap hampir selalu tidak -> gambar langsung (tanpa lapisan luar-layar)
+                    val fr = npFgRect(art, zoom, tx, ty, size.width, size.height)
+                    val hit = gg != null && (fr == null || fr.inflate(8f * dn).overlaps(gg.r.inflate(30f * dn)) || !land)
+                    if (hit) {
+                        drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
+                        drawNpArt(art, zoom, tx, ty, 1)
+                        if (gg != null) drawPath(gg.maskPath, gg.mask, blendMode = BlendMode.DstOut)
+                        drawContext.canvas.restore()
+                    } else drawNpArt(art, zoom, tx, ty, 1)
                 }
             }
         }
