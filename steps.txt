@@ -1,0 +1,29 @@
+00:00:29.058072690 mulai carilens state=device
+00:00:29.062569639 force-stop
+00:00:29.086850169 after force-stop state=device
+00:00:30.661221178 after start state=device
+00:00:37.668565237 after wait state=device
+00:00:40.167450890 mulai carilensA state=device
+00:00:40.171862684 force-stop
+00:00:40.217457296 after force-stop state=device
+00:00:42.000165281 after start state=device
+00:00:49.009073704 after wait state=device
+00:00:51.527844240 mulai carilensB state=device
+00:00:51.532372245 force-stop
+00:00:51.563437982 after force-stop state=device
+00:00:53.080414743 after start state=device
+00:01:00.090270253 after wait state=device
+00:01:02.481295681 mulai carilensC state=device
+00:01:02.491999544 force-stop
+00:01:02.530800283 after force-stop state=device
+00:01:04.127042808 after start state=device
+00:01:11.135935374 after wait state=device
+00:01:13.599781218 mulai carilensD state=device
+00:01:13.604174266 force-stop
+00:01:13.647591096 after force-stop state=device
+00:01:15.252538292 after start state=device
+00:01:22.261222992 after wait state=device
+00:01:24.605558983 mulai ask state=device
+tap_text: '=Tanya atau suruh sesuatu' TIDAK ADA
+00:02:09.934015420 mulai askdemo state=device
+00:02:54.914304186 mulai lenstouch state=device
