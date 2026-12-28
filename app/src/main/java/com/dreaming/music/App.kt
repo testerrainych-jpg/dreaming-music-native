@@ -116,7 +116,8 @@ fun App() {
                     // node yang menggambar dirinya sendiri = rekursi tak hingga di libhwui (SIGSEGV)
                     CompositionLocalProvider(LocalAppBd provides null) {
                         AppBackdrop()
-                        MainContent()
+                        // halaman utama bergeser sedikit ke kiri saat halaman musik masuk (paralaks push iOS)
+                        Box(Modifier.fillMaxSize().graphicsLayer { if (Sq.push) translationX = -.28f * size.width * Sq.prog.value }) { MainContent() }
                         LightboxHost()
                         AiHost()
                         SearchHost()

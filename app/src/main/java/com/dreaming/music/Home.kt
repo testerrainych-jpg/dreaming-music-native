@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -113,19 +114,20 @@ fun CharAvatar(modifier: Modifier) {
 }
 
 @Composable
-fun Sparkle(x: Float, y: Float, size: Float, tw: Float) {
+fun Sparkle(x: Float, y: Float, size: Float, tw: State<Float>) {
     val pal = LocalPal.current
     T(
         "+", size, color = pal.p, weight = 700, lh = size,
         modifier = Modifier.at(x, y).graphicsLayer {
-            val s = 1f - .45f * tw
-            scaleX = s; scaleY = s; rotationZ = 25f * tw; alpha = 1f - .5f * tw
+            val v = tw.value
+            val s = 1f - .45f * v
+            scaleX = s; scaleY = s; rotationZ = 25f * v; alpha = 1f - .5f * v
         }
     )
 }
 
 @Composable
-fun DiamondSpark(x: Float, y: Float, size: Float, tw: Float) {
+fun DiamondSpark(x: Float, y: Float, size: Float, tw: State<Float>, inv: Boolean = false) {
     val pal = LocalPal.current
     val path = remember { Path().apply {
         moveTo(12f, 0f); cubicTo(12f, 7f, 17f, 12f, 24f, 12f); cubicTo(17f, 12f, 12f, 17f, 12f, 24f)
@@ -133,8 +135,9 @@ fun DiamondSpark(x: Float, y: Float, size: Float, tw: Float) {
     } }
     Canvas(
         Modifier.at(x, y).size(size.dp).graphicsLayer {
-            val s = 1f - .45f * tw
-            scaleX = s; scaleY = s; rotationZ = 25f * tw; alpha = 1f - .5f * tw
+            val v = if (inv) 1f - tw.value else tw.value
+            val s = 1f - .45f * v
+            scaleX = s; scaleY = s; rotationZ = 25f * v; alpha = 1f - .5f * v
         }
     ) {
         val k = this.size.width / 24f
@@ -146,11 +149,13 @@ fun DiamondSpark(x: Float, y: Float, size: Float, tw: Float) {
 @Composable
 fun HomePage() {
     val pal = LocalPal.current
-    val inf = rememberInfiniteTransition(label = "home")
-    val tw by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1200, easing = TW_EASE), RepeatMode.Reverse), label = "tw")
-    val fl by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(3000, easing = TW_EASE), RepeatMode.Reverse), label = "fl")
-    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { nowMs = System.currentTimeMillis(); delay(1000) } }
+    val run = !Perf.covered.value
+    // nilai animasi & jam sengaja TIDAK dibaca di komposisi (hanya lewat State di fase gambar / teks kecil):
+    // kalau tidak, seluruh Beranda dirakit ulang 60x per detik dan halaman terasa macet
+    val tw = rememberPingPong(1200, TW_EASE, run)
+    val fl = rememberPingPong(3000, TW_EASE, run)
+    val nowS = remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { nowS.longValue = System.currentTimeMillis(); delay(1000) } }
     val slots = Player.homeSlots()
 
     Box(Modifier.size(735.dp, 1600.dp)) {
@@ -160,7 +165,7 @@ fun HomePage() {
             if (custom == null) {
                 Box(
                     Modifier.at(350, 276).sz(385, 480)
-                        .graphicsLayer { translationY = -7f * density * fl; compositingStrategy = CompositingStrategy.Offscreen }
+                        .graphicsLayer { translationY = -7f * density * fl.value; compositingStrategy = CompositingStrategy.Offscreen }
                         .drawWithContent {
                             drawContent()
                             drawRect(
@@ -174,7 +179,7 @@ fun HomePage() {
             } else {
                 Box(
                     Modifier.at(385, 165).sz(350, 585)
-                        .graphicsLayer { translationY = -7f * density * fl; compositingStrategy = CompositingStrategy.Offscreen }
+                        .graphicsLayer { translationY = -7f * density * fl.value; compositingStrategy = CompositingStrategy.Offscreen }
                         .drawWithContent {
                             drawContent()
                             drawRect(
@@ -218,13 +223,13 @@ fun HomePage() {
         MiniPlayerCard(slots.getOrNull(0), 0)
 
         // ----- teks besar + tombol -----
-        HeroText(nowMs)
+        HeroText()
 
         // ----- kartu nama -----
         Pane(Modifier.at(30, 577).sz(340, 143).pop(5), 32f, pal.cw, 2f, pal.bd) {
-            T("✦", 18f, color = pal.p, weight = 700, lh = 18f, modifier = Modifier.at(21, 25).graphicsLayer { val s = 1f - .45f * tw; scaleX = s; scaleY = s; rotationZ = 25f * tw; alpha = 1f - .5f * tw })
+            T("✦", 18f, color = pal.p, weight = 700, lh = 18f, modifier = Modifier.at(21, 25).graphicsLayer { val v = tw.value; val s = 1f - .45f * v; scaleX = s; scaleY = s; rotationZ = 25f * v; alpha = 1f - .5f * v })
             T(Dm.name, 30f, color = pal.p, weight = 700, lh = 36f, softWrap = false, modifier = Modifier.at(45, 17))
-            T("✦", 18f, color = pal.p, weight = 700, lh = 18f, modifier = Modifier.at(266, 24).graphicsLayer { val s = 1f - .45f * tw; scaleX = s; scaleY = s; rotationZ = 25f * tw; alpha = 1f - .5f * tw })
+            T("✦", 18f, color = pal.p, weight = 700, lh = 18f, modifier = Modifier.at(266, 24).graphicsLayer { val v = tw.value; val s = 1f - .45f * v; scaleX = s; scaleY = s; rotationZ = 25f * v; alpha = 1f - .5f * v })
             Row(Modifier.at(46, 54).width(270.dp)) {
                 T("♡ " + Dm.pfBio, 14f, lh = 14f * 1.45f, rich = androidx.compose.ui.text.buildAnnotatedString {
                     withStyle(androidx.compose.ui.text.SpanStyle(color = pal.p)) { append("♡") }
@@ -297,13 +302,13 @@ fun HomePage() {
         LeaderboardPanel()
 
         // ----- bar bawah -----
-        BottomBar(nowMs, tw)
+        BottomBar(nowS)
 
         // ----- panel besar (carousel) -----
         Carousel()
 
         // ----- kartu tanggal -----
-        DateCard(nowMs, tw)
+        DateCard(nowS, tw)
     }
 }
 
@@ -437,11 +442,19 @@ fun SideBar() {
     }
 }
 
+/** Jam "Online · HH:MM:SS": hanya teks kecil ini yang dirakit ulang tiap detik. */
 @Composable
-fun BottomBar(nowMs: Long, tw: Float) {
-    val pal = LocalPal.current
-    val cal = remember(nowMs) { Calendar.getInstance().also { it.timeInMillis = nowMs } }
+private fun OnlineClock(nowS: State<Long>) {
+    val cal = Calendar.getInstance().also { it.timeInMillis = nowS.value }
     fun p2(x: Int) = if (x < 10) "0$x" else "$x"
+    T("Online \u00b7 ${p2(cal.get(Calendar.HOUR_OF_DAY))}:${p2(cal.get(Calendar.MINUTE))}:${p2(cal.get(Calendar.SECOND))}", 11f,
+        alpha = .8f, softWrap = false, modifier = Modifier.at(73, 42))
+}
+
+@Composable
+fun BottomBar(nowS: State<Long>) {
+    val pal = LocalPal.current
+    val year = remember { Calendar.getInstance().get(Calendar.YEAR) }
     var q by remember { mutableStateOf("") }
     Pane(Modifier.at(26, 938).sz(684, 84).pop(12), 26f, pal.nb, 0f, shadow = pal.shadow) {
         Box(
@@ -449,11 +462,10 @@ fun BottomBar(nowMs: Long, tw: Float) {
                 .clip(CircleShape).background(if (pal.dk) pal.ch else Color.White)
         ) { Box(Modifier.at(14, 14).sz(12, 12).clip(CircleShape).background(pal.p)) }
         T("Active", 12f, weight = 700, modifier = Modifier.at(73, 24))
-        T("Online \u00b7 ${p2(cal.get(Calendar.HOUR_OF_DAY))}:${p2(cal.get(Calendar.MINUTE))}:${p2(cal.get(Calendar.SECOND))}", 11f,
-            alpha = .8f, softWrap = false, modifier = Modifier.at(73, 42))
+        OnlineClock(nowS)
         Box(Modifier.at(166, 17).sz(1, 50).background(pal.bd))
         T("Years Active", 12f, alpha = .8f, align = TextAlign.Center, modifier = Modifier.at(190, 20).width(128.dp))
-        T(cal.get(Calendar.YEAR).toString(), 24f, weight = 700, align = TextAlign.Center, modifier = Modifier.at(190, 32).width(128.dp))
+        T(year.toString(), 24f, weight = 700, align = TextAlign.Center, modifier = Modifier.at(190, 32).width(128.dp))
         T("- Present", 10f, alpha = .8f, align = TextAlign.Center, modifier = Modifier.at(190, 62).width(128.dp))
         Box(Modifier.at(324, 17).sz(1, 50).background(pal.bd))
         Box(Modifier.at(374, 24).sz(165, 36).clip(RoundedCornerShape(18.dp)).background(pal.ch).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
@@ -527,9 +539,10 @@ fun Carousel() {
 }
 
 @Composable
-fun DateCard(nowMs: Long, tw: Float) {
+fun DateCard(nowS: State<Long>, tw: State<Float>) {
     val pal = LocalPal.current
-    val cal = remember(nowMs / 60000) { Calendar.getInstance().also { it.timeInMillis = nowMs } }
+    val minute by remember { androidx.compose.runtime.derivedStateOf { nowS.value / 60000L } }
+    val cal = remember(minute) { Calendar.getInstance().also { it.timeInMillis = minute * 60000L } }
     val title = (Dm.ttl.ifEmpty { Dm.name.trim().split(Regex("\\s+")).firstOrNull() ?: "" }).uppercase()
     val dd = cal.get(Calendar.DAY_OF_MONTH).toString() + " " + MONTHS[cal.get(Calendar.MONTH)].uppercase()
     Pane(Modifier.at(46, 1376).sz(644, 172).pop(15), 42f, pal.wh, 5f, pal.p, glassBorder = false, shadow = hsl(pal.h, 80f, 70f, .15f), clip = true) {
@@ -541,7 +554,7 @@ fun DateCard(nowMs: Long, tw: Float) {
             T(cal.get(Calendar.YEAR).toString(), 24f, color = Color.White, weight = 700, lh = 32f)
         }
         DiamondSpark(418f, 36f, 44f, tw)
-        DiamondSpark(456f, 14f, 26f, 1f - tw)
+        DiamondSpark(456f, 14f, 26f, tw, inv = true)
         val av = Dm.avatar
         Canvas(
             Modifier.at(497, 26).sz(110, 110).softShadow(24.dp, pal.shadowStrong, 18.dp, 6.dp)
@@ -551,7 +564,7 @@ fun DateCard(nowMs: Long, tw: Float) {
 }
 
 @Composable
-fun HeroText(nowMs: Long) {
+fun HeroText() {
     if (homePanelsOn()) return   // mode panel tambahan: teks "let's be friends" & pil disembunyikan
     val pal = LocalPal.current
     val nc = Dm.hideChar

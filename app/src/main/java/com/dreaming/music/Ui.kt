@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -184,22 +185,47 @@ fun Modifier.softShadow(radius: Dp, color: Color, blur: Dp, dy: Dp): Modifier = 
     val off = dy.toPx()
     val sigma = (b / 2f).coerceAtLeast(.1f)
     val pad = Math.ceil((sigma * 3f + 2f).toDouble()).toInt()
-    val bw = w + 2 * pad; val bh = h + 2 * pad
+    val fw = w + 2 * pad; val fh = h + 2 * pad
+    // bayangan itu sangat halus: cukup dirender pada resolusi lebih kecil lalu direntangkan (hemat memori & waktu 4-16x)
+    val sc = if (sigma >= 18f) .25f else if (sigma >= 9f) .5f else 1f
+    val bw = Math.max(2, Math.ceil((fw * sc).toDouble()).toInt()); val bh = Math.max(2, Math.ceil((fh * sc).toDouble()).toInt())
     val clipP = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
-    if (bw.toLong() * bh > 9_000_000L) return@drawWithCache onDrawBehind { }
-    val bmp = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888)
-    val cv = android.graphics.Canvas(bmp)
-    val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = android.graphics.Color.BLACK
-        maskFilter = android.graphics.BlurMaskFilter(((sigma - .5f) / .57735f).coerceAtLeast(.1f), android.graphics.BlurMaskFilter.Blur.NORMAL)
+    if (bw.toLong() * bh > 4_000_000L) return@drawWithCache onDrawBehind { }
+    val key = "$w|$h|${r.toInt()}|${(sigma * 10f).toInt()}|$sc"
+    val bmp = ShadowCache.get(key) ?: run {
+        val nb = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(nb)
+        val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = android.graphics.Color.BLACK
+            maskFilter = android.graphics.BlurMaskFilter((((sigma * sc) - .5f) / .57735f).coerceAtLeast(.1f), android.graphics.BlurMaskFilter.Blur.NORMAL)
+        }
+        val rr = r * sc
+        cv.drawRoundRect(android.graphics.RectF(pad * sc, pad * sc, (pad + w) * sc, (pad + h) * sc), rr, rr, pt)
+        ShadowCache.put(key, nb)
+        nb
     }
-    cv.drawRoundRect(android.graphics.RectF(pad.toFloat(), pad.toFloat(), (pad + w).toFloat(), (pad + h).toFloat()), r, r, pt)
     val img = bmp.asImageBitmap()
+    val dst = androidx.compose.ui.unit.IntSize(fw, fh)
     onDrawBehind {
         clipPath(clipP, ClipOp.Difference) {
-            drawImage(img, Offset(-pad.toFloat(), off - pad), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(color, BlendMode.SrcIn))
+            translate(-pad.toFloat(), off - pad) {
+                drawImage(
+                    img, androidx.compose.ui.unit.IntOffset.Zero, androidx.compose.ui.unit.IntSize(img.width, img.height),
+                    androidx.compose.ui.unit.IntOffset.Zero, dst, 1f, androidx.compose.ui.graphics.drawscope.Fill,
+                    androidx.compose.ui.graphics.ColorFilter.tint(color, BlendMode.SrcIn), BlendMode.SrcOver, androidx.compose.ui.graphics.FilterQuality.Medium
+                )
+            }
         }
     }
+}
+
+/** Cache global topeng bayangan (kunci: ukuran, radius, sigma): kunjungan ulang halaman tidak membuat bitmap lagi. */
+internal object ShadowCache {
+    private val lru = object : android.util.LruCache<String, android.graphics.Bitmap>(12 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: android.graphics.Bitmap): Int = value.allocationByteCount
+    }
+    @Synchronized fun get(k: String): android.graphics.Bitmap? = lru.get(k)
+    @Synchronized fun put(k: String, v: android.graphics.Bitmap) { lru.put(k, v) }
 }
 
 /** Jalur kontur panel disimpan per ukuran: tidak membuat Path baru (dan Path.combine) di setiap penggambaran ulang. */

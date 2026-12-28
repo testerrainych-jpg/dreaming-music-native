@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -108,6 +112,13 @@ object Sq {
     /** asal lingkaran pembuka (koordinat akar px); < 0 = belum diketahui */
     var ox = -1f
     var oy = -1f
+    /** kemajuan buka/tutup halaman musik 0..1 (dibaca juga oleh App untuk gerak paralaks halaman di bawahnya) */
+    val prog = androidx.compose.animation.core.Animatable(0f)
+    /** true = masuk geser dari kanan ala iOS (push); false = lingkaran dari tombol Cari */
+    @JvmField var push = true
+    /** kecepatan (px/dtk) jari saat tarikan kembali dilepas: gerak menutup melanjutkan kecepatan itu */
+    @JvmField var relVel = 0f
+    var dragging by mutableStateOf(false)
     /** pusat tombol Cari di Beranda utama (diisi oleh Home.kt) */
     var btnX = -1f
     var btnY = -1f
@@ -115,9 +126,8 @@ object Sq {
     /** Menetapkan titik asal animasi sebelum overlay dibuka (diabaikan bila overlay sudah terbuka). */
     fun markOrigin(x: Float = -1f, y: Float = -1f) {
         if (open) return
-        if (x >= 0f && y >= 0f) { ox = x; oy = y; return }
-        val t = Tr.recent()
-        if (t != null) { ox = t.x; oy = t.y } else { ox = -1f; oy = -1f }
+        // dari tombol bundar (Cari) = lingkaran dari tombol itu; selain itu geser masuk ala iOS
+        if (x >= 0f && y >= 0f) { ox = x; oy = y; push = false } else { ox = -1f; oy = -1f; push = true }
     }
     var fieldFocus by mutableStateOf(false)
     var noFocus = false   // uji: jangan autofokus kolom cari
@@ -736,7 +746,7 @@ fun onlineSettingsSheet() {
 fun SearchHost() {
     // lingkaran dari tombol Cari membesar menjadi halaman musik; saat ditutup mengecil kembali ke tombol
     // (bila tujuan penutupan bukan Beranda, halaman memudar saja)
-    val prog = remember { androidx.compose.animation.core.Animatable(0f) }
+    val prog = Sq.prog
     val fade = remember { androidx.compose.animation.core.Animatable(1f) }
     LaunchedEffect(Sq.open) {
         if (Sq.open) {
@@ -744,7 +754,11 @@ fun SearchHost() {
             // halaman musik dirakit & digambar pertama kali di frame ini: biarkan frame berat itu lewat dulu supaya tidak memakan durasi animasi
             androidx.compose.runtime.withFrameNanos { }
             androidx.compose.runtime.withFrameNanos { }
-            prog.animateTo(1f, Motion.reveal())
+            if (Sq.push) prog.animateTo(1f, Motion.pushIn()) else prog.animateTo(1f, Motion.reveal())
+        } else if (Sq.push) {
+            fade.snapTo(1f)
+            val v = Sq.relVel; Sq.relVel = 0f
+            prog.animateTo(0f, Motion.pushOut(), initialVelocity = v)
         } else if (Dm.page == "home") {
             fade.snapTo(1f)
             prog.animateTo(0f, Motion.unreveal())
@@ -804,15 +818,33 @@ fun SearchHost() {
             }
         }
     }
+    Box(Modifier.fillMaxSize()) {
+    // pemudar & redup halaman di bawahnya (iOS): hanya saat masuk geser
+    if (Sq.push) Box(Modifier.fillMaxSize().graphicsLayer { alpha = .24f * prog.value }.background(Color.Black))
     Box(
         Modifier.fillMaxSize().plainClick { }.graphicsLayer {
-            val o = if (Sq.ox >= 0f) Offset(Sq.ox, Sq.oy) else Offset(size.width / 2f, size.height - 90f * density)
-            val r0 = 20f * density
-            val rMax = kotlin.math.hypot(maxOf(o.x, size.width - o.x), maxOf(o.y, size.height - o.y)) + 2f
-            val r = r0 + (rMax - r0) * prog.value
-            shape = RevealShape(o.x, o.y, r)
-            clip = true
-            alpha = fade.value
+            if (Sq.push) {
+                translationX = size.width * (1f - prog.value)
+                shadowElevation = 0f
+                alpha = fade.value
+            } else {
+                val o = if (Sq.ox >= 0f) Offset(Sq.ox, Sq.oy) else Offset(size.width / 2f, size.height - 90f * density)
+                val r0 = 20f * density
+                val rMax = kotlin.math.hypot(maxOf(o.x, size.width - o.x), maxOf(o.y, size.height - o.y)) + 2f
+                val r = r0 + (rMax - r0) * prog.value
+                shape = RevealShape(o.x, o.y, r)
+                clip = true
+                alpha = fade.value
+            }
+        }.drawBehind {
+            // bayangan tepi kiri halaman yang masuk (seperti push iOS)
+            if (Sq.push) {
+                val w = 22.dp.toPx()
+                drawRect(
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .22f * prog.value)), startX = -w, endX = 0f),
+                    topLeft = Offset(-w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height)
+                )
+            }
         }
     ) {
       Box(
@@ -922,12 +954,62 @@ fun SearchHost() {
                 contentAlignment = Alignment.Center
             ) { KIc("home", 24f, pal.pd) }
         }
-        // cakram warna tombol yang memudar saat lingkaran membesar (lingkaran -> halaman)
-        Box(Modifier.fillMaxSize().drawBehind {
+        // cakram warna tombol yang memudar saat lingkaran membesar (hanya untuk lingkaran dari tombol Cari)
+        if (!Sq.push) Box(Modifier.fillMaxSize().drawBehind {
             val a = 1f - ((prog.value - .06f) / .42f).coerceIn(0f, 1f)
             if (a > 0.004f) drawRect(pal.p, alpha = a)
         })
     }
+    // geser dari tepi kiri = kembali (halaman mengikuti jari, dilepas dengan kecepatan jari)
+    if (Sq.push && Sq.open) SwipeBackEdge(prog)
+    }
+}
+
+/** Jalur sempit di tepi kiri: tarik ke kanan untuk kembali, seperti gestur pop UINavigationController. */
+@Composable
+private fun BoxScope.SwipeBackEdge(prog: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val kb = LocalSoftwareKeyboardController.current
+    Box(
+        Modifier.align(Alignment.CenterStart).fillMaxHeight().width(20.dp).pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val vt = androidx.compose.ui.input.pointer.util.VelocityTracker()
+                vt.addPosition(down.uptimeMillis, down.position)
+                val slop = viewConfiguration.touchSlop
+                var started = false
+                var dx = 0f
+                while (true) {
+                    val ev = awaitPointerEvent()
+                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!ch.pressed) break
+                    dx = ch.position.x - down.position.x
+                    val dy = ch.position.y - down.position.y
+                    vt.addPosition(ch.uptimeMillis, ch.position)
+                    if (!started && dx > slop && kotlin.math.abs(dy) < dx) { started = true; Sq.dragging = true; kb?.hide() }
+                    if (started) {
+                        ch.consume()
+                        val f = (1f - dx / Dm.rootW.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        scope.launch { prog.snapTo(f) }
+                    }
+                }
+                if (started) {
+                    val vx = vt.calculateVelocity().x
+                    val f = (1f - dx / Dm.rootW.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    Sq.dragging = false
+                    val commit = vx > 900f || (f < .5f && vx > -400f)
+                    scope.launch {
+                        if (commit) {
+                            // kecepatan jari (px/dtk) -> kecepatan kemajuan (per dtk); menurun = menutup
+                            Sq.relVel = -(vx / Dm.rootW.coerceAtLeast(1f)).coerceIn(0f, 12f)
+                            Sq.back()
+                            if (Sq.open) prog.animateTo(1f, Motion.settle())
+                        } else prog.animateTo(1f, Motion.settle(), initialVelocity = (-vx / Dm.rootW.coerceAtLeast(1f)).coerceIn(-12f, 0f))
+                    }
+                }
+            }
+        }
+    )
 }
 
 /** `.lb-h`: kepala Leaderboard (tetap, tidak ikut gulir). */

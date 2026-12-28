@@ -34,6 +34,9 @@ object Motion {
     /** lingkaran Cari membuka / menutup */
     fun reveal(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 190f, visibilityThreshold = EPS)
     fun unreveal(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 260f, visibilityThreshold = EPS)
+    /** halaman masuk geser dari kanan (push iOS), pegas tanpa pantulan; menutup sedikit lebih cepat */
+    fun pushIn(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 210f, visibilityThreshold = EPS)
+    fun pushOut(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 270f, visibilityThreshold = EPS)
     /** sheet naik */
     fun sheetIn(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 320f, visibilityThreshold = EPS)
     fun sheetOut(): FiniteAnimationSpec<Float> = tween(230, easing = EmphasizedAccel)

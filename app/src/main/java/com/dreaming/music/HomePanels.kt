@@ -120,15 +120,15 @@ private fun PanelStreak() {
     val bg = remember(tier, lit) { Brush.linearGradient(listOf(mixC(top, bot, .38f).copy(alpha = .94f), bot.copy(alpha = .96f))) }
     val halo = remember(tier, lit) { Brush.radialGradient(listOf(fp.glow.copy(alpha = .62f), fp.glow.copy(alpha = .0f))) }
     val sh = remember { androidx.compose.ui.graphics.Shadow(Color(0x55000000), androidx.compose.ui.geometry.Offset(0f, 2f), 6f) }
-    val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "hpfire")
-    val pulse by inf.animateFloat(.82f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1800, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "p")
+    val ppS = rememberPingPong(1800, androidx.compose.animation.core.FastOutSlowInEasing, !Perf.covered.value)
+    val pulseV = { .82f + .18f * ppS.value }
     val next = if (lit && tier < 4) TIER_AT[tier] else 0
     Pane(Modifier.at(196, 311).sz(446, 254).pop(12).tap(scale = .98f) { Mh.open("streak") }, 30f, pal.cw, 2.5f, fp.glow.copy(alpha = .75f), clip = true) {
         Box(Modifier.fillMaxSize().background(bg)) {
             Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 Row(Modifier.fillMaxWidth().height(158.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.width(128.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(150.dp).graphicsLayer { alpha = pulse; scaleX = .94f + .06f * pulse; scaleY = .94f + .06f * pulse }.background(halo, CircleShape))
+                        Box(Modifier.size(150.dp).graphicsLayer { val pulse = pulseV(); alpha = pulse; scaleX = .94f + .06f * pulse; scaleY = .94f + .06f * pulse }.background(halo, CircleShape))
                         FlameIcon(tier, 112f, lit)
                     }
                     Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {

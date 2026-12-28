@@ -3,6 +3,7 @@ package com.dreaming.music
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -334,15 +335,21 @@ private val EQL = intArrayOf(0, -200, -500, -100, -400)
 @Composable
 private fun EqBars(color: Color, on: Boolean) {
     val t0 = remember(on) { nowMs() }
-    var t by remember(on) { mutableLongStateOf(t0) }
-    LaunchedEffect(on) { if (on) while (true) { withFrameMillis { t = nowMs() } } }
-    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+    val t = remember(on) { mutableLongStateOf(t0) }
+    LaunchedEffect(on) { if (on) while (true) { withFrameMillis { t.longValue = nowMs() } } }
+    // digambar langsung di fase gambar: tidak ada rakit-ulang/tata-letak per frame saat lagu diputar
+    Canvas(Modifier.fillMaxSize()) {
+        val bw = 3.dp.toPx()
+        val gap = (size.width - 5f * bw) / 4f
+        val rad = minOf(2.dp.toPx(), bw / 2f)
+        val now = t.longValue
         for (i in 0 until 5) {
             val h = if (!on) 4f else {
-                val ph = ((t - t0 - EQL[i]).mod(EQD[i].toLong())).toFloat() / EQD[i]
+                val ph = ((now - t0 - EQL[i]).mod(EQD[i].toLong())).toFloat() / EQD[i]
                 if (ph < .5f) 4f + 12f * CssEaseInOut.transform(ph / .5f) else 16f - 12f * CssEaseInOut.transform((ph - .5f) / .5f)
             }
-            Box(Modifier.size(3.dp, h.dp).clip(RoundedCornerShape(2.dp)).background(color))
+            val hp = h.dp.toPx()
+            drawRoundRect(color, Offset(i * (bw + gap), size.height - hp), androidx.compose.ui.geometry.Size(bw, hp), androidx.compose.ui.geometry.CornerRadius(rad, rad))
         }
     }
 }

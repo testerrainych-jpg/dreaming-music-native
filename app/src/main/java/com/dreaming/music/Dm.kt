@@ -118,9 +118,14 @@ object Dm {
         loadSettings()
         loadProfile()
         sess = sp.getString("sess", "") ?: ""
-        if (sess.isNotEmpty()) loadUserImgs()
-        loadBg()
         ready = true
+        // dekode foto/banner/background kustom (besar) dikerjakan di thread latar: sebelumnya menahan frame pertama beberapa ratus ms.
+        // Layar sambutan (splash) menutupi jeda singkat ini; UI memakai gambar bawaan sampai hasilnya siap.
+        Thread({
+            try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) } catch (e: Throwable) { }
+            try { if (sess.isNotEmpty()) loadUserImgs() } catch (e: Throwable) { Guard.err("loadUserImgs", e) }
+            try { loadBg() } catch (e: Throwable) { Guard.err("loadBg", e) }
+        }, "dm-img").start()
     }
 
     // ---------- penyimpanan sederhana ----------
