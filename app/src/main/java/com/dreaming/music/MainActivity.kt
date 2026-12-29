@@ -158,8 +158,8 @@ class MainActivity : ComponentActivity() {
                 // uji kinerja: halaman + keadaan pemutar (none/paused/playing/np) agar jumlah frame bisa dibandingkan
                 Dm.page = i?.getStringExtra("pg") ?: "home"; Lib.view = "all"
                 val st = i?.getStringExtra("st") ?: "none"
-                if (st != "none") { val sec = Lib.all().getOrNull(1) ?: 1L; Player.play(sec, Lib.all()); if (st == "paused") Player.pause() }
-                if (st == "np") openNowPlaying()
+                if (st != "none") { val sec = Lib.all().getOrNull(1) ?: 1L; Player.play(sec, Lib.all()); if (st == "paused" || st == "npp") Player.pause() }
+                if (st == "np" || st == "npp") openNowPlaying()
                 if (i?.getBooleanExtra("mh", false) == true) Mh.open("all")
             }
             "play" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()) }

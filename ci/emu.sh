@@ -598,6 +598,8 @@ for s in $SCEN; do
         adb shell am start -W -n com.dreaming.music/.MainActivity --es nav perfst --es pg "$2" --es st "$3" --ez mh "$4" > /dev/null; sleep 9
         adb shell dumpsys gfxinfo com.dreaming.music reset > /dev/null; sleep 6
         echo "=== $1 DIAM 6dtk" >> "shots/perf_$s.txt"; gfxsum
+        echo "--- $1 CPU per thread (3 dtk, sampel ke-2)" >> "shots/perf_$s.txt"
+        adb shell "top -H -b -n 2 -d 3 -p \$(pidof com.dreaming.music) 2>&1 | tail -n 14" >> "shots/perf_$s.txt" 2>&1
         if [ "$5" = 1 ]; then
           adb shell dumpsys gfxinfo com.dreaming.music reset > /dev/null
           for k in 1 2 3 4; do adb shell input swipe 360 1250 360 450 380; sleep .35; adb shell input swipe 360 450 360 1250 380; sleep .35; done
@@ -610,6 +612,7 @@ for s in $SCEN; do
       perfstate playlist_putar playlist playing false 1
       perfstate beranda_putar home playing true 1
       perfstate np_putar home np false 0
+      perfstate np_jeda home npp false 0
       timeout 40 adb exec-out screencap -p > "shots/${s}_end.png"
       continue ;;
     ambrot)
