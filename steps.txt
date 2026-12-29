@@ -1,0 +1,6 @@
+06:43:06.541257055 mulai tr_page state=device
+tap_text '=Profile' -> 178 159
+tap_text '=Gallery' -> 251 159
+tap_text '=Playlist' -> 327 159
+tap_text '=Home' -> 110 159
+06:44:03.151805085 mulai tr_mtab state=device
