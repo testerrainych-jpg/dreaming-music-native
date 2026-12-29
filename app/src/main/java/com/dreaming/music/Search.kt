@@ -903,13 +903,13 @@ fun SearchHost() {
                 }
             }
             LaunchedEffect(Sq.mode, Sq.kind, Sq.q, Sq.det.size, Mh.tab) { try { st.scrollToItem(0) } catch (e: Throwable) { } }
-            // ganti tab Beranda (Beranda/Streak/Kenang): isi baru muncul dari 0 lalu memudar naik, bukan langsung penuh
+            // ganti tab Beranda (Beranda/Streak/Kenang): isi baru muncul dari separuh (tidak pernah kosong) lalu memudar naik, bukan langsung penuh
             val tabSeen = remember { booleanArrayOf(false) }
-            val tabA = remember(Mh.tab) { androidx.compose.animation.core.Animatable(if (tabSeen[0]) 0f else 1f).also { tabSeen[0] = true } }
+            val tabA = remember(Mh.tab) { androidx.compose.animation.core.Animatable(if (tabSeen[0]) .5f else 1f).also { tabSeen[0] = true } }
             LaunchedEffect(tabA) { if (tabA.value < 1f) { androidx.compose.runtime.withFrameNanos { }; tabA.animateTo(1f, androidx.compose.animation.core.tween(300, easing = Motion.EmphasizedDecel)) } }
             Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(titleNsc)) {
                 LazyColumn(
-                    Modifier.fillMaxSize().nestedScroll(navNsc).graphicsLayer { val v = tabA.value; alpha = v; translationY = (1f - v) * 14f * density }, st,
+                    Modifier.fillMaxSize().nestedScroll(navNsc).graphicsLayer { val v = tabA.value; alpha = v; translationY = (1f - v) * 20f * density }, st,
                     contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = if (mh) 62.dp else 4.dp, bottom = 170.dp)
                 ) {
                     when {
