@@ -90,7 +90,9 @@ object Np {
     var toneH by mutableIntStateOf(-1)
     var toneS by mutableIntStateOf(38)
     /** warna bilah sistem saat pemutar penuh terbuka */
-    val barTone: Color get() = hsl((if (toneH >= 0) toneH else Dm.hue).toFloat(), toneS.toFloat(), 24f)
+    /** warna tepi atas latar pemutar Klasik/Kartu Kaca (null = pakai nada sampul) */
+    var edgeTone by mutableStateOf<Color?>(null)
+    val barTone: Color get() = edgeTone ?: hsl((if (toneH >= 0) toneH else Dm.hue).toFloat(), toneS.toFloat(), 24f)
     /** kemajuan morph: 0 = kapsul, 1 = layar penuh. Dibaca hanya di fase gambar/tata letak (tanpa recomposition). */
     val g = androidx.compose.animation.core.Animatable(0f)
     /** pemutar terlihat (terbuka atau sedang bergerak) */

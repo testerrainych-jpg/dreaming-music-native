@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -590,6 +591,25 @@ private fun npLumUnder(sp: SoftPx, a: NpArt, zoom: Float, w: Float, h: Float, r:
     return if (n > 0) sum / n else .4f
 }
 
+/** Warna rata-rata gambar latar di bawah kotak [r] (koordinat kanvas), memakai pemetaan yang sama dengan [drawNpArt]. */
+private fun npColorUnder(sp: SoftPx, a: NpArt, zoom: Float, w: Float, h: Float, r: Rect): Color {
+    if (w <= 1f || h <= 1f) return Color.Black
+    val iw = a.soft.width.toFloat(); val ih = a.soft.height.toFloat()
+    val s = maxOf(w / iw, h / ih) * zoom
+    val padX = .025f * w; val padY = .025f * h
+    val l = (w / 2f - a.cx * iw * s).coerceIn(w - iw * s + padX, -padX).coerceIn(w - iw * s, 0f)
+    val t = (h / 2f - a.cy * ih * s).coerceIn(h - ih * s + padY, -padY).coerceIn(h - ih * s, 0f)
+    var sr = 0f; var sg = 0f; var sb = 0f; var n = 0
+    for (j in 0 until 3) for (i in 0 until 12) {
+        val x = r.left + r.width * (i + .5f) / 12f; val y = r.top + r.height * (j + .5f) / 3f
+        val ix = (((x - l) / s) / iw * sp.w).toInt().coerceIn(0, sp.w - 1)
+        val iy = (((y - t) / s) / ih * sp.h).toInt().coerceIn(0, sp.h - 1)
+        val c = sp.px[iy * sp.w + ix]
+        sr += ((c shr 16) and 255) / 255f; sg += ((c shr 8) and 255) / 255f; sb += (c and 255) / 255f; n++
+    }
+    return if (n > 0) Color(sr / n, sg / n, sb / n) else Color.Black
+}
+
 /**
  * Layout selain Tegak. [kind] 1 = Klasik, 2 = Kartu Kaca. Dipasang di dalam wadah pemutar (menggantikan sampul + kolom Tegak).
  * Ukuran mengikuti video referensi (direkam 720 px): 1u = 1dp pada layar setinggi (lanskap) / selebar (potret) 360dp.
@@ -652,6 +672,19 @@ internal fun NpAlt(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent: Co
         lum > .44f
     }
     val ink = if (inkDark) Color(0xFF111A24) else Color.White
+    // warna bilah sistem (pita di sekitar lubang kamera) = warna latar yang benar-benar tergambar di tepi atas, bukan nada rata-rata sampul
+    DisposableEffect(Unit) { onDispose { Np.edgeTone = null } }
+    LaunchedEffect(art, rootSz.value, kind, plain, photoOn, k1, zoom) {
+        val sz = rootSz.value
+        if (sz.width <= 1f || sz.height <= 1f) return@LaunchedEffect
+        val c = if (plain) flat else {
+            val raw = npColorUnder(spx, art, zoom, sz.width, sz.height, Rect(0f, 0f, sz.width, sz.height * .05f))
+            val lum = .2126f * raw.red + .7152f * raw.green + .0722f * raw.blue
+            val sat = if (photoOn) raw else Color((lum + 1.3f * (raw.red - lum)).coerceIn(0f, 1f), (lum + 1.3f * (raw.green - lum)).coerceIn(0f, 1f), (lum + 1.3f * (raw.blue - lum)).coerceIn(0f, 1f))
+            if (kind == 1) k1.copy(alpha = .30f).compositeOver(sat) else Color.Black.copy(alpha = .32f).compositeOver(sat)
+        }
+        Np.edgeTone = c
+    }
     // Lanskap: kaca + isi kartu satu lapisan yang ikut miring 3D (perspektif) mengikuti giroskop; potret tetap seperti semula.
     val cardMod = Modifier.onGloballyPositioned { rootC[1] = it; upd() }.then(
         if (!land) Modifier else Modifier
