@@ -454,7 +454,12 @@ object NpTilt {
         val ry = angDiff(pitch, pitchRef)
         tgx = (-rx / MAXA).coerceIn(-1f, 1f)
         tgy = (ry / MAXA).coerceIn(-1f, 1f)
+        if (forceAccel) {
+            val t = android.os.SystemClock.uptimeMillis()
+            if (t - dbgAt > 400L) { dbgAt = t; android.util.Log.i("DMTILT", "acc v=${v[0]},${v[1]},${v[2]} rot=$rot roll=$roll pitch=$pitch wr=$wr tg=$tgx,$tgy tx=$tx ty=$ty") }
+        }
     }
+    private var dbgAt = 0L
 
     private fun angDiff(a: Float, b: Float): Float {
         var d = a - b
