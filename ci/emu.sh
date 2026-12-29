@@ -127,7 +127,8 @@ for s in $SCEN; do
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav home > /dev/null; sleep 7
           (adb shell screenrecord --time-limit 60 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s5 --es today 2026-11-20 --ez data true > /dev/null; sleep 9
-          tap_text "Streak 5 hari"; sleep 7
+          adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhstreak > /dev/null; sleep 8
+          adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome > /dev/null; sleep 8
           adb shell input keyevent 4; sleep 7
           adb shell input swipe 6 800 520 800 900; sleep 9 ;;
         tr_btn)

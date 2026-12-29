@@ -170,14 +170,9 @@ fun MainContent() {
     // tiap halaman punya posisi gulir sendiri yang mulai dari atas pada frame yang sama (tidak lagi "meluncur" dari posisi halaman sebelumnya)
     val scroll = remember(Dm.page) { androidx.compose.foundation.ScrollState(0) }
     LaunchedEffect(Dm.pageKick) { scroll.animateScrollTo(0) }
-    // halaman memudar masuk setiap go(page): naik 12 px dan membesar tipis (tanpa memantul).
-    // Animatable dibuat baru di komposisi yang sama dengan halaman barunya: tidak ada kedip "halaman penuh lalu kosong lalu memudar".
-    val pgA = remember(Dm.pageKick) { Animatable(0f) }
-    LaunchedEffect(Dm.pageKick) {
-        // biarkan frame perakitan halaman (berat) lewat dulu supaya durasi animasi tidak termakan
-        androidx.compose.runtime.withFrameNanos { }
-        pgA.animateTo(1f, tween(340, easing = Motion.EmphasizedDecel))
-    }
+    // pindah halaman = larut silang ala iOS: halaman lama tetap tampil sampai yang baru siap lalu memudar keluar (tidak ada layar kosong sesaat).
+    // Tiap halaman memegang "kick" miliknya sendiri supaya animasi masuk (pop) halaman yang sedang keluar tidak ikut diulang dari nol.
+    val held = remember { HashMap<String, Int>() }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val w = if (maxWidth > 1000.dp) 480.dp else maxWidth
         val base = LocalDensity.current
@@ -198,21 +193,19 @@ fun MainContent() {
                         }
                     }
                 ) {
-                    Box(Modifier.graphicsLayer {
-                        val v = pgA.value
-                        alpha = v
-                        translationY = (1f - v) * 12f * density
-                        val sc = .988f + .012f * v
-                        scaleX = sc; scaleY = sc
-                    }) {
-                        when (Dm.page) {
-                            "profile" -> ProfilePage()
-                            "gallery" -> GalleryPage()
-                            "playlist" -> PlaylistPage()
-                            "more" -> MorePage()
-                            "friends" -> FriendsPage()
-                            "fsearch" -> FriendSearchPage()
-                            else -> HomePage()
+                    androidx.compose.animation.Crossfade(Dm.page, animationSpec = tween(260, easing = Motion.Standard), label = "pgx") { pg ->
+                        if (pg == Dm.page) held[pg] = Dm.pageKick
+                        val kick = held[pg] ?: Dm.pageKick
+                        androidx.compose.runtime.CompositionLocalProvider(LocalPageKick provides kick) {
+                            when (pg) {
+                                "profile" -> ProfilePage()
+                                "gallery" -> GalleryPage()
+                                "playlist" -> PlaylistPage()
+                                "more" -> MorePage()
+                                "friends" -> FriendsPage()
+                                "fsearch" -> FriendSearchPage()
+                                else -> HomePage()
+                            }
                         }
                     }
                     NavBar()

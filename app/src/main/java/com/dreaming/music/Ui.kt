@@ -147,8 +147,11 @@ fun Modifier.plainClick(onClick: () -> Unit): Modifier = composed {
  * Diulang setiap [key] berubah (default: tiap go(page) di web me-restart animasi ini).
  * [dur]/[ease] dipakai untuk varian lain (#lf = .7s ease, lightbox = .4s ease).
  */
+/** Penanda animasi masuk per halaman (diisi oleh MainContent); null = ikut Dm.pageKick. */
+val LocalPageKick = androidx.compose.runtime.compositionLocalOf<Int?> { null }
+
 @Composable
-fun Modifier.pop(i: Int, key: Any = Dm.pageKick, dur: Int = 440, ease: androidx.compose.animation.core.Easing = POP_EASE, step: Int = 34): Modifier {
+fun Modifier.pop(i: Int, key: Any = LocalPageKick.current ?: Dm.pageKick, dur: Int = 440, ease: androidx.compose.animation.core.Easing = POP_EASE, step: Int = 34): Modifier {
     val a = remember(key) { Animatable(0f) }
     LaunchedEffect(key) {
         a.snapTo(0f)
