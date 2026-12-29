@@ -331,6 +331,8 @@ object NpTilt {
     var ty by mutableFloatStateOf(0f)
     /** hanya uji: nilai tetap (tx, ty) */
     @JvmField var fixed: FloatArray? = null
+    /** hanya uji: paksa jalur akselerometer (HP tanpa giroskop) walau emulator punya sensor rotasi */
+    @JvmField var forceAccel = false
     private var sm: SensorManager? = null
     private var lis: SensorEventListener? = null
     private var ref: FloatArray? = null
@@ -345,22 +347,52 @@ object NpTilt {
     private var tgx = 0f
     private var tgy = 0f
     private var job: kotlinx.coroutines.Job? = null
+    // jalur akselerometer (HP tanpa giroskop/kompas, mis. itel P55 5G): arah gravitasi disaring lalu diubah ke sudut kemiringan
+    private var accMode = false
+    private var gx = 0f
+    private var gy = 0f
+    private var gz = 0f
+    private var gOk = false
+    private var rollRef = 0f
+    private var pitchRef = 0f
+    private var refOk = false
+    private var lastEv = 0L
 
     val active: Boolean get() = lis != null
 
+    /** "gyro" | "accel" | "none" : sensor yang akan dipakai di perangkat ini (tanpa memulai apa pun). */
+    fun kind(): String {
+        val m = Dm.app.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return "none"
+        if (!forceAccel && (m.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) != null || m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null)) return "gyro"
+        return if (m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null) "accel" else "none"
+    }
+
+    fun hint(): String = when (kind()) {
+        "gyro" -> "Foto bergeser mengikuti kemiringan HP (giroskop)."
+        "accel" -> "Foto bergeser mengikuti kemiringan HP. HP ini tidak punya giroskop, jadi memakai akselerometer."
+        else -> "HP ini tidak punya sensor gerak, efek 3D tidak tersedia."
+    }
+
     fun start() {
-        if (lis != null) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (lis != null) {
+            // sensor yang "diam" lebih dari 2 dtk (mis. didaftarkan ulang sistem) -> daftarkan ulang
+            if (now - lastEv < 2000L || now - regAt < 3000L) return
+            unregister()
+        }
         val m = Dm.app.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return
-        val s = m.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) ?: m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: return
-        ref = null; cx = 0f; cy = 0f
+        val rv = if (forceAccel) null else (m.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) ?: m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR))
+        val s = rv ?: m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
+        accMode = rv == null
+        ref = null; cx = 0f; cy = 0f; gOk = false; refOk = false
         val l = object : SensorEventListener {
-            override fun onSensorChanged(e: SensorEvent) { onRot(e.values) }
+            override fun onSensorChanged(e: SensorEvent) { lastEv = android.os.SystemClock.uptimeMillis(); if (accMode) onAcc(e.values) else onRot(e.values) }
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
-        lis = l; sm = m
+        lis = l; sm = m; regAt = now; lastEv = now
+        android.util.Log.i("DMTILT", "start sensor=${s.name} type=${s.type} accMode=$accMode")
         m.registerListener(l, s, SensorManager.SENSOR_DELAY_GAME)
-        job?.cancel()
-        job = AppScope.launch {
+        if (job?.isActive != true) job = AppScope.launch {
             var last = 0L
             while (true) androidx.compose.runtime.withFrameNanos { n ->
                 val dt = if (last == 0L) 1f / 60f else ((n - last) / 1e9f).coerceIn(0.001f, .05f)
@@ -375,23 +407,66 @@ object NpTilt {
         }
     }
 
-    fun stop() {
+    private var regAt = 0L
+
+    private fun unregister() {
         lis?.let { sm?.unregisterListener(it) }
+        lis = null; sm = null; ref = null; gOk = false; refOk = false
+    }
+
+    fun stop() {
+        unregister()
         job?.cancel(); job = null
-        lis = null; sm = null; ref = null
         tgx = 0f; tgy = 0f
         tx = 0f; ty = 0f
     }
 
     @Suppress("DEPRECATION")
-    private fun onRot(v: FloatArray) {
+    private fun refreshRot() {
         val now = System.currentTimeMillis()
         if (now - rotAt > 600) {
             rotAt = now
             val old = rot
             rot = try { (Dm.app.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation } catch (e: Throwable) { 0 }
-            if (rot != old) ref = null
+            if (rot != old) { ref = null; refOk = false }
         }
+    }
+
+    /** Jalur akselerometer: sudut kemiringan dari arah gravitasi pada sumbu layar. Putaran mendatar murni (yaw) memang tak terlihat akselerometer. */
+    private fun onAcc(v: FloatArray) {
+        refreshRot()
+        if (!gOk) { gx = v[0]; gy = v[1]; gz = v[2]; gOk = true }
+        else { val a = .2f; gx += (v[0] - gx) * a; gy += (v[1] - gy) * a; gz += (v[2] - gz) * a }
+        // sumbu perangkat -> sumbu layar (sama dengan remap rotasi di jalur giroskop)
+        val sx: Float; val sy: Float
+        when (rot) { 1 -> { sx = gy; sy = -gx }; 2 -> { sx = -gx; sy = -gy }; 3 -> { sx = -gy; sy = gx }; else -> { sx = gx; sy = gy } }
+        val sz = gz
+        val g = 9.81f
+        // roll = putaran sekitar sumbu tegak layar, pitch = sekitar sumbu datar; bobot roll mengecil saat HP berdiri tegak (sz ~ 0: sudutnya tak stabil)
+        val roll = kotlin.math.atan2(sx, sz)
+        val pitch = kotlin.math.atan2(sy, sz)
+        val wr = ((kotlin.math.abs(sz) / g - .12f) / .30f).coerceIn(0f, 1f)
+        if (!refOk) { rollRef = roll; pitchRef = pitch; refOk = true }
+        // posisi pegang pelan-pelan menjadi titik tengah baru (seperti jalur giroskop)
+        val dr = angDiff(roll, rollRef); val dp = angDiff(pitch, pitchRef)
+        rollRef += dr * .004f * wr; pitchRef += dp * .004f
+        val rx = angDiff(roll, rollRef) * wr
+        val ry = angDiff(pitch, pitchRef)
+        tgx = (-rx / MAXA).coerceIn(-1f, 1f)
+        tgy = (ry / MAXA).coerceIn(-1f, 1f)
+    }
+
+    private fun angDiff(a: Float, b: Float): Float {
+        var d = a - b
+        val pi = Math.PI.toFloat()
+        while (d > pi) d -= 2f * pi
+        while (d < -pi) d += 2f * pi
+        return d
+    }
+
+    @Suppress("DEPRECATION")
+    private fun onRot(v: FloatArray) {
+        refreshRot()
         SensorManager.getRotationMatrixFromVector(r1, v)
         when (rot) {
             1 -> SensorManager.remapCoordinateSystem(r1, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, r2)
@@ -1089,7 +1164,7 @@ fun npViewSheet() {
                     val msg = NpPhoto.note.ifEmpty { v.msg }
                     if (msg.isNotEmpty()) T(msg, 12f, alpha = .65f, modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = 6.dp))
                 }
-                NpSwitchRow("Gerak 3D", "Foto bergeser mengikuti kemiringan HP (giroskop).", Dm.np3d) { Dm.np3d = it; save() }
+                NpSwitchRow("Gerak 3D", NpTilt.hint(), Dm.np3d) { Dm.np3d = it; save() }
             }
         }
     }

@@ -154,6 +154,14 @@ class MainActivity : ComponentActivity() {
             "settings", "settingsend" -> { Dm.page = "home"; openSettings() }
             "imgs" -> { Dm.page = "home"; openImageManager() }
             "lightbox" -> { Dm.page = "home"; Ov.lb = 0 }
+            "perfst" -> {
+                // uji kinerja: halaman + keadaan pemutar (none/paused/playing/np) agar jumlah frame bisa dibandingkan
+                Dm.page = i?.getStringExtra("pg") ?: "home"; Lib.view = "all"
+                val st = i?.getStringExtra("st") ?: "none"
+                if (st != "none") { val sec = Lib.all().getOrNull(1) ?: 1L; Player.play(sec, Lib.all()); if (st == "paused") Player.pause() }
+                if (st == "np") openNowPlaying()
+                if (i?.getBooleanExtra("mh", false) == true) Mh.open("all")
+            }
             "play" -> { Dm.page = "playlist"; Lib.view = "all"; Player.play(1L, Lib.all()) }
             "amb", "ambland", "amblyr", "amblyrland", "ambplay", "night", "nightland", "nightopen", "nightlandopen", "ambkg", "nightkg", "ambcover", "ambcoverland", "nightcover", "ambcoverlyr" -> {
                 // layar ambient / layar malam (ambkg & nightkg = skenario layar kunci di ci/emu.sh)
@@ -362,6 +370,7 @@ class MainActivity : ComponentActivity() {
                 if (nav == "npdepth" || nav == "npdepths") { NpPhoto.dbgDepth(); Dm.npCardBg = 1; Dm.npDepth = true; Dm.np3d = true }
                 if (nav == "npk2f" || nav.startsWith("npview") && nav != "npview0") { NpPhoto.dbgFake(); Dm.npCardBg = 1; Dm.npDepth = true; Dm.np3d = true }
                 i?.getStringExtra("tilt")?.split(",")?.mapNotNull { it.toFloatOrNull() }?.takeIf { it.size == 2 }?.let { NpTilt.fixed = it.toFloatArray() }
+                NpTilt.forceAccel = i?.getBooleanExtra("accel", false) == true
                 Np.ly = false
                 openNowPlaying()
                 if (nav == "npdepths") lifecycleScope.launch { delay(2500); npViewSheet() }

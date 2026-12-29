@@ -572,6 +572,46 @@ for s in $SCEN; do
       adb shell settings put system user_rotation 0
       adb shell cmd overlay disable --user 0 com.android.internal.display.cutout.emulation.tall >> "shots/cutout_$s.txt" 2>&1
       continue ;;
+    nptilta)
+      # jalur akselerometer (HP tanpa giroskop): sensor virtual emulator digeser kecil -> gambar pemutar lanskap harus ikut bergerak
+      adb shell settings put system accelerometer_rotation 0
+      adb emu sensor set acceleration 0:6.9:6.9 > "shots/sens_$s.txt" 2>&1
+      adb shell am force-stop com.dreaming.music
+      adb shell settings put system user_rotation 0; sleep 1
+      adb shell am start -W -n com.dreaming.music/.MainActivity --es nav npk2f --ez accel true > /dev/null
+      sleep 4
+      adb shell settings put system user_rotation 1; sleep 7
+      timeout 40 adb exec-out screencap -p > "shots/${s}_0base.png"
+      ti=1
+      for a in "0.6:6.9:6.9" "-0.6:6.9:6.9" "0:7.5:6.3" "0:6.3:7.5" "0:6.9:6.9"; do
+        adb emu sensor set acceleration $a >> "shots/sens_$s.txt" 2>&1; sleep 1.6
+        timeout 40 adb exec-out screencap -p > "shots/${s}_${ti}.png"; ti=$((ti+1))
+      done
+      adb shell settings put system user_rotation 0
+      continue ;;
+    perfplay)
+      # ukur jumlah frame yang digambar (diam + gulir) pada keadaan pemutar berbeda: tanpa lagu / jeda / diputar / pemutar penuh
+      adb shell am force-stop com.dreaming.music
+      : > "shots/perf_$s.txt"
+      gfxsum() { adb shell dumpsys gfxinfo com.dreaming.music | grep -E "Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile" >> "shots/perf_$s.txt"; }
+      perfstate() { # label pg st mh scroll
+        adb shell am start -W -n com.dreaming.music/.MainActivity --es nav perfst --es pg "$2" --es st "$3" --ez mh "$4" > /dev/null; sleep 9
+        adb shell dumpsys gfxinfo com.dreaming.music reset > /dev/null; sleep 6
+        echo "=== $1 DIAM 6dtk" >> "shots/perf_$s.txt"; gfxsum
+        if [ "$5" = 1 ]; then
+          adb shell dumpsys gfxinfo com.dreaming.music reset > /dev/null
+          for k in 1 2 3 4; do adb shell input swipe 360 1250 360 450 380; sleep .35; adb shell input swipe 360 450 360 1250 380; sleep .35; done
+          echo "=== $1 GULIR" >> "shots/perf_$s.txt"; gfxsum
+        fi
+      }
+      perfstate home_tanpa_lagu home none false 1
+      perfstate home_jeda home paused false 1
+      perfstate home_putar home playing false 1
+      perfstate playlist_putar playlist playing false 1
+      perfstate beranda_putar home playing true 1
+      perfstate np_putar home np false 0
+      timeout 40 adb exec-out screencap -p > "shots/${s}_end.png"
+      continue ;;
     ambrot)
       # rotasi sensor sungguhan (konsol emulator): layar ambient harus ikut berputar tanpa dibuat ulang
       adb shell am force-stop com.dreaming.music
