@@ -346,7 +346,6 @@ object NpTilt {
     /** target dari sensor; tx/ty menyusulnya per frame layar (bukan per kejadian sensor) agar gerak selalu mulus */
     private var tgx = 0f
     private var tgy = 0f
-    private var job: kotlinx.coroutines.Job? = null
     // jalur akselerometer (HP tanpa giroskop/kompas, mis. itel P55 5G): arah gravitasi disaring lalu diubah ke sudut kemiringan
     private var accMode = false
     private var gx = 0f
@@ -392,19 +391,50 @@ object NpTilt {
         lis = l; sm = m; regAt = now; lastEv = now
         android.util.Log.i("DMTILT", "start sensor=${s.name} type=${s.type} accMode=$accMode")
         m.registerListener(l, s, SensorManager.SENSOR_DELAY_GAME)
-        if (job?.isActive != true) job = AppScope.launch {
-            var last = 0L
-            while (true) androidx.compose.runtime.withFrameNanos { n ->
-                val dt = if (last == 0L) 1f / 60f else ((n - last) / 1e9f).coerceIn(0.001f, .05f)
-                last = n
+        startFrames()
+    }
+
+    // penggerak per frame lewat Choreographer langsung (tanpa bergantung pada jam frame Compose): tx/ty menyusul target sensor
+    private var frames = false
+    private var lastFrame = 0L
+    private var dbgFr = 0L
+    private val frameCb = object : android.view.Choreographer.FrameCallback {
+        override fun doFrame(t: Long) {
+            if (!frames) return
+            try {
+                val dt = if (lastFrame == 0L) 1f / 60f else ((t - lastFrame) / 1e9f).coerceIn(0.001f, .05f)
+                lastFrame = t
                 // pegas teredam kritis (konstanta waktu ~90 ms): responsif tapi tanpa getar/patah-patah
                 val k = 1f - kotlin.math.exp(-dt * 11f)
                 val nx = tx + (tgx - tx) * k
                 val ny = ty + (tgy - ty) * k
                 if (kotlin.math.abs(nx - tx) > 2e-4f) tx = nx
                 if (kotlin.math.abs(ny - ty) > 2e-4f) ty = ny
-            }
+                if (forceAccel && t - dbgFr > 1_000_000_000L) { dbgFr = t; android.util.Log.i("DMTILT", "frame tg=$tgx,$tgy tx=$tx ty=$ty") }
+            } catch (e: Throwable) { Guard.err("NpTilt", e) }
+            // sudah menyusul target -> berhenti minta frame sampai sensor menggeser target lagi (hemat baterai)
+            if (kotlin.math.abs(tgx - tx) < 3e-4f && kotlin.math.abs(tgy - ty) < 3e-4f) { posted = false; lastFrame = 0L }
+            else android.view.Choreographer.getInstance().postFrameCallback(this)
         }
+    }
+
+    private var posted = false
+    /** dipanggil dari sensor setiap target berubah */
+    private fun kick() {
+        if (!frames || posted) return
+        posted = true
+        android.view.Choreographer.getInstance().postFrameCallback(frameCb)
+    }
+
+    private fun startFrames() {
+        if (frames) return
+        frames = true; lastFrame = 0L; posted = false
+        kick()
+    }
+
+    private fun stopFrames() {
+        frames = false; posted = false
+        try { android.view.Choreographer.getInstance().removeFrameCallback(frameCb) } catch (_: Throwable) {}
     }
 
     private var regAt = 0L
@@ -416,7 +446,7 @@ object NpTilt {
 
     fun stop() {
         unregister()
-        job?.cancel(); job = null
+        stopFrames()
         tgx = 0f; tgy = 0f
         tx = 0f; ty = 0f
     }
@@ -454,6 +484,7 @@ object NpTilt {
         val ry = angDiff(pitch, pitchRef)
         tgx = (-rx / MAXA).coerceIn(-1f, 1f)
         tgy = (ry / MAXA).coerceIn(-1f, 1f)
+        kick()
         if (forceAccel) {
             val t = android.os.SystemClock.uptimeMillis()
             if (t - dbgAt > 400L) { dbgAt = t; android.util.Log.i("DMTILT", "acc v=${v[0]},${v[1]},${v[2]} rot=$rot roll=$roll pitch=$pitch wr=$wr tg=$tgx,$tgy tx=$tx ty=$ty") }
@@ -487,6 +518,7 @@ object NpTilt {
         val nx = ((wy - cx) / MAXA).coerceIn(-1f, 1f)
         val ny = ((wx - cy) / MAXA).coerceIn(-1f, 1f)
         tgx = nx; tgy = ny
+        kick()
     }
 }
 
