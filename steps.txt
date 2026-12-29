@@ -1,0 +1,27 @@
+06:43:23.414054021 mulai home state=device
+06:43:23.420200118 force-stop
+06:43:23.446083251 after force-stop state=device
+06:43:24.901415200 after start state=device
+06:43:31.926109595 after wait state=device
+06:43:42.175414040 mulai mhome state=device
+06:43:42.197970439 force-stop
+06:43:42.254272696 after force-stop state=device
+06:43:43.958485652 after start state=device
+06:43:50.970258270 after wait state=device
+06:43:53.322974554 mulai cari state=device
+06:43:53.328915005 force-stop
+06:43:53.379969091 after force-stop state=device
+06:43:55.215086187 after start state=device
+06:44:02.226359867 after wait state=device
+06:44:04.538197304 mulai np state=device
+06:44:04.544029151 force-stop
+06:44:04.598671016 after force-stop state=device
+06:44:06.404608184 after start state=device
+06:44:13.416849742 after wait state=device
+06:44:15.583732797 mulai npview state=device
+06:44:15.589571995 force-stop
+06:44:15.637076109 after force-stop state=device
+06:44:16.638277631 after start state=device
+06:44:23.665045864 after wait state=device
+06:44:25.915434752 mulai askdemo state=device
+06:45:12.280973494 mulai themes state=device
