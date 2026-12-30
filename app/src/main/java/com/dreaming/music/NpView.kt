@@ -584,7 +584,8 @@ class NpGlassGeo(val r: Rect, rad: Float, fade: Float, full: Boolean, wash: Floa
         fun c(v: Long) = mixC(Color(v), Color.White, wash)
         val e = c(0xFF8FDDF2); val se = c(0xFFF4D77C); val s = c(0xFFF5B567); val sw = c(0xFFC9E27C)
         val w = c(0xFF9EC6F5); val nw = c(0xFFC7B8F6); val n = c(0xFFAAC9F8); val ne = c(0xFFA0DAF5)
-        Brush.sweepGradient(listOf(e, se, s, sw, w, nw, n, ne, e), center = r.center)
+        // warna kembar di kedua ujung: tanpa garis sambungan 1 px di arah jam 3
+        Brush.sweepGradient(0f to e, .004f to e, .125f to se, .25f to s, .375f to sw, .5f to w, .625f to nw, .75f to n, .875f to ne, .996f to e, 1f to e, center = r.center)
     }
 }
 
@@ -727,7 +728,7 @@ private fun npColorUnder(sp: SoftPx, a: NpArt, zoom: Float, w: Float, h: Float, 
  */
 private const val NP_CAM = 2000f
 private const val NP_SY = 1f
-private const val NP_SX = 1f
+private const val NP_SX = -1f   // arah rotationX Compose kebalikan dari hasil ukur video (dicek di emulator)
 private fun npTx(on: Boolean): Float = if (on) (NpTilt.fixed?.get(0) ?: NpTilt.tx) else 0f
 private fun npTy(on: Boolean): Float = if (on) (NpTilt.fixed?.get(1) ?: NpTilt.ty) else 0f
 private fun npDeg(sinv: Float): Float = Math.toDegrees(kotlin.math.asin(sinv.coerceIn(-.9f, .9f)).toDouble()).toFloat()
