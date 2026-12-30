@@ -547,11 +547,12 @@ internal fun npPlace(a: NpArt, src: ImageBitmap, zoom: Float, tx: Float, ty: Flo
     val ox = tx * (if (layer == 1) KFX else KBX) * w
     val oy = ty * (if (layer == 1) KFY else KBY) * h
     // ruang gerak di tiap sisi (tidak boleh melebihi kelebihan gambar; dengan zoom kecil kelebihannya tipis)
-    val padX = minOf(.008f * w, maxOf(0f, (iw * s - w) / 2f)); val padY = minOf(.008f * h, maxOf(0f, (ih * s - h) / 2f))
-    val baseL = (w / 2f - a.cx * iw * s).coerceIn(w - iw * s + padX, -padX)
-    val baseT = (h / 2f - a.cy * ih * s).coerceIn(h - ih * s + padY, -padY)
-    val l = (baseL + ox).coerceIn(w - iw * s, 0f)
-    val t = (baseT + oy).coerceIn(h - ih * s, 0f)
+    // dikurangi setengah px agar batas bawah tidak pernah melewati batas atas karena pembulatan
+    val padX = minOf(.008f * w, maxOf(0f, (iw * s - w) / 2f - .5f)); val padY = minOf(.008f * h, maxOf(0f, (ih * s - h) / 2f - .5f))
+    val baseL = (w / 2f - a.cx * iw * s).coerceIn(w - iw * s + padX, maxOf(w - iw * s + padX, -padX))
+    val baseT = (h / 2f - a.cy * ih * s).coerceIn(h - ih * s + padY, maxOf(h - ih * s + padY, -padY))
+    val l = (baseL + ox).coerceIn(minOf(w - iw * s, 0f), 0f)
+    val t = (baseT + oy).coerceIn(minOf(h - ih * s, 0f), 0f)
     return floatArrayOf(l, t, s)
 }
 
@@ -690,10 +691,8 @@ private fun lumOfInt(c: Int): Float {
 private fun npLumUnder(sp: SoftPx, a: NpArt, zoom: Float, w: Float, h: Float, r: Rect): Float {
     if (w <= 1f || h <= 1f) return .4f
     val iw = a.soft.width.toFloat(); val ih = a.soft.height.toFloat()
-    val s = maxOf(w / iw, h / ih) * zoom
-    val padX = .025f * w; val padY = .025f * h
-    val l = (w / 2f - a.cx * iw * s).coerceIn(w - iw * s + padX, -padX).coerceIn(w - iw * s, 0f)
-    val t = (h / 2f - a.cy * ih * s).coerceIn(h - ih * s + padY, -padY).coerceIn(h - ih * s, 0f)
+    // satu perhitungan posisi dengan yang menggambar (batas gesernya aman untuk zoom sekecil apa pun)
+    val (l, t, s) = npPlace(a, a.soft, zoom, 0f, 0f, 2, w, h).let { Triple(it[0], it[1], it[2]) }
     var sum = 0f; var n = 0
     for (j in 0 until 6) for (i in 0 until 6) {
         val x = r.left + r.width * (i + .5f) / 6f; val y = r.top + r.height * (j + .5f) / 6f
@@ -708,10 +707,8 @@ private fun npLumUnder(sp: SoftPx, a: NpArt, zoom: Float, w: Float, h: Float, r:
 private fun npColorUnder(sp: SoftPx, a: NpArt, zoom: Float, w: Float, h: Float, r: Rect): Color {
     if (w <= 1f || h <= 1f) return Color.Black
     val iw = a.soft.width.toFloat(); val ih = a.soft.height.toFloat()
-    val s = maxOf(w / iw, h / ih) * zoom
-    val padX = .025f * w; val padY = .025f * h
-    val l = (w / 2f - a.cx * iw * s).coerceIn(w - iw * s + padX, -padX).coerceIn(w - iw * s, 0f)
-    val t = (h / 2f - a.cy * ih * s).coerceIn(h - ih * s + padY, -padY).coerceIn(h - ih * s, 0f)
+    // satu perhitungan posisi dengan yang menggambar (batas gesernya aman untuk zoom sekecil apa pun)
+    val (l, t, s) = npPlace(a, a.soft, zoom, 0f, 0f, 2, w, h).let { Triple(it[0], it[1], it[2]) }
     var sr = 0f; var sg = 0f; var sb = 0f; var n = 0
     for (j in 0 until 3) for (i in 0 until 12) {
         val x = r.left + r.width * (i + .5f) / 12f; val y = r.top + r.height * (j + .5f) / 3f
