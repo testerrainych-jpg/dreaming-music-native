@@ -572,6 +572,20 @@ for s in $SCEN; do
       adb shell settings put system user_rotation 0
       adb shell cmd overlay disable --user 0 com.android.internal.display.cutout.emulation.tall >> "shots/cutout_$s.txt" 2>&1
       continue ;;
+    npcal)
+      # kalibrasi gerak 3D lanskap: kemiringan tetap, tiap arah, mode foto & sampul
+      adb shell settings put system accelerometer_rotation 0
+      for v in "npk2f 0,0" "npk2f 1,0" "npk2f -1,0" "npk2f 0,1" "npk2f 0,-1" "npk2 0,0" "npk2 1,0" "npk2 0,1"; do
+        read -r nm tl <<< "$v"
+        adb shell am force-stop com.dreaming.music
+        adb shell settings put system user_rotation 0; sleep 1
+        adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$nm" --es tilt "$tl" > /dev/null
+        sleep 4
+        adb shell settings put system user_rotation 1; sleep 7
+        timeout 40 adb exec-out screencap -p > "shots/${s}_${nm}_${tl}.png"
+      done
+      adb shell settings put system user_rotation 0
+      continue ;;
     nptilta)
       # jalur akselerometer (HP tanpa giroskop): sensor virtual emulator digeser kecil -> gambar pemutar lanskap harus ikut bergerak
       adb shell settings put system accelerometer_rotation 0
@@ -664,6 +678,7 @@ for s in $SCEN; do
     npdepthT) nav=npdepth; XT2="--es tilt 1,0.6" ;;
     npdepthM) nav=npdepth; XT2="--es tilt -1,-0.6" ;;
     npview) nav=npview; XT2="--es tilt 0,0" ;;
+    npviews) nav=npviews; XT2="--es tilt 0,0" ;;
     npviewb) nav=npviewb; XT2="--es tilt 0,0" ;;
     npviewp) nav=npviewp; XT2="--es tilt 0,0" ;;
     hpanel2) nav="hpanel_s300"; XT2="--es fix s45 --es today 2026-11-20 --ez data true" ;;

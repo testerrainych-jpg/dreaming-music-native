@@ -255,19 +255,19 @@ internal fun AvNextBar(u: Float, accent: Color, modifier: Modifier = Modifier) {
 
 /** Tab "Lirik | Berikutnya" (kapsul gelap, penanda putih bergeser). */
 @Composable
-internal fun AvTabs(u: Float, tab: Int, onTab: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val w = 139f; val pad = 2.5f
+internal fun AvTabs(u: Float, tab: Int, onTab: (Int) -> Unit, modifier: Modifier = Modifier, w: Float = 139f, h: Float = 28f, fs: Float = 10.5f) {
+    val pad = 2.5f
     val iw = (w - 2 * pad) / 2f
     val x by animateDpAsState(((if (tab == 0) 0f else iw) * u).dp, tween(240), label = "avt")
     Box(
-        modifier.width((w * u).dp).height((28 * u).dp).clip(CircleShape).background(Color.Black.copy(alpha = .34f)).border((1 * u).dp, Color.White.copy(alpha = .22f), CircleShape)
+        modifier.width((w * u).dp).height((h * u).dp).clip(CircleShape).background(Color.Black.copy(alpha = .34f)).border((1 * u).dp, Color.White.copy(alpha = .22f), CircleShape)
             .padding((pad * u).dp)
     ) {
         Box(Modifier.offset(x = x).width((iw * u).dp).fillMaxHeight().clip(CircleShape).background(Color.White))
         Row(Modifier.fillMaxSize()) {
             for ((i, lab) in listOf("Lirik", "Berikutnya").withIndex()) {
                 Box(Modifier.weight(1f).fillMaxHeight().tap(scale = .96f) { onTab(i) }, contentAlignment = Alignment.Center) {
-                    T(lab, 10.5f * u, color = if (tab == i) Color(0xFF111111) else Color.White, weight = 700, maxLines = 1)
+                    T(lab, fs * u, color = if (tab == i) Color(0xFF111111) else Color.White, weight = 700, maxLines = 1)
                 }
             }
         }
@@ -334,15 +334,15 @@ internal fun AvLyrics(t: Track, u: Float, modifier: Modifier = Modifier) {
                     drawRect(Brush.verticalGradient(0f to Color.Transparent, .14f to Color.Black, .86f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
                 }
         ) {
-            LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(top = half * .62f, bottom = half * 1.2f)) {
+            LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(top = half * .52f, bottom = half * 1.2f)) {
                 itemsIndexed(sync) { i, ln ->
                     val d = kotlin.math.abs(i - idx)
                     val a = when (d) { 0 -> .92f; 1 -> .5f; 2 -> .34f; 3 -> .24f; else -> .16f }
                     Box(
-                        Modifier.fillMaxWidth().plainClick { Player.seekMs(ln.t) }.padding(vertical = (9 * u).dp)
+                        Modifier.fillMaxWidth().plainClick { Player.seekMs(ln.t) }.padding(vertical = (12.75f * u).dp)
                             .then(if (d > 0) Modifier.blur((minOf(d, 4) * 1.1f * u).dp) else Modifier)
                     ) {
-                        T(ln.s, 14.5f * u * aa, color = Color.White, weight = if (d == 0) 700 else 600, lh = 19.5f * u * aa, alpha = a)
+                        T(ln.s, 13f * u * aa, color = Color.White, weight = if (d == 0) 700 else 600, lh = 17.5f * u * aa, alpha = a)
                     }
                 }
             }

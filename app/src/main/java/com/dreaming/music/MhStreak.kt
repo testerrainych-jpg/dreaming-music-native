@@ -48,11 +48,11 @@ private fun MhBox(modifier: Modifier = Modifier, content: @Composable ColumnScop
 
 /** Sakelar bulat (aktif = warna utama). */
 @Composable
-fun MhSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
+fun MhSwitch(on: Boolean, onChange: (Boolean) -> Unit, onColor: Color? = null) {
     val pal = LocalPal.current
     val x by animateDpAsState(if (on) 22.dp else 2.dp, tween(160), label = "mhsw")
     Box(
-        Modifier.size(50.dp, 30.dp).plainClick { onChange(!on) }.clip(RoundedCornerShape(15.dp)).background(if (on) pal.p else pal.tx.copy(alpha = .22f))
+        Modifier.size(50.dp, 30.dp).plainClick { onChange(!on) }.clip(RoundedCornerShape(15.dp)).background(if (on) (onColor ?: pal.p) else pal.tx.copy(alpha = .22f))
     ) {
         Box(Modifier.offset(x, 3.dp).size(24.dp).clip(CircleShape).background(Color.White))
     }

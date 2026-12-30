@@ -353,6 +353,14 @@ val DmFont = androidx.compose.ui.text.font.FontFamily(
     androidx.compose.ui.text.font.Font(R.font.poppins_bold, FontWeight.W700)
 )
 
+/** Inter (OFL, assets/licenses/Inter-OFL.txt): huruf pemutar, bentuknya sama dengan video referensi. */
+val InterFont = androidx.compose.ui.text.font.FontFamily(
+    androidx.compose.ui.text.font.Font(R.font.inter_regular, FontWeight.W400),
+    androidx.compose.ui.text.font.Font(R.font.inter_medium, FontWeight.W500),
+    androidx.compose.ui.text.font.Font(R.font.inter_semibold, FontWeight.W600),
+    androidx.compose.ui.text.font.Font(R.font.inter_bold, FontWeight.W700)
+)
+
 /** Quicksand dipakai web hanya di layar Chat AI (#ai, .cb ...). */
 val QsFont = androidx.compose.ui.text.font.FontFamily(
     androidx.compose.ui.text.font.Font(R.font.quicksand_medium, FontWeight.W500),
@@ -369,6 +377,7 @@ class Fnt(
 val PopFnt = Fnt(DmFont, 1.5f)
 val IslFnt = Fnt(DmFont, 1.5f, exact = true)
 val QsFnt = Fnt(QsFont, 0f)
+val InterFnt = Fnt(InterFont, 1.5f)
 val LocalFnt = androidx.compose.runtime.staticCompositionLocalOf { PopFnt }
 /** Skala kanvas desain 735 px (1 = tanpa skala). */
 val LocalCanvasK = androidx.compose.runtime.staticCompositionLocalOf { 1f }
