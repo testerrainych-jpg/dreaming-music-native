@@ -164,7 +164,7 @@ object Player {
         val ps = if (p.playbackState == MPlayer.STATE_IDLE && p.mediaItemCount == 0) 0L else p.currentPosition.coerceAtLeast(0)
         pos = ps; dur = d
         progress = if (d > 0) (ps.toFloat() / d).coerceIn(0f, 1f) else 0f
-        sleepTick++
+        if (sleepEnd > 0 || sleepEot) sleepTick++   // hanya perlu bila timer tidur aktif (hindari rakit-ulang 4x/dtk)
         Stats.tick(tt, p.isPlaying)
     }
 

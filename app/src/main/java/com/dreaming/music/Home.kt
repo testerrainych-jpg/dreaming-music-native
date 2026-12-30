@@ -400,10 +400,11 @@ fun MiniPlayerCard(t: Track?, idx: Int) {
         Box(Modifier.at(26, 178).sz(24, 24).tap { Player.prev() }, contentAlignment = Alignment.Center) { Ic("prev", 15f, pal.tx) }
         RoundBtn(Modifier.at(56, 172).sz(36, 36), if (playing) "pause" else "play", 16f, pal.p, Color.White) { Player.slot(0) }
         Box(Modifier.at(106, 178).sz(24, 24).tap { Player.next() }, contentAlignment = Alignment.Center) { Ic("next", 15f, pal.tx) }
-        Box(Modifier.at(22, 226).sz(106, 5).clip(RoundedCornerShape(3.dp)).background(pal.ch)) {
-            val f = if (on) Player.progress else 0f
-            Box(Modifier.fillMaxSize().padding(end = (106f * (1f - f.coerceIn(0f, 1f))).dp).background(pal.p))
-        }
+        // lapisan sendiri + dibaca saat menggambar: halaman (dan efek kacanya) tidak direkam ulang tiap posisi berubah
+        Box(Modifier.at(22, 226).sz(106, 5).clip(RoundedCornerShape(3.dp)).background(pal.ch).graphicsLayer { }.drawBehind {
+            val f = if (on) Player.progress.coerceIn(0f, 1f) else 0f
+            drawRect(pal.p, size = androidx.compose.ui.geometry.Size(size.width * f, size.height))
+        })
     }
 }
 

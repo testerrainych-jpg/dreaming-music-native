@@ -1184,7 +1184,7 @@ private fun NpSwitchRow(title: String, sub: String, on: Boolean, onChange: (Bool
             T(title, 15f, weight = 600)
             if (sub.isNotEmpty()) T(sub, 12f, alpha = .65f, modifier = Modifier.padding(top = 1.dp))
         }
-        MhSwitch(on, onChange, Color(0xFF2FD057))
+        MhSwitch(on, Color(0xFF2FD057), onChange)
     }
 }
 

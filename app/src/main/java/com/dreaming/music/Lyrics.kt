@@ -540,9 +540,15 @@ private fun LyricsList(t: Track, L: List<LyLine>, compactW: Boolean) {
     val sync = L.any { it.t >= 0 }
     val ls = rememberLazyListState()
     var touchUntil by remember { mutableLongStateOf(0L) }
-    val pos = Player.pos + 120 + Lyr.off(t)
-    var lo = -1
-    if (sync) for (i in L.indices) if (L[i].t >= 0 && L[i].t <= pos) lo = i
+    // daftar hanya dirakit ulang saat baris yang dinyanyikan berganti (bukan tiap posisi lagu berubah)
+    val lo by remember(L, t) {
+        androidx.compose.runtime.derivedStateOf {
+            val pos = Player.pos + 120 + Lyr.off(t)
+            var k = -1
+            if (L.any { it.t >= 0 }) for (i in L.indices) if (L[i].t >= 0 && L[i].t <= pos) k = i
+            k
+        }
+    }
     BoxWithConstraints(
         Modifier.fillMaxSize()
             .pointerInput(Unit) {

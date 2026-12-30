@@ -170,9 +170,10 @@ object Stats {
     fun saveAsync() {
         if (user.isEmpty()) return
         val u = user
-        val txt = try { export().toString() } catch (e: Throwable) { return }
+        // JSON disusun di sini (salinan lepas dari data), diubah ke teks di utas IO agar tidak menahan layar
+        val o = try { export() } catch (e: Throwable) { return }
         dirty = false
-        io.execute { try { val f = file(u); val tmp = File(f.parentFile, "stats.json.tmp"); tmp.writeText(txt); tmp.renameTo(f) } catch (e: Throwable) { } }
+        io.execute { try { val txt = o.toString(); val f = file(u); val tmp = File(f.parentFile, "stats.json.tmp"); tmp.writeText(txt); tmp.renameTo(f) } catch (e: Throwable) { } }
         Cloud.markDirty()
     }
 

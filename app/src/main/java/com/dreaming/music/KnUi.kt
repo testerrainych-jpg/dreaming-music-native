@@ -1,5 +1,8 @@
 package com.dreaming.music
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -193,10 +196,13 @@ fun KnMini(modifier: Modifier, backdrop: Backdrop? = null) {
             KnIb(if (Player.playing && !busy) "pause" else "play", { if (!busy) Player.tg() }, tint = pal.pd, spin = busy)
             KnIb("next", { Player.nx() }, tint = pal.pd)
         }
-        val fr = if (Player.dur > 0) (Player.pos.toFloat() / Player.dur).coerceIn(0f, 1f) else 0f
-        Box(Modifier.align(Alignment.BottomStart).padding(start = (22 + bw).dp, end = (22 + bw).dp, bottom = bw.dp).fillMaxWidth().height(3.dp)) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(fr).clip(RoundedCornerShape(2.dp)).background(pal.p))
-        }
+        // posisi hanya dibaca saat menggambar, di lapisan sendiri: lagu berjalan tidak merakit ulang kapsul / kaca buramnya
+        Box(Modifier.align(Alignment.BottomStart).padding(start = (22 + bw).dp, end = (22 + bw).dp, bottom = bw.dp).fillMaxWidth().height(3.dp)
+            .graphicsLayer { }.drawBehind {
+                val d = Player.dur
+                val fr = if (d > 0) (Player.pos.toFloat() / d).coerceIn(0f, 1f) else 0f
+                if (fr > 0f) drawRoundRect(pal.p, size = Size(size.width * fr, size.height), cornerRadius = CornerRadius(2.dp.toPx()))
+            })
     }
 }
 

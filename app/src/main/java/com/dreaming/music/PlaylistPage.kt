@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,6 +110,27 @@ private fun CtBtn(modifier: Modifier = Modifier, size: Float = 64f, bg: Color? =
     ) { content() }
 }
 
+/** Baris geser posisi: ruang lingkup & lapisan sendiri, jadi lagu yang berjalan tidak merakit/merekam ulang seluruh kartu dan halaman. */
+@Composable
+private fun NowSeek() {
+    // seek
+    var drag by remember { mutableStateOf<Float?>(null) }
+    val frac = Player.progress
+    val shown = drag ?: (frac * 1000f)
+    val durMs = Player.dur
+    val sec by remember { derivedStateOf { Player.pos / 1000 } }
+    Row(Modifier.fillMaxWidth().graphicsLayer { }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        T(fm(if (drag != null) (drag!! / 1000f * durMs).toLong() else sec * 1000), 18f, softWrap = false)
+        // web: input[type=range] tingginya 10px (jempol 30px meluap), jadi tinggi baris ditentukan teks (27px), bukan jempol
+        DmSlider(shown, 0f, 1000f, { drag = it }, Modifier.weight(1f).height(27.dp).wrapContentHeight(align = Alignment.CenterVertically, unbounded = true), onDone = {
+            val d = drag
+            if (d != null && durMs > 0) Player.seekMs((d / 1000f * durMs).toLong())
+            drag = null
+        })
+        T(fm(durMs), 18f, softWrap = false)
+    }
+}
+
 @Composable
 private fun NowCard(c: Track?, pl: Boolean) {
     val pal = LocalPal.current
@@ -128,21 +150,7 @@ private fun NowCard(c: Track?, pl: Boolean) {
             }
         }
         Spacer(Modifier.height(22.dp))
-        // seek
-        var drag by remember { mutableStateOf<Float?>(null) }
-        val frac = Player.progress
-        val shown = drag ?: (frac * 1000f)
-        val durMs = Player.dur
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            T(fm(if (drag != null) (drag!! / 1000f * durMs).toLong() else Player.pos), 18f, softWrap = false)
-            // web: input[type=range] tingginya 10px (jempol 30px meluap), jadi tinggi baris ditentukan teks (27px), bukan jempol
-            DmSlider(shown, 0f, 1000f, { drag = it }, Modifier.weight(1f).height(27.dp).wrapContentHeight(align = Alignment.CenterVertically, unbounded = true), onDone = {
-                val d = drag
-                if (d != null && durMs > 0) Player.seekMs((d / 1000f * durMs).toLong())
-                drag = null
-            })
-            T(fm(durMs), 18f, softWrap = false)
-        }
+        NowSeek()
         Spacer(Modifier.height(22.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             val mi = listOf("list", "shuffle", "repeat")[Player.mode]

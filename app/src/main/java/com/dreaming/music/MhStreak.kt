@@ -48,7 +48,7 @@ private fun MhBox(modifier: Modifier = Modifier, content: @Composable ColumnScop
 
 /** Sakelar bulat (aktif = warna utama). */
 @Composable
-fun MhSwitch(on: Boolean, onChange: (Boolean) -> Unit, onColor: Color? = null) {
+fun MhSwitch(on: Boolean, onColor: Color? = null, onChange: (Boolean) -> Unit) {
     val pal = LocalPal.current
     val x by animateDpAsState(if (on) 22.dp else 2.dp, tween(160), label = "mhsw")
     Box(

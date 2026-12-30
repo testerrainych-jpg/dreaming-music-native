@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +73,10 @@ fun IslandRoot() {
     CompositionLocalProvider(LocalPal provides pal, LocalDensity provides dens, LocalFnt provides IslFnt) { Box(Modifier.fillMaxSize()) { IslandBody(c) } }
 }
 
+/** Pembatas ruang lingkup rakit ulang (Box/Row bersifat inline sehingga tidak membatasinya). */
+@Composable
+private fun IslScope(content: @Composable () -> Unit) { content() }
+
 private class Zone(val bw: Float, val nt: Float, val inW: Float, val chh: Float, val aL: Float, val aT: Float, val aS: Float)
 
 @Composable
@@ -116,15 +121,24 @@ private fun IslandBody(c: IslC) {
     LaunchedEffect(stc, shown) {
         while (shown) { if (stc == "card") withFrameMillis { } else delay(300); clock = SystemClock.uptimeMillis() }
     }
-    val stamp = remember(Player.pos) { SystemClock.uptimeMillis() }
     val dur = Player.dur
-    val pRaw = if (Player.playing) Player.pos + max(0L, clock - stamp) else Player.pos
-    val p = if (dur > 0) min(pRaw, dur) else max(0L, pRaw)
+    // posisi "sekarang" hanya dibaca oleh yang memerlukannya, supaya island tidak dirakit ulang utuh tiap detak jam
+    val posAt = remember { longArrayOf(Long.MIN_VALUE, 0L) }
+    fun posNow(): Long {
+        val now = clock
+        val pos = Player.pos
+        if (posAt[0] != pos) { posAt[0] = pos; posAt[1] = SystemClock.uptimeMillis() }
+        val raw = if (Player.playing) pos + max(0L, now - posAt[1]) else pos
+        return if (dur > 0) min(raw, dur) else max(0L, raw)
+    }
     val lines = if (tr != null) Lyr.get(tr) else emptyList()
     val kind = if (lines.isEmpty()) "none" else if (lines.any { it.t >= 0 }) "sync" else "plain"
     val timed = remember(lines) { lines.filter { it.t >= 0 }.sortedBy { it.t } }
-    val pLy = p + (if (tr != null) Lyr.off(tr) else 0L)
-    val idx = if (kind == "sync") timed.indexOfLast { it.t <= pLy } else -1
+    val off = if (tr != null) Lyr.off(tr) else 0L
+    // berubah hanya saat baris lirik berganti
+    val idx by remember(timed, kind, off, dur) {
+        derivedStateOf { if (kind != "sync") -1 else { val x = posNow() + off; timed.indexOfLast { it.t <= x } } }
+    }
     ctl.lyView = { if (kind == "none") "info" else "full" }
     LaunchedEffect(kind) {
         if (ctl.st == "card" && ctl.view != "line") { val w = if (kind == "none") "info" else "full"; if (w != ctl.view) ctl.setView(w) }
@@ -257,7 +271,8 @@ private fun IslandBody(c: IslC) {
                     // ===== kartu terbuka =====
                     if (ctl.cardO.v > 0.001f || ctl.openC) {
                         Box(Modifier.offset(0.dp, nt.dp).fixed(inW.dp, chh.dp).graphicsLayer { alpha = ctl.cardO.v }) {
-                            IslCard(c, ctl, tr, kind, lines, timed, idx, p, dur, inW, chh)
+                            // ruang lingkup sendiri: saat kartu terbuka hanya isinya yang diperbarui tiap bingkai
+                            IslScope { IslCard(c, ctl, tr, kind, lines, timed, idx, posNow(), dur, inW, chh) }
                         }
                     }
                 }
