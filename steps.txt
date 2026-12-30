@@ -1,0 +1,7 @@
+22:01:59.518427417 mulai npcal state=device
+22:03:47.390808815 mulai npviews state=device
+22:03:47.406009584 force-stop
+22:03:47.507989528 after force-stop state=device
+22:03:48.808374757 after start state=device
+22:03:56.830523651 after wait state=device
+22:03:59.138934141 mulai nptilta state=device
