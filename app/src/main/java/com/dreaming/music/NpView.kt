@@ -1108,9 +1108,9 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
         }.stage(g, .40f, .75f)) {
             Spacer(Modifier.height((32.75f * u).dp))
             Row(Modifier.fillMaxWidth().padding(start = (1 * u).dp), verticalAlignment = Alignment.CenterVertically) {
-                AvTabs(u, tab, { tab = it }, w = 147f, h = 28.5f, fs = 9.4f)
+                AvTabs(u, tab, { tab = it }, w = 149.5f, h = 26f, fs = 10f)
                 Spacer(Modifier.weight(1f))
-                AvAA(u, Modifier.offset(x = (-4.5f * u).dp))
+                AvAA(u, Modifier.offset(x = (-3f * u).dp, y = (-6f * u).dp))
             }
             Spacer(Modifier.height((8.25f * u).dp))
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -1118,9 +1118,9 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
                     if (Np.liveState.value) {
                         AvLyrics(t, u, Modifier.fillMaxSize())
                         val srcName = Lyr.src(t)
-                        if (srcName.isNotEmpty()) Row(Modifier.padding(top = (35.5f * u).dp).tap(scale = .97f) { lyricsSourceSheet() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((4 * u).dp)) {
-                            AvIc("wave", (6.5f * u).dp, Color.White.copy(alpha = .5f), sw = 2.6f)
-                            T("Lirik dari $srcName", 5.8f * u, color = Color.White, alpha = .5f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (srcName.isNotEmpty()) Row(Modifier.padding(top = (35.5f * u).dp).tap(scale = .97f) { lyricsSourceSheet() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((5.5f * u).dp)) {
+                            AvIc("bars", (6.5f * u).dp, Color.White.copy(alpha = .5f), sw = .6f)
+                            T("Lirik dari $srcName", 5.35f * u, color = Color.White, alpha = .5f, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 } else AvNextList(u)

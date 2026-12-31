@@ -78,19 +78,32 @@ private val AV_PATHS = mapOf(
     "morec" to "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12h.01M12 12h.01M16 12h.01",
     "slh" to "M3 6h8.8M16.2 6H21M3 12h3.8M11.2 12H21M3 18h10.8M18.2 18H21M14 3.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM9 9.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM16 15.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z",
     "lyrx" to "M6 3h9a3 3 0 0 1 3 3v3M6 3a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h8M7.5 9h6M7.5 13h4M19.5 10.5v6M19.5 10.5l2.3 1.2M17.6 16.5a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 0 0-3.8 0z",
-    "phones" to "M3 15v-3a9 9 0 0 1 18 0v3M3 15h2.5a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2zM21 15h-2.5a1 1 0 0 0-1 1v3.5a1 1 0 0 0 1 1H19a2 2 0 0 0 2-2z",
-    "spk" to "M7 2.5h10a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 18a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM12 6.6v.01",
-    "queuen" to "M3 6h13M3 11h13M3 16h7M19.5 11.5v7M19.5 11.5l2.5 1.5M17.6 18.5a1.9 1.9 0 1 0 3.8 0 1.9 1.9 0 0 0-3.8 0z"
+    "phones" to "M4.55 18.34L4.55 11.62C4.55 7.5 7.89 4.17 12 4.17C16.11 4.17 19.45 7.5 19.45 11.62L19.45 18.34M6.04 13.97L6.04 13.97C6.86 13.97 7.53 14.64 7.53 15.46L7.53 18.34C7.53 19.17 6.86 19.84 6.04 19.84L6.04 19.84C5.22 19.84 4.55 19.17 4.55 18.34L4.55 15.46C4.55 14.64 5.22 13.97 6.04 13.97zM17.96 13.97L17.96 13.97C18.78 13.97 19.45 14.64 19.45 15.46L19.45 18.34C19.45 19.17 18.78 19.84 17.96 19.84L17.96 19.84C17.14 19.84 16.47 19.17 16.47 18.34L16.47 15.46C16.47 14.64 17.14 13.97 17.96 13.97z",
+    "spk" to "M7.82 3.1L16.18 3.1C17.25 3.1 18.11 3.96 18.11 5.03L18.11 18.97C18.11 20.04 17.25 20.9 16.18 20.9L7.82 20.9C6.75 20.9 5.89 20.04 5.89 18.97L5.89 5.03C5.89 3.96 6.75 3.1 7.82 3.1zM8.82 14.59C8.82 16.35 10.24 17.77 12 17.77C13.76 17.77 15.18 16.35 15.18 14.59C15.18 12.83 13.76 11.41 12 11.41C10.24 11.41 8.82 12.83 8.82 14.59z",
+    "bars" to "M3.7 8h4.2v13.8H3.7zM9.9 2.2h4.2v19.6H9.9zM16.1 5.2h4.2v16.6h-4.2z",
+    "avmoon" to "M20.34 14.82C19.25 18.26 15.34 21.21 12.12 20.82C7.01 20.65 3.57 16.47 3.66 11.88C3.79 6.93 7.46 3.32 11.34 3.14C9.29 6.02 9.46 9.83 11.56 12.54C13.18 15.89 21.29 15.99 19.84 14.7L20.34 14.82z",
+    "avshare" to "M8.48 10.28L6.59 10.28C5.52 10.28 4.66 11.14 4.66 12.21L4.66 18.97C4.66 20.04 5.52 20.9 6.59 20.9L17.41 20.9C18.48 20.9 19.34 20.04 19.34 18.97L19.34 12.21C19.34 11.14 18.48 10.28 17.41 10.28L15.52 10.28M12 14.51L12 3.1M7.87 7.23L12 3.1L16.13 7.23",
+    "queuen" to "M2.94 5.93L14.21 5.93M2.94 10.99L12.06 10.99M2.94 16.03L8.62 16.03M19.11 17.54L19.11 8.01M19.11 8.01L21.05 10.63"
+)
+/** Bagian ikon yang diisi penuh (bantalan headphone, titik speaker, kepala not). */
+private val AV_FILL = mapOf(
+    "bars" to "M3.7 8h4.2v13.8H3.7zM9.9 2.2h4.2v19.6H9.9zM16.1 5.2h4.2v16.6h-4.2z",
+    "phones" to "M6.04 13.97L6.04 13.97C6.86 13.97 7.53 14.64 7.53 15.46L7.53 18.34C7.53 19.17 6.86 19.84 6.04 19.84L6.04 19.84C5.22 19.84 4.55 19.17 4.55 18.34L4.55 15.46C4.55 14.64 5.22 13.97 6.04 13.97zM17.96 13.97L17.96 13.97C18.78 13.97 19.45 14.64 19.45 15.46L19.45 18.34C19.45 19.17 18.78 19.84 17.96 19.84L17.96 19.84C17.14 19.84 16.47 19.17 16.47 18.34L16.47 15.46C16.47 14.64 17.14 13.97 17.96 13.97z",
+    "spk" to "M9.83 7.41C9.83 8.61 10.8 9.58 12 9.58C13.2 9.58 14.17 8.61 14.17 7.41C14.17 6.21 13.2 5.24 12 5.24C10.8 5.24 9.83 6.21 9.83 7.41z",
+    "queuen" to "M13.34 17.54C13.34 19.38 14.81 20.87 16.62 20.87C18.44 20.87 19.91 19.38 19.9 17.54C19.91 15.71 18.44 14.22 16.62 14.22C14.81 14.22 13.34 15.71 13.34 17.54z"
 )
 private val avCache = HashMap<String, Path>()
+private val avFillCache = HashMap<String, Path>()
 
 @Composable
 internal fun AvIc(name: String, sz: Dp, tint: Color, modifier: Modifier = Modifier, sw: Float = 2f, fill: Boolean = false) {
     val path = avCache.getOrPut(name) { PathParser().parsePathString(AV_PATHS[name] ?: KnPaths.map[name] ?: "").toPath() }
+    val solid = AV_FILL[name]?.let { d -> avFillCache.getOrPut(name) { PathParser().parsePathString(d).toPath() } }
     Canvas(modifier.size(sz)) {
         val sc = this.size.width / 24f
         scale(sc, sc, pivot = Offset.Zero) {
             if (fill) drawPath(path, tint)
+            solid?.let { drawPath(it, tint) }
             drawPath(path, tint, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
@@ -256,14 +269,15 @@ internal fun AvNextBar(u: Float, accent: Color, modifier: Modifier = Modifier) {
 /** Tab "Lirik | Berikutnya" (kapsul gelap, penanda putih bergeser). */
 @Composable
 internal fun AvTabs(u: Float, tab: Int, onTab: (Int) -> Unit, modifier: Modifier = Modifier, w: Float = 139f, h: Float = 28f, fs: Float = 10.5f) {
-    val pad = 2.5f
+    val pad = 1f
     val iw = (w - 2 * pad) / 2f
     val x by animateDpAsState(((if (tab == 0) 0f else iw) * u).dp, tween(240), label = "avt")
     Box(
-        modifier.width((w * u).dp).height((h * u).dp).clip(CircleShape).background(Color.Black.copy(alpha = .34f)).border((1 * u).dp, Color.White.copy(alpha = .22f), CircleShape)
+        modifier.width((w * u).dp).height((h * u).dp).softShadow((h / 2f * u).dp, Color.Black.copy(alpha = .3f), (4 * u).dp, (2 * u).dp)
+            .clip(CircleShape).background(Color.Black.copy(alpha = .3f)).border((1 * u).dp, Brush.horizontalGradient(listOf(Color.White.copy(alpha = .5f), Color.White.copy(alpha = .26f))), CircleShape)
             .padding((pad * u).dp)
     ) {
-        Box(Modifier.offset(x = x).width((iw * u).dp).fillMaxHeight().clip(CircleShape).background(Color.White))
+        Box(Modifier.offset(x = x).width((iw * u).dp).fillMaxHeight().clip(CircleShape).background(Color(0xFFF7F8FA)))
         Row(Modifier.fillMaxSize()) {
             for ((i, lab) in listOf("Lirik", "Berikutnya").withIndex()) {
                 Box(Modifier.weight(1f).fillMaxHeight().tap(scale = .96f) { onTab(i) }, contentAlignment = Alignment.Center) {
@@ -287,8 +301,8 @@ object NpAA {
 internal fun AvAA(u: Float, modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) { NpAA.load() }
     Row(modifier.height((30 * u).dp).tap(scale = .9f) { NpAA.next() }.padding(horizontal = (6 * u).dp), verticalAlignment = Alignment.Bottom) {
-        T("A", 9f * u, color = Color.White, weight = 700, alpha = .9f, lh = 18f * u)
-        T("A", 15f * u, color = Color.White, weight = 700, alpha = .9f, lh = 18f * u)
+        T("A", 8.4f * u, color = Color.White, weight = 600, alpha = .92f, lh = 18f * u)
+        T("A", 14f * u, color = Color.White, weight = 600, alpha = .92f, lh = 18f * u)
     }
 }
 
@@ -298,11 +312,11 @@ internal fun AvIconRow(t: Track, u: Float, modifier: Modifier = Modifier, ic: Fl
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         if (lyric) Box(Modifier.size((box * u).dp).tap(scale = .9f) { Np.ly = !Np.ly }, contentAlignment = Alignment.Center) { AvIc("lyrx", (ic * u).dp, if (Np.ly) accent else Color.White, sw = 1.8f) }
         val sb = if (Np.liveState.value) Player.sleepTick.let { Player.sleepEot || Player.sleepEnd > 0 } else false
-        Box(Modifier.size((box * u).dp).tap(scale = .9f) { sleepSheet() }, contentAlignment = Alignment.Center) { AvIc("moon", (ic * u).dp, if (sb) accent else Color.White, sw = 1.8f) }
-        Box(Modifier.size((box * u).dp).tap(scale = .9f) { eqSheet() }, contentAlignment = Alignment.Center) { AvIc("phones", (ic * u).dp, if (Eq.active) accent else Color.White, sw = 1.8f) }
-        Box(Modifier.size((box * u).dp).tap(scale = .9f) { outputSheet() }, contentAlignment = Alignment.Center) { AvIc("spk", (ic * u).dp, Color.White, sw = 1.8f) }
-        Box(Modifier.size((box * u).dp).tap(scale = .9f) { shareSheet(t) }, contentAlignment = Alignment.Center) { AvIc("share", (ic * u).dp, Color.White, sw = 1.8f) }
-        Box(Modifier.size((box * u).dp).tap(scale = .9f) { queueSheet() }, contentAlignment = Alignment.Center) { AvIc("queuen", (ic * u).dp, Color.White, sw = 1.8f) }
+        Box(Modifier.size((box * u).dp).tap(scale = .9f) { sleepSheet() }, contentAlignment = Alignment.Center) { AvIc("avmoon", (ic * u).dp, if (sb) accent else Color.White, sw = 2.04f) }
+        Box(Modifier.size((box * u).dp).tap(scale = .9f) { eqSheet() }, contentAlignment = Alignment.Center) { AvIc("phones", (ic * u).dp, if (Eq.active) accent else Color.White, sw = 2.03f) }
+        Box(Modifier.size((box * u).dp).tap(scale = .9f) { outputSheet() }, contentAlignment = Alignment.Center) { AvIc("spk", (ic * u).dp, Color.White, sw = 2.02f) }
+        Box(Modifier.size((box * u).dp).tap(scale = .9f) { shareSheet(t) }, contentAlignment = Alignment.Center) { AvIc("avshare", (ic * u).dp, Color.White, sw = 2.03f) }
+        Box(Modifier.size((box * u).dp).tap(scale = .9f) { queueSheet() }, contentAlignment = Alignment.Center) { AvIc("queuen", (ic * u).dp, Color.White, sw = 2.2f) }
     }
 }
 
