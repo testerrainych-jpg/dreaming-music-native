@@ -1,0 +1,201 @@
+=== home_tanpa_lagu DIAM 6dtk
+Total frames rendered: 84
+Janky frames: 84 (100.00%)
+Janky frames (legacy): 84 (100.00%)
+50th percentile: 150ms
+90th percentile: 150ms
+95th percentile: 150ms
+99th percentile: 200ms
+--- home_tanpa_lagu CPU per thread (3 dtk, sampel ke-2)
+ 3364 u0_a141      18  -2  13G 178M  93M S  0.0   7.1   0:00.00 hwuiTask0       com.dreaming.music
+ 3362 u0_a141      20   0  13G 178M  93M S  0.0   7.1   0:00.00 SurfaceSyncGrou com.dreaming.music
+ 3358 u0_a141       4 -16  13G 178M  93M S  0.0   7.1   0:00.00 ExoPlayer:Playb com.dreaming.music
+ 3357 u0_a141      20   0  13G 178M  93M S  0.0   7.1   0:00.00 AudioPortEventH com.dreaming.music
+ 3356 u0_a141      20   0  13G 178M  93M S  0.0   7.1   0:00.00 ExoPlayer:Frame com.dreaming.music
+ 3346 u0_a141      29   9  13G 178M  93M S  0.0   7.1   0:00.00 Profile Saver   com.dreaming.music
+ 3344 u0_a141      20   0  13G 178M  93M S  0.0   7.1   0:00.00 binder:3333_2   com.dreaming.music
+ 3343 u0_a141      20   0  13G 178M  93M S  0.0   7.1   0:00.02 binder:3333_1   com.dreaming.music
+ 3342 u0_a141      24   4  13G 178M  93M S  0.0   7.1   0:00.00 FinalizerWatchd com.dreaming.music
+ 3341 u0_a141      24   4  13G 178M  93M S  0.0   7.1   0:00.00 FinalizerDaemon com.dreaming.music
+ 3340 u0_a141      24   4  13G 178M  93M S  0.0   7.1   0:00.00 ReferenceQueueD com.dreaming.music
+ 3339 u0_a141      24   4  13G 178M  93M S  0.0   7.1   0:00.02 HeapTaskDaemon  com.dreaming.music
+ 3337 u0_a141       0 -20  13G 178M  93M S  0.0   7.1   0:00.00 perfetto_hprof_ com.dreaming.music
+ 3336 u0_a141       0 -20  13G 178M  93M S  0.0   7.1   0:00.00 Signal Catcher  com.dreaming.music
+=== home_tanpa_lagu GULIR
+Total frames rendered: 94
+Janky frames: 94 (100.00%)
+Janky frames (legacy): 94 (100.00%)
+50th percentile: 150ms
+90th percentile: 150ms
+95th percentile: 150ms
+99th percentile: 200ms
+=== home_jeda DIAM 6dtk
+Total frames rendered: 84
+Janky frames: 84 (100.00%)
+Janky frames (legacy): 84 (100.00%)
+50th percentile: 150ms
+90th percentile: 150ms
+95th percentile: 150ms
+99th percentile: 200ms
+--- home_jeda CPU per thread (3 dtk, sampel ke-2)
+ 3364 u0_a141      18  -2  13G 184M  95M S  0.0   7.4   0:00.00 hwuiTask0       com.dreaming.music
+ 3365 u0_a141      18  -2  13G 184M  95M S  0.0   7.4   0:00.00 hwuiTask1       com.dreaming.music
+ 3362 u0_a141      20   0  13G 184M  95M S  0.0   7.4   0:00.00 SurfaceSyncGrou com.dreaming.music
+ 3358 u0_a141       4 -16  13G 184M  95M S  0.0   7.4   0:00.00 ExoPlayer:Playb com.dreaming.music
+ 3357 u0_a141      20   0  13G 184M  95M S  0.0   7.4   0:00.00 AudioPortEventH com.dreaming.music
+ 3356 u0_a141      20   0  13G 184M  95M S  0.0   7.4   0:00.00 ExoPlayer:Frame com.dreaming.music
+ 3343 u0_a141      20   0  13G 184M  95M S  0.0   7.4   0:00.02 binder:3333_1   com.dreaming.music
+ 3339 u0_a141      24   4  13G 184M  95M S  0.0   7.4   0:00.04 HeapTaskDaemon  com.dreaming.music
+ 3341 u0_a141      24   4  13G 184M  95M S  0.0   7.4   0:00.00 FinalizerDaemon com.dreaming.music
+ 3340 u0_a141      24   4  13G 184M  95M S  0.0   7.4   0:00.00 ReferenceQueueD com.dreaming.music
+ 3342 u0_a141      24   4  13G 184M  95M S  0.0   7.4   0:00.00 FinalizerWatchd com.dreaming.music
+ 3338 u0_a141      29   9  13G 184M  95M S  0.0   7.4   0:00.38 Jit thread pool com.dreaming.music
+ 3337 u0_a141       0 -20  13G 184M  95M S  0.0   7.4   0:00.00 perfetto_hprof_ com.dreaming.music
+ 3336 u0_a141       0 -20  13G 184M  95M S  0.0   7.4   0:00.00 Signal Catcher  com.dreaming.music
+=== home_jeda GULIR
+Total frames rendered: 95
+Janky frames: 95 (100.00%)
+Janky frames (legacy): 95 (100.00%)
+50th percentile: 150ms
+90th percentile: 150ms
+95th percentile: 150ms
+99th percentile: 200ms
+=== home_putar DIAM 6dtk
+Total frames rendered: 82
+Janky frames: 82 (100.00%)
+Janky frames (legacy): 82 (100.00%)
+50th percentile: 150ms
+90th percentile: 150ms
+95th percentile: 150ms
+99th percentile: 150ms
+--- home_putar CPU per thread (3 dtk, sampel ke-2)
+ 3362 u0_a141      20   0  13G 185M  96M S  0.0   7.4   0:00.00 SurfaceSyncGrou com.dreaming.music
+ 3361 u0_a141      20   0  13G 185M  96M S  0.0   7.4   0:00.09 binder:3333_3   com.dreaming.music
+ 3357 u0_a141      20   0  13G 185M  96M S  0.0   7.4   0:00.00 AudioPortEventH com.dreaming.music
+ 3356 u0_a141      20   0  13G 185M  96M S  0.0   7.4   0:00.00 ExoPlayer:Frame com.dreaming.music
+ 3346 u0_a141      29   9  13G 185M  96M S  0.0   7.4   0:00.01 Profile Saver   com.dreaming.music
+ 3344 u0_a141      20   0  13G 185M  96M S  0.0   7.4   0:00.05 binder:3333_2   com.dreaming.music
+ 3343 u0_a141      20   0  13G 185M  96M S  0.0   7.4   0:00.02 binder:3333_1   com.dreaming.music
+ 3339 u0_a141      24   4  13G 185M  96M S  0.0   7.4   0:00.05 HeapTaskDaemon  com.dreaming.music
+ 3340 u0_a141      24   4  13G 185M  96M S  0.0   7.4   0:00.00 ReferenceQueueD com.dreaming.music
+ 3341 u0_a141      24   4  13G 185M  96M S  0.0   7.4   0:00.00 FinalizerDaemon com.dreaming.music
+ 3342 u0_a141      24   4  13G 185M  96M S  0.0   7.4   0:00.00 FinalizerWatchd com.dreaming.music
+ 3338 u0_a141      29   9  13G 185M  96M S  0.0   7.4   0:00.51 Jit thread pool com.dreaming.music
+ 3337 u0_a141       0 -20  13G 185M  96M S  0.0   7.4   0:00.00 perfetto_hprof_ com.dreaming.music
+ 3336 u0_a141       0 -20  13G 185M  96M S  0.0   7.4   0:00.00 Signal Catcher  com.dreaming.music
+=== home_putar GULIR
+Total frames rendered: 95
+Janky frames: 95 (100.00%)
+Janky frames (legacy): 95 (100.00%)
+50th percentile: 150ms
+90th percentile: 150ms
+95th percentile: 150ms
+99th percentile: 200ms
+=== playlist_putar DIAM 6dtk
+Total frames rendered: 28
+Janky frames: 28 (100.00%)
+Janky frames (legacy): 28 (100.00%)
+50th percentile: 53ms
+90th percentile: 65ms
+95th percentile: 69ms
+99th percentile: 69ms
+--- playlist_putar CPU per thread (3 dtk, sampel ke-2)
+ 3362 u0_a141      20   0  13G 191M  98M S  0.0   7.7   0:00.00 SurfaceSyncGrou com.dreaming.music
+ 3361 u0_a141      20   0  13G 191M  98M S  0.0   7.7   0:00.09 binder:3333_3   com.dreaming.music
+ 3357 u0_a141      20   0  13G 191M  98M S  0.0   7.7   0:00.00 AudioPortEventH com.dreaming.music
+ 3356 u0_a141      20   0  13G 191M  98M S  0.0   7.7   0:00.00 ExoPlayer:Frame com.dreaming.music
+ 3346 u0_a141      29   9  13G 191M  98M S  0.0   7.7   0:00.02 Profile Saver   com.dreaming.music
+ 3344 u0_a141      20   0  13G 191M  98M S  0.0   7.7   0:00.05 binder:3333_2   com.dreaming.music
+ 3343 u0_a141      20   0  13G 191M  98M S  0.0   7.7   0:00.02 binder:3333_1   com.dreaming.music
+ 3340 u0_a141      24   4  13G 191M  98M S  0.0   7.7   0:00.00 ReferenceQueueD com.dreaming.music
+ 3342 u0_a141      24   4  13G 191M  98M S  0.0   7.7   0:00.00 FinalizerWatchd com.dreaming.music
+ 3338 u0_a141      29   9  13G 191M  98M S  0.0   7.7   0:00.57 Jit thread pool com.dreaming.music
+ 3339 u0_a141      24   4  13G 191M  98M S  0.0   7.7   0:00.07 HeapTaskDaemon  com.dreaming.music
+ 3341 u0_a141      24   4  13G 191M  98M S  0.0   7.7   0:00.00 FinalizerDaemon com.dreaming.music
+ 3337 u0_a141       0 -20  13G 191M  98M S  0.0   7.7   0:00.00 perfetto_hprof_ com.dreaming.music
+ 3336 u0_a141       0 -20  13G 191M  98M S  0.0   7.7   0:00.00 Signal Catcher  com.dreaming.music
+=== playlist_putar GULIR
+Total frames rendered: 59
+Janky frames: 59 (100.00%)
+Janky frames (legacy): 59 (100.00%)
+50th percentile: 73ms
+90th percentile: 133ms
+95th percentile: 150ms
+99th percentile: 150ms
+=== beranda_putar DIAM 6dtk
+Total frames rendered: 32
+Janky frames: 32 (100.00%)
+Janky frames (legacy): 32 (100.00%)
+50th percentile: 117ms
+90th percentile: 133ms
+95th percentile: 150ms
+99th percentile: 200ms
+--- beranda_putar CPU per thread (3 dtk, sampel ke-2)
+ 3361 u0_a141      20   0  13G 196M  99M S  0.0   7.9   0:00.09 binder:3333_3   com.dreaming.music
+ 3357 u0_a141      20   0  13G 196M  99M S  0.0   7.9   0:00.00 AudioPortEventH com.dreaming.music
+ 3356 u0_a141      20   0  13G 196M  99M S  0.0   7.9   0:00.00 ExoPlayer:Frame com.dreaming.music
+ 3346 u0_a141      29   9  13G 196M  99M S  0.0   7.9   0:00.03 Profile Saver   com.dreaming.music
+ 3344 u0_a141      20   0  13G 196M  99M S  0.0   7.9   0:00.05 binder:3333_2   com.dreaming.music
+ 3342 u0_a141      24   4  13G 196M  99M S  0.0   7.9   0:00.00 FinalizerWatchd com.dreaming.music
+ 3341 u0_a141      24   4  13G 196M  99M S  0.0   7.9   0:00.00 FinalizerDaemon com.dreaming.music
+ 3340 u0_a141      24   4  13G 196M  99M S  0.0   7.9   0:00.00 ReferenceQueueD com.dreaming.music
+ 3339 u0_a141      24   4  13G 196M  99M S  0.0   7.9   0:00.15 HeapTaskDaemon  com.dreaming.music
+ 3338 u0_a141      29   9  13G 196M  99M S  0.0   7.9   0:00.65 Jit thread pool com.dreaming.music
+ 3337 u0_a141       0 -20  13G 196M  99M S  0.0   7.9   0:00.00 perfetto_hprof_ com.dreaming.music
+ 3336 u0_a141       0 -20  13G 196M  99M S  0.0   7.9   0:00.00 Signal Catcher  com.dreaming.music
+ 3722 u0_a141      20   0  13G 196M  99M S 0.-3   7.9   0:00.01 pool-4-thread-9 com.dreaming.music
+ 3721 u0_a141      20   0  13G 196M  99M S 0.-6   7.9   0:00.02 pool-4-thread-8 com.dreaming.music
+=== beranda_putar GULIR
+Total frames rendered: 50
+Janky frames: 50 (100.00%)
+Janky frames (legacy): 50 (100.00%)
+50th percentile: 150ms
+90th percentile: 250ms
+95th percentile: 300ms
+99th percentile: 300ms
+=== np_putar DIAM 6dtk
+Total frames rendered: 40
+Janky frames: 40 (100.00%)
+Janky frames (legacy): 40 (100.00%)
+50th percentile: 200ms
+90th percentile: 250ms
+95th percentile: 300ms
+99th percentile: 300ms
+--- np_putar CPU per thread (3 dtk, sampel ke-2)
+ 3371 u0_a141      20   0  13G 201M 100M S  0.0   8.1   0:00.00 InsetsAnimation com.dreaming.music
+ 3365 u0_a141      18  -2  13G 201M 100M S  0.0   8.1   0:00.00 hwuiTask1       com.dreaming.music
+ 3364 u0_a141      18  -2  13G 201M 100M S  0.0   8.1   0:00.00 hwuiTask0       com.dreaming.music
+ 3362 u0_a141      20   0  13G 201M 100M S  0.0   8.1   0:00.00 SurfaceSyncGrou com.dreaming.music
+ 3357 u0_a141      20   0  13G 201M 100M S  0.0   8.1   0:00.00 AudioPortEventH com.dreaming.music
+ 3356 u0_a141      20   0  13G 201M 100M S  0.0   8.1   0:00.00 ExoPlayer:Frame com.dreaming.music
+ 3346 u0_a141      29   9  13G 201M 100M S  0.0   8.1   0:00.03 Profile Saver   com.dreaming.music
+ 3344 u0_a141      20   0  13G 201M 100M S  0.0   8.1   0:00.05 binder:3333_2   com.dreaming.music
+ 3342 u0_a141      24   4  13G 201M 100M S  0.0   8.1   0:00.00 FinalizerWatchd com.dreaming.music
+ 3341 u0_a141      24   4  13G 201M 100M S  0.0   8.1   0:00.00 FinalizerDaemon com.dreaming.music
+ 3340 u0_a141      24   4  13G 201M 100M S  0.0   8.1   0:00.00 ReferenceQueueD com.dreaming.music
+ 3339 u0_a141      24   4  13G 201M 100M S  0.0   8.1   0:00.15 HeapTaskDaemon  com.dreaming.music
+ 3337 u0_a141       0 -20  13G 201M 100M S  0.0   8.1   0:00.00 perfetto_hprof_ com.dreaming.music
+ 3336 u0_a141       0 -20  13G 201M 100M S  0.0   8.1   0:00.00 Signal Catcher  com.dreaming.music
+=== np_jeda DIAM 6dtk
+Total frames rendered: 14
+Janky frames: 14 (100.00%)
+Janky frames (legacy): 14 (100.00%)
+50th percentile: 150ms
+90th percentile: 150ms
+95th percentile: 150ms
+99th percentile: 150ms
+--- np_jeda CPU per thread (3 dtk, sampel ke-2)
+ 3346 u0_a141      29   9  13G 203M 100M S  0.0   8.2   0:00.04 Profile Saver   com.dreaming.music
+ 3344 u0_a141      20   0  13G 203M 100M S  0.0   8.2   0:00.05 binder:3333_2   com.dreaming.music
+ 3343 u0_a141      20   0  13G 203M 100M S  0.0   8.2   0:00.08 binder:3333_1   com.dreaming.music
+ 3339 u0_a141      24   4  13G 203M 100M S  0.0   8.2   0:00.15 HeapTaskDaemon  com.dreaming.music
+ 3342 u0_a141      24   4  13G 203M 100M S  0.0   8.2   0:00.00 FinalizerWatchd com.dreaming.music
+ 3341 u0_a141      24   4  13G 203M 100M S  0.0   8.2   0:00.00 FinalizerDaemon com.dreaming.music
+ 3338 u0_a141      29   9  13G 203M 100M S  0.0   8.2   0:00.74 Jit thread pool com.dreaming.music
+ 3340 u0_a141      24   4  13G 203M 100M S  0.0   8.2   0:00.00 ReferenceQueueD com.dreaming.music
+ 3336 u0_a141       0 -20  13G 203M 100M S  0.0   8.2   0:00.00 Signal Catcher  com.dreaming.music
+ 3337 u0_a141       0 -20  13G 203M 100M S  0.0   8.2   0:00.00 perfetto_hprof_ com.dreaming.music
+ 3333 u0_a141      10 -10  13G 203M 100M S  0.0   8.2   0:03.42 .dreaming.music com.dreaming.music
+ 3722 u0_a141      20   0  13G 203M 100M S 0.-3   8.2   0:00.01 pool-4-thread-9 com.dreaming.music
+ 3721 u0_a141      20   0  13G 203M 100M S 0.-6   8.2   0:00.02 pool-4-thread-8 com.dreaming.music
+ 3572 u0_a141      20   0  13G 203M 100M S -1.0   8.2   0:00.04 pool-4-thread-7 com.dreaming.music
