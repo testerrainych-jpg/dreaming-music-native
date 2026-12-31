@@ -201,7 +201,7 @@ internal fun AvVolume(u: Float, ink: Color, modifier: Modifier = Modifier, gap: 
 @Composable
 internal fun AvTransport(
     t: Track, u: Float, ink: Color, accent: Color, full: Boolean, modifier: Modifier = Modifier,
-    play: Float = 44f, skip: Float = 40f, side: Float = 22f, box: Float = 46f, spread: Boolean = false
+    play: Float = 44f, skip: Float = 40f, side: Float = 22f, box: Float = 46f, spread: Boolean = false, playDx: Float = 0f
 ) {
     val busy = Player.busy == t.id
     val pl = Player.playing && !busy
@@ -215,7 +215,7 @@ internal fun AvTransport(
             AvIc("rew", (skip * u).dp, ink.copy(alpha = if (prevDim) .42f else .95f), sw = 1.8f, fill = true)
         }
         Box(Modifier.size((box * 1.15f * u).dp).tap(scale = .92f) { if (!busy) Player.tg() }, contentAlignment = Alignment.Center) {
-            if (busy) KnSpin(24f * u, ink) else AvIc(if (pl) "pause" else "play", (play * u).dp, ink, sw = if (pl) 4.6f else 3.2f, fill = !pl)
+            if (busy) KnSpin(24f * u, ink) else AvIc(if (pl) "pause" else "play", (play * u).dp, ink, Modifier.offset(x = (playDx * u).dp), sw = if (pl) 4.6f else 3.2f, fill = !pl)
         }
         Box(Modifier.size((box * u).dp).tap(scale = .9f) { Player.nx() }, contentAlignment = Alignment.Center) {
             AvIc("fwd", (skip * u).dp, ink.copy(alpha = .95f), sw = 1.8f, fill = true)

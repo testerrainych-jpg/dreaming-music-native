@@ -1032,20 +1032,20 @@ private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, acc
                 CoverBox(big, Modifier.size((28 * u).dp), 7f * u)
                 Spacer(Modifier.width((9 * u).dp))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                T(t.t, m(11f, 11.5f) * u, color = ink, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                T(t.a, 11f * u, color = ink, alpha = .62f, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f).offset(y = (m(if (photo) -.75f else .5f, 0f) * u).dp), verticalArrangement = Arrangement.Center) {
+                T(t.t, m(11f, 11.5f) * u, color = ink, weight = 700, lh = if (land) 14.5f * u else null, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                T(t.a, 11f * u, color = ink, alpha = .62f, lh = if (land) 14.5f * u else null, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Box(Modifier.size(((if (photo) 33f else box) * u).dp, (box * u).dp).tap(scale = .9f) { eqSheet() }, contentAlignment = Alignment.Center) { AvIc("wave", (m(18.75f, 15f) * u).dp, ink, sw = m(2.1f, 2.3f)) }
-            Box(Modifier.size((box * u).dp).tap(scale = .9f) { toggleFav(t) }, contentAlignment = Alignment.Center) { KIc("heart", 16f * u, if (t.f) accent else ink, sw = m(2.5f, 2.1f), fill = t.f) }
+            Box(Modifier.size((box * u).dp).offset(y = ((if (photo) -1f else 0f) * u).dp).tap(scale = .9f) { toggleFav(t) }, contentAlignment = Alignment.Center) { KIc("heart", 16f * u, if (t.f) accent else ink, sw = m(2.5f, 2.1f), fill = t.f) }
             if (!bigCover) Box(Modifier.size((box * u).dp).tap(scale = .9f) { trackMenuSheet(t) }, contentAlignment = Alignment.Center) { AvIc("morec", (m(18f, 15f) * u).dp, ink, sw = m(2.4f, 2f)) }
         }
         Spacer(Modifier.height((m(1.1f, if (bigCover) 5f else 7.9f) * u).dp))
         AvSeekBlock(t, u, ink, Modifier.padding(horizontal = (m(if (bigCover) 7.5f else 8.5f, 9f) * u).dp).stage(g, .38f, .72f, 18f), fs = m(8.9f, 9.5f), touch = m(12f, 16f), timeH = 11f, gap = m(.5f, if (bigCover) 3f else 0f),
             thick = m(5.35f, 5f), inStart = m(if (bigCover) 2.5f else 2.8f, 0f), inEnd = m(if (bigCover) 4f else 2.8f, 0f))
         Spacer(Modifier.height((m(.1f, if (bigCover) .5f else 2f) * u).dp))
-        AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(horizontal = (m(if (bigCover) 10.25f else 23f, 14f) * u).dp).stage(g, .44f, .80f, 22f),
-            play = m(27.5f, 26f), skip = m(23.5f, 25f), box = m(35f, 38f), spread = photo)
+        AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(start = (m(if (bigCover) 11.5f else 21.5f, 14f) * u).dp, end = (m(if (bigCover) 11.25f else 22.5f, 14f) * u).dp).stage(g, .44f, .80f, 22f),
+            play = m(27.5f, 26f), skip = m(23.5f, 25f), box = m(35f, 38f), spread = photo, playDx = m(-1f, 0f))
         Spacer(Modifier.height((m(1.45f, if (bigCover) 3f else 2.6f) * u).dp))
         AvVolume(u, ink, Modifier.padding(start = (m(if (bigCover) 8.3f else 8.8f, 12f) * u).dp, end = (m(if (bigCover) 10f else 11f, 12f) * u).dp).stage(g, .48f, .84f, 22f),
             ic = m(13f, 11f), gap = m(if (bigCover) 6.7f else 7f, 8f), gapEnd = m(if (bigCover) 5f else 5.5f, 8f), thick = m(5.35f, 5f), touch = 20f, solid = land)
