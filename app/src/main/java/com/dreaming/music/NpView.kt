@@ -1109,13 +1109,13 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, (175f * u / hDp).coerceIn(0f, 1f))
             npPersp(hDp * density / 720f, NP_PANEL_RY - NP_TILT * npTx(want3d), NP_TILT * npTy(want3d))
         }.stage(g, .40f, .75f)) {
-            Spacer(Modifier.height((32.75f * u).dp))
-            Row(Modifier.fillMaxWidth().padding(start = (1 * u).dp), verticalAlignment = Alignment.CenterVertically) {
-                AvTabs(u, tab, { tab = it }, w = 149.5f, h = 26f, fs = 10f)
+            Spacer(Modifier.height((29.75f * u).dp))
+            Row(Modifier.fillMaxWidth().padding(start = (2 * u).dp), verticalAlignment = Alignment.CenterVertically) {
+                AvTabs(u, tab, { tab = it }, w = 147f, h = 28f, fs = 10f)
                 Spacer(Modifier.weight(1f))
-                AvAA(u, Modifier.offset(x = (-3f * u).dp, y = (-6f * u).dp))
+                AvAA(u, Modifier.offset(x = (-3f * u).dp, y = (-4.75f * u).dp))
             }
-            Spacer(Modifier.height((8.25f * u).dp))
+            Spacer(Modifier.height((10.5f * u).dp))
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (tab == 0) {
                     if (Np.liveState.value) {
@@ -1128,7 +1128,7 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
                     }
                 } else AvNextList(u)
             }
-            AvIconRow(t, u, Modifier.padding(bottom = (39.5f * u).dp), ic = 17f, box = 37f, accent = accent)
+            AvIconRow(t, u, Modifier.padding(start = (2 * u).dp, bottom = (38.25f * u).dp), ic = 17f, box = 37f, accent = accent)
         }
     }
 }
