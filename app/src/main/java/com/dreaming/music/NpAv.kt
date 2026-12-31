@@ -73,7 +73,7 @@ private val AV_PATHS = mapOf(
     "pause" to "M8.5 5.5v13M15.5 5.5v13",
     "rew" to "M12 6.5v11L4.5 12zM21 6.5v11L13.5 12z",
     "fwd" to "M12 6.5v11l7.5-5.5zM3 6.5v11L10.5 12z",
-    "wave" to "M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2",
+    "wave" to "M4 10.5v3M8 6.25v11.5M12 3.7v16.6M16 7.5v9M20 9.9v4.2",
     "more3" to "M6 12h.01M12 12h.01M18 12h.01",
     "morec" to "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12h.01M12 12h.01M16 12h.01",
     "slh" to "M3 6h8.8M16.2 6H21M3 12h3.8M11.2 12H21M3 18h10.8M18.2 18H21M14 3.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM9 9.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM16 15.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z",
@@ -159,7 +159,7 @@ internal fun AvChip(t: Track, u: Float, ink: Color) {
 
 /** Seek + waktu (+ label kualitas di tengah bila [chip]). */
 @Composable
-internal fun AvSeekBlock(t: Track?, u: Float, ink: Color, modifier: Modifier = Modifier, fs: Float = 10f, thick: Float = 5.5f, chip: Boolean = false, touch: Float = 16f, timeH: Float = 11f, gap: Float = 0f) {
+internal fun AvSeekBlock(t: Track?, u: Float, ink: Color, modifier: Modifier = Modifier, fs: Float = 10f, thick: Float = 5.5f, chip: Boolean = false, touch: Float = 16f, timeH: Float = 11f, gap: Float = 0f, inStart: Float = 0f, inEnd: Float = 0f) {
     var drag by remember { mutableStateOf<Float?>(null) }
     val live = Np.liveState.value
     val dur = Player.dur
@@ -175,7 +175,7 @@ internal fun AvSeekBlock(t: Track?, u: Float, ink: Color, modifier: Modifier = M
             drag = null
         }, ink, (thick * u).dp, touch = (touch * u).dp)
         if (gap > 0f) Spacer(Modifier.height((gap * u).dp))
-        Row(Modifier.fillMaxWidth().heightIn(min = (timeH * u).dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = (inStart * u).dp, end = (inEnd * u).dp).heightIn(min = (timeH * u).dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             T(fm(p), fs * u, color = ink, weight = 700, alpha = .8f, maxLines = 1)
             if (chip && t != null) AvChip(t, u, ink)
             T("-" + fm(maxOf(0L, dur - p)), fs * u, color = ink, weight = 700, alpha = .8f, maxLines = 1)
@@ -184,12 +184,14 @@ internal fun AvSeekBlock(t: Track?, u: Float, ink: Color, modifier: Modifier = M
 }
 
 @Composable
-internal fun AvVolume(u: Float, ink: Color, modifier: Modifier = Modifier, gap: Float = 8f, ic: Float = 12f, thick: Float = 5.5f, touch: Float = 20f, solid: Boolean = false) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((gap * u).dp)) {
+internal fun AvVolume(u: Float, ink: Color, modifier: Modifier = Modifier, gap: Float = 8f, ic: Float = 12f, thick: Float = 5.5f, touch: Float = 20f, solid: Boolean = false, gapEnd: Float = gap) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         // [solid] = gaya kartu foto lanskap: ikon speaker berisi, bilah sedikit tembus pandang
         if (solid) AvIc("volmin", (ic * u).dp, ink.copy(alpha = .78f), sw = 1.2f)
         else AvIc(if (Player.vol <= 0f) "vol0" else "vol1", (ic * u).dp, ink.copy(alpha = .85f), sw = 2.4f)
+        Spacer(Modifier.width((gap * u).dp))
         AvSlider(Player.vol, { Player.changeVol(it) }, { Player.saveVol() }, ink, (thick * u).dp, Modifier.weight(1f), touch = (touch * u).dp, trackAlpha = .3f, fillAlpha = if (solid) .76f else 1f)
+        Spacer(Modifier.width((gapEnd * u).dp))
         if (solid) AvIc("volmax", (ic * u).dp, ink.copy(alpha = .78f), sw = 1.5f)
         else AvIc("vol", ((ic + 2) * u).dp, ink.copy(alpha = .85f), sw = 2.4f)
     }

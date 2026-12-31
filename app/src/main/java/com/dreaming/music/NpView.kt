@@ -811,7 +811,7 @@ private fun NpAltBody(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent:
     val dn = androidx.compose.ui.platform.LocalDensity.current.density
     val rim = 2.1f * u * dn
     val zoom = if (photoOn) { if (land) 1.04f else 1.08f } else 1.12f
-    val gg = remember(cardR.value, land, dn, u, photoOn) { cardR.value?.let { NpGlassGeo(it, (if (land) 20f else 22f) * u * dn, 30f * dn, !land, if (photoOn) 0f else .42f) } }
+    val gg = remember(cardR.value, land, dn, u, photoOn) { cardR.value?.let { NpGlassGeo(it, (if (land) 21f else 22f) * u * dn, 30f * dn, !land, if (photoOn) 0f else .42f) } }
     // tinta: gelap bila kaca di bawah kartu terang
     val spx = remember(art.soft) { softPx(art.soft) }
     val inkDark = if (kind != 2) false else {
@@ -1010,45 +1010,45 @@ private fun Modifier.sq(): Modifier = this.aspectRatio(1f)
 /** Isi kartu: judul + ikon, seek, waktu, tombol, volume. [bigCover] = sampul besar di atas (lanskap, foto sendiri); [mini] = sampul kecil di samping judul. */
 @Composable
 private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, accent: Color, g: () -> Float, bigCover: Boolean, mini: Boolean, modifier: Modifier = Modifier, land: Boolean = false, coverMod: Modifier = Modifier) {
-    // jarak lanskap diukur dari video; potret tetap seperti semula
+    // ukuran lanskap diukur dari video pada kartu yang diluruskan (mode foto & sampul); potret tetap seperti semula
     fun m(l: Float, p: Float) = if (land) l else p
-    val box = if (land && bigCover) 30f else 27f
+    val photo = land && bigCover
+    val box = if (photo) 30f else m(28f, 27f)
     Column(modifier.fillMaxWidth()) {
         if (bigCover) {
-            Spacer(Modifier.height((m(10.6f, 8.5f) * u).dp))
-            Box(Modifier.padding(horizontal = (m(9.9f, 10f) * u).dp).fillMaxWidth().aspectRatio(1f).then(coverMod).clip(RoundedCornerShape((12 * u).dp)).stage(g, .30f, .66f, 8f)) {
+            Spacer(Modifier.height((m(10.8f, 8.5f) * u).dp))
+            Box(Modifier.padding(horizontal = (m(10.35f, 10f) * u).dp).fillMaxWidth().aspectRatio(1f).then(coverMod).clip(RoundedCornerShape((12 * u).dp)).stage(g, .30f, .66f, 8f)) {
                 CoverBox(big, Modifier.fillMaxSize(), 0f)
                 Box(
-                    Modifier.align(Alignment.TopEnd).padding(top = (m(7.6f, 9f) * u).dp, end = (m(6.6f, 9f) * u).dp).size((m(23.5f, 22f) * u).dp).clip(CircleShape).background(Color.Black.copy(alpha = .42f))
-                        .then(if (land) Modifier.border((.75f * u).dp, Color.White.copy(alpha = .35f), CircleShape) else Modifier).tap(scale = .9f) { trackMenuSheet(t) },
+                    Modifier.align(Alignment.TopEnd).padding(top = (m(7.6f, 9f) * u).dp, end = (m(7.1f, 9f) * u).dp).size((m(23.5f, 22f) * u).dp).clip(CircleShape).background(Color.Black.copy(alpha = .42f))
+                        .then(if (land) Modifier.border((1.15f * u).dp, Color.White.copy(alpha = .45f), CircleShape) else Modifier).tap(scale = .9f) { trackMenuSheet(t) },
                     contentAlignment = Alignment.Center
-                ) { AvIc("more3", (m(19.5f, 14f) * u).dp, Color.White, sw = if (land) 4.5f else 3.4f) }
+                ) { AvIc("more3", (m(18.2f, 14f) * u).dp, Color.White, sw = if (land) 4.5f else 3.4f) }
             }
-            Spacer(Modifier.height((m(7.55f, 7f) * u).dp))
-        } else Spacer(Modifier.height((m(10.4f, 10.5f) * u).dp))
-        Row(Modifier.fillMaxWidth().height((m(if (bigCover) 33.4f else 34f, 34f) * u).dp).padding(start = (m(if (bigCover) 14f else 14.5f, 16f) * u).dp, end = (m(if (bigCover) 9.5f else 9f, 10f) * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.height((m(9.25f, 7f) * u).dp))
+        } else Spacer(Modifier.height((m(18.25f, 10.5f) * u).dp))
+        Row(Modifier.fillMaxWidth().height((m(if (bigCover) 33.4f else 34f, 34f) * u).dp).padding(start = (m(14f, 16f) * u).dp, end = (m(11f, 10f) * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
             if (mini) {
                 CoverBox(big, Modifier.size((28 * u).dp), 7f * u)
                 Spacer(Modifier.width((9 * u).dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                T(t.t, (if (bigCover) 11f else 11.5f) * u, color = ink, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                T(t.t, m(11f, 11.5f) * u, color = ink, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 T(t.a, 11f * u, color = ink, alpha = .62f, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Box(Modifier.size((box * u).dp).tap(scale = .9f) { eqSheet() }, contentAlignment = Alignment.Center) { AvIc("wave", (15 * u).dp, ink, sw = 2.3f) }
-            Box(Modifier.size((box * u).dp).tap(scale = .9f) { toggleFav(t) }, contentAlignment = Alignment.Center) { KIc("heart", 16f * u, if (t.f) accent else ink, sw = 2.1f, fill = t.f) }
-            if (!bigCover) Box(Modifier.size((27 * u).dp).tap(scale = .9f) { trackMenuSheet(t) }, contentAlignment = Alignment.Center) { AvIc("morec", (15 * u).dp, ink, sw = 2f) }
+            Box(Modifier.size(((if (photo) 33f else box) * u).dp, (box * u).dp).tap(scale = .9f) { eqSheet() }, contentAlignment = Alignment.Center) { AvIc("wave", (m(18.75f, 15f) * u).dp, ink, sw = m(2.1f, 2.3f)) }
+            Box(Modifier.size((box * u).dp).tap(scale = .9f) { toggleFav(t) }, contentAlignment = Alignment.Center) { KIc("heart", 16f * u, if (t.f) accent else ink, sw = m(2.5f, 2.1f), fill = t.f) }
+            if (!bigCover) Box(Modifier.size((box * u).dp).tap(scale = .9f) { trackMenuSheet(t) }, contentAlignment = Alignment.Center) { AvIc("morec", (m(18f, 15f) * u).dp, ink, sw = m(2.4f, 2f)) }
         }
-        // mode foto lanskap: jarak diukur dari video pada kartu yang diluruskan
-        val photo = land && bigCover
-        Spacer(Modifier.height((m(if (bigCover) 1.5f else 6.6f, if (bigCover) 5f else 7.9f) * u).dp))
-        AvSeekBlock(t, u, ink, Modifier.padding(horizontal = (m(7.5f, 9f) * u).dp).stage(g, .38f, .72f, 18f), fs = m(8.9f, 9.5f), thick = 5f, touch = if (photo) 12f else 16f, timeH = 11f, gap = if (bigCover && !land) 3f else 0f)
-        Spacer(Modifier.height((m(if (bigCover) .45f else 2.7f, if (bigCover) .5f else 2f) * u).dp))
-        AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(horizontal = (m(if (bigCover) 10.25f else 24f, 14f) * u).dp).stage(g, .44f, .80f, 22f),
-            play = if (photo) 27.5f else 26f, skip = if (photo) 23.5f else 25f, box = if (photo) 35f else 38f, spread = photo)
-        Spacer(Modifier.height((m(if (bigCover) 1.75f else 2.3f, if (bigCover) 3f else 2.6f) * u).dp))
-        AvVolume(u, ink, Modifier.padding(horizontal = (m(if (bigCover) 6.25f else 9f, 12f) * u).dp).stage(g, .48f, .84f, 22f),
-            ic = if (photo) 15f else 11f, gap = if (photo) 6.25f else 8f, thick = if (photo) 5.35f else 5f, touch = 20f, solid = photo)
+        Spacer(Modifier.height((m(1.1f, if (bigCover) 5f else 7.9f) * u).dp))
+        AvSeekBlock(t, u, ink, Modifier.padding(horizontal = (m(if (bigCover) 7.5f else 8.5f, 9f) * u).dp).stage(g, .38f, .72f, 18f), fs = m(8.9f, 9.5f), touch = m(12f, 16f), timeH = 11f, gap = m(.5f, if (bigCover) 3f else 0f),
+            thick = m(5.35f, 5f), inStart = m(if (bigCover) 2.5f else 2.8f, 0f), inEnd = m(if (bigCover) 4f else 2.8f, 0f))
+        Spacer(Modifier.height((m(.1f, if (bigCover) .5f else 2f) * u).dp))
+        AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(horizontal = (m(if (bigCover) 10.25f else 23f, 14f) * u).dp).stage(g, .44f, .80f, 22f),
+            play = m(27.5f, 26f), skip = m(23.5f, 25f), box = m(35f, 38f), spread = photo)
+        Spacer(Modifier.height((m(1.45f, if (bigCover) 3f else 2.6f) * u).dp))
+        AvVolume(u, ink, Modifier.padding(start = (m(if (bigCover) 8.3f else 8.8f, 12f) * u).dp, end = (m(if (bigCover) 10f else 11f, 12f) * u).dp).stage(g, .48f, .84f, 22f),
+            ic = m(13f, 11f), gap = m(if (bigCover) 6.7f else 7f, 8f), gapEnd = m(if (bigCover) 5f else 5.5f, 8f), thick = m(5.35f, 5f), touch = 20f, solid = land)
         Spacer(Modifier.height((m(if (bigCover) 12.7f else 12f, if (bigCover) 14f else 13f) * u).dp))
     }
 }
@@ -1080,10 +1080,10 @@ private fun NpGlassP(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
 private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Color, g: () -> Float, wDp: Float, hDp: Float, u: Float, ink: Color, cardMod: Modifier, want3d: Boolean) {
     var tab by remember { mutableIntStateOf(0) }
     // posisi diukur dari video (lebar 806u, tinggi 360u, sebelum perspektif); kiri/kanan sebagai pecahan lebar agar cocok di rasio layar lain
-    val cardW = if (photoOn) 159f else 204f
-    val cardH = if (photoOn) 293f else 153f
-    val cardTop = if (photoOn) 28.5f else 97f
-    val cardX = wDp * .0685f
+    val cardW = if (photoOn) 161f else 206.8f
+    val cardH = if (photoOn) 295.6f else 154.7f
+    val cardTop = if (photoOn) 26f else 96.5f
+    val cardX = wDp * (if (photoOn) .0687f else .0696f)
     val rx = wDp * .6357f
     val rw = wDp * .2785f
     Box(Modifier.fillMaxSize()) {
