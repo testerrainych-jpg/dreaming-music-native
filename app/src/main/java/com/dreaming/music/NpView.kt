@@ -590,7 +590,7 @@ class NpGlassGeo(val r: Rect, rad: Float, fade: Float, full: Boolean, wash: Floa
 }
 
 /** Kartu kaca: dasar = latar buram sejajar dengan latar (jenuh), + peredam/pengangkat terang + kilau atas + tepi pelangi. */
-fun DrawScope.drawNpGlass(a: NpArt, zoom: Float, tx: Float, ty: Float, gg: NpGlassGeo, dark: Float, lift: Float, rim: Float, flat: Color? = null, cw: Float = size.width, ch: Float = size.height, sheen: Boolean = false) {
+fun DrawScope.drawNpGlass(a: NpArt, zoom: Float, tx: Float, ty: Float, gg: NpGlassGeo, dark: Float, lift: Float, rim: Float, flat: Color? = null, cw: Float = size.width, ch: Float = size.height, glass: Boolean = false) {
     val r = gg.r
     clipPath(gg.path) {
         if (flat != null) drawRect(flat, r.topLeft, r.size) else drawNpArt(a, zoom, tx, ty, 2, NP_SAT, 1f, cw, ch)
@@ -598,17 +598,16 @@ fun DrawScope.drawNpGlass(a: NpArt, zoom: Float, tx: Float, ty: Float, gg: NpGla
         drawRect(Color.White.copy(alpha = lift), r.topLeft, r.size)
         drawRect(gg.glow, r.topLeft, r.size)
         drawRect(gg.hi, r.topLeft, r.size)
-        if (sheen) {
-            // kilau diagonal ikut miring: bergeser ke sisi yang menjauh dari mata (kesan kaca sungguhan)
-            val m = ((tx + 1f) / 2f).coerceIn(0f, 1f)
-            val x0 = r.left - r.width * .6f + r.width * 1.6f * m
-            drawRect(
-                Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = .17f), Color.Transparent), Offset(x0, r.top), Offset(x0 + r.width * .55f, r.bottom)),
-                r.topLeft, r.size
-            )
+        if (glass) {
+            // tepi kaca seperti di video: pendar putih ke dalam yang memudar + garis terang di tepi
+            // (goresan berpusat di tepi dan dipotong jalur kartu, jadi hanya separuh bagian dalam yang tampak)
+            drawPath(gg.path, Color.White.copy(alpha = .07f), style = Stroke(rim * 4.8f))
+            drawPath(gg.path, Color.White.copy(alpha = .10f), style = Stroke(rim * 2.9f))
+            drawPath(gg.path, Color.White.copy(alpha = .14f), style = Stroke(rim * 1.7f))
+            drawPath(gg.path, Color.White.copy(alpha = .46f), style = Stroke(rim * 1.45f))
         }
     }
-    drawPath(gg.path, gg.rim, style = Stroke(rim))
+    if (!glass) drawPath(gg.path, gg.rim, style = Stroke(rim))
 }
 
 // ---------- kata di sampul ----------
@@ -722,24 +721,24 @@ private fun npColorUnder(sp: SoftPx, a: NpArt, zoom: Float, w: Float, h: Float, 
 }
 
 /*
- * Gerak 3D lanskap — semua angka diukur per bingkai dari video referensi (layar 1612×720, tx/ty = -1..1):
- * jarak kamera 2000 px; kartu: sin(rotY) = (6,4e-5 - 7,2e-5·tx)·2000, sin(rotX) = (-1,5e-5 - 6,1e-5·ty)·2000;
- * panel kanan: sin(rotY) = -(1,25e-4 + 0,86e-4·tx)·2000. Kemiringan diam (tx=0) tetap ada walau Gerak 3D mati.
+ * Gerak 3D lanskap — diukur per bingkai dari video referensi (layar 1612×720; tx/ty = -1..1):
+ * jarak kamera 1200 px; kartu: rotationY = 8,2° - 5°·tx, rotationX = 5°·ty (berputar di tempat, tidak bergeser);
+ * panel kanan: rotationY = -9° - 5°·tx, rotationX = 5°·ty, porosnya sejajar tengah kartu.
+ * Sampul di dalam kartu foto melayang ±12 px, sampul tengah (mode Sampul) ±15,5 px.
+ * Kemiringan diam (tx=0) tetap ada walau Gerak 3D mati.
  */
-private const val NP_CAM = 2000f
-private const val NP_SY = 1f
-private const val NP_SX = -1f   // arah rotationX Compose kebalikan dari hasil ukur video (dicek di emulator)
+private const val NP_CAM = 1200f
+private const val NP_TILT = 5f
+private const val NP_CARD_RY = 8.2f
+private const val NP_PANEL_RY = -9f
 private fun npTx(on: Boolean): Float = if (on) (NpTilt.fixed?.get(0) ?: NpTilt.tx) else 0f
 private fun npTy(on: Boolean): Float = if (on) (NpTilt.fixed?.get(1) ?: NpTilt.ty) else 0f
-private fun npDeg(sinv: Float): Float = Math.toDegrees(kotlin.math.asin(sinv.coerceIn(-.9f, .9f)).toDouble()).toFloat()
 
-/** [k] = tinggi layar / 720; [sy]/[sx] = sin(sudut)/jarak-kamera per px pada layar 720; [dx]/[dy] geser (px pada layar 720). */
-private fun androidx.compose.ui.graphics.GraphicsLayerScope.npPersp(k: Float, sy: Float, sx: Float, dx: Float, dy: Float) {
+/** [k] = tinggi layar / 720; [ry]/[rx] = sudut dalam derajat. */
+private fun androidx.compose.ui.graphics.GraphicsLayerScope.npPersp(k: Float, ry: Float, rx: Float) {
     cameraDistance = NP_CAM * k / 72f
-    rotationY = NP_SY * npDeg(sy * NP_CAM)
-    rotationX = NP_SX * npDeg(sx * NP_CAM)
-    translationX = dx * k
-    translationY = dy * k
+    rotationY = ry
+    rotationX = rx
 }
 
 /**
@@ -812,7 +811,7 @@ private fun NpAltBody(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent:
     val dn = androidx.compose.ui.platform.LocalDensity.current.density
     val rim = 2.1f * u * dn
     val zoom = if (photoOn) { if (land) 1.04f else 1.08f } else 1.12f
-    val gg = remember(cardR.value, land, dn, u, photoOn) { cardR.value?.let { NpGlassGeo(it, (if (land) 19f else 22f) * u * dn, 30f * dn, !land, if (photoOn) 0f else .42f) } }
+    val gg = remember(cardR.value, land, dn, u, photoOn) { cardR.value?.let { NpGlassGeo(it, (if (land) 20f else 22f) * u * dn, 30f * dn, !land, if (photoOn) 0f else .42f) } }
     // tinta: gelap bila kaca di bawah kartu terang
     val spx = remember(art.soft) { softPx(art.soft) }
     val inkDark = if (kind != 2) false else {
@@ -838,17 +837,15 @@ private fun NpAltBody(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent:
     val cardMod = Modifier.onGloballyPositioned { rootC[1] = it; upd() }.then(
         if (!land) Modifier else Modifier
             .graphicsLayer {
-                if (kind == 2) {
-                    val tx = npTx(want3d); val ty = npTy(want3d)
-                    npPersp(hDp * density / 720f, 6.4e-5f - 7.2e-5f * tx, -1.5e-5f - 6.1e-5f * ty, (if (photoOn) 14.2f else 2f) * tx, (if (photoOn) 16f else 1f) * ty)
-                }
+                if (kind == 2) npPersp(hDp * density / 720f, NP_CARD_RY - NP_TILT * npTx(want3d), NP_TILT * npTy(want3d))
             }
+            .then(if (kind == 2) Modifier.softShadow((20 * u).dp, Color.Black.copy(alpha = .22f), (10 * u).dp, (3 * u).dp) else Modifier)
             .drawBehind {
                 val g = gg; val sz = rootSz.value
                 if (g != null && sz.width > 1f) {
                     val tx = NpTilt.fixed?.get(0) ?: NpTilt.tx; val ty = NpTilt.fixed?.get(1) ?: NpTilt.ty
                     translate(-g.r.left, -g.r.top) {
-                        drawNpGlass(art, zoom, tx, ty, g, if (inkDark) 0f else .10f, if (inkDark) .24f else .13f, rim, if (plain) flat else null, sz.width, sz.height, want3d)
+                        drawNpGlass(art, zoom, tx, ty, g, if (inkDark) 0f else .10f, if (inkDark) .24f else .13f, rim, if (plain) flat else null, sz.width, sz.height, glass = kind == 2)
                     }
                 }
             }
@@ -1012,23 +1009,24 @@ private fun Modifier.sq(): Modifier = this.aspectRatio(1f)
 
 /** Isi kartu: judul + ikon, seek, waktu, tombol, volume. [bigCover] = sampul besar di atas (lanskap, foto sendiri); [mini] = sampul kecil di samping judul. */
 @Composable
-private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, accent: Color, g: () -> Float, bigCover: Boolean, mini: Boolean, modifier: Modifier = Modifier, land: Boolean = false) {
+private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, accent: Color, g: () -> Float, bigCover: Boolean, mini: Boolean, modifier: Modifier = Modifier, land: Boolean = false, coverMod: Modifier = Modifier) {
     // jarak lanskap diukur dari video; potret tetap seperti semula
     fun m(l: Float, p: Float) = if (land) l else p
     val box = if (land && bigCover) 30f else 27f
     Column(modifier.fillMaxWidth()) {
         if (bigCover) {
-            Spacer(Modifier.height((m(10.65f, 8.5f) * u).dp))
-            Box(Modifier.padding(horizontal = (m(9.2f, 10f) * u).dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape((12 * u).dp)).stage(g, .30f, .66f, 8f)) {
+            Spacer(Modifier.height((m(10.6f, 8.5f) * u).dp))
+            Box(Modifier.padding(horizontal = (m(9.9f, 10f) * u).dp).fillMaxWidth().aspectRatio(1f).then(coverMod).clip(RoundedCornerShape((12 * u).dp)).stage(g, .30f, .66f, 8f)) {
                 CoverBox(big, Modifier.fillMaxSize(), 0f)
                 Box(
-                    Modifier.align(Alignment.TopEnd).padding(top = (m(8.3f, 9f) * u).dp, end = (m(8.3f, 9f) * u).dp).size((22 * u).dp).clip(CircleShape).background(Color.Black.copy(alpha = .42f)).tap(scale = .9f) { trackMenuSheet(t) },
+                    Modifier.align(Alignment.TopEnd).padding(top = (m(7.6f, 9f) * u).dp, end = (m(6.6f, 9f) * u).dp).size((m(23.5f, 22f) * u).dp).clip(CircleShape).background(Color.Black.copy(alpha = .42f))
+                        .then(if (land) Modifier.border((.75f * u).dp, Color.White.copy(alpha = .35f), CircleShape) else Modifier).tap(scale = .9f) { trackMenuSheet(t) },
                     contentAlignment = Alignment.Center
-                ) { AvIc("more3", (14 * u).dp, Color.White, sw = 3.4f) }
+                ) { AvIc("more3", (m(19.5f, 14f) * u).dp, Color.White, sw = if (land) 4.5f else 3.4f) }
             }
-            Spacer(Modifier.height((m(6.3f, 7f) * u).dp))
+            Spacer(Modifier.height((m(7.55f, 7f) * u).dp))
         } else Spacer(Modifier.height((m(10.4f, 10.5f) * u).dp))
-        Row(Modifier.fillMaxWidth().height((34 * u).dp).padding(start = (m(if (bigCover) 14f else 14.5f, 16f) * u).dp, end = (m(if (bigCover) 9.5f else 9f, 10f) * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height((m(if (bigCover) 33.4f else 34f, 34f) * u).dp).padding(start = (m(if (bigCover) 14f else 14.5f, 16f) * u).dp, end = (m(if (bigCover) 9.5f else 9f, 10f) * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
             if (mini) {
                 CoverBox(big, Modifier.size((28 * u).dp), 7f * u)
                 Spacer(Modifier.width((9 * u).dp))
@@ -1041,12 +1039,16 @@ private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, acc
             Box(Modifier.size((box * u).dp).tap(scale = .9f) { toggleFav(t) }, contentAlignment = Alignment.Center) { KIc("heart", 16f * u, if (t.f) accent else ink, sw = 2.1f, fill = t.f) }
             if (!bigCover) Box(Modifier.size((27 * u).dp).tap(scale = .9f) { trackMenuSheet(t) }, contentAlignment = Alignment.Center) { AvIc("morec", (15 * u).dp, ink, sw = 2f) }
         }
-        Spacer(Modifier.height((m(if (bigCover) 0f else 6.6f, if (bigCover) 5f else 7.9f) * u).dp))
-        AvSeekBlock(t, u, ink, Modifier.padding(horizontal = (m(7.5f, 9f) * u).dp).stage(g, .38f, .72f, 18f), fs = m(8.9f, 9.5f), thick = 5f, touch = 16f, timeH = 11f, gap = if (bigCover && !land) 3f else 0f)
-        Spacer(Modifier.height((m(if (bigCover) 2.5f else 2.7f, if (bigCover) .5f else 2f) * u).dp))
-        AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(horizontal = (m(if (bigCover) 1f else 24f, 14f) * u).dp).stage(g, .44f, .80f, 22f), play = 26f, skip = 25f, box = 38f)
-        Spacer(Modifier.height((m(if (bigCover) 2.5f else 2.3f, if (bigCover) 3f else 2.6f) * u).dp))
-        AvVolume(u, ink, Modifier.padding(horizontal = (m(9f, 12f) * u).dp).stage(g, .48f, .84f, 22f), ic = 11f, gap = 8f, thick = 5f, touch = 20f)
+        // mode foto lanskap: jarak diukur dari video pada kartu yang diluruskan
+        val photo = land && bigCover
+        Spacer(Modifier.height((m(if (bigCover) 1.5f else 6.6f, if (bigCover) 5f else 7.9f) * u).dp))
+        AvSeekBlock(t, u, ink, Modifier.padding(horizontal = (m(7.5f, 9f) * u).dp).stage(g, .38f, .72f, 18f), fs = m(8.9f, 9.5f), thick = 5f, touch = if (photo) 12f else 16f, timeH = 11f, gap = if (bigCover && !land) 3f else 0f)
+        Spacer(Modifier.height((m(if (bigCover) .45f else 2.7f, if (bigCover) .5f else 2f) * u).dp))
+        AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(horizontal = (m(if (bigCover) 10.25f else 24f, 14f) * u).dp).stage(g, .44f, .80f, 22f),
+            play = if (photo) 27.5f else 26f, skip = if (photo) 23.5f else 25f, box = if (photo) 35f else 38f, spread = photo)
+        Spacer(Modifier.height((m(if (bigCover) 1.75f else 2.3f, if (bigCover) 3f else 2.6f) * u).dp))
+        AvVolume(u, ink, Modifier.padding(horizontal = (m(if (bigCover) 6.25f else 9f, 12f) * u).dp).stage(g, .48f, .84f, 22f),
+            ic = if (photo) 15f else 11f, gap = if (photo) 6.25f else 8f, thick = if (photo) 5.35f else 5f, touch = 20f, solid = photo)
         Spacer(Modifier.height((m(if (bigCover) 12.7f else 12f, if (bigCover) 14f else 13f) * u).dp))
     }
 }
@@ -1078,7 +1080,7 @@ private fun NpGlassP(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
 private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Color, g: () -> Float, wDp: Float, hDp: Float, u: Float, ink: Color, cardMod: Modifier, want3d: Boolean) {
     var tab by remember { mutableIntStateOf(0) }
     // posisi diukur dari video (lebar 806u, tinggi 360u, sebelum perspektif); kiri/kanan sebagai pecahan lebar agar cocok di rasio layar lain
-    val cardW = if (photoOn) 157.7f else 204f
+    val cardW = if (photoOn) 159f else 204f
     val cardH = if (photoOn) 293f else 153f
     val cardTop = if (photoOn) 28.5f else 97f
     val cardX = wDp * .0685f
@@ -1088,7 +1090,8 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
         AvHandle(u, Modifier.align(Alignment.TopCenter))
         // kartu
         Box(Modifier.offset(x = cardX.dp, y = (cardTop * u).dp).width((cardW * u).dp).height((cardH * u).dp).then(cardMod)) {
-            AvCardContent(t, big, u, ink, accent, g, bigCover = photoOn, mini = false, land = true)
+            AvCardContent(t, big, u, ink, accent, g, bigCover = photoOn, mini = false, land = true,
+                coverMod = Modifier.graphicsLayer { val k = hDp * density / 720f; translationX = 12.3f * npTx(want3d) * k; translationY = 12.5f * npTy(want3d) * k })
         }
         // sampul tengah (mode sampul)
         if (!photoOn) {
@@ -1103,8 +1106,8 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
         // kolom kanan
         // panel kanan ikut miring (perspektif), sisi kanannya mendekat
         Column(Modifier.offset(x = rx.dp).width(rw.dp).fillMaxHeight().graphicsLayer {
-            val tx = npTx(want3d); val ty = npTy(want3d)
-            npPersp(hDp * density / 720f, -(1.25e-4f + .86e-4f * tx), 0f, 0f, 4f * ty)
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, (175f * u / hDp).coerceIn(0f, 1f))
+            npPersp(hDp * density / 720f, NP_PANEL_RY - NP_TILT * npTx(want3d), NP_TILT * npTy(want3d))
         }.stage(g, .40f, .75f)) {
             Spacer(Modifier.height((32.75f * u).dp))
             Row(Modifier.fillMaxWidth().padding(start = (1 * u).dp), verticalAlignment = Alignment.CenterVertically) {

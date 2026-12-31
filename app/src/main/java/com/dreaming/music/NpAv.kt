@@ -81,12 +81,16 @@ private val AV_PATHS = mapOf(
     "phones" to "M4.55 18.34L4.55 11.62C4.55 7.5 7.89 4.17 12 4.17C16.11 4.17 19.45 7.5 19.45 11.62L19.45 18.34M6.04 13.97L6.04 13.97C6.86 13.97 7.53 14.64 7.53 15.46L7.53 18.34C7.53 19.17 6.86 19.84 6.04 19.84L6.04 19.84C5.22 19.84 4.55 19.17 4.55 18.34L4.55 15.46C4.55 14.64 5.22 13.97 6.04 13.97zM17.96 13.97L17.96 13.97C18.78 13.97 19.45 14.64 19.45 15.46L19.45 18.34C19.45 19.17 18.78 19.84 17.96 19.84L17.96 19.84C17.14 19.84 16.47 19.17 16.47 18.34L16.47 15.46C16.47 14.64 17.14 13.97 17.96 13.97z",
     "spk" to "M7.82 3.1L16.18 3.1C17.25 3.1 18.11 3.96 18.11 5.03L18.11 18.97C18.11 20.04 17.25 20.9 16.18 20.9L7.82 20.9C6.75 20.9 5.89 20.04 5.89 18.97L5.89 5.03C5.89 3.96 6.75 3.1 7.82 3.1zM8.82 14.59C8.82 16.35 10.24 17.77 12 17.77C13.76 17.77 15.18 16.35 15.18 14.59C15.18 12.83 13.76 11.41 12 11.41C10.24 11.41 8.82 12.83 8.82 14.59z",
     "bars" to "M3.7 8h4.2v13.8H3.7zM9.9 2.2h4.2v19.6H9.9zM16.1 5.2h4.2v16.6h-4.2z",
+    "volmin" to "M15.5 5L10.5 9H6.5v6h4l5 4z",
+    "volmax" to "M3.5 8.5H7L12 4.5v15L7 15.5H3.5zM14.5 9a4 4 0 0 1 0 6M17 7a7 7 0 0 1 0 10M19.5 5a10 10 0 0 1 0 14",
     "avmoon" to "M20.34 14.82C19.25 18.26 15.34 21.21 12.12 20.82C7.01 20.65 3.57 16.47 3.66 11.88C3.79 6.93 7.46 3.32 11.34 3.14C9.29 6.02 9.46 9.83 11.56 12.54C13.18 15.89 21.29 15.99 19.84 14.7L20.34 14.82z",
     "avshare" to "M8.48 10.28L6.59 10.28C5.52 10.28 4.66 11.14 4.66 12.21L4.66 18.97C4.66 20.04 5.52 20.9 6.59 20.9L17.41 20.9C18.48 20.9 19.34 20.04 19.34 18.97L19.34 12.21C19.34 11.14 18.48 10.28 17.41 10.28L15.52 10.28M12 14.51L12 3.1M7.87 7.23L12 3.1L16.13 7.23",
     "queuen" to "M2.94 5.93L14.21 5.93M2.94 10.99L12.06 10.99M2.94 16.03L8.62 16.03M19.11 17.54L19.11 8.01M19.11 8.01L21.05 10.63"
 )
 /** Bagian ikon yang diisi penuh (bantalan headphone, titik speaker, kepala not). */
 private val AV_FILL = mapOf(
+    "volmin" to "M15.5 5L10.5 9H6.5v6h4l5 4z",
+    "volmax" to "M3.5 8.5H7L12 4.5v15L7 15.5H3.5z",
     "bars" to "M3.7 8h4.2v13.8H3.7zM9.9 2.2h4.2v19.6H9.9zM16.1 5.2h4.2v16.6h-4.2z",
     "phones" to "M6.04 13.97L6.04 13.97C6.86 13.97 7.53 14.64 7.53 15.46L7.53 18.34C7.53 19.17 6.86 19.84 6.04 19.84L6.04 19.84C5.22 19.84 4.55 19.17 4.55 18.34L4.55 15.46C4.55 14.64 5.22 13.97 6.04 13.97zM17.96 13.97L17.96 13.97C18.78 13.97 19.45 14.64 19.45 15.46L19.45 18.34C19.45 19.17 18.78 19.84 17.96 19.84L17.96 19.84C17.14 19.84 16.47 19.17 16.47 18.34L16.47 15.46C16.47 14.64 17.14 13.97 17.96 13.97z",
     "spk" to "M9.83 7.41C9.83 8.61 10.8 9.58 12 9.58C13.2 9.58 14.17 8.61 14.17 7.41C14.17 6.21 13.2 5.24 12 5.24C10.8 5.24 9.83 6.21 9.83 7.41z",
@@ -113,7 +117,7 @@ internal fun AvIc(name: String, sz: Dp, tint: Color, modifier: Modifier = Modifi
 @Composable
 internal fun AvSlider(
     value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, ink: Color, thick: Dp,
-    modifier: Modifier = Modifier, touch: Dp = 24.dp, trackAlpha: Float = .28f
+    modifier: Modifier = Modifier, touch: Dp = 24.dp, trackAlpha: Float = .28f, fillAlpha: Float = 1f
 ) {
     var wPx by remember { mutableFloatStateOf(1f) }
     var held by remember { mutableStateOf(false) }
@@ -137,7 +141,7 @@ internal fun AvSlider(
         contentAlignment = Alignment.Center
     ) {
         Box(Modifier.fillMaxWidth().height(th).clip(CircleShape).background(ink.copy(alpha = trackAlpha))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(ink))
+            Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(ink.copy(alpha = ink.alpha * fillAlpha)))
         }
     }
 }
@@ -180,11 +184,14 @@ internal fun AvSeekBlock(t: Track?, u: Float, ink: Color, modifier: Modifier = M
 }
 
 @Composable
-internal fun AvVolume(u: Float, ink: Color, modifier: Modifier = Modifier, gap: Float = 8f, ic: Float = 12f, thick: Float = 5.5f, touch: Float = 20f) {
+internal fun AvVolume(u: Float, ink: Color, modifier: Modifier = Modifier, gap: Float = 8f, ic: Float = 12f, thick: Float = 5.5f, touch: Float = 20f, solid: Boolean = false) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((gap * u).dp)) {
-        AvIc(if (Player.vol <= 0f) "vol0" else "vol1", (ic * u).dp, ink.copy(alpha = .85f), sw = 2.4f)
-        AvSlider(Player.vol, { Player.changeVol(it) }, { Player.saveVol() }, ink, (thick * u).dp, Modifier.weight(1f), touch = (touch * u).dp, trackAlpha = .3f)
-        AvIc("vol", ((ic + 2) * u).dp, ink.copy(alpha = .85f), sw = 2.4f)
+        // [solid] = gaya kartu foto lanskap: ikon speaker berisi, bilah sedikit tembus pandang
+        if (solid) AvIc("volmin", (ic * u).dp, ink.copy(alpha = .78f), sw = 1.2f)
+        else AvIc(if (Player.vol <= 0f) "vol0" else "vol1", (ic * u).dp, ink.copy(alpha = .85f), sw = 2.4f)
+        AvSlider(Player.vol, { Player.changeVol(it) }, { Player.saveVol() }, ink, (thick * u).dp, Modifier.weight(1f), touch = (touch * u).dp, trackAlpha = .3f, fillAlpha = if (solid) .76f else 1f)
+        if (solid) AvIc("volmax", (ic * u).dp, ink.copy(alpha = .78f), sw = 1.5f)
+        else AvIc("vol", ((ic + 2) * u).dp, ink.copy(alpha = .85f), sw = 2.4f)
     }
 }
 
@@ -192,13 +199,13 @@ internal fun AvVolume(u: Float, ink: Color, modifier: Modifier = Modifier, gap: 
 @Composable
 internal fun AvTransport(
     t: Track, u: Float, ink: Color, accent: Color, full: Boolean, modifier: Modifier = Modifier,
-    play: Float = 44f, skip: Float = 40f, side: Float = 22f, box: Float = 46f
+    play: Float = 44f, skip: Float = 40f, side: Float = 22f, box: Float = 46f, spread: Boolean = false
 ) {
     val busy = Player.busy == t.id
     val pl = Player.playing && !busy
     val ci = Player.q.indexOf(Player.cur)
     val prevDim = ci <= 0
-    Row(modifier.fillMaxWidth(), horizontalArrangement = if (full) Arrangement.SpaceBetween else Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = if (full || spread) Arrangement.SpaceBetween else Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         if (full) Box(Modifier.size((box * u).dp).tap(scale = .9f) { Np.ly = !Np.ly }, contentAlignment = Alignment.Center) {
             AvIc("lyrx", (side * u).dp, if (Np.ly) accent else ink, sw = 1.9f)
         }
