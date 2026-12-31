@@ -724,7 +724,7 @@ private fun npColorUnder(sp: SoftPx, a: NpArt, zoom: Float, w: Float, h: Float, 
  * Gerak 3D lanskap — diukur per bingkai dari video referensi (layar 1612×720; tx/ty = -1..1):
  * jarak kamera 1200 px; kartu: rotationY = 8,2° - 5°·tx, rotationX = 5°·ty (berputar di tempat, tidak bergeser);
  * panel kanan: rotationY = -9° - 5°·tx, rotationX = 5°·ty, porosnya sejajar tengah kartu.
- * Sampul di dalam kartu foto melayang ±12 px, sampul tengah (mode Sampul) ±15,5 px.
+ * Sampul di dalam kartu foto melayang ±12 px, sampul tengah (mode Sampul) ±16 px.
  * Kemiringan diam (tx=0) tetap ada walau Gerak 3D mati.
  */
 private const val NP_CAM = 1200f
@@ -1096,8 +1096,8 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
         // sampul tengah (mode sampul)
         if (!photoOn) {
             val s = 215f * u
-            Box(Modifier.offset(x = (wDp * .3457f).dp, y = ((hDp - s) / 2f - 6f * u).dp).size(s.dp)
-                .graphicsLayer { val k = hDp * density / 720f; translationX = 15.5f * npTx(want3d) * k; translationY = 15.5f * npTy(want3d) * k }
+            Box(Modifier.offset(x = (wDp * .3488f).dp, y = ((hDp - s) / 2f - 6f * u).dp).size(s.dp)
+                .graphicsLayer { val k = hDp * density / 720f; translationX = 16.7f * npTx(want3d) * k; translationY = 15.5f * npTy(want3d) * k }
                 .stage(g, .30f, .66f, 8f).shadow((26 * u).dp, RoundedCornerShape((22 * u).dp), clip = false)) {
                 CoverBox(big, Modifier.fillMaxSize(), 22f * u)
                 NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
