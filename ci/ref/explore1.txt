@@ -1,0 +1,11 @@
+# jelajah pertama: lihat layar awal apa adanya
+launch
+sleep 12
+shot 01_awal
+sleep 6
+shot 02_awal2
+taptext =Izinkan
+taptext Allow
+sleep 3
+shot 03_setelah_izin
+sh dumpsys window | grep mCurrentFocus
