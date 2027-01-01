@@ -1,0 +1,1 @@
+11:00:48.887877087 mulai perfplay state=device
