@@ -1,0 +1,2 @@
+10:34:32.396290551 mulai npcal state=device
+10:36:18.020785018 mulai nptilta state=device
