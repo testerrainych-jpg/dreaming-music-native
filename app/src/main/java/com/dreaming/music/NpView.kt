@@ -1192,6 +1192,8 @@ private fun NpSwitchRow(title: String, sub: String, on: Boolean, onChange: (Bool
 fun npViewSheet() {
     NpPhoto.load()
     KnSh.show("Tampilan pemutar", "npview") {
+        val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+        if (cfg.screenWidthDp > cfg.screenHeightDp) { NpViewWide(); return@show }
         val pal = LocalPal.current
         var open by remember { mutableStateOf(false) }
         fun save() { Dm.saveSettings() }

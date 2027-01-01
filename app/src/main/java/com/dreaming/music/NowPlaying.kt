@@ -287,12 +287,13 @@ fun KnSheetHost() {
     // isi dipertahankan selama animasi menutup (KnSh.close() langsung mengosongkan content)
     var shown by remember { mutableStateOf(body) }
     var shownVer by remember { mutableIntStateOf(KnSh.ver) }
+    var shownId by remember { mutableStateOf(KnSh.id) }
     val prog = remember { androidx.compose.animation.core.Animatable(0f) }
     val swap = remember { androidx.compose.animation.core.Animatable(1f) }
     LaunchedEffect(body, KnSh.ver) {
         if (body != null) {
             val wasOpen = shown != null && prog.value > .9f
-            shown = body; shownVer = KnSh.ver
+            shown = body; shownVer = KnSh.ver; shownId = KnSh.id
             // sheet sudah terbuka lalu isinya diganti: tukar isi dengan memudar singkat, tanpa memutar ulang gerak naik
             if (wasOpen) { swap.snapTo(0f); swap.animateTo(1f, tween(200, easing = Motion.Standard)) }
             else prog.animateTo(1f, Motion.sheetIn())
@@ -305,12 +306,15 @@ fun KnSheetHost() {
     BackHandler(enabled = body != null) { KnSh.close() }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.88f).dp
     val bd = LocalAppBd.current
+    // "Tampilan pemutar" saat lanskap punya bingkai sendiri (lebar dan gelap, seperti video acuan)
+    val wide = shownId == "npview" && LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = (if (Dm.glass) .3f else .4f) * prog.value) }.plainClick { KnSh.close() })
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = (if (wide) .55f else if (Dm.glass) .3f else .4f) * prog.value) }.plainClick { KnSh.close() })
         androidx.compose.runtime.key(shownVer) {
             val sst = rememberScrollState()
             androidx.compose.runtime.SideEffect { KnSh.ss = sst }
-            Column(
+            if (wide) NpWideFrame(sst, { prog.value }, { swap.value }) { b() }
+            else Column(
                 Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxH)
                     .graphicsLayer { translationY = size.height * (1f - prog.value) }
                     .glassSheet(26f, pal.wh, bd) { prog.value }.plainClick { }

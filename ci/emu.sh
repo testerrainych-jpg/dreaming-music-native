@@ -586,6 +586,19 @@ for s in $SCEN; do
       done
       adb shell settings put system user_rotation 0
       continue ;;
+    npwide)
+      # lembar "Tampilan pemutar" saat lanskap (dibuka di potret lalu diputar)
+      adb shell settings put system accelerometer_rotation 0
+      for v in npviews npview npviewb npview0; do
+        adb shell am force-stop com.dreaming.music
+        adb shell settings put system user_rotation 0; sleep 1
+        adb shell am start -W -n com.dreaming.music/.MainActivity --es nav "$v" --es tilt 0,0 > /dev/null
+        sleep 2
+        adb shell settings put system user_rotation 1; sleep 8
+        timeout 40 adb exec-out screencap -p > "shots/npwide_$v.png"
+      done
+      adb shell settings put system user_rotation 0
+      continue ;;
     nptilta)
       # jalur akselerometer (HP tanpa giroskop): sensor virtual emulator digeser kecil -> gambar pemutar lanskap harus ikut bergerak
       adb shell settings put system accelerometer_rotation 0
