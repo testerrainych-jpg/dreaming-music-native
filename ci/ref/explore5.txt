@@ -1,0 +1,53 @@
+sh cmd locale set-app-locales com.auvalys.music --user 0 --locales id-ID
+launch
+sleep 10
+taptext =Mengerti
+sleep 2
+taptext =Lewati
+sleep 6
+taptext =Pustaka
+sleep 4
+taptext =Putar
+sleep 7
+taptextlast Uji
+sleep 5
+long 360 500 1200
+sleep 4
+shot 40_tahan_potret
+taptext Tampilan pemutar
+sleep 3
+shot 41_sheet
+taptext =Kartu Kaca
+sleep 4
+shot 42_kartu_kaca
+swipe 360 1300 360 700 500
+sleep 2
+shot 43_sheet_bawah
+back
+sleep 3
+shot 44_kartu_potret
+rot 1
+sleep 7
+acc 6.9 0 6.9
+sleep 5
+shot 50_miring_tengah
+acc 6.8 1.7 6.8
+sleep 1
+shot 51_miring_a
+sleep 2
+shot 52_miring_a2
+acc 6.8 -1.7 6.8
+sleep 3
+shot 53_miring_b
+acc 8.4 0 5.0
+sleep 3
+shot 54_miring_c
+acc 5.0 0 8.4
+sleep 3
+shot 55_miring_d
+acc 6.9 0 6.9
+sleep 3
+shot 56_tengah_lagi
+long 700 360 1200
+sleep 4
+shot 57_sheet_lanskap
