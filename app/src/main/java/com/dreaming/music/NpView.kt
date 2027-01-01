@@ -359,10 +359,29 @@ object NpTilt {
 
     val active: Boolean get() = lis != null
 
+    // sebagian HP murah mencantumkan sensor rotasi yang tidak pernah mengirim data; bila terbukti diam, jangan dipakai lagi
+    private var rvDead = false
+    private var gotEv = false
+    private val main by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+    private val watch = Runnable {
+        if (lis != null && !accMode && !gotEv) {
+            android.util.Log.i("DMTILT", "sensor rotasi diam -> pindah ke akselerometer")
+            rvDead = true
+            unregister()
+            start()
+        }
+    }
+
+    /** Sensor rotasi hanya dipercaya bila HP memang punya giroskop; selain itu dipakai akselerometer. */
+    private fun rotationSensor(m: SensorManager): Sensor? {
+        if (forceAccel || rvDead || m.getDefaultSensor(Sensor.TYPE_GYROSCOPE) == null) return null
+        return m.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) ?: m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+    }
+
     /** "gyro" | "accel" | "none" : sensor yang akan dipakai di perangkat ini (tanpa memulai apa pun). */
     fun kind(): String {
         val m = Dm.app.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return "none"
-        if (!forceAccel && (m.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) != null || m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null)) return "gyro"
+        if (rotationSensor(m) != null) return "gyro"
         return if (m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null) "accel" else "none"
     }
 
@@ -380,17 +399,20 @@ object NpTilt {
             unregister()
         }
         val m = Dm.app.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return
-        val rv = if (forceAccel) null else (m.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) ?: m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR))
+        val rv = rotationSensor(m)
         val s = rv ?: m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
         accMode = rv == null
         ref = null; cx = 0f; cy = 0f; gOk = false; refOk = false
         val l = object : SensorEventListener {
-            override fun onSensorChanged(e: SensorEvent) { lastEv = android.os.SystemClock.uptimeMillis(); if (accMode) onAcc(e.values) else onRot(e.values) }
+            override fun onSensorChanged(e: SensorEvent) { gotEv = true; lastEv = android.os.SystemClock.uptimeMillis(); if (accMode) onAcc(e.values) else onRot(e.values) }
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
         lis = l; sm = m; regAt = now; lastEv = now
         android.util.Log.i("DMTILT", "start sensor=${s.name} type=${s.type} accMode=$accMode")
+        gotEv = false
         m.registerListener(l, s, SensorManager.SENSOR_DELAY_GAME)
+        main.removeCallbacks(watch)
+        if (!accMode) main.postDelayed(watch, 1500L)
         startFrames()
     }
 
@@ -440,6 +462,7 @@ object NpTilt {
     private var regAt = 0L
 
     private fun unregister() {
+        main.removeCallbacks(watch)
         lis?.let { sm?.unregisterListener(it) }
         lis = null; sm = null; ref = null; gOk = false; refOk = false
     }
