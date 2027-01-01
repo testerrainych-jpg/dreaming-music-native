@@ -1,0 +1,34 @@
+sh cmd locale set-app-locales com.auvalys.music --user 0 --locales id-ID
+launch
+sleep 10
+taptext =Mengerti
+sleep 2
+taptext =Lewati
+sleep 6
+taptext =Pustaka
+sleep 4
+taptext =Putar
+sleep 8
+shot 30_mini
+rec buka 10
+sleep 2
+taptextlast Uji
+sleep 7
+recwait
+shot 31_pemutar
+sleep 4
+shot 32_pemutar
+rec tutup 10
+sleep 2
+swipe 360 300 360 1300 250
+sleep 7
+recwait
+shot 33_setelah_tutup
+taptextlast Uji
+sleep 5
+rot 1
+sleep 8
+shot 34_lanskap
+long 806 360 1200
+sleep 4
+shot 35_tahan
