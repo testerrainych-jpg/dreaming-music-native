@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -48,8 +49,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -94,6 +97,13 @@ internal fun NpWideFrame(sst: ScrollState, prog: () -> Float, swap: () -> Float,
             Box(Modifier.align(Alignment.TopCenter).padding(top = (8f * u).dp).size((36f * u).dp, (4.5f * u).dp).clip(CircleShape).background(Color.White.copy(alpha = .22f)))
         }
     }
+}
+
+/** Sampul bawaan (dipakai kartu bila lagu tak punya sampul) sebagai bitmap, agar gambar kecil tidak kosong. */
+private fun npDefaultArt(): ImageBitmap {
+    val bmp = ImageBitmap(240, 240)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(bmp), Size(240f, 240f)) { drawDefaultCover() }
+    return bmp
 }
 
 /** Gambar kecil pilihan tampilan: latar sampul lagu yang diburamkan + tata letak mini, seperti video. */
@@ -222,8 +232,10 @@ internal fun NpViewWide() {
     fun d(v: Float) = (v * u).dp
     fun save() { Dm.saveSettings() }
     val t = Lib.tr(Player.cur)
-    val cover = if (t != null) rememberCover(Covers.desc(t), 200) else null
-    val soft = remember(cover) { cover?.let { NpPhoto.softOf(it, 18) } }
+    val own = if (t != null) rememberCover(Covers.desc(t), 200) else null
+    val fallback = remember { npDefaultArt() }
+    val cover = own ?: fallback
+    val soft = remember(cover) { NpPhoto.softOf(cover, 18) }
 
     Box(Modifier.fillMaxWidth().height(d(40f)).padding(start = d(28f)), contentAlignment = Alignment.CenterStart) {
         T("Tampilan pemutar", 22f * u, color = NpSheetTx, weight = 700, maxLines = 1)

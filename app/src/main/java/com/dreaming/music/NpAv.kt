@@ -1,5 +1,7 @@
 package com.dreaming.music
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -117,7 +119,8 @@ internal fun AvIc(name: String, sz: Dp, tint: Color, modifier: Modifier = Modifi
 @Composable
 internal fun AvSlider(
     value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, ink: Color, thick: Dp,
-    modifier: Modifier = Modifier, touch: Dp = 24.dp, trackAlpha: Float = .28f, fillAlpha: Float = 1f
+    modifier: Modifier = Modifier, touch: Dp = 24.dp, trackAlpha: Float = .28f, fillAlpha: Float = 1f,
+    marks: List<Pair<Float, Float>> = emptyList()
 ) {
     var wPx by remember { mutableFloatStateOf(1f) }
     var held by remember { mutableStateOf(false) }
@@ -140,7 +143,11 @@ internal fun AvSlider(
             },
         contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.fillMaxWidth().height(th).clip(CircleShape).background(ink.copy(alpha = trackAlpha))) {
+        Box(Modifier.fillMaxWidth().height(th).clip(CircleShape).background(ink.copy(alpha = trackAlpha))
+            .drawBehind {
+                // ruas terang: bagian lagu tanpa nyanyian (di belakang isian kemajuan)
+                for ((a, b) in marks) drawRect(ink.copy(alpha = ink.alpha * .22f), Offset(a * size.width, 0f), Size((b - a) * size.width, size.height))
+            }) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(ink.copy(alpha = ink.alpha * fillAlpha)))
         }
     }
@@ -158,8 +165,30 @@ internal fun AvChip(t: Track, u: Float, ink: Color) {
 }
 
 /** Seek + waktu (+ label kualitas di tengah bila [chip]). */
+/**
+ * Jeda tanpa nyanyian (baris kosong pada lirik tersinkron, 10 detik atau lebih, di tengah lagu) sebagai
+ * pecahan 0..1 dari durasi, untuk ditandai di garis durasi.
+ */
+internal fun lyGapMarks(lines: List<LyLine>, dur: Long): List<Pair<Float, Float>> {
+    if (dur <= 0L) return emptyList()
+    val sync = lines.filter { it.t >= 0 }
+    fun rest(l: LyLine) = l.s.all { it.isWhitespace() || it in "\u266a\u266b\u266c.\u2026\u2022" }
+    val out = ArrayList<Pair<Float, Float>>()
+    var i = 1
+    while (i < sync.size) {
+        if (!rest(sync[i])) { i++; continue }
+        var j = i + 1
+        while (j < sync.size && rest(sync[j])) j++
+        if (j >= sync.size) break
+        val a = sync[i].t; val b = sync[j].t
+        if (b - a >= 10_000L && a < dur) out.add(a.toFloat() / dur to minOf(1f, b.toFloat() / dur))
+        i = j
+    }
+    return out
+}
+
 @Composable
-internal fun AvSeekBlock(t: Track?, u: Float, ink: Color, modifier: Modifier = Modifier, fs: Float = 10f, thick: Float = 5.5f, chip: Boolean = false, touch: Float = 16f, timeH: Float = 11f, gap: Float = 0f, inStart: Float = 0f, inEnd: Float = 0f) {
+internal fun AvSeekBlock(t: Track?, u: Float, ink: Color, modifier: Modifier = Modifier, fs: Float = 10f, thick: Float = 5.5f, chip: Boolean = false, touch: Float = 16f, timeH: Float = 11f, gap: Float = 0f, inStart: Float = 0f, inEnd: Float = 0f, showMarks: Boolean = false) {
     var drag by remember { mutableStateOf<Float?>(null) }
     val live = Np.liveState.value
     val dur = Player.dur
@@ -168,12 +197,14 @@ internal fun AvSeekBlock(t: Track?, u: Float, ink: Color, modifier: Modifier = M
     val durS by rememberUpdatedState(dur)
     val dr = drag
     val p = if (dr != null) (dr * dur).toLong() else pos
+    val lines = if (showMarks && t != null) Lyr.get(t) else emptyList()
+    val marks = remember(lines, dur) { lyGapMarks(lines, dur) }
     Column(modifier.fillMaxWidth()) {
         AvSlider(dr ?: frac, { drag = it }, {
             val dd = drag
             if (dd != null && durS > 0) Player.seekMs((dd * durS).toLong())
             drag = null
-        }, ink, (thick * u).dp, touch = (touch * u).dp)
+        }, ink, (thick * u).dp, touch = (touch * u).dp, marks = marks)
         if (gap > 0f) Spacer(Modifier.height((gap * u).dp))
         Row(Modifier.fillMaxWidth().padding(start = (inStart * u).dp, end = (inEnd * u).dp).heightIn(min = (timeH * u).dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             T(fm(p), fs * u, color = ink, weight = 700, alpha = .8f, maxLines = 1)

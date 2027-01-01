@@ -363,7 +363,10 @@ class MainActivity : ComponentActivity() {
                 Dm.page = "playlist"; Lib.view = "all"; OnSet.lyAuto = false
                 val sec = Lib.all().getOrNull(1) ?: 1L
                 Player.play(sec, Lib.all()); Player.pause()
-                Lib.tr(sec)?.let { Lyr.set(it, Lyr.parse("[00:00.00]Halo dunia kecil\n[00:05.00]Aku berjalan di bawah langit\n[00:09.00]Menunggu bintang pertama\n[00:14.00]Nyanyikan lagu ini bersamaku\n[00:19.00]Sampai pagi menjemput kita")) }
+                // "npk2" (Kartu Kaca, Sampul) memakai lirik berjeda agar ruas jeda di garis durasi ikut teruji
+                val lrc = if (nav == "npk2") "[00:00.00]Halo dunia kecil\n[00:02.00]\n[00:13.00]Menunggu bintang pertama\n[00:16.00]Sampai pagi menjemput kita"
+                    else "[00:00.00]Halo dunia kecil\n[00:05.00]Aku berjalan di bawah langit\n[00:09.00]Menunggu bintang pertama\n[00:14.00]Nyanyikan lagu ini bersamaku\n[00:19.00]Sampai pagi menjemput kita"
+                Lib.tr(sec)?.let { Lyr.set(it, Lyr.parse(lrc)) }
                 Dm.npLayout = when (nav) { "npk1", "npk1ly", "npk1plain" -> 1; "npk2", "npk2f", "npk2plain", "npview", "npviewb", "npviewp", "npviews", "npdepth", "npdepths" -> 2; "npview0" -> 0; else -> 0 }
                 Dm.npBg = if (nav.endsWith("plain")) 1 else 0
                 Dm.npLyCover = if (nav.endsWith("ly")) 2 else 0

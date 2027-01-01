@@ -1042,7 +1042,7 @@ private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, acc
         }
         Spacer(Modifier.height((m(1.1f, if (bigCover) 5f else 7.9f) * u).dp))
         AvSeekBlock(t, u, ink, Modifier.padding(horizontal = (m(if (bigCover) 7.5f else 8.5f, 9f) * u).dp).stage(g, .38f, .72f, 18f), fs = m(8.9f, 9.5f), touch = m(12f, 16f), timeH = 11f, gap = m(.5f, if (bigCover) 3f else 0f),
-            thick = m(5.35f, 5f), inStart = m(if (bigCover) 2.5f else 2.8f, 0f), inEnd = m(if (bigCover) 4f else 2.8f, 0f))
+            thick = m(5.35f, 5f), inStart = m(if (bigCover) 2.5f else 2.8f, 0f), inEnd = m(if (bigCover) 4f else 2.8f, 0f), showMarks = land)
         Spacer(Modifier.height((m(.1f, if (bigCover) .5f else 2f) * u).dp))
         AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(start = (m(if (bigCover) 11.5f else 21.5f, 14f) * u).dp, end = (m(if (bigCover) 11.25f else 22.5f, 14f) * u).dp).stage(g, .44f, .80f, 22f),
             play = m(27.5f, 26f), skip = m(23.5f, 25f), box = m(35f, 38f), spread = photo, playDx = m(-1f, 0f))
