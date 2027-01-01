@@ -32,7 +32,7 @@ if hit: print(*hit)
 PY
 }
 n=0
-while IFS= read -r line || [ -n "$line" ]; do
+while IFS= read -r line <&3 || [ -n "$line" ]; do
   line="${line%%$'\r'}"; [ -z "$line" ] && continue; case "$line" in \#*) continue;; esac
   read -r cmd rest <<< "$line"
   n=$((n+1)); echo "$(date +%T) [$n] $line" >> shots/steps.txt
@@ -59,5 +59,5 @@ while IFS= read -r line || [ -n "$line" ]; do
     sh) adb shell $rest >> shots/steps.txt 2>&1 ;;
     *) echo "   perintah tak dikenal" >> shots/steps.txt ;;
   esac
-done < "ci/ref/${STEPS:-explore1.txt}"
+done 3< "ci/ref/${STEPS:-explore1.txt}"
 adb logcat -d -b crash > shots/crash.txt 2>/dev/null || true
