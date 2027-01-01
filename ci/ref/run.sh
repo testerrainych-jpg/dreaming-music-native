@@ -1,6 +1,9 @@
 #!/bin/bash
 # Penerjemah langkah sederhana untuk mengamati aplikasi acuan (dipakai ref.yml).
 PKG=com.auvalys.music
+# tiap perintah adb diberi batas waktu supaya emulator yang macet tidak menahan seluruh uji
+adb() { timeout 60 /usr/local/lib/android/sdk/platform-tools/adb "$@"; }
+[ -x /usr/local/lib/android/sdk/platform-tools/adb ] || adb() { timeout 60 "$(which adb)" "$@"; }
 mkdir -p shots
 APK=$(ls /tmp/refapk/github/*.apk 2>/dev/null | head -1); [ -z "$APK" ] && APK=/tmp/refapk/official.apk
 echo "pasang $APK" >> shots/steps.txt
@@ -14,7 +17,7 @@ for f in /tmp/refmedia/Pictures/*; do adb push "$f" /sdcard/Pictures/ >/dev/null
 adb shell content call --uri content://media/external/file --method scan_volume --arg external_primary >/dev/null 2>&1
 { adb emu sensor status; adb shell getprop ro.product.cpu.abilist; adb shell dumpsys package $PKG | grep -E "versionName|primaryCpuAbi"; } >> shots/steps.txt 2>&1
 adb logcat -c
-ui() { timeout 40 adb shell uiautomator dump /sdcard/tt.xml >/dev/null 2>&1; timeout 30 adb pull /sdcard/tt.xml /tmp/tt.xml >/dev/null 2>&1; }
+ui() { adb shell uiautomator dump /sdcard/tt.xml >/dev/null 2>&1; adb pull /sdcard/tt.xml /tmp/tt.xml >/dev/null 2>&1; }
 xy_of() { python3 - "$1" "$2" <<'PY'
 import sys, re, xml.etree.ElementTree as ET
 t=sys.argv[1]; exact=t.startswith("="); last=sys.argv[2]=="last"
@@ -49,8 +52,8 @@ while IFS= read -r line <&3 || [ -n "$line" ]; do
     back) adb shell input keyevent 4 ;;
     taptext|taptextlast) ui; xy=$(xy_of "$rest" "$([ $cmd = taptextlast ] && echo last || echo first)")
       if [ -n "$xy" ]; then adb shell input tap $xy; echo "   -> $xy" >> shots/steps.txt; else echo "   -> TIDAK ADA" >> shots/steps.txt; fi ;;
-    shot) timeout 40 adb exec-out screencap -p > "shots/$rest.png"; ui; cp -f /tmp/tt.xml "shots/$rest.xml" 2>/dev/null ;;
-    rec) read -r name secs <<< "$rest"; adb shell rm -f /sdcard/$name.mp4; (adb shell screenrecord --time-limit $secs --bit-rate 6000000 /sdcard/$name.mp4; adb pull /sdcard/$name.mp4 shots/$name.mp4) >/dev/null 2>&1 & RECPID=$!; sleep 1 ;;
+    shot) adb exec-out screencap -p > "shots/$rest.png"; ui; cp -f /tmp/tt.xml "shots/$rest.xml" 2>/dev/null ;;
+    rec) read -r name secs <<< "$rest"; adb shell rm -f /sdcard/$name.mp4; (command timeout 200 adb shell screenrecord --time-limit $secs --bit-rate 6000000 /sdcard/$name.mp4; adb pull /sdcard/$name.mp4 shots/$name.mp4) >/dev/null 2>&1 & RECPID=$!; sleep 1 ;;
     recwait) wait $RECPID ;;
     rot) adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation $rest ;;
     acc) adb emu sensor set acceleration "${rest// /:}" >/dev/null ;;
