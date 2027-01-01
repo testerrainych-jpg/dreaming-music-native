@@ -1,0 +1,23 @@
+10:14:07.083461883 mulai npwide state=device
+10:14:58.614467240 mulai npviews state=device
+10:14:58.630776744 force-stop
+10:14:58.731630885 after force-stop state=device
+10:14:59.910607132 after start state=device
+10:15:06.929266189 after wait state=device
+10:15:09.437511014 mulai npk2 state=device
+10:15:09.443184121 force-stop
+10:15:09.480722306 after force-stop state=device
+10:15:10.680263585 after start state=device
+10:15:17.698385179 after wait state=device
+10:15:20.082559058 mulai npcal state=device
+10:17:09.556479350 mulai nptilta state=device
+10:17:35.462508288 mulai home state=device
+10:17:35.470825579 force-stop
+10:17:35.832684165 after force-stop state=device
+10:17:37.844784867 after start state=device
+10:17:44.857729170 after wait state=device
+10:17:58.208389495 mulai playlist state=device
+10:17:58.226779129 force-stop
+10:17:58.278491765 after force-stop state=device
+10:17:59.532468256 after start state=device
+10:18:06.563096897 after wait state=device
