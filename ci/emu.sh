@@ -76,14 +76,14 @@ for s in $SCEN; do
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true $WX > /dev/null; sleep 7
           tap_text "=moshi moshi" last; sleep 3
           (adb shell screenrecord --time-limit 30 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
-          adb shell input tap 300 1272; sleep 9
+          adb shell input tap 300 1374; sleep 9
           adb shell input keyevent 4; sleep 9 ;;
         tr_nrec*)
           # diagnosa: buka pemutar gerak lambat TANPA screenrecord, ambil screencap berurutan (akhiran angka = bitmask fx)
           FX=""; [ "$s" != "tr_nrec" ] && FX="--es fx ${s#tr_nrec}"
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true $FX > /dev/null; sleep 7
           tap_text "=moshi moshi" last; sleep 3
-          adb shell input tap 300 1272
+          adb shell input tap 300 1374
           for i in 1 2 3 4 5 6 7 8; do timeout 40 adb exec-out screencap -p > "shots/${s}_$i.png"; sleep 0.3; done
           sleep 5; adb shell input keyevent 4
           for i in 1 2 3 4 5 6; do timeout 40 adb exec-out screencap -p > "shots/${s}_c$i.png"; sleep 0.3; done
@@ -94,18 +94,18 @@ for s in $SCEN; do
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true > /dev/null; sleep 7
           tap_text "=moshi moshi" last; sleep 3
           (adb shell screenrecord --time-limit 30 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
-          adb shell input tap 300 1272; sleep 6
+          adb shell input tap 300 1374; sleep 6
           adb shell input keyevent 4; sleep 6 ;;
         tr_np)
           # pemutar penuh: buka dari kapsul, sheet Daftar putar (buka/tutup), tarik turun sampai menutup, buka lagi, tarik pendek (kembali), tutup lewat Back
           adb shell am start -W -n com.dreaming.music/.MainActivity --es nav mhome --es fix s45 --es today 2026-11-20 --ez data true > /dev/null; sleep 7
           tap_text "=moshi moshi" last; sleep 3
           (adb shell screenrecord --time-limit 120 --bit-rate 6000000 /sdcard/rec.mp4 &); sleep 1.5
-          adb shell input tap 300 1272; sleep 7
+          adb shell input tap 300 1374; sleep 7
           adb shell input tap 275 1415; sleep 6
           adb shell input keyevent 4; sleep 5
           adb shell input swipe 360 260 360 700 2400; sleep 9
-          adb shell input tap 300 1272; sleep 7
+          adb shell input tap 300 1374; sleep 7
           adb shell input swipe 360 260 360 400 1500; sleep 6
           adb shell input keyevent 4; sleep 8 ;;
         tr_sheet)
