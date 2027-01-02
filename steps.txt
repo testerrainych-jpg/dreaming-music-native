@@ -1,0 +1,9 @@
+19:57:25.634835396 mulai tr_cap state=device
+tap_text '=moshi moshi' -> 278 703
+19:58:09.343621256 mulai npcal state=device
+20:00:12.131827472 mulai perfplay state=error: device 'emulator-5554' not found
+20:02:11.447182469 mulai npview state=error: device 'emulator-5554' not found
+20:02:11.451474422 force-stop
+20:02:11.455215769 after force-stop state=error: device 'emulator-5554' not found
+20:02:11.460707953 after start state=error: device 'emulator-5554' not found
+20:02:19.467937621 after wait state=error: device 'emulator-5554' not found
