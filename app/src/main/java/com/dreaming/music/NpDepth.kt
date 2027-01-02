@@ -29,40 +29,79 @@ class NpDepthRes(val fg: Bitmap, val fill: Bitmap, val box: FloatArray, val alph
  * (piramida dorong-tarik) sehingga tidak ada bayangan ganda saat lapisan bergeser -> warna tepi orang dibersihkan dari warna latar lama.
  */
 object NpDepth {
-    const val ASSET = "seg.onnx"
-    private const val S = 1024
     private val lock = Mutex()
 
-    fun available(): Boolean = try { Dm.app.assets.list("")?.contains(ASSET) == true } catch (e: Throwable) { false }
+    // Model tidak lagi dibawa di dalam APK (44 MB): diunduh sekali saat efek kedalaman pertama dipakai, lalu jalan offline.
+    // 768 = setara/lebih akurat dari 1024 dengan memori ±620 MB (dulu ±900 MB) dan 2x lebih cepat; 640 untuk HP bermemori kecil.
+    private const val BASE = "https://github.com/testerrainych-jpg/dreaming-music-native/releases/download/models-v1/"
+    private const val BYTES = 44172434L
+    private fun shaOf(s: Int) = if (s == 768) "ef7662508d9f5424e8ec2b541a3032d8b18cb665516710aac750b2399b13691f"
+        else "a7238ddb1792a511e5ddd06b81a184b54dcf4763413d5cdabecee382e5b3c853"
 
-    private fun modelFile(): File {
-        val f = File(Dm.app.filesDir, ASSET)
-        val need = try { Dm.app.assets.openFd(ASSET).use { it.length } } catch (e: Throwable) { -1L }
-        if (!f.exists() || (need > 0 && f.length() != need)) {
-            val tmp = File(Dm.app.filesDir, "$ASSET.tmp")
-            Dm.app.assets.open(ASSET).use { i -> tmp.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
-            f.delete(); tmp.renameTo(f)
-        }
+    /** gagal mengunduh model (tidak ada internet / berkas rusak) */
+    class NeedNet(msg: String, cause: Throwable? = null) : java.io.IOException(msg, cause)
+
+    private fun lowMem(): Boolean = try {
+        val am = Dm.app.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val mi = android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
+        am.isLowRamDevice || mi.totalMem < 3_600_000_000L
+    } catch (e: Throwable) { false }
+
+    private suspend fun modelFile(size: Int, onStage: (String) -> Unit, onProg: (Int) -> Unit): File {
+        File(Dm.app.filesDir, "seg.onnx").delete()          // salinan model lama (1024) tidak dipakai lagi
+        val dir = File(Dm.app.filesDir, "model").apply { mkdirs() }
+        val f = File(dir, "seg$size.onnx")
+        if (f.length() == BYTES) return f
+        onStage("Mengunduh model (sekali saja)"); onProg(0)
+        val tmp = File(dir, "seg$size.tmp")
+        try {
+            val md = java.security.MessageDigest.getInstance("SHA-256")
+            val buf = ByteArray(1 shl 16)
+            var have = if (tmp.length() in 1 until BYTES) tmp.length() else 0L
+            val c = java.net.URL(BASE + f.name).openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 15000; c.readTimeout = 30000
+            if (have > 0) c.setRequestProperty("Range", "bytes=$have-")        // lanjutkan unduhan yang terputus
+            try {
+                val code = c.responseCode
+                if (code == 206 && have > 0) tmp.inputStream().use { i -> while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+                else if (code == 200) have = 0L
+                else throw NeedNet("HTTP $code")
+                c.inputStream.use { i ->
+                    java.io.FileOutputStream(tmp, have > 0).use { o ->
+                        var got = have; var shown = -1
+                        while (true) {
+                            chk()
+                            val n = i.read(buf); if (n < 0) break
+                            o.write(buf, 0, n); md.update(buf, 0, n); got += n
+                            val p = (got * 100 / BYTES).toInt(); if (p != shown) { shown = p; onProg(p) }
+                        }
+                    }
+                }
+            } finally { c.disconnect() }
+            if (tmp.length() < BYTES) throw NeedNet("unduhan terputus")
+            if (md.digest().joinToString("") { "%02x".format(it) } != shaOf(size)) { tmp.delete(); throw NeedNet("berkas model rusak") }
+            if (!tmp.renameTo(f)) throw NeedNet("gagal menyimpan model")
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: NeedNet) { throw e }
+        catch (e: Throwable) { throw NeedNet(e.message ?: "jaringan", e) }
         return f
     }
 
     private suspend fun chk() = kotlin.coroutines.coroutineContext.ensureActive()
 
-    suspend fun run(src: Bitmap, onProg: (Int) -> Unit): NpDepthRes? {
-        if (!available()) return null
-        return lock.withLock { withContext(Dispatchers.Default) { runInner(src, onProg) } }
-    }
+    /** [small] = pakai ukuran 640 (HP bermemori kecil, atau percobaan sebelumnya membuat aplikasi tertutup). */
+    suspend fun run(src: Bitmap, small: Boolean = false, onStage: (String) -> Unit = {}, onProg: (Int) -> Unit): NpDepthRes =
+        lock.withLock { withContext(Dispatchers.Default) { runInner(src, if (small || lowMem()) 640 else 768, onStage, onProg) } }
 
-    private suspend fun runInner(src0: Bitmap, onProg: (Int) -> Unit): NpDepthRes {
-        onProg(1)
+    private suspend fun runInner(src0: Bitmap, size: Int, onStage: (String) -> Unit, onProg: (Int) -> Unit): NpDepthRes {
         val src = if (src0.config == Bitmap.Config.ARGB_8888) src0 else src0.copy(Bitmap.Config.ARGB_8888, false)
         val w = src.width; val h = src.height
-        val mf = modelFile()
-        chk(); onProg(7)
-        val mask = infer(src, mf, onProg)           // S*S, 0..1
+        val mf = modelFile(size, onStage, onProg)
+        chk(); onStage("Memisahkan orang"); onProg(7)
+        val mask = infer(src, mf, size, onProg)           // size*size, 0..1
         chk(); onProg(86)
         val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
-        val a = upsample(mask, w, h)
+        val a = upsample(mask, size, w, h)
         for (i in a.indices) a[i] = ((a[i] - .04f) / .92f).coerceIn(0f, 1f)
         keepMain(a, w, h)
         chk(); onProg(90)
@@ -102,10 +141,11 @@ object NpDepth {
     }
 
     // ---------- model ----------
-    private suspend fun infer(src: Bitmap, mf: File, onProg: (Int) -> Unit): FloatArray = coroutineScopeX {
+    private suspend fun infer(src: Bitmap, mf: File, S: Int, onProg: (Int) -> Unit): FloatArray = coroutineScopeX {
         val env = OrtEnvironment.getEnvironment()
         val so = OrtSession.SessionOptions()
-        so.setIntraOpNumThreads(max(2, min(4, Runtime.getRuntime().availableProcessors())))
+        // sisakan inti untuk antarmuka agar layar tetap lancar selama memisahkan
+        so.setIntraOpNumThreads(max(2, min(3, Runtime.getRuntime().availableProcessors() - 2)))
         so.setMemoryPatternOptimization(false)
         so.setCPUArenaAllocator(false)
         so.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
@@ -157,7 +197,7 @@ object NpDepth {
 
     // ---------- pascaproses ----------
     /** perbesar topeng S*S ke w*h secara bilinear (pusat piksel sejajar) */
-    private fun upsample(m: FloatArray, w: Int, h: Int): FloatArray {
+    private fun upsample(m: FloatArray, S: Int, w: Int, h: Int): FloatArray {
         val out = FloatArray(w * h)
         val x0 = IntArray(w); val x1 = IntArray(w); val fx = FloatArray(w)
         for (x in 0 until w) {

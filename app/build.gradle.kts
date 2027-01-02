@@ -50,8 +50,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    // model ONNX tidak dimampatkan: ukuran berkas asli bisa dibaca langsung (openFd) dan tidak ada waktu dekompresi
-    androidResources { noCompress += "onnx" }
     buildFeatures { compose = true; buildConfig = true }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"

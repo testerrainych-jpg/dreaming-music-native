@@ -303,7 +303,7 @@ internal fun NpViewWide() {
         }
         if (pr >= 0) {
             Row(Modifier.fillMaxWidth().padding(horizontal = d(28f)), verticalAlignment = Alignment.CenterVertically) {
-                T("Memisahkan orang… $pr%", 11f * u, color = NpSheetTx, alpha = .7f, modifier = Modifier.weight(1f))
+                T("${NpPhoto.stage}… $pr%", 11f * u, color = NpSheetTx, alpha = .7f, modifier = Modifier.weight(1f))
                 T("Lewati", 12f * u, color = NpSheetTx, weight = 700, modifier = Modifier.tap { NpPhoto.skip() }.padding(d(4f)))
             }
             Box(Modifier.fillMaxWidth().padding(horizontal = d(28f)).height(d(3f)).clip(CircleShape).background(Color.White.copy(alpha = .15f))) {

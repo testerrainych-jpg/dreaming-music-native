@@ -25,10 +25,10 @@ object Motion {
 
     private const val EPS = .0004f
 
-    /** pemutar membuka (≈ .45 dtk), tanpa pantulan */
-    fun open(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 230f, visibilityThreshold = EPS)
-    /** pemutar menutup: sedikit lebih cepat dari membuka */
-    fun close(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 300f, visibilityThreshold = EPS)
+    /** pemutar membuka: diukur per bingkai dari rekaman aplikasi acuan (pegas teredam kritis, ω ≈ 18 rad/dtk) */
+    fun open(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 324f, visibilityThreshold = EPS)
+    /** pemutar menutup: kurva yang sama */
+    fun close(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 324f, visibilityThreshold = EPS)
     /** kembali ke posisi penuh setelah tarikan jari dilepas */
     fun settle(): FiniteAnimationSpec<Float> = spring(dampingRatio = .92f, stiffness = 420f, visibilityThreshold = EPS)
     /** lingkaran Cari membuka / menutup */
@@ -49,18 +49,6 @@ object Motion {
 fun win(x: Float, a: Float, b: Float): Float = smooth01((x - a) / (b - a))
 
 fun lerpF(a: Float, b: Float, t: Float): Float = a + (b - a) * t
-
-/**
- * Muncul bertahap saat kemajuan [g] melewati jendela [a, b]: memudar masuk + naik [rise] dp ke posisi akhir.
- * Hanya mengubah lapisan gambar (tidak menyentuh tata letak) dan memodulasi alpha per elemen tanpa lapisan luar layar.
- */
-fun Modifier.stage(g: () -> Float, a: Float, b: Float, rise: Float = 0f): Modifier = this.graphicsLayer {
-    if (Np.fx and 32 != 0) return@graphicsLayer
-    val v = win(g(), a, b)
-    alpha = v
-    if (rise != 0f) translationY = (1f - v) * rise * density
-    compositingStrategy = CompositingStrategy.ModulateAlpha
-}
 
 /**
  * Dilaporkan berukuran 0×0 selama [hidden] bernilai true (anak tetap diukur & ditata penuh) — lapisan yang disembunyikan

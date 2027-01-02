@@ -176,7 +176,7 @@ fun KnMini(modifier: Modifier, backdrop: Backdrop? = null) {
     Box(
         modifier.fillMaxWidth().height(58.dp)
             // saat pemutar penuh tumbuh dari kapsul ini, kapsul larut bersamaan dengan wadah yang menggantikannya
-            .graphicsLayer { val gg = Np.g.value; alpha = if (gg <= .001f) 1f else 1f - win(gg, 0f, .3f) }
+            .graphicsLayer { val gg = Np.g.value; alpha = if (gg <= .001f) 1f else 1f - win(gg, 0f, .1f) }
             .panel(29f, pal.nb, borderW = bw.toFloat(), borderColor = Color.Transparent, shadow = hsl(pal.h, 60f, 30f, .22f), shBlur = 22f, shDy = 6f, clip = true, backdrop = backdrop)
             .capturePos()
             .plainClick { openNowPlaying(Np.cap) }

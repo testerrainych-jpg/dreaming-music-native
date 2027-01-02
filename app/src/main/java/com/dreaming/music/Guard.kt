@@ -624,8 +624,8 @@ object Guard {
                 out.add(if (nm.areNotificationsEnabled()) GuardItem("notif", "Notifikasi", 0, "Kontrol pemutar di bilah notifikasi aktif.") else GuardItem("notif", "Notifikasi", 1, "Notifikasi dimatikan. Kontrol pemutar & pengingat streak tidak tampil."))
             } catch (e: Throwable) { }
             try {
-                val has = a.assets.list("")?.contains("seg.onnx") == true
-                out.add(if (has) GuardItem("seg", "Model efek kedalaman", 0, "Model pemisah orang ikut di aplikasi.") else GuardItem("seg", "Model efek kedalaman", 1, "Model pemisah orang tidak ada di APK ini, efek kedalaman memakai cadangan."))
+                val has = java.io.File(a.filesDir, "model").listFiles()?.any { it.name.endsWith(".onnx") } == true
+                out.add(GuardItem("seg", "Model efek kedalaman", 0, if (has) "Model pemisah orang sudah terpasang." else "Diunduh otomatis sekali (44 MB) saat efek kedalaman pertama dipakai."))
             } catch (e: Throwable) { }
             try {
                 val am = a.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager

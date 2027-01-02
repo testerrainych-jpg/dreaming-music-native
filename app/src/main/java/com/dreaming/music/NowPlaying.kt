@@ -348,10 +348,22 @@ private fun coverGeo(k: Float, w: Float, h: Float, d: Float, ox: Float, cw: Floa
     o[7] = (tp + b) / 2f - s * ch / 2f
 }
 
+/** Jarak geser isi pemutar (px) selama morph: sama dengan posisi tepi atas wadah; 0 saat terbuka penuh. */
+fun npSlideY(w: Float, h: Float, d: Float): Float = Np.fromRect(w, h, d).top * (1f - Np.g.value.coerceIn(0f, 1f))
+
+/** Isi pemutar sudah tertata penuh sejak awal dan hanya meluncur (tanpa tata ulang); memudar tepat di ujung dekat kapsul. */
+fun Modifier.npSlide(): Modifier = this.graphicsLayer {
+    val k = Np.g.value
+    if (k >= 1f || Np.fx and 32 != 0) return@graphicsLayer
+    translationY = npSlideY(size.width, size.height, density)
+    alpha = win(k, 0f, .16f)
+    compositingStrategy = CompositingStrategy.ModulateAlpha
+}
+
 @Composable
 fun NowPlayingHost() {
     // kapsul <-> pemutar: wadah tumbuh dari batas kapsul sampai memenuhi layar (dan sebaliknya) memakai pegas tanpa pantulan;
-    // sampul = elemen bersama (cakram kapsul -> sampul besar); isi pemutar muncul bertahap setelah wadah cukup besar.
+    // sampul = elemen bersama (cakram kapsul -> sampul besar); isi pemutar ikut meluncur bersama tepi atas wadah (npSlide).
     val g = Np.g
     val scope = rememberCoroutineScope()
     val t = Lib.tr(Player.cur)
@@ -440,10 +452,16 @@ fun NowPlayingHost() {
                 if (!Np.liveState.value) { alpha = if (Np.warming) .012f else 0f; return@graphicsLayer }
                 val k = g.value
                 val f = Np.fromRect(size.width, size.height, density)
-                val l = f.left * (1f - k); val tp = f.top * (1f - k)
-                val r = f.right + (size.width - f.right) * k; val b = f.bottom + (size.height - f.bottom) * k
+                // seperti acuan: dari kapsul, wadah hampir langsung selebar layar dan mencapai dasar layar, lalu tepi atasnya naik
+                val wide = f.width > size.width * .6f
+                val early = smooth01(k / .15f); val late = 1f - win(k, .6f, 1f)
+                val m = 4.5f * density
+                val l = if (wide) lerpF(f.left, minOf(m, f.left), early) * late else f.left * (1f - k)
+                val r = if (wide) size.width - lerpF(size.width - f.right, minOf(m, size.width - f.right), early) * late else f.right + (size.width - f.right) * k
+                val tp = f.top * (1f - k)
+                val b = lerpF(f.bottom, size.height, if (wide) early else k)
                 val dk = (Np.dragPx / (.55f * size.height)).coerceIn(0f, 1f)
-                val rad = (f.height / 2f) * (1f - smooth01(k)) + 30f * density * minOf(1f, dk * 3f)
+                val rad = lerpF(f.height / 2f, 30f * density, early) * (1f - win(k, .88f, 1f)) + 30f * density * minOf(1f, dk * 3f)
                 if (Np.fx and 2 == 0) { shape = RRectShape(l, tp, r, b, rad); clip = true }
                 if (dk > 0f) {
                     transformOrigin = TransformOrigin(.5f, 0f)
@@ -457,7 +475,7 @@ fun NowPlayingHost() {
             else {
             // latar: warna dasar + gradien nada sampul; memudar masuk selagi wadah tumbuh
             Box(Modifier.fillMaxSize().drawBehind {
-                val a = win(g.value, 0f, .32f)
+                val a = win(g.value, 0f, .1f)
                 if (a > .003f && Np.fx and 16 == 0) {
                     drawRect(pal.bg, alpha = a)
                     drawRect(bgBrush, topLeft = Offset(oxPx, 0f), size = GSize(colWpx, size.height), alpha = a)
@@ -488,7 +506,7 @@ fun NowPlayingHost() {
                         drawDefaultCover()
                         drawContext.canvas.restore()
                     } else drawDefaultCover()
-                    val ov = win(k, .2f, .9f)
+                    val ov = win(k, 0f, .45f)
                     if (ov > .003f && Np.fx and 8 == 0) {
                         // peredam atas + pudar bawah ke warna latar. Kuas statis (dibuat sekali); hanya alpha yang berubah per bingkai,
                         // sehingga bayangan gradien di GPU dipakai ulang (gradien baru tiap bingkai membuat tekstur baru -> patah-patah)
@@ -499,28 +517,28 @@ fun NowPlayingHost() {
                     }
                 }
             }
-            Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
+            Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter).npSlide()) {
                 Column(Modifier.fillMaxSize()) {
-                    NpHeader(Modifier.stage(gf, .28f, .60f, -10f))
+                    NpHeader(Modifier)
                     // panggung (lirik)
-                    Box(Modifier.weight(1f).heightIn(min = 8.dp).fillMaxWidth().stage(gf, .40f, .75f)) {
+                    Box(Modifier.weight(1f).heightIn(min = 8.dp).fillMaxWidth()) {
                         if (Np.ly && Np.liveState.value) LyricsPane(t)
                         else if (Dm.npLyCover != 0 && Np.liveState.value) NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
                     }
-                    NpMeta(t, compact, compactW, accent, Modifier.stage(gf, .34f, .68f, 16f))
-                    NpSeek(compact, Modifier.stage(gf, .38f, .72f, 18f))
-                    NpQuality(t, compact, Modifier.stage(gf, .42f, .76f, 18f))
-                    NpControls(t, compact, compactW, accent, Modifier.stage(gf, .44f, .80f, 22f))
+                    NpMeta(t, compact, compactW, accent, Modifier)
+                    NpSeek(compact, Modifier)
+                    NpQuality(t, compact, Modifier)
+                    NpControls(t, compact, compactW, accent, Modifier)
                     // volume
                     Row(
-                        Modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = 2.dp).stage(gf, .48f, .84f, 22f).alpha(.9f),
+                        Modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = 2.dp).alpha(.9f),
                         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
                     ) {
                         KIc(if (Player.vol <= 0f) "vol0" else "vol1", 20f, Color.White)
                         KnSlider(Player.vol, { Player.changeVol(it) }, { Player.saveVol() }, Modifier.weight(1f))
                         KIc("vol", 20f, Color.White)
                     }
-                    NpPanel(t, compact, compactW, Modifier.stage(gf, .52f, .90f, 26f))
+                    NpPanel(t, compact, compactW, Modifier)
                 }
             }
             }

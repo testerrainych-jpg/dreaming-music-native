@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -106,6 +107,7 @@ object NpPhoto {
     var box by mutableStateOf<FloatArray?>(null)
     /** -1 = diam, 0..100 = sedang memisahkan orang */
     var prog by mutableIntStateOf(-1)
+    var stage by mutableStateOf("Memisahkan orang")
     var note by mutableStateOf("")
     private var loadedFor = "\u0000"
     private var job: Job? = null
@@ -113,15 +115,24 @@ object NpPhoto {
     fun file(n: String) = File(Dm.userDir(), n)
     val has: Boolean get() = photo != null
 
+    /** latar di belakang orang: diburamkan halus (seperti Auvalys) supaya karakternya menonjol */
+    private fun backOf(img: ImageBitmap): ImageBitmap = blurred(img, 640, 1)
+
     /**
      * Versi buram halus untuk latar/kaca. Dulu gambar hanya diperkecil (36-84 px) lalu diperbesar memenuhi layar sehingga tampak
      * kotak-kotak/"burik". Sekarang diperkecil ke ukuran sedang lalu diburamkan sungguhan (3x kotak ~ Gauss): saat diperbesar tetap mulus.
      * [side] = banyaknya detail yang tersisa (kecil = makin buram); side >= ukuran kerja = hanya diperkecil (tanpa buram).
      */
     fun softOf(img: ImageBitmap, side: Int = 40): ImageBitmap {
+        val a = img.asAndroidBitmap()
+        val out = maxOf(side, minOf(256, maxOf(a.width, a.height)))
+        return blurred(img, out, if (side >= out) 0 else Math.round(out.toFloat() / side * .55f).coerceAtLeast(1))
+    }
+
+    /** Perkecil ke sisi terpanjang [out], lalu 3x buram kotak berjari-jari [r] (r = 0: hanya diperkecil). */
+    private fun blurred(img: ImageBitmap, out: Int, r: Int): ImageBitmap {
         var b = img.asAndroidBitmap()
         if (b.config == Bitmap.Config.HARDWARE) b = b.copy(Bitmap.Config.ARGB_8888, false)
-        val out = maxOf(side, minOf(256, maxOf(b.width, b.height)))
         var w = b.width; var h = b.height
         var cur = b
         // perkecil bertahap (dua kali lipat) agar tidak bergerigi
@@ -131,7 +142,6 @@ object NpPhoto {
         }
         val k = out.toFloat() / maxOf(cur.width, cur.height)
         val sm = Bitmap.createScaledBitmap(cur, maxOf(2, Math.round(cur.width * k)), maxOf(2, Math.round(cur.height * k)), true)
-        val r = if (side >= out) 0 else Math.round(out.toFloat() / side * .55f).coerceAtLeast(1)
         if (r == 0) return sm.asImageBitmap()
         val sw = sm.width; val sh = sm.height
         var src = IntArray(sw * sh); sm.getPixels(src, 0, sw, 0, 0, sw, sh)
@@ -177,11 +187,15 @@ object NpPhoto {
         AppScope.launch(Dispatchers.Default) {
             val ph = Imgs.decodeFile(File(dir, "npphoto.jpg"), 1600)
             val fgI = if (ph != null) Imgs.decodeFile(File(dir, "npfg.png"), 1600) else null
-            val fl = if (fgI != null) Imgs.decodeFile(File(dir, "npfill.jpg"), 1600) else null
+            val fl = if (fgI != null) Imgs.decodeFile(File(dir, "npfill.jpg"), 1600)?.let { backOf(it) } else null
             val bx = try { File(dir, "npbox.txt").readText().trim().split(" ").map { it.toFloat() }.toFloatArray().takeIf { it.size == 4 } } catch (e: Throwable) { null }
             val sf = ph?.let { softOf(it, 40) }
             withContext(Dispatchers.Main.immediate) {
-                if (Dm.sess == u) { photo = ph; soft = sf; fg = if (fl != null) fgI else null; fill = fl; box = if (fl != null) bx else null }
+                if (Dm.sess == u) {
+                    photo = ph; soft = sf; fg = if (fl != null) fgI else null; fill = fl; box = if (fl != null) bx else null
+                    // foto sudah dipilih tapi karakternya belum terpisah (mis. dulu gagal atau aplikasi tertutup): coba lagi sendiri
+                    if (ph != null && fg == null && Dm.npDepth && Dm.npCardBg == 1 && !File(dir, SKIP).exists()) startDepth(auto = true)
+                }
             }
         }
     }
@@ -214,7 +228,7 @@ object NpPhoto {
             if (raw == null) { withContext(Dispatchers.Main.immediate) { Ov.toast("Gagal membuka gambar") }; return@launch }
             val bm = Imgs.scaleMax(exifRotate(Dm.app, u, raw), 1600)
             Imgs.saveJpeg(bm, File(dir, "npphoto.jpg"), 93)
-            for (n in listOf("npfg.png", "npfill.jpg", "npbox.txt")) File(dir, n).delete()
+            for (n in listOf("npfg.png", "npfill.jpg", "npbox.txt", TRY, SKIP)) File(dir, n).delete()
             val ib = bm.asImageBitmap()
             val sf = softOf(ib, 40)
             withContext(Dispatchers.Main.immediate) {
@@ -229,41 +243,54 @@ object NpPhoto {
 
     fun clear() {
         job?.cancel(); prog = -1; note = ""
-        for (n in listOf("npphoto.jpg", "npfg.png", "npfill.jpg", "npbox.txt")) file(n).delete()
+        for (n in listOf("npphoto.jpg", "npfg.png", "npfill.jpg", "npbox.txt", TRY, SKIP)) file(n).delete()
         photo = null; soft = null; fg = null; fill = null; box = null
         Dm.npCardBg = 0; Dm.saveSettings()
     }
 
+    private const val TRY = "npseg.try"     // jumlah percobaan yang belum selesai (aplikasi tertutup di tengah jalan)
+    private const val SKIP = "npseg.skip"   // pengguna menekan "Lewati"
+
     /** Pisahkan orang dari latar di perangkat; kemajuan tampil di sheet, bisa dilewati. */
-    fun startDepth() {
+    fun startDepth(auto: Boolean = false) {
         val ph = photo ?: return
         if (prog >= 0) return
         job?.cancel()
-        prog = 0; note = ""
         val dir = Dm.userDir(); val user = Dm.sess
+        val mark = File(dir, TRY)
+        var fails = try { mark.readText().trim().toInt() } catch (e: Throwable) { 0 }
+        if (!auto) { File(dir, SKIP).delete(); fails = minOf(fails, 1) }
+        if (fails >= 2) { note = "Karakter belum bisa dipisahkan (memori HP tidak cukup). Nyalakan ulang Efek kedalaman untuk mencoba lagi."; return }
+        prog = 0; note = ""; stage = "Memisahkan orang"
         job = AppScope.launch(Dispatchers.Default) {
+            val self = kotlin.coroutines.coroutineContext[Job]!!
             try {
+                if (auto) delay(1500)               // biarkan animasi membuka pemutar selesai dulu
                 var src = ph.asAndroidBitmap()
                 if (src.config == Bitmap.Config.HARDWARE) src = src.copy(Bitmap.Config.ARGB_8888, false)
-                val self = kotlin.coroutines.coroutineContext[Job]!!
-                val r = NpDepth.run(src) { p -> if (self.isActive) prog = p.coerceIn(0, 99) }
-                if (r == null) {
-                    withContext(Dispatchers.Main.immediate) { note = "Pemisahan orang belum tersedia di perangkat ini. Foto dipakai utuh sebagai latar." }
-                } else {
-                    Imgs.savePng(r.fg, File(dir, "npfg.png"))
-                    Imgs.saveJpeg(r.fill, File(dir, "npfill.jpg"), 93)
-                    File(dir, "npbox.txt").writeText(r.box.joinToString(" "))
-                    prog = 100
-                    withContext(Dispatchers.Main.immediate) {
-                        if (Dm.sess == user) { fg = r.fg.asImageBitmap(); fill = r.fill.asImageBitmap(); box = r.box }
-                    }
+                mark.writeText((fails + 1).toString())
+                val r = NpDepth.run(src, small = fails >= 1, onStage = { t -> if (self.isActive) stage = t }) { p -> if (self.isActive) prog = p.coerceIn(0, 99) }
+                Imgs.savePng(r.fg, File(dir, "npfg.png"))
+                Imgs.saveJpeg(r.fill, File(dir, "npfill.jpg"), 93)
+                File(dir, "npbox.txt").writeText(r.box.joinToString(" "))
+                mark.delete()
+                prog = 100
+                val back = backOf(r.fill.asImageBitmap())
+                withContext(Dispatchers.Main.immediate) {
+                    if (Dm.sess == user) { fg = r.fg.asImageBitmap(); fill = back; box = r.box }
                 }
             } catch (e: CancellationException) {
-                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main.immediate) { note = "Efek kedalaman dilewati. Foto dipakai utuh sebagai latar." }
+                mark.delete()
+                throw e
+            } catch (e: NpDepth.NeedNet) {
+                mark.delete()
+                withContext(Dispatchers.Main.immediate) { note = "Belum bisa mengunduh model pemisah (44 MB, cukup sekali). Dicoba lagi otomatis saat aplikasi dibuka dengan internet." }
             } catch (e: Throwable) {
+                // mis. memori habis: biarkan penanda agar percobaan berikutnya memakai ukuran lebih kecil
+                android.util.Log.e("DEPTH", "gagal memisahkan", e)
                 withContext(Dispatchers.Main.immediate) { note = "Gagal memisahkan orang. Foto dipakai utuh sebagai latar." }
             } finally {
-                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main.immediate) { prog = -1 }
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main.immediate) { if (job === self) prog = -1 }
             }
         }
     }
@@ -271,12 +298,13 @@ object NpPhoto {
     fun skip() {
         job?.cancel()
         prog = -1
+        file(SKIP).writeText("1"); file(TRY).delete()
         note = "Efek kedalaman dilewati. Foto dipakai utuh sebagai latar."
     }
 
     fun dropDepth() {
         job?.cancel(); prog = -1
-        for (n in listOf("npfg.png", "npfill.jpg", "npbox.txt")) file(n).delete()
+        for (n in listOf("npfg.png", "npfill.jpg", "npbox.txt", SKIP)) file(n).delete()
         fg = null; fill = null; box = null; note = ""
     }
 
@@ -315,13 +343,12 @@ object NpPhoto {
         loadedFor = Dm.sess
         val ib = comp.asImageBitmap()
         photo = ib; soft = softOf(ib, 40); fg = null; fill = null; box = null
-        prog = 0
+        prog = 0; stage = "Memisahkan orang"
         job = AppScope.launch(Dispatchers.Default) {
             try {
                 val t0 = System.nanoTime()
-                val r = NpDepth.run(comp) { p -> prog = p.coerceIn(0, 99) }
+                val r = NpDepth.run(comp, onStage = { t -> stage = t }) { p -> prog = p.coerceIn(0, 99) }
                 val dt = (System.nanoTime() - t0) / 1e9
-                if (r == null) { android.util.Log.i("DEPTHTEST", "model tidak tersedia"); return@launch }
                 val a = r.alpha!!
                 val gp = IntArray(w * h); gt.getPixels(gp, 0, w, 0, 0, w, h)
                 var inter = 0L; var uni = 0L; var mae = 0.0
@@ -333,7 +360,8 @@ object NpPhoto {
                     mae += kotlin.math.abs(g - a[i])
                 }
                 android.util.Log.i("DEPTHTEST", "IoU=${"%.4f".format(inter.toDouble() / uni)} MAE=${"%.4f".format(mae / (w * h))} waktu=${"%.1f".format(dt)}s kotak=${r.box.joinToString(",") { "%.3f".format(it) }} ukuran=${w}x$h")
-                withContext(Dispatchers.Main.immediate) { fg = r.fg.asImageBitmap(); fill = r.fill.asImageBitmap(); box = r.box }
+                val back = backOf(r.fill.asImageBitmap())
+                withContext(Dispatchers.Main.immediate) { fg = r.fg.asImageBitmap(); fill = back; box = r.box }
             } catch (e: Throwable) {
                 android.util.Log.e("DEPTHTEST", "gagal: $e", e)
             } finally { prog = -1 }
@@ -362,7 +390,7 @@ object NpPhoto {
         val ph = bg.copy(Bitmap.Config.ARGB_8888, true); android.graphics.Canvas(ph).drawBitmap(fgB, 0f, 0f, null)
         loadedFor = Dm.sess
         val ib = ph.asImageBitmap()
-        photo = ib; soft = softOf(ib, 40); fg = fgB.asImageBitmap(); fill = bg.asImageBitmap(); box = floatArrayOf(.34f, .25f, .66f, 1f)
+        photo = ib; soft = softOf(ib, 40); fg = fgB.asImageBitmap(); fill = backOf(bg.asImageBitmap()); box = floatArrayOf(.34f, .25f, .66f, 1f)
     }
 }
 
@@ -383,7 +411,19 @@ object NpTilt {
     private var rotAt = 0L
     private val r1 = FloatArray(9)
     private val r2 = FloatArray(9)
-    private const val MAXA = .15f
+    /** sudut (radian) untuk gerak penuh; diukur di aplikasi acuan: jenuh di sekitar ±11° */
+    private const val MAXA = .19f
+    /** konstanta waktu (detik) titik tengah mengikuti posisi pegang -> kembali pelan dalam beberapa detik */
+    private const val RECENTER_T = 7f
+    /** konstanta waktu saringan gravitasi akselerometer (detik): membuang getaran tangan tanpa terasa tertinggal */
+    private const val ACC_T = .08f
+    /** kekakuan pegas teredam kritis (rad/dtk): kecepatan ikut mulus, tidak patah-patah saat sensor berubah mendadak */
+    private const val OMEGA = 15f
+    private var vx = 0f
+    private var vy = 0f
+    private var lastStamp = 0L
+    /** selang antar kejadian sensor (detik) */
+    private var evDt = .01f
     /** target dari sensor; tx/ty menyusulnya per frame layar (bukan per kejadian sensor) agar gerak selalu mulus */
     private var tgx = 0f
     private var tgy = 0f
@@ -445,13 +485,18 @@ object NpTilt {
         accMode = rv == null
         ref = null; cx = 0f; cy = 0f; gOk = false; refOk = false
         val l = object : SensorEventListener {
-            override fun onSensorChanged(e: SensorEvent) { gotEv = true; lastEv = android.os.SystemClock.uptimeMillis(); if (accMode) onAcc(e.values) else onRot(e.values) }
+            override fun onSensorChanged(e: SensorEvent) {
+                gotEv = true; lastEv = android.os.SystemClock.uptimeMillis()
+                evDt = if (lastStamp == 0L) .01f else ((e.timestamp - lastStamp) / 1e9f).coerceIn(.001f, .1f)
+                lastStamp = e.timestamp
+                if (accMode) onAcc(e.values) else onRot(e.values)
+            }
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
         lis = l; sm = m; regAt = now; lastEv = now
         android.util.Log.i("DMTILT", "start sensor=${s.name} type=${s.type} accMode=$accMode")
-        gotEv = false
-        m.registerListener(l, s, SensorManager.SENSOR_DELAY_GAME)
+        gotEv = false; lastStamp = 0L
+        m.registerListener(l, s, 10_000)            // 100 Hz: lebih rapat daripada layar 90 Hz sehingga tiap bingkai punya data baru
         main.removeCallbacks(watch)
         if (!accMode) main.postDelayed(watch, 1500L)
         startFrames()
@@ -467,16 +512,16 @@ object NpTilt {
             try {
                 val dt = if (lastFrame == 0L) 1f / 60f else ((t - lastFrame) / 1e9f).coerceIn(0.001f, .05f)
                 lastFrame = t
-                // pegas teredam kritis (konstanta waktu ~90 ms): responsif tapi tanpa getar/patah-patah
-                val k = 1f - kotlin.math.exp(-dt * 11f)
-                val nx = tx + (tgx - tx) * k
-                val ny = ty + (tgy - ty) * k
-                if (kotlin.math.abs(nx - tx) > 2e-4f) tx = nx
-                if (kotlin.math.abs(ny - ty) > 2e-4f) ty = ny
+                // pegas teredam kritis (solusi eksak, stabil di laju bingkai berapa pun): percepatan dan perlambatan sama-sama halus
+                val e = kotlin.math.exp(-OMEGA * dt)
+                val dx = tx - tgx; val dy = ty - tgy
+                val ax = (vx + OMEGA * dx) * dt; val ay = (vy + OMEGA * dy) * dt
+                vx = (vx - OMEGA * ax) * e; vy = (vy - OMEGA * ay) * e
+                tx = tgx + (dx + ax) * e; ty = tgy + (dy + ay) * e
                 if (forceAccel && t - dbgFr > 1_000_000_000L) { dbgFr = t; android.util.Log.i("DMTILT", "frame tg=$tgx,$tgy tx=$tx ty=$ty") }
             } catch (e: Throwable) { Guard.err("NpTilt", e) }
             // sudah menyusul target -> berhenti minta frame sampai sensor menggeser target lagi (hemat baterai)
-            if (kotlin.math.abs(tgx - tx) < 3e-4f && kotlin.math.abs(tgy - ty) < 3e-4f) { posted = false; lastFrame = 0L }
+            if (kotlin.math.abs(tgx - tx) < 3e-4f && kotlin.math.abs(tgy - ty) < 3e-4f && kotlin.math.abs(vx) < 2e-3f && kotlin.math.abs(vy) < 2e-3f) { posted = false; lastFrame = 0L; vx = 0f; vy = 0f }
             else android.view.Choreographer.getInstance().postFrameCallback(this)
         }
     }
@@ -513,6 +558,7 @@ object NpTilt {
         stopFrames()
         tgx = 0f; tgy = 0f
         tx = 0f; ty = 0f
+        vx = 0f; vy = 0f
     }
 
     @Suppress("DEPRECATION")
@@ -530,28 +576,27 @@ object NpTilt {
     private fun onAcc(v: FloatArray) {
         refreshRot()
         if (!gOk) { gx = v[0]; gy = v[1]; gz = v[2]; gOk = true }
-        else { val a = .2f; gx += (v[0] - gx) * a; gy += (v[1] - gy) * a; gz += (v[2] - gz) * a }
-        // sumbu perangkat -> sumbu layar (sama dengan remap rotasi di jalur giroskop)
+        else { val a = 1f - kotlin.math.exp(-evDt / ACC_T); gx += (v[0] - gx) * a; gy += (v[1] - gy) * a; gz += (v[2] - gz) * a }
+        // sumbu perangkat -> sumbu layar (X ke kanan layar, Y ke atas layar). ROTATION_90: bagian atas HP ada di kiri.
         val sx: Float; val sy: Float
-        when (rot) { 1 -> { sx = gy; sy = -gx }; 2 -> { sx = -gx; sy = -gy }; 3 -> { sx = -gy; sy = gx }; else -> { sx = gx; sy = gy } }
+        when (rot) { 1 -> { sx = -gy; sy = gx }; 2 -> { sx = -gx; sy = -gy }; 3 -> { sx = gy; sy = -gx }; else -> { sx = gx; sy = gy } }
         val sz = gz
-        val g = 9.81f
-        // roll = putaran sekitar sumbu tegak layar, pitch = sekitar sumbu datar; bobot roll mengecil saat HP berdiri tegak (sz ~ 0: sudutnya tak stabil)
-        val roll = kotlin.math.atan2(sx, sz)
+        // roll = miring kiri/kanan layar (stabil di sudut pegang berapa pun), pitch = tegak/rebah
+        val roll = kotlin.math.atan2(sx, kotlin.math.sqrt(sy * sy + sz * sz))
         val pitch = kotlin.math.atan2(sy, sz)
-        val wr = ((kotlin.math.abs(sz) / g - .12f) / .30f).coerceIn(0f, 1f)
         if (!refOk) { rollRef = roll; pitchRef = pitch; refOk = true }
         // posisi pegang pelan-pelan menjadi titik tengah baru (seperti jalur giroskop)
-        val dr = angDiff(roll, rollRef); val dp = angDiff(pitch, pitchRef)
-        rollRef += dr * .004f * wr; pitchRef += dp * .004f
-        val rx = angDiff(roll, rollRef) * wr
+        val rc = 1f - kotlin.math.exp(-evDt / RECENTER_T)
+        rollRef += angDiff(roll, rollRef) * rc; pitchRef += angDiff(pitch, pitchRef) * rc
+        val rx = angDiff(roll, rollRef)
         val ry = angDiff(pitch, pitchRef)
+        // arah gerak: benda di layar "meluncur" ke sisi yang lebih rendah (sama dengan aplikasi acuan)
         tgx = (-rx / MAXA).coerceIn(-1f, 1f)
         tgy = (ry / MAXA).coerceIn(-1f, 1f)
         kick()
         if (forceAccel) {
             val t = android.os.SystemClock.uptimeMillis()
-            if (t - dbgAt > 400L) { dbgAt = t; android.util.Log.i("DMTILT", "acc v=${v[0]},${v[1]},${v[2]} rot=$rot roll=$roll pitch=$pitch wr=$wr tg=$tgx,$tgy tx=$tx ty=$ty") }
+            if (t - dbgAt > 400L) { dbgAt = t; android.util.Log.i("DMTILT", "acc v=${v[0]},${v[1]},${v[2]} rot=$rot roll=$roll pitch=$pitch tg=$tgx,$tgy tx=$tx ty=$ty") }
         }
     }
     private var dbgAt = 0L
@@ -578,7 +623,8 @@ object NpTilt {
         // M = rf^T * r2 ; sudut kecil: rotasi sekitar sumbu x = M[2][1], sekitar sumbu y = M[0][2]
         var wx = 0f; var wy = 0f
         for (k in 0 until 3) { wx += rf[k * 3 + 2] * r2[k * 3 + 1]; wy += rf[k * 3 + 0] * r2[k * 3 + 2] }
-        cx += (wy - cx) * .004f; cy += (wx - cy) * .004f
+        val rc = 1f - kotlin.math.exp(-evDt / RECENTER_T)
+        cx += (wy - cx) * rc; cy += (wx - cy) * rc
         val nx = ((wy - cx) / MAXA).coerceIn(-1f, 1f)
         val ny = ((wx - cy) / MAXA).coerceIn(-1f, 1f)
         tgx = nx; tgy = ny
@@ -592,10 +638,12 @@ object NpTilt {
 class NpArt(val img: ImageBitmap, val fill: ImageBitmap?, val fg: ImageBitmap?, val soft: ImageBitmap, val cx: Float, val cy: Float)
 
 // Diukur dari video referensi (layar 1612×720, tx/ty = ±1): latar ±11,6 px, orang ±10,6 px, vertikal ±3,5 px, searah dengan kartu.
-private const val KBX = .0072f
-private const val KBY = .0048f
-private const val KFX = .0066f
-private const val KFY = .0048f
+// Jarak geser penuh per lapisan dalam px pada layar bersisi pendek 720 (diukur dari rekaman Auvalys dengan foto yang sama):
+// latar bergeser BERLAWANAN dengan karakter dan jauh lebih jauh -> itulah yang membuat ada kedalaman.
+private const val KBX = -32f
+private const val KBY = -31f
+private const val KFX = 11.6f
+private const val KFY = 3.5f
 
 /** layer: 0 = latar, 1 = orang (depan), 2 = latar buram (dasar kaca). Foto memenuhi kanvas dengan zoom; hanya bergeser <= batas aman. */
 fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int, cf: ColorFilter? = null, alpha: Float = 1f, cw: Float = size.width, ch: Float = size.height) {
@@ -608,8 +656,9 @@ fun DrawScope.drawNpArt(a: NpArt, zoom: Float, tx: Float, ty: Float, layer: Int,
 internal fun npPlace(a: NpArt, src: ImageBitmap, zoom: Float, tx: Float, ty: Float, layer: Int, w: Float, h: Float): FloatArray {
     val iw = src.width.toFloat(); val ih = src.height.toFloat()
     val s = maxOf(w / iw, h / ih) * zoom
-    val ox = tx * (if (layer == 1) KFX else KBX) * w
-    val oy = ty * (if (layer == 1) KFY else KBY) * h
+    val k = minOf(w, h) / 720f
+    val ox = tx * (if (layer == 1) KFX else KBX) * k
+    val oy = ty * (if (layer == 1) KFY else KBY) * k
     // ruang gerak di tiap sisi (tidak boleh melebihi kelebihan gambar; dengan zoom kecil kelebihannya tipis)
     // dikurangi setengah px agar batas bawah tidak pernah melewati batas atas karena pembulatan
     val padX = minOf(.008f * w, maxOf(0f, (iw * s - w) / 2f - .5f)); val padY = minOf(.008f * h, maxOf(0f, (ih * s - h) / 2f - .5f))
@@ -620,29 +669,19 @@ internal fun npPlace(a: NpArt, src: ImageBitmap, zoom: Float, tx: Float, ty: Flo
     return floatArrayOf(l, t, s)
 }
 
-/** Kotak orang (lapisan depan) di layar, atau null bila tidak ada. */
-internal fun npFgRect(a: NpArt, zoom: Float, tx: Float, ty: Float, w: Float, h: Float): Rect? {
-    val fg = a.fg ?: return null
-    val b = NpPhoto.box ?: floatArrayOf(.28f, .15f, .72f, 1f)
-    val p = npPlace(a, fg, zoom, tx, ty, 1, w, h)
-    val iw = fg.width.toFloat(); val ih = fg.height.toFloat()
-    return Rect(p[0] + b[0] * iw * p[2], p[1] + b[1] * ih * p[2], p[0] + b[2] * iw * p[2], p[1] + b[3] * ih * p[2])
-}
-
 /** Warna jenuh untuk dasar kaca dan latar sampul (kaca di video tampak lebih "hidup" daripada latarnya). */
 internal val NP_SAT: ColorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.75f) })
 internal val NP_SAT_BG: ColorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.3f) })
 
 /** Kuas & jalur kartu kaca: dibuat sekali per ukuran kartu (bukan tiap bingkai) agar gerak 3D tetap ringan. */
-class NpGlassGeo(val r: Rect, rad: Float, fade: Float, full: Boolean, wash: Float = 0f) {
+class NpGlassGeo(val r: Rect, rad: Float, fade: Float, wash: Float = 0f) {
     val path = Path().apply { addRoundRect(RoundRect(r, CornerRadius(rad, rad))) }
-    /** area tempat orang disembunyikan: potret = seluruh lebar di bawah tepi atas kartu; lanskap = hanya kartu */
-    val maskPath = if (full) Path().apply { addRect(Rect(-20000f, r.top, 20000f, 40000f)) } else path
     val hi = Brush.verticalGradient(listOf(Color.White.copy(alpha = .30f), Color.Transparent), startY = r.top, endY = r.top + r.height * .5f)
     /** pendar hangat di dasar kartu */
     val glow = Brush.verticalGradient(listOf(Color.Transparent, Color(0xFFFFC46B).copy(alpha = .26f)), startY = r.top + r.height * .55f, endY = r.bottom)
-    /** penghapus orang di dalam kartu: orang tampil tajam di atas kartu, memudar ke kaca buram di dalamnya */
-    val mask = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = r.top + fade * .15f, endY = r.top + fade)
+    /** potret: orang tampil tajam di atas kartu lalu memudar ke kaca di antara dua garis ini */
+    val fadeStart = r.top + fade * .15f
+    val fadeEnd = r.top + fade
     /** tepi pelangi: biru di atas, hijau-kuning di kiri bawah, jingga di dasar, toska di kanan (dari video) */
     val rim: Brush = run {
         fun c(v: Long) = mixC(Color(v), Color.White, wash)
@@ -721,18 +760,18 @@ internal fun NpHeader(modifier: Modifier) {
 // ---------- blok kontrol bawah (seek, kualitas, tombol, volume, panel) ----------
 @Composable
 internal fun NpCtrlBlock(t: Track, compact: Boolean, compactW: Boolean, accent: Color, gf: () -> Float, panel: Boolean = true) {
-    NpSeek(compact, Modifier.stage(gf, .38f, .72f, 18f))
-    NpQuality(t, compact, Modifier.stage(gf, .42f, .76f, 18f))
-    NpControls(t, compact, compactW, accent, Modifier.stage(gf, .44f, .80f, 22f))
+    NpSeek(compact, Modifier)
+    NpQuality(t, compact, Modifier)
+    NpControls(t, compact, compactW, accent, Modifier)
     Row(
-        Modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = 2.dp).stage(gf, .48f, .84f, 22f).graphicsLayer { alpha = .9f },
+        Modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = 2.dp).graphicsLayer { alpha = .9f },
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
     ) {
         KIc(if (Player.vol <= 0f) "vol0" else "vol1", 20f, Color.White)
         KnSlider(Player.vol, { Player.changeVol(it) }, { Player.saveVol() }, Modifier.weight(1f))
         KIc("vol", 20f, Color.White)
     }
-    if (panel) NpPanel(t, compact, compactW, Modifier.stage(gf, .52f, .90f, 26f))
+    if (panel) NpPanel(t, compact, compactW, Modifier)
 }
 
 // ---------- sampel warna untuk memilih tinta kartu (gelap di atas kaca terang, putih di atas kaca gelap) ----------
@@ -858,7 +897,8 @@ private fun NpAltBody(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent:
         android.graphics.Color.colorToHSV(Color(r / n, gr / n, b / n).toArgb(), hsv)
         hsl(hsv[0], if (hsv[1] < .08f) 0f else .45f, .11f)
     }
-    val photoShade = remember { Brush.verticalGradient(0f to Color.Black.copy(alpha = .14f), .09f to Color.Black.copy(alpha = .03f), .5f to Color.Transparent, .82f to Color.Black.copy(alpha = .03f), 1f to Color.Black.copy(alpha = .13f)) }
+    val photoShade = remember { Brush.verticalGradient(0f to Color.Black.copy(alpha = .06f), .12f to Color.Transparent, .68f to Color.Transparent, 1f to Color.Black.copy(alpha = .12f)) }
+    val vignette = remember { Brush.radialGradient(0f to Color.Transparent, .42f to Color.Transparent, .71f to Color.Black.copy(alpha = .07f), 1f to Color.Black.copy(alpha = .17f), center = Offset.Zero, radius = 1.414f) }
     val cardR = remember { mutableStateOf<Rect?>(null) }
     val rootSz = remember { mutableStateOf(Size.Zero) }
     val rootC = remember { arrayOfNulls<LayoutCoordinates>(2) }
@@ -875,7 +915,7 @@ private fun NpAltBody(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent:
     val dn = androidx.compose.ui.platform.LocalDensity.current.density
     val rim = 2.1f * u * dn
     val zoom = if (photoOn) { if (land) 1.04f else 1.08f } else 1.12f
-    val gg = remember(cardR.value, land, dn, u, photoOn) { cardR.value?.let { NpGlassGeo(it, (if (land) 21f else 22f) * u * dn, 30f * dn, !land, if (photoOn) 0f else .42f) } }
+    val gg = remember(cardR.value, land, dn, u, photoOn) { cardR.value?.let { NpGlassGeo(it, (if (land) 21f else 22f) * u * dn, 30f * dn, if (photoOn) 0f else .42f) } }
     // tinta: gelap bila kaca di bawah kartu terang
     val spx = remember(art.soft) { softPx(art.soft) }
     val inkDark = if (kind != 2) false else {
@@ -914,15 +954,21 @@ private fun NpAltBody(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent:
                 }
             }
     )
-    Box(Modifier.fillMaxSize().onGloballyPositioned { rootC[0] = it; upd() }) {
+    Box(Modifier.fillMaxSize()) {
         // lapisan gambar
-        Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = win(g(), 0f, .32f) }) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = win(g(), 0f, .1f) }) {
             drawRect(pal.bg)
             val tx = NpTilt.fixed?.get(0) ?: NpTilt.tx; val ty = NpTilt.fixed?.get(1) ?: NpTilt.ty
             if (plain) drawRect(flat)
             else {
-                drawNpArt(art, zoom, tx, ty, 0, if (photoOn) null else NP_SAT_BG)
-                drawRect(if (kind == 1) fog else if (photoOn && land) photoShade else shade)
+                drawNpArt(art, zoom, tx, ty, 0, NP_SAT_BG)
+                if (photoOn) {
+                    // gelap halus melingkar (tepi & sudut) + bagian bawah, hanya pada latar (karakter tetap terang)
+                    withTransform({ translate(size.width / 2f, size.height / 2f); scale(size.width / 2f, size.height / 2f, pivot = Offset.Zero) }) {
+                        drawRect(vignette, topLeft = Offset(-1f, -1f), size = Size(2f, 2f))
+                    }
+                    drawRect(photoShade)
+                } else drawRect(if (kind == 1) fog else shade)
             }
             if (kind == 2) {
                 if (land) {
@@ -936,9 +982,9 @@ private fun NpAltBody(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent:
                             val l = Math.round(x0 + (x1 - x0) * i / n).toFloat()
                             val r = Math.round(x0 + (x1 - x0) * (i + 1) / n).toFloat()
                             if (r <= l) continue
-                            clipRect(l, 0f, r, size.height) { drawNpArt(midArt, zoom, tx, ty, 0, null, (i + .5f) / n) }
+                            clipRect(l, 0f, r, size.height) { drawNpArt(midArt, zoom, tx, ty, 0, NP_SAT_BG, (i + .5f) / n) }
                         }
-                        clipRect(Math.round(x1).toFloat(), 0f, size.width, size.height) { drawNpArt(midArt, zoom, tx, ty, 0) }
+                        clipRect(Math.round(x1).toFloat(), 0f, size.width, size.height) { drawNpArt(midArt, zoom, tx, ty, 0, NP_SAT_BG) }
                     }
                     if (photoOn) {
                         val w = size.width
@@ -948,27 +994,34 @@ private fun NpAltBody(t: Track, big: ImageBitmap?, k1: Color, k2: Color, accent:
                         ), topLeft = Offset(e0, 0f), size = Size(w - e0, size.height))
                     } else drawRect(sideScrim)
                 }
-                if (!land && gg != null) drawNpGlass(art, zoom, tx, ty, gg, if (inkDark) 0f else .10f, if (inkDark) .24f else .13f, rim, if (plain) flat else null)
+                val slide = if (land) 0f else npSlideY(size.width, size.height, density)
+                if (!land && gg != null) translate(0f, slide) { drawNpGlass(art, zoom, tx, ty, gg, if (inkDark) 0f else .10f, if (inkDark) .24f else .13f, rim, if (plain) flat else null) }
                 if (art.fg != null) {
-                    // orang hanya perlu dihapus bila menyentuh kartu; di lanskap hampir selalu tidak -> gambar langsung (tanpa lapisan luar-layar)
-                    val fr = npFgRect(art, zoom, tx, ty, size.width, size.height)
-                    val hit = gg != null && (fr == null || fr.inflate(8f * dn).overlaps(gg.r.inflate(30f * dn)) || !land)
-                    if (hit) {
-                        drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
-                        drawNpArt(art, zoom, tx, ty, 1)
-                        if (gg != null) drawPath(gg.maskPath, gg.mask, blendMode = BlendMode.DstOut)
-                        drawContext.canvas.restore()
+                    // lanskap: kartu digambar di atas lapisan ini, jadi orang cukup digambar langsung.
+                    // potret: orang tampil utuh di atas kartu lalu memudar ke dalamnya (potongan beralpha, tanpa lapisan luar-layar)
+                    val gm = gg
+                    if (!land && gm != null) {
+                        clipRect(0f, 0f, size.width, gm.fadeStart + slide) { drawNpArt(art, zoom, tx, ty, 1) }
+                        val n = 24
+                        for (i in 0 until n) {
+                            val y0 = Math.round(slide + gm.fadeStart + (gm.fadeEnd - gm.fadeStart) * i / n).toFloat()
+                            val y1 = Math.round(slide + gm.fadeStart + (gm.fadeEnd - gm.fadeStart) * (i + 1) / n).toFloat()
+                            if (y1 > y0) clipRect(0f, y0, size.width, y1) { drawNpArt(art, zoom, tx, ty, 1, null, 1f - (i + .5f) / n) }
+                        }
                     } else drawNpArt(art, zoom, tx, ty, 1)
                 }
             }
         }
-        if (land) {
-            if (kind == 1) NpClassicL(t, big, accent, g, wDp, u)
-            else NpGlassL(t, big, photoOn, accent, g, wDp, hDp, u, ink, cardMod, want3d)
-        } else {
-            Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
-                if (kind == 1) NpClassicP(t, big, accent, g, u)
-                else NpGlassP(t, big, photoOn, accent, g, u, ink, cardMod)
+        // isi meluncur bersama wadah; koordinat kartu diukur DI DALAM lapisan geser sehingga tidak ikut bergeser
+        Box(Modifier.fillMaxSize().npSlide().onGloballyPositioned { rootC[0] = it; upd() }) {
+            if (land) {
+                if (kind == 1) NpClassicL(t, big, accent, g, wDp, u)
+                else NpGlassL(t, big, photoOn, accent, g, wDp, hDp, u, ink, cardMod, want3d)
+            } else {
+                Box(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter)) {
+                    if (kind == 1) NpClassicP(t, big, accent, g, u)
+                    else NpGlassP(t, big, photoOn, accent, g, u, ink, cardMod)
+                }
             }
         }
     }
@@ -999,8 +1052,8 @@ private fun NpClassicP(t: Track, big: ImageBitmap?, accent: Color, g: () -> Floa
     val w = Color.White
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            AvHeader(t, u, Modifier.stage(g, .28f, .60f, -10f))
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().stage(g, .34f, .68f, 12f), contentAlignment = Alignment.Center) {
+            AvHeader(t, u, Modifier)
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val side = minOf(maxWidth - (48 * u).dp, maxHeight - (12 * u).dp).coerceAtLeast(100.dp)
                 Box(Modifier.size(side), contentAlignment = Alignment.Center) {
                     Crossfade(Np.ly, animationSpec = tween(300), label = "cl") { ly ->
@@ -1012,7 +1065,7 @@ private fun NpClassicP(t: Track, big: ImageBitmap?, accent: Color, g: () -> Floa
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(start = (24 * u).dp, end = (24 * u).dp, top = (6 * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(start = (24 * u).dp, end = (24 * u).dp, top = (6 * u).dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     T(t.t, 20f * u, color = w, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     T(t.a, 16f * u, color = w, alpha = .55f, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1022,13 +1075,13 @@ private fun NpClassicP(t: Track, big: ImageBitmap?, accent: Color, g: () -> Floa
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = (24 * u).dp)) {
                 Spacer(Modifier.height((8 * u).dp))
-                AvSeekBlock(t, u, w, Modifier.stage(g, .38f, .72f, 18f), fs = 10.5f, chip = true, touch = 16f, timeH = 14f)
+                AvSeekBlock(t, u, w, Modifier, fs = 10.5f, chip = true, touch = 16f, timeH = 14f)
                 Spacer(Modifier.height((6 * u).dp))
-                AvTransport(t, u, w, accent, full = true, modifier = Modifier.stage(g, .44f, .80f, 22f), play = 40f, skip = 38f, side = 23f, box = 48f)
+                AvTransport(t, u, w, accent, full = true, modifier = Modifier, play = 40f, skip = 38f, side = 23f, box = 48f)
                 Spacer(Modifier.height((6 * u).dp))
-                AvVolume(u, w, Modifier.stage(g, .48f, .84f, 22f).padding(horizontal = (4 * u).dp), ic = 13f)
+                AvVolume(u, w, Modifier.padding(horizontal = (4 * u).dp), ic = 13f)
             }
-            AvNextBar(u, accent, Modifier.padding(start = (16 * u).dp, end = (16 * u).dp, top = (14 * u).dp, bottom = (14 * u).dp).stage(g, .52f, .90f, 26f))
+            AvNextBar(u, accent, Modifier.padding(start = (16 * u).dp, end = (16 * u).dp, top = (14 * u).dp, bottom = (14 * u).dp))
         }
         AvHandle(u, Modifier.align(Alignment.TopCenter))
     }
@@ -1041,12 +1094,12 @@ private fun NpClassicL(t: Track, big: ImageBitmap?, accent: Color, g: () -> Floa
     val dx = wDp * .026f
     Box(Modifier.fillMaxSize()) {
         AvHandle(u, Modifier.align(Alignment.TopCenter))
-        Box(Modifier.offset(x = (wDp * .128f + dx).dp, y = (29 * u).dp).size((231 * u).dp).stage(g, .30f, .66f, 8f).shadow((24 * u).dp, RoundedCornerShape((24 * u).dp), clip = false)) {
+        Box(Modifier.offset(x = (wDp * .128f + dx).dp, y = (29 * u).dp).size((231 * u).dp).shadow((24 * u).dp, RoundedCornerShape((24 * u).dp), clip = false)) {
             CoverBox(big, Modifier.fillMaxSize(), 24f * u)
             NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
         }
         Column(Modifier.offset(x = (wDp * .521f + dx).dp, y = (28 * u).dp).width((wDp * .407f).dp)) {
-            Row(Modifier.fillMaxWidth().height((46 * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height((46 * u).dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     T(t.t, 15f * u, color = w, weight = 700, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     T(t.a, 13f * u, color = w, alpha = .55f, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1057,13 +1110,13 @@ private fun NpClassicL(t: Track, big: ImageBitmap?, accent: Color, g: () -> Floa
                 AvPill(t, u, w, w.copy(alpha = .11f))
             }
             Spacer(Modifier.height((27 * u).dp))
-            AvSeekBlock(t, u, w, Modifier.stage(g, .38f, .72f, 18f), fs = 10f, chip = true, touch = 16f, timeH = 12f, gap = 17f)
+            AvSeekBlock(t, u, w, Modifier, fs = 10f, chip = true, touch = 16f, timeH = 12f, gap = 17f)
             Spacer(Modifier.height((25 * u).dp))
-            AvTransport(t, u, w, accent, full = true, modifier = Modifier.stage(g, .44f, .80f, 22f).padding(horizontal = (3 * u).dp), play = 36f, skip = 36f, side = 22f, box = 46f)
+            AvTransport(t, u, w, accent, full = true, modifier = Modifier.padding(horizontal = (3 * u).dp), play = 36f, skip = 36f, side = 22f, box = 46f)
             Spacer(Modifier.height((31 * u).dp))
-            AvVolume(u, w, Modifier.stage(g, .48f, .84f, 22f).padding(horizontal = (6 * u).dp), ic = 12f, gap = 9f)
+            AvVolume(u, w, Modifier.padding(horizontal = (6 * u).dp), ic = 12f, gap = 9f)
         }
-        AvNextBar(u, accent, Modifier.align(Alignment.BottomStart).padding(start = (wDp * .046f).dp, end = (wDp * .046f).dp, bottom = (9 * u).dp).stage(g, .52f, .90f, 26f))
+        AvNextBar(u, accent, Modifier.align(Alignment.BottomStart).padding(start = (wDp * .046f).dp, end = (wDp * .046f).dp, bottom = (9 * u).dp))
     }
 }
 
@@ -1081,7 +1134,7 @@ private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, acc
     Column(modifier.fillMaxWidth()) {
         if (bigCover) {
             Spacer(Modifier.height((m(10.8f, 8.5f) * u).dp))
-            Box(Modifier.padding(horizontal = (m(10.35f, 10f) * u).dp).fillMaxWidth().aspectRatio(1f).then(coverMod).clip(RoundedCornerShape((12 * u).dp)).stage(g, .30f, .66f, 8f)) {
+            Box(Modifier.padding(horizontal = (m(10.35f, 10f) * u).dp).fillMaxWidth().aspectRatio(1f).then(coverMod).clip(RoundedCornerShape((12 * u).dp))) {
                 CoverBox(big, Modifier.fillMaxSize(), 0f)
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(top = (m(7.6f, 9f) * u).dp, end = (m(7.1f, 9f) * u).dp).size((m(23.5f, 22f) * u).dp).clip(CircleShape).background(Color.Black.copy(alpha = .42f))
@@ -1091,7 +1144,7 @@ private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, acc
             }
             Spacer(Modifier.height((m(9.25f, 7f) * u).dp))
         } else Spacer(Modifier.height((m(18.25f, 10.5f) * u).dp))
-        Row(Modifier.fillMaxWidth().height((m(if (bigCover) 33.4f else 34f, 34f) * u).dp).padding(start = (m(14f, 16f) * u).dp, end = (m(11f, 10f) * u).dp).stage(g, .34f, .68f, 16f), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height((m(if (bigCover) 33.4f else 34f, 34f) * u).dp).padding(start = (m(14f, 16f) * u).dp, end = (m(11f, 10f) * u).dp), verticalAlignment = Alignment.CenterVertically) {
             if (mini) {
                 CoverBox(big, Modifier.size((28 * u).dp), 7f * u)
                 Spacer(Modifier.width((9 * u).dp))
@@ -1105,13 +1158,13 @@ private fun AvCardContent(t: Track, big: ImageBitmap?, u: Float, ink: Color, acc
             if (!bigCover) Box(Modifier.size((box * u).dp).tap(scale = .9f) { trackMenuSheet(t) }, contentAlignment = Alignment.Center) { AvIc("morec", (m(18f, 15f) * u).dp, ink, sw = m(2.4f, 2f)) }
         }
         Spacer(Modifier.height((m(1.1f, if (bigCover) 5f else 7.9f) * u).dp))
-        AvSeekBlock(t, u, ink, Modifier.padding(horizontal = (m(if (bigCover) 7.5f else 8.5f, 9f) * u).dp).stage(g, .38f, .72f, 18f), fs = m(8.9f, 9.5f), touch = m(12f, 16f), timeH = 11f, gap = m(.5f, if (bigCover) 3f else 0f),
+        AvSeekBlock(t, u, ink, Modifier.padding(horizontal = (m(if (bigCover) 7.5f else 8.5f, 9f) * u).dp), fs = m(8.9f, 9.5f), touch = m(12f, 16f), timeH = 11f, gap = m(.5f, if (bigCover) 3f else 0f),
             thick = m(5.35f, 5f), inStart = m(if (bigCover) 2.5f else 2.8f, 0f), inEnd = m(if (bigCover) 4f else 2.8f, 0f), showMarks = land)
         Spacer(Modifier.height((m(.1f, if (bigCover) .5f else 2f) * u).dp))
-        AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(start = (m(if (bigCover) 11.5f else 21.5f, 14f) * u).dp, end = (m(if (bigCover) 11.25f else 22.5f, 14f) * u).dp).stage(g, .44f, .80f, 22f),
+        AvTransport(t, u, ink, accent, full = false, modifier = Modifier.padding(start = (m(if (bigCover) 11.5f else 21.5f, 14f) * u).dp, end = (m(if (bigCover) 11.25f else 22.5f, 14f) * u).dp),
             play = m(27.5f, 26f), skip = m(23.5f, 25f), box = m(35f, 38f), spread = photo, playDx = m(-1f, 0f))
         Spacer(Modifier.height((m(1.45f, if (bigCover) 3f else 2.6f) * u).dp))
-        AvVolume(u, ink, Modifier.padding(start = (m(if (bigCover) 8.3f else 8.8f, 12f) * u).dp, end = (m(if (bigCover) 10f else 11f, 12f) * u).dp).stage(g, .48f, .84f, 22f),
+        AvVolume(u, ink, Modifier.padding(start = (m(if (bigCover) 8.3f else 8.8f, 12f) * u).dp, end = (m(if (bigCover) 10f else 11f, 12f) * u).dp),
             ic = m(13f, 11f), gap = m(if (bigCover) 6.7f else 7f, 8f), gapEnd = m(if (bigCover) 5f else 5.5f, 8f), thick = m(5.35f, 5f), touch = 20f, solid = land)
         Spacer(Modifier.height((m(if (bigCover) 12.7f else 12f, if (bigCover) 14f else 13f) * u).dp))
     }
@@ -1122,8 +1175,8 @@ private fun NpGlassP(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
     val cu = u * 1.28f
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            AvHeader(t, u, Modifier.stage(g, .28f, .60f, -10f))
-            Box(Modifier.weight(1f).fillMaxWidth().stage(g, .40f, .75f)) {
+            AvHeader(t, u, Modifier)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (Np.ly && Np.liveState.value) LyricsPane(t)
                 else if (!photoOn) Box(Modifier.fillMaxSize().padding(horizontal = (40 * u).dp, vertical = (8 * u).dp), contentAlignment = Alignment.Center) {
                     Box(Modifier.fillMaxHeight().sq().shadow((26 * u).dp, RoundedCornerShape((28 * u).dp), clip = false)) {
@@ -1133,7 +1186,7 @@ private fun NpGlassP(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
                 }
             }
             Box(Modifier.padding(horizontal = (14 * u).dp).then(cardMod)) { AvCardContent(t, big, cu, ink, accent, g, bigCover = false, mini = photoOn) }
-            AvIconRow(t, u, Modifier.padding(horizontal = (22 * u).dp, vertical = (8 * u).dp).stage(g, .52f, .90f, 26f), ic = 20f, box = 42f, lyric = true, accent = accent)
+            AvIconRow(t, u, Modifier.padding(horizontal = (22 * u).dp, vertical = (8 * u).dp), ic = 20f, box = 42f, lyric = true, accent = accent)
             Spacer(Modifier.height((8 * u).dp))
         }
         AvHandle(u, Modifier.align(Alignment.TopCenter))
@@ -1161,8 +1214,8 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
         if (!photoOn) {
             val s = 215f * u
             Box(Modifier.offset(x = (wDp * .3488f).dp, y = ((hDp - s) / 2f - 6f * u).dp).size(s.dp)
-                .graphicsLayer { val k = hDp * density / 720f; translationX = 16.7f * npTx(want3d) * k; translationY = 15.5f * npTy(want3d) * k }
-                .stage(g, .30f, .66f, 8f).shadow((26 * u).dp, RoundedCornerShape((22 * u).dp), clip = false)) {
+                .graphicsLayer { val k = hDp * density / 720f; translationX = 14f * npTx(want3d) * k; translationY = 14f * npTy(want3d) * k }
+                .shadow((26 * u).dp, RoundedCornerShape((22 * u).dp), clip = false)) {
                 CoverBox(big, Modifier.fillMaxSize(), 22f * u)
                 NpCoverLyric(t, Dm.npLyCover, Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
             }
@@ -1172,7 +1225,7 @@ private fun NpGlassL(t: Track, big: ImageBitmap?, photoOn: Boolean, accent: Colo
         Column(Modifier.offset(x = rx.dp).width(rw.dp).fillMaxHeight().graphicsLayer {
             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, (175f * u / hDp).coerceIn(0f, 1f))
             npPersp(hDp * density / 720f, NP_PANEL_RY - NP_TILT * npTx(want3d), NP_TILT * npTy(want3d))
-        }.stage(g, .40f, .75f)) {
+        }) {
             Spacer(Modifier.height((29.75f * u).dp))
             Row(Modifier.fillMaxWidth().padding(start = (2 * u).dp), verticalAlignment = Alignment.CenterVertically) {
                 AvTabs(u, tab, { tab = it }, w = 147f, h = 28f, fs = 10f)
@@ -1319,7 +1372,7 @@ fun npViewSheet() {
                 if (pr >= 0) {
                     Column(Modifier.padding(horizontal = 8.dp).padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            T("Memisahkan orang… $pr%", 12.5f, alpha = .8f, modifier = Modifier.weight(1f))
+                            T("${NpPhoto.stage}… $pr%", 12.5f, alpha = .8f, modifier = Modifier.weight(1f))
                             T("Lewati", 13f, weight = 700, modifier = Modifier.tap { NpPhoto.skip() }.padding(8.dp))
                         }
                         Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(pal.tx.copy(alpha = .15f))) {
