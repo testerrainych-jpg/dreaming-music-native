@@ -113,19 +113,60 @@ object NpPhoto {
     fun file(n: String) = File(Dm.userDir(), n)
     val has: Boolean get() = photo != null
 
-    /** Versi sangat kecil (dipakai diperbesar = efek buram/kabut). */
+    /**
+     * Versi buram halus untuk latar/kaca. Dulu gambar hanya diperkecil (36-84 px) lalu diperbesar memenuhi layar sehingga tampak
+     * kotak-kotak/"burik". Sekarang diperkecil ke ukuran sedang lalu diburamkan sungguhan (3x kotak ~ Gauss): saat diperbesar tetap mulus.
+     * [side] = banyaknya detail yang tersisa (kecil = makin buram); side >= ukuran kerja = hanya diperkecil (tanpa buram).
+     */
     fun softOf(img: ImageBitmap, side: Int = 40): ImageBitmap {
         var b = img.asAndroidBitmap()
         if (b.config == Bitmap.Config.HARDWARE) b = b.copy(Bitmap.Config.ARGB_8888, false)
+        val out = maxOf(side, minOf(256, maxOf(b.width, b.height)))
         var w = b.width; var h = b.height
         var cur = b
-        while (maxOf(w, h) > side * 2) {
+        // perkecil bertahap (dua kali lipat) agar tidak bergerigi
+        while (maxOf(w, h) > out * 2) {
             w = maxOf(2, w / 2); h = maxOf(2, h / 2)
             cur = Bitmap.createScaledBitmap(cur, w, h, true)
         }
-        val k = side.toFloat() / maxOf(cur.width, cur.height)
-        val out = if (k < 1f) Bitmap.createScaledBitmap(cur, maxOf(2, (cur.width * k).toInt()), maxOf(2, (cur.height * k).toInt()), true) else cur
-        return out.asImageBitmap()
+        val k = out.toFloat() / maxOf(cur.width, cur.height)
+        val sm = Bitmap.createScaledBitmap(cur, maxOf(2, Math.round(cur.width * k)), maxOf(2, Math.round(cur.height * k)), true)
+        val r = if (side >= out) 0 else Math.round(out.toFloat() / side * .55f).coerceAtLeast(1)
+        if (r == 0) return sm.asImageBitmap()
+        val sw = sm.width; val sh = sm.height
+        var src = IntArray(sw * sh); sm.getPixels(src, 0, sw, 0, 0, sw, sh)
+        var dst = IntArray(sw * sh)
+        repeat(3) {
+            boxPass(src, dst, sw, sh, r, true); boxPass(dst, src, sw, sh, r, false)
+        }
+        dst = src
+        val res = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888)
+        res.setPixels(dst, 0, sw, 0, 0, sw, sh)
+        return res.asImageBitmap()
+    }
+
+    /** Satu lintasan buram kotak (jendela geser), mendatar atau tegak; tepi dijepit. Warna penuh (buram = sampul/foto tanpa tembus). */
+    private fun boxPass(src: IntArray, dst: IntArray, w: Int, h: Int, r: Int, horizontal: Boolean) {
+        val len = if (horizontal) w else h
+        val lines = if (horizontal) h else w
+        val step = if (horizontal) 1 else w
+        val n = 2 * r + 1
+        for (line in 0 until lines) {
+            val base = if (horizontal) line * w else line
+            var sr = 0; var sg = 0; var sb = 0
+            for (i in -r..r) {
+                val c = src[base + i.coerceIn(0, len - 1) * step]
+                sr += (c shr 16) and 255; sg += (c shr 8) and 255; sb += c and 255
+            }
+            for (i in 0 until len) {
+                dst[base + i * step] = (255 shl 24) or ((sr / n) shl 16) or ((sg / n) shl 8) or (sb / n)
+                val add = src[base + minOf(len - 1, i + r + 1) * step]
+                val sub = src[base + maxOf(0, i - r) * step]
+                sr += ((add shr 16) and 255) - ((sub shr 16) and 255)
+                sg += ((add shr 8) and 255) - ((sub shr 8) and 255)
+                sb += (add and 255) - (sub and 255)
+            }
+        }
     }
 
     fun load(force: Boolean = false) {

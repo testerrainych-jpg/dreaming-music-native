@@ -62,7 +62,9 @@ fun FireView(tier: Int, modifier: Modifier = Modifier, lit: Boolean = true) {
     val clock = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         var t0 = -1L
-        while (true) withFrameNanos { if (t0 < 0) t0 = it; clock.floatValue = (it - t0) / 1_000_000_000f }
+        var last = 0L
+        // 30 gambar per detik sudah mulus untuk kobaran api; diam selama transisi pemutar agar morph tidak terbebani
+        while (true) withFrameNanos { if (t0 < 0) t0 = it; if (it - last >= 30_000_000L && !Np.g.isRunning) { last = it; clock.floatValue = (it - t0) / 1_000_000_000f } }
     }
     Canvas(modifier) {
         val t = clock.floatValue

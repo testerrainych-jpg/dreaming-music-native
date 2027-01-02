@@ -120,7 +120,7 @@ private fun PanelStreak() {
     val bg = remember(tier, lit) { Brush.linearGradient(listOf(mixC(top, bot, .38f).copy(alpha = .94f), bot.copy(alpha = .96f))) }
     val halo = remember(tier, lit) { Brush.radialGradient(listOf(fp.glow.copy(alpha = .62f), fp.glow.copy(alpha = .0f))) }
     val sh = remember { androidx.compose.ui.graphics.Shadow(Color(0x55000000), androidx.compose.ui.geometry.Offset(0f, 2f), 6f) }
-    val ppS = rememberPingPong(1800, androidx.compose.animation.core.FastOutSlowInEasing, !Perf.covered.value)
+    val ppS = rememberPingPong(1800, androidx.compose.animation.core.FastOutSlowInEasing)
     val pulseV = { .82f + .18f * ppS.value }
     val next = if (lit && tier < 4) TIER_AT[tier] else 0
     Pane(Modifier.at(196, 311).sz(446, 254).pop(12).tap(scale = .98f) { Mh.open("streak") }, 30f, pal.cw, 2.5f, fp.glow.copy(alpha = .75f), clip = true) {

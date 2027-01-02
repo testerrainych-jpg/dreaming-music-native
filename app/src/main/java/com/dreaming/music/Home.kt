@@ -149,11 +149,10 @@ fun DiamondSpark(x: Float, y: Float, size: Float, tw: State<Float>, inv: Boolean
 @Composable
 fun HomePage() {
     val pal = LocalPal.current
-    val run = !Perf.covered.value
     // nilai animasi & jam sengaja TIDAK dibaca di komposisi (hanya lewat State di fase gambar / teks kecil):
     // kalau tidak, seluruh Beranda dirakit ulang 60x per detik dan halaman terasa macet
-    val tw = rememberPingPong(1200, TW_EASE, run)
-    val fl = rememberPingPong(3000, TW_EASE, run)
+    val tw = rememberPingPong(1200, TW_EASE)
+    val fl = rememberPingPong(3000, TW_EASE)
     val nowS = remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { nowS.longValue = System.currentTimeMillis(); delay(1000) } }
     val slots = Player.homeSlots()
