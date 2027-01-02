@@ -10,6 +10,9 @@ on:
       tag:
         description: 'akhiran nama cabang hasil'
         default: 'ref'
+      gyro:
+        description: 'no = tiru HP tanpa giroskop'
+        default: 'yes'
 permissions:
   contents: write
 jobs:
@@ -48,6 +51,7 @@ jobs:
           disk-size: 6G
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
+          pre-emulator-launch-script: bash ci/ref/avd.sh "${{ github.event.inputs.gyro }}"
           script: bash ci/ref/run.sh
       - name: Publish shots
         if: always()
