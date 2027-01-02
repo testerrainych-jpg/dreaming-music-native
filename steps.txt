@@ -1,0 +1,10 @@
+19:46:17.914251627 mulai npdepth state=device
+19:46:17.920271454 force-stop
+19:46:17.944764592 after force-stop state=device
+19:46:18.889211229 after start state=device
+19:47:38.916083874 after wait state=device
+19:47:42.746142780 mulai npdepths state=device
+19:47:42.756153088 force-stop
+19:47:42.843339684 after force-stop state=device
+19:47:43.901616366 after start state=device
+19:49:03.927031703 after wait state=device
