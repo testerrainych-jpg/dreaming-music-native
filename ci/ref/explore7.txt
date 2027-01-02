@@ -3,13 +3,13 @@ sh rm /sdcard/Pictures/uji_tegak.jpg
 sh content call --uri content://media/external/file --method scan_volume --arg external_primary
 launch
 sleep 10
-taptext =Mengerti
+waittext =Mengerti
 sleep 2
-taptext =Lewati
+waittext =Lewati
 sleep 6
-taptext =Pustaka
+waittext =Pustaka
 sleep 4
-taptext =Putar
+waittext =Putar
 sleep 7
 tap 220 1345
 sleep 5

@@ -59,6 +59,8 @@ while IFS= read -r line <&3 || [ -n "$line" ]; do
     acc) adb emu sensor set acceleration "${rest// /:}" >/dev/null ;;
     gyro) adb emu sensor set gyroscope "${rest// /:}" >/dev/null ;;
     emu) adb emu $rest >> shots/steps.txt 2>&1 ;;
+    waittext) xy=""; for i in $(seq 1 30); do ui; xy=$(xy_of "$rest" first); [ -n "$xy" ] && break; sleep 2; done
+      if [ -n "$xy" ]; then adb shell input tap $xy; echo "   -> $xy" >> shots/steps.txt; else echo "   -> TIDAK ADA" >> shots/steps.txt; fi ;;
     tapat) read -r x label <<< "$rest"; ui; xy=$(xy_of "$label" first)
       if [ -n "$xy" ]; then adb shell input tap $x ${xy#* }; echo "   -> $x ${xy#* }" >> shots/steps.txt; else echo "   -> TIDAK ADA" >> shots/steps.txt; fi ;;
     pickphoto) ui; xy=$(xy_of "uji_mendatar" first); [ -z "$xy" ] && xy=$(xy_of "Foto diambil" first); [ -z "$xy" ] && xy=$(xy_of "Photo taken" first)
