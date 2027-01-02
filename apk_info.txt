@@ -1,0 +1,15 @@
+Auvalys-5.0.6.apk 73396108
+.:
+total 71688
+drwxr-xr-x  3 runner runner     4096 Jan  2 08:12 .
+drwxrwxrwt 13 root   root       4096 Jan  2 08:12 ..
+drwxr-xr-x  2 runner runner     4096 Jan  2 08:12 github
+-rw-r--r--  1 runner runner 73396108 Jan  2 08:12 official.apk
+
+github:
+total 71684
+drwxr-xr-x 2 runner runner     4096 Jan  2 08:12 .
+drwxr-xr-x 3 runner runner     4096 Jan  2 08:12 ..
+-rw-r--r-- 1 runner runner 73396108 Jan  2 08:12 Auvalys-5.0.6.apk
+e31133afe22e2af451dc14f0c6b98d73e489ae97a49bb37462ee219163ae0093  github/Auvalys-5.0.6.apk
+e31133afe22e2af451dc14f0c6b98d73e489ae97a49bb37462ee219163ae0093  official.apk

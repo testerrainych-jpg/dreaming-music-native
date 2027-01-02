@@ -1,0 +1,126 @@
+pasang /tmp/refapk/github/Auvalys-5.0.6.apk
+Performing Streamed Install
+Success
+acceleration: enabled.
+gyroscope: disabled.
+magnetic-field: disabled.
+orientation: disabled.
+temperature: enabled.
+proximity: enabled.
+light: enabled.
+pressure: enabled.
+humidity: enabled.
+magnetic-field-uncalibrated: disabled.
+gyroscope-uncalibrated: disabled.
+hinge-angle0: disabled.
+hinge-angle1: disabled.
+hinge-angle2: disabled.
+heart-rate: disabled.
+rgbc-light: disabled.
+wrist-tilt: disabled.
+acceleration-uncalibrated: enabled.
+heading: disabled.
+OK
+x86_64,arm64-v8a
+    primaryCpuAbi=x86_64
+    versionName=5.0.6
+08:15:12.133 [1] sh cmd locale set-app-locales com.auvalys.music --user 0 --locales id-ID
+08:15:12.168 [2] sh rm /sdcard/Pictures/uji_tegak.jpg
+08:15:12.210 [3] sh content call --uri content://media/external/file --method scan_volume --arg external_primary
+Result: Bundle[{}]
+08:15:13.504 [4] launch
+08:15:14.628 [5] sleep 10
+08:15:24.897 [6] waittext =Mengerti
+   -> 360 966
+08:15:31.725 [7] sleep 2
+08:15:33.936 [8] waittext =Lewati
+   -> 360 1492
+08:15:38.294 [9] sleep 6
+08:15:44.315 [10] waittext =Pustaka
+   -> 288 1477
+08:15:52.785 [11] sleep 4
+08:15:56.815 [12] waittext =Putar
+   -> 234 1259
+08:16:00.177 [13] sleep 7
+08:16:07.195 [14] tap 220 1345
+08:16:07.739 [15] sleep 5
+08:16:12.767 [16] long 360 500 1200
+08:16:14.811 [17] sleep 4
+08:16:18.839 [18] taptext =Kartu Kaca
+   -> 576 1034
+08:16:21.109 [19] sleep 4
+08:16:25.129 [20] back
+08:16:27.273 [21] sleep 3
+08:16:30.308 [22] rot 1
+08:16:30.623 [23] sleep 6
+08:16:36.642 [24] acc 6.937 0 6.937
+08:16:36.676 [25] sleep 8
+08:16:44.709 [26] shot 80_lagu1
+08:16:55.157 [27] rec lagu1 24
+08:16:56.316 [28] sleep 3
+08:16:59.351 [29] acc 8.409 0 5.053
+08:16:59.367 [30] sleep 4
+08:17:03.392 [31] acc 6.937 0 6.937
+08:17:03.418 [32] sleep 5
+08:17:08.446 [33] acc 6.785 2.040 6.785
+08:17:08.483 [34] sleep 4
+08:17:12.507 [35] acc 6.937 0 6.937
+08:17:12.542 [36] sleep 5
+08:17:17.575 [37] recwait
+08:17:21.815 [38] tap 410 364
+08:17:22.146 [39] sleep 4
+08:17:26.178 [40] shot 81_lagu2
+08:17:37.236 [41] rec lagu2 24
+08:17:38.482 [42] sleep 3
+08:17:41.508 [43] acc 8.409 0 5.053
+08:17:41.535 [44] sleep 4
+08:17:45.564 [45] acc 6.937 0 6.937
+08:17:45.584 [46] sleep 5
+08:17:50.611 [47] acc 6.785 2.040 6.785
+08:17:50.639 [48] sleep 4
+08:17:54.663 [49] acc 6.937 0 6.937
+08:17:54.698 [50] sleep 5
+08:17:59.726 [51] recwait
+08:18:02.443 [52] tap 410 364
+08:18:02.891 [53] sleep 4
+08:18:06.927 [54] shot 82_lagu3
+08:18:17.238 [55] rec lagu3 24
+08:18:18.334 [56] sleep 3
+08:18:21.366 [57] acc 8.409 0 5.053
+08:18:21.401 [58] sleep 4
+08:18:25.429 [59] acc 6.937 0 6.937
+08:18:25.454 [60] sleep 5
+08:18:30.478 [61] acc 6.785 2.040 6.785
+08:18:30.513 [62] sleep 4
+08:18:34.535 [63] acc 6.937 0 6.937
+08:18:34.567 [64] sleep 5
+08:18:39.598 [65] recwait
+08:18:42.347 [66] long 806 360 1200
+08:18:44.715 [67] sleep 4
+08:18:48.100 [68] swipe 806 650 806 150 400
+08:18:49.116 [69] sleep 2
+08:18:51.133 [70] taptext =Foto sendiri
+   -> 1096 609
+08:19:01.999 [71] sleep 5
+08:19:07.233 [72] pickphoto 215 555
+   -> 215 555
+08:19:11.688 [73] sleep 12
+08:19:23.716 [74] shot 83_setelah_pilih
+08:19:29.966 [75] swipe 806 650 806 150 400
+08:19:30.422 [76] sleep 2
+08:19:32.451 [77] shot 84_sheet_kedalaman
+08:19:38.651 [78] back
+08:19:39.216 [79] sleep 3
+08:19:42.252 [80] shot 85_foto_tengah
+08:19:50.793 [81] rec foto 24
+08:19:51.883 [82] sleep 3
+08:19:54.918 [83] acc 8.409 0 5.053
+08:19:54.954 [84] sleep 4
+08:19:58.976 [85] acc 6.937 0 6.937
+08:19:59.117 [86] sleep 5
+08:20:04.357 [87] acc 6.785 2.040 6.785
+08:20:04.746 [88] sleep 4
+08:20:08.104 [89] acc 6.937 0 6.937
+08:20:08.130 [90] sleep 5
+08:20:13.162 [91] recwait
+08:20:15.964 [92] shot 86_foto_akhir
