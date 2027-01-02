@@ -1,0 +1,23 @@
+name: model
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buat varian 768 dan 640 lalu unggah ke rilis models-v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sSL --retry 3 -f -o seg.onnx "https://github.com/${{ github.repository }}/releases/download/models-v1/seg.onnx"
+          pip install onnxruntime numpy >/dev/null
+          for S in 768 640; do
+            python3 ci/model_size.py seg.onnx seg$S.onnx $S
+            python3 -c "import onnxruntime as o,numpy as n; s=o.InferenceSession('seg$S.onnx',providers=['CPUExecutionProvider']); r=s.run(None,{s.get_inputs()[0].name:n.zeros((1,3,$S,$S),n.float32)}); print(r[0].shape)"
+          done
+          sha256sum seg768.onnx seg640.onnx
+          ls -l seg768.onnx seg640.onnx
+          gh release upload models-v1 seg768.onnx seg640.onnx --clobber --repo "${{ github.repository }}"
