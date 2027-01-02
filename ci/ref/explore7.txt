@@ -1,0 +1,89 @@
+sh cmd locale set-app-locales com.auvalys.music --user 0 --locales id-ID
+sh rm /sdcard/Pictures/uji_tegak.jpg
+sh content call --uri content://media/external/file --method scan_volume --arg external_primary
+launch
+sleep 10
+taptext =Mengerti
+sleep 2
+taptext =Lewati
+sleep 6
+taptext =Pustaka
+sleep 4
+taptext =Putar
+sleep 7
+tap 220 1345
+sleep 5
+long 360 500 1200
+sleep 4
+taptext =Kartu Kaca
+sleep 4
+back
+sleep 3
+rot 1
+sleep 6
+acc 6.937 0 6.937
+sleep 15
+shot 70_tengah
+rec cal_gulir 55
+sleep 3
+acc 6.927 0.513 6.927
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+acc 6.899 1.025 6.899
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+acc 6.831 1.703 6.831
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+acc 6.831 -1.703 6.831
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+acc 6.287 4.146 6.287
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+recwait
+sleep 6
+rec cal_angguk 55
+sleep 3
+acc 7.290 0 6.564
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+acc 7.624 0 6.174
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+acc 8.036 0 5.627
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+acc 5.627 0 8.036
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+acc 9.218 0 3.355
+sleep 5
+acc 6.937 0 6.937
+sleep 5
+recwait
+sleep 6
+long 806 360 1200
+sleep 4
+swipe 806 650 806 150 400
+sleep 2
+taptext =Foto sendiri
+sleep 5
+shot 71_pemilih
+pickphoto 130 500
+sleep 9
+shot 72_setelah_pilih
+long 806 360 1200
+sleep 4
+swipe 806 650 806 150 400
+sleep 2
+shot 73_sheet_foto

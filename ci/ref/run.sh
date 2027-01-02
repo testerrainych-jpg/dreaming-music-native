@@ -38,7 +38,7 @@ n=0
 while IFS= read -r line <&3 || [ -n "$line" ]; do
   line="${line%%$'\r'}"; [ -z "$line" ] && continue; case "$line" in \#*) continue;; esac
   read -r cmd rest <<< "$line"
-  n=$((n+1)); echo "$(date +%T) [$n] $line" >> shots/steps.txt
+  n=$((n+1)); echo "$(date +%T.%3N) [$n] $line" >> shots/steps.txt
   adb get-state >/dev/null 2>&1 || { echo "emulator hilang" >> shots/steps.txt; break; }
   case "$cmd" in
     launch) adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 ;;
@@ -59,6 +59,10 @@ while IFS= read -r line <&3 || [ -n "$line" ]; do
     acc) adb emu sensor set acceleration "${rest// /:}" >/dev/null ;;
     gyro) adb emu sensor set gyroscope "${rest// /:}" >/dev/null ;;
     emu) adb emu $rest >> shots/steps.txt 2>&1 ;;
+    tapat) read -r x label <<< "$rest"; ui; xy=$(xy_of "$label" first)
+      if [ -n "$xy" ]; then adb shell input tap $x ${xy#* }; echo "   -> $x ${xy#* }" >> shots/steps.txt; else echo "   -> TIDAK ADA" >> shots/steps.txt; fi ;;
+    pickphoto) ui; xy=$(xy_of "uji_mendatar" first); [ -z "$xy" ] && xy=$(xy_of "Foto diambil" first); [ -z "$xy" ] && xy=$(xy_of "Photo taken" first)
+      [ -z "$xy" ] && xy="$rest"; adb shell input tap $xy; echo "   -> $xy" >> shots/steps.txt ;;
     sh) adb shell $rest >> shots/steps.txt 2>&1 ;;
     *) echo "   perintah tak dikenal" >> shots/steps.txt ;;
   esac
