@@ -1,0 +1,5 @@
+OK
+OK
+OK
+OK
+error: could not connect to TCP port 5554: Connection refused

@@ -1,0 +1,26 @@
+=== home_tanpa_lagu DIAM 6dtk
+--- home_tanpa_lagu CPU per thread (3 dtk, sampel ke-2)
+adb: device 'emulator-5554' not found
+=== home_tanpa_lagu GULIR
+=== home_jeda DIAM 6dtk
+--- home_jeda CPU per thread (3 dtk, sampel ke-2)
+adb: device 'emulator-5554' not found
+=== home_jeda GULIR
+=== home_putar DIAM 6dtk
+--- home_putar CPU per thread (3 dtk, sampel ke-2)
+adb: device 'emulator-5554' not found
+=== home_putar GULIR
+=== playlist_putar DIAM 6dtk
+--- playlist_putar CPU per thread (3 dtk, sampel ke-2)
+adb: device 'emulator-5554' not found
+=== playlist_putar GULIR
+=== beranda_putar DIAM 6dtk
+--- beranda_putar CPU per thread (3 dtk, sampel ke-2)
+adb: device 'emulator-5554' not found
+=== beranda_putar GULIR
+=== np_putar DIAM 6dtk
+--- np_putar CPU per thread (3 dtk, sampel ke-2)
+adb: device 'emulator-5554' not found
+=== np_jeda DIAM 6dtk
+--- np_jeda CPU per thread (3 dtk, sampel ke-2)
+adb: device 'emulator-5554' not found
